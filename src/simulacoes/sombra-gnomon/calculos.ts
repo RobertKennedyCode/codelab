@@ -55,10 +55,10 @@ export const CIDADES = [
 
 /** 21 de março, junho, setembro e dezembro. */
 export const DATAS = [
-  { dia: 80, nome: '21 de março', marco: 'começa o outono no hemisfério sul' },
-  { dia: 172, nome: '21 de junho', marco: 'começa o inverno no hemisfério sul' },
-  { dia: 264, nome: '21 de setembro', marco: 'começa a primavera no hemisfério sul' },
-  { dia: 355, nome: '21 de dezembro', marco: 'começa o verão no hemisfério sul' },
+  { dia: 80, nome: '21 de março', marco: 'perto do início do outono no hemisfério sul' },
+  { dia: 172, nome: '21 de junho', marco: 'perto do início do inverno no hemisfério sul' },
+  { dia: 264, nome: '21 de setembro', marco: 'perto do início da primavera no hemisfério sul' },
+  { dia: 355, nome: '21 de dezembro', marco: 'perto do início do verão no hemisfério sul' },
 ] as const;
 
 const MESES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];

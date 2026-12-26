@@ -53,6 +53,16 @@ export function focalizar(defeito: Defeito, distancia: number, lente: number): F
 
 export const nitido = (defeito: Defeito, distancia: number, lente: number) => focalizar(defeito, distancia, lente).onde === 'na retina';
 
+/**
+ * Lente bem escolhida: imagem nítida sem o cristalino compensar o erro dela.
+ * De longe ele deve ficar quase em repouso (senão a lente está forte demais);
+ * de perto, sem esforço excessivo.
+ */
+export function corrigido(defeito: Defeito, distancia: number, lente: number) {
+  const f = focalizar(defeito, distancia, lente);
+  return f.onde === 'na retina' && f.acomodacao < (distancia >= LONGE ? 1 : 4.5);
+}
+
 export const tipoDeLente = (lente: number) => (lente === 0 ? 'sem lente' : lente > 0 ? 'convergente' : 'divergente');
 
 /** Diâmetro aproximado da pupila (mm) conforme a luz, de 0 (escuro) a 100 (claro). */

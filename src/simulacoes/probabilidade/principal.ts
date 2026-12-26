@@ -4,6 +4,7 @@ import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
 import { arrastavel, preverObservarExplicar, trilhaDeDesafios, type Pergunta } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
+import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
 import { decimal, EVENTOS, lancamentos, MAXIMO, ocorrencias, percentual, sinal, teorica, type Experimento } from './calculos';
 import { cena as desenharCena, MESA } from './desenho';
@@ -47,6 +48,8 @@ const palco = montarPalco<Id>(document.body, {
   aoTrocarAba: (aba) => {
     abaAtual = aba;
     meta = null;
+    // O palco retoma o relógio depois da troca: aqui os dados só rolam a pedido.
+    queueMicrotask(() => relogio.pausar());
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
@@ -153,13 +156,13 @@ for (const e of EXPERIMENTOS) {
 }
 
 /* ---------- Desafios ---------- */
-const trilha = trilhaDeDesafios([
+const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'no dado, qual é a probabilidade de sair número par?', opcoes: ['1/6', '1/2', '2/6'], certa: 1, explicacao: '2, 4 e 6: 3 favoráveis em 6 possíveis = 1/2 = 50%.', preparar: () => saltar(0) },
   { enunciado: 'no dado, qual é a probabilidade de sair um número maior que 4?', opcoes: ['1/3', '1/2', '4/6'], certa: 0, explicacao: 'Só 5 e 6: 2/6 = 1/3, cerca de 33,3%.' },
   { enunciado: 'uma sacola tem 3 bolas azuis e 1 vermelha, iguais no tato. Qual é a chance de tirar a vermelha?', opcoes: ['50%', '33%', '25%'], certa: 2, explicacao: '1 favorável em 4 possíveis: 1/4 = 0,25 = 25%.' },
   { enunciado: 'saíram 3 caras seguidas. No próximo lançamento, a chance de coroa é…', opcoes: ['maior que 50%', '50%', 'menor que 50%'], certa: 1, explicacao: 'A moeda não tem memória: cada lançamento continua com 1/2.' },
   { enunciado: 'lance pelo menos 100 vezes e confira.', explicacao: 'Com muitas repetições, a frequência costuma ficar perto da probabilidade, mas raramente é idêntica.', conferir: () => relogio.tempo >= 100, preparar: () => saltar(0) },
-]);
+]));
 palco.painel('desafio').append(trilha.caixa, el('div', { class: 'numeros' }, botao('Lançar 1', lancar), botao('+100', () => saltar(Math.floor(relogio.tempo) + 100), 'opcional')));
 
 /* ---------- Desenho ---------- */
@@ -191,3 +194,5 @@ function desenhar({ aba, tempo, tocando, mostrar }: Quadro<Id>) {
 }
 
 palco.iniciar();
+// Começa parado: os resultados não aparecem antes da previsão.
+relogio.pausar();

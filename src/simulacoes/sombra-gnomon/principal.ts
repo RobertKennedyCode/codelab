@@ -4,6 +4,7 @@ import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
+import { misturar } from '../desafios';
 import { CIDADES, DATAS, dataDoDia, horaEscrita, maiorSombra, posicaoDoSol, rumo, sombra } from './calculos';
 import { cenaPatio, DEFS, grafico, noCeu, orbita } from './desenho';
 import './estilo.css';
@@ -150,6 +151,7 @@ function novaPrevisao() {
 palco.rodape('ano').append(secao('🔎 Investigar: prever e observar', false, poeAno.caixa));
 
 palco.painel('orbita').append(
+  el('p', { class: 'observacao' }, 'Toque ▶ para a Terra percorrer a órbita.'),
   el('p', { class: 'explicacao' }, 'A Terra dá uma volta em torno do Sol em cerca de um ano (translação) e gira em torno de si em cerca de um dia (rotação). O eixo é inclinado cerca de 23,4° e aponta sempre quase na mesma direção do espaço.'),
   el('p', { class: 'explicacao' }, 'Por isso, em junho o hemisfério norte recebe o Sol mais de frente e, em dezembro, o sul. As estações não são causadas pela distância ao Sol.'),
 );
@@ -161,7 +163,7 @@ const comecar = (h: number, dia: number, c: Cidade = 'saopaulo') => () => {
   horaBase = h;
   relogio.voltar();
 };
-const trilha = trilhaDeDesafios([
+const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'Encontre o horário em que a sombra é a menor do dia (arraste o Sol).', explicacao: 'É o meio-dia solar, quando o Sol está mais alto.', conferir: () => Math.abs(horaAgora() - 12) <= 0.25, preparar: comecar(8, 80) },
   { enunciado: 'Deixe a sombra apontando para o oeste (ligue os pontos cardeais).', explicacao: 'Com o Sol a leste, de manhã, a sombra cai para o oeste.', conferir: () => {
       const s = sombra(posicaoDoSol(latitude(), diaFixo, horaAgora()));
@@ -170,7 +172,7 @@ const trilha = trilhaDeDesafios([
   { enunciado: 'Ao meio-dia de 21 de junho em São Paulo, para onde aponta a sombra?', opcoes: ['Norte', 'Sul', 'Não há sombra'], certa: 1, explicacao: 'O Sol está ao norte, então a sombra aponta para o sul.', preparar: comecar(12, 172) },
   { enunciado: 'Qual movimento da Terra explica a sombra mudar ao longo de um dia?', opcoes: ['Rotação', 'Translação', 'Nenhum'], certa: 0, explicacao: 'A rotação faz o Sol parecer atravessar o céu.', preparar: comecar(9, 80) },
   { enunciado: 'O que mais explica a sombra do meio-dia mudar ao longo do ano?', opcoes: ['A distância ao Sol', 'O eixo inclinado durante a translação', 'O Sol ficar maior'], certa: 1, explicacao: 'Com o eixo inclinado, a altura do Sol ao meio-dia muda enquanto a Terra percorre a órbita.', preparar: comecar(12, 355) },
-]);
+]));
 palco.painel('desafio').append(trilha.caixa);
 
 /* ---------- Desenho ---------- */
@@ -200,3 +202,5 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
 
 novaPrevisao();
 palco.iniciar();
+// Começa parado, às 8h: a sombra só anda depois da previsão ou do ▶.
+relogio.pausar();

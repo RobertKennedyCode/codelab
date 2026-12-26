@@ -4,6 +4,7 @@ import { el, svg } from '../../base/dom';
 import { confete } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
+import { misturar } from '../desafios';
 import { angulos, area, encaixar, escreverPar, lados, LETRAS, mesmoPonto, mesmosVertices, perimetro, semelhantes, transformar, X_MAXIMO, Y_MAXIMO, type Par } from './calculos';
 import { guias, naTela, noPlano, plano, poligono, raios, tesouro } from './desenho';
 import './estilo.css';
@@ -211,14 +212,14 @@ const desafio = (vertices: Par[], referencia: Par[] = []) => () => {
   e.vertices = vertices;
   palco.atualizar();
 };
-const trilha = trilhaDeDesafios([
+const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'Leve o vértice A ao ponto (2, 7).', explicacao: '2 unidades no eixo x e 7 no eixo y.', conferir: () => mesmoPonto(e.vertices[0], [2, 7]), preparar: desafio([[5, 2], [9, 2], [7, 5]]) },
   { enunciado: 'Construa o retângulo de vértices (1, 1), (6, 1), (6, 4) e (1, 4).', explicacao: 'Os lados medem 5 e 3 unidades.', conferir: () => mesmosVertices(e.vertices, [[1, 1], [6, 1], [6, 4], [1, 4]]), preparar: desafio([[3, 3], [10, 3], [11, 7], [4, 8]]) },
   { enunciado: 'Amplie o triângulo tracejado multiplicando as coordenadas por 3.', explicacao: 'Os vértices vão para (3, 3), (9, 3) e (3, 6). Cada lado triplicou e os ângulos não mudaram.', conferir: () => e.vertices.every((v, i) => mesmoPonto(v, transformar(TRIANGULO, 3)[i])), preparar: desafio([[10, 1], [13, 1], [10, 4]], TRIANGULO) },
   { enunciado: 'Reduza o retângulo tracejado à metade, multiplicando as coordenadas por ½.', explicacao: 'Os vértices vão para (1, 1), (4, 1), (4, 3) e (1, 3). Os lados caíram à metade.', conferir: () => mesmosVertices(e.vertices, transformar(RETANGULO, 0.5)), preparar: desafio([[10, 7], [13, 7], [13, 9], [10, 9]], RETANGULO) },
   { enunciado: 'Qual ponto está sobre o eixo y?', opcoes: ['(4, 0)', '(0, 4)', '(4, 4)'], certa: 1, explicacao: 'No eixo y, a primeira coordenada é zero.', preparar: desafio([]) },
   { enunciado: 'Um retângulo 3 × 2 vira um de 6 × 4. E a área?', opcoes: ['Dobra', 'Fica 4 vezes maior', 'Não muda'], certa: 1, explicacao: 'De 6 para 24 quadradinhos: os lados dobram e a área quadruplica.', preparar: desafio([]) },
-]);
+]));
 palco.painel('desafio').append(trilha.caixa);
 palco.rodape('desafio').append(el('p', { class: 'observacao' }, 'Os vértices seguem a ordem das letras. Arraste ou use as setas.'));
 

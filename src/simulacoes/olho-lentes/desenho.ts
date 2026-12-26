@@ -108,10 +108,10 @@ export function cenaDefeito({ defeito, distancia, lente, tempo, mostrar }: CenaD
     : '';
   return `${fundo()}${objeto(distancia)}${olho(f.retinaMm, f.acomodacao, 4, mostrar.has('nomes'))}${raios}${lenteDeOculos(lente)}${marca}
     ${visao(f.desfocagem, distancia <= 0.6, 150, 40)}
-    ${texto(distancia >= LONGE ? 'longe (6 m ou mais)' : distancia < 1 ? `${Math.round(distancia * 100)} cm` : `${distancia.toFixed(1).replace('.', ',')} m`, Math.max(215, xObjeto(distancia)), 560)}
+    ${texto(distancia >= LONGE ? 'longe (6 m ou mais)' : distancia < 1 ? `${Math.round(distancia * 100)} cm` : `${distancia.toFixed(1).replace('.', ',')} m`, Math.max(270, xObjeto(distancia)), 560)}
     ${texto(lente ? `lente ${tipoDeLente(lente)}` : 'sem lente', X_LENTE, EIXO + 135)}
     ${mostrar.has('esforco') ? `<g transform="translate(640 60)">${texto('esforço do cristalino', 100, 0)}<rect x="10" y="14" width="180" height="20" rx="10" fill="#fff" stroke="#14182b" stroke-width="3"/><rect x="13" y="17" width="${(174 * Math.min(8, f.acomodacao)) / 8}" height="14" rx="7" fill="#c2255c"/></g>` : ''}
-    ${texto('olho e distâncias fora de escala', 700, 580, 'style="font-size:16px"')}`;
+    ${texto('olho e distâncias fora de escala', 470, 588, 'style="font-size:16px"')}`;
 }
 
 export interface CenaImagem {
@@ -134,9 +134,9 @@ export function cenaImagem({ tempo, luz, mostrar }: CenaImagem) {
   return `${fundo(luz)}${olho(comprimentoDoOlho(0), 2, pupilaMm(luz), mostrar.has('nomes'))}
     ${vela(xo, base, 140)}
     ${raio(`M${xo} ${topo}L${no} ${EIXO}L${xr} ${imagem(topo)}`, tempo, '#d9480f')}${raio(`M${xo} ${base}L${no} ${EIXO}L${xr} ${imagem(base)}`, tempo, '#1971c2')}
-    ${mostrar.has('imagem') ? vela(xr - 8, imagem(base), imagem(base) - imagem(topo), 0.95) + texto('imagem invertida', xr - 30, EIXO - 165) : ''}
+    ${mostrar.has('imagem') ? vela(xr - 8, imagem(base), imagem(base) - imagem(topo), 0.95) + texto('imagem invertida', xr - 80, EIXO - 165) : ''}
     ${mostrar.has('cerebro') ? `<path d="${nervo}" fill="none" stroke="#f2c94c" stroke-width="9"/><path d="${nervo}" fill="none" stroke="#c2255c" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 44" stroke-dashoffset="${-tempo * 90}"/>
       <path d="M430 500q-40-4-36 30-10 30 34 34 20 22 54 4 46 8 46-28 8-34-34-34-20-22-64-6z" fill="#f7a8c4" stroke="#a61e4d" stroke-width="3"/><path d="M420 526q20-20 40 0t40-2M440 548q20-14 44 0" fill="none" stroke="#a61e4d" stroke-width="3"/>
-      ${texto('cérebro: interpreta em pé', 280, 548)}` : ''}
+      ${texto('cérebro:', 285, 505)}${texto('interpreta em pé', 285, 535)}` : ''}
     ${texto(`pupila: ${pupilaMm(luz).toFixed(1).replace('.', ',')} mm`, 690, 130)}`;
 }

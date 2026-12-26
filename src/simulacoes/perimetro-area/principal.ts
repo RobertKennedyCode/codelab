@@ -3,6 +3,7 @@ import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
+import { misturar } from '../desafios';
 import { area, efeito, LADO_MAXIMO, limitarLado, perimetro, tabela } from './calculos';
 import { cenaComparar, cenaGraficos, cenaJardim, DEFS, ORIGEM, UNIDADE } from './desenho';
 import './estilo.css';
@@ -137,13 +138,13 @@ const preparar = (lado: number) => () => {
   e.lado = lado;
   palco.atualizar();
 };
-const trilha = trilhaDeDesafios([
+const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'Faça um jardim que precise de 24 m de cerca.', explicacao: '4 × 6 m = 24 m: o lado é 6 m.', conferir: () => perimetro(e.lado) === 24, preparar: preparar(2) },
   { enunciado: 'Faça um jardim com 49 canteiros de 1 m².', explicacao: '7 × 7 = 49: o lado é 7 m, e a cerca mede 28 m.', conferir: () => area(e.lado) === 49, preparar: preparar(2) },
   { enunciado: 'Este jardim tem lado 3 m. Se o lado triplicar, quantos canteiros terá?', opcoes: ['27', '81', '18'], certa: 1, explicacao: 'O lado vai para 9 m: 9 × 9 = 81, que é 9 vezes os 9 canteiros de antes.', preparar: preparar(3) },
   { enunciado: 'Em qual lado o número do perímetro (em m) é igual ao número da área (em m²)? Ajuste o jardim.', explicacao: 'Com lado 4 m: perímetro 16 m e área 16 m². Os números coincidem, mas metro e metro quadrado são grandezas diferentes.', conferir: () => perimetro(e.lado) === area(e.lado), preparar: preparar(1) },
   { enunciado: 'Qual grandeza é proporcional ao lado do quadrado?', opcoes: ['A área', 'O perímetro', 'As duas'], certa: 1, explicacao: 'O perímetro é sempre 4 vezes o lado. Já a área dividida pelo lado muda de um quadrado para outro.', preparar: preparar(5) },
-]);
+]));
 palco.painel('desafio').append(trilha.caixa);
 palco.rodape('desafio').append(el('p', { class: 'observacao' }, 'Arraste o canto do jardim ou use as setas do teclado.'));
 

@@ -71,7 +71,7 @@ function barras({ e, lista, t, evento, mostrar }: Situacao) {
   const x0 = 470;
   const w = 380 / vs.length;
   const base = 280;
-  const Y = (r: number) => base - (r / teto) * 200;
+  const Y = (r: number) => base - (r / teto) * 175;
   let s = `<rect x="450" y="14" width="410" height="326" rx="16" fill="#fff" stroke="#adb5bd" stroke-width="2"/>${tx(e === 'dados' ? 'Frequência de cada soma' : 'Frequência de cada resultado', 655, 44, 'p')}<path d="M462 ${base}H850" stroke="#343a40" stroke-width="3"/>`;
   vs.forEach((v, i) => {
     const r = n ? conta.get(v)! / n : 0;
@@ -81,7 +81,8 @@ function barras({ e, lista, t, evento, mostrar }: Situacao) {
     if (destaque) s += `<path d="M${x + w * 0.12} ${base + 34}h${w * 0.76}" stroke="#f76707" stroke-width="7"/>`;
     s += tx(e === 'moeda' ? LADO[v] : v, x + w / 2, base + 26, 'p');
     if (mostrar.has('teorica')) s += `<path d="M${x + 2} ${Y(chance(v))}h${w - 4}" stroke="#14182b" stroke-width="4" stroke-dasharray="7 4"/>`;
-    if (mostrar.has('numeros')) s += tx(conta.get(v)!, x + w / 2, Y(r) - 8, 'p halo');
+    // A contagem fica acima da barra e do traço teórico, para não se cruzarem.
+    if (mostrar.has('numeros')) s += tx(conta.get(v)!, x + w / 2, Math.min(Y(r), mostrar.has('teorica') ? Y(chance(v)) : base) - 8, 'p halo');
   });
   if (mostrar.has('teorica')) s += tx('- - -  probabilidade teórica', 655, 70, 'p', '#495057');
   return s;

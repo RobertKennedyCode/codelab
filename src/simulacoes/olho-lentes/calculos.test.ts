@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comprimentoDoOlho, focalizar, LONGE, nitido, PERTO, pupilaMm, tipoDeLente } from './calculos';
+import { comprimentoDoOlho, focalizar, LONGE, nitido, PERTO, pupilaMm, tipoDeLente, corrigido } from './calculos';
 
 describe('olho e lentes', () => {
   it('o olho sem defeito vê longe relaxado e perto com esforço', () => {
@@ -32,5 +32,15 @@ describe('olho e lentes', () => {
   it('nomes das lentes e pupila', () => {
     expect([tipoDeLente(-1), tipoDeLente(0), tipoDeLente(2)]).toEqual(['divergente', 'sem lente', 'convergente']);
     expect(pupilaMm(0)).toBeGreaterThan(pupilaMm(100));
+  });
+});
+
+describe('lente bem escolhida', () => {
+  it('não aceita lente forte demais só porque o cristalino compensa', () => {
+    expect(corrigido('miopia', LONGE, -3)).toBe(true);
+    expect(corrigido('miopia', LONGE, -6)).toBe(false);
+    expect(corrigido('presbiopia', PERTO, 3)).toBe(true);
+    expect(corrigido('hipermetropia', PERTO, 4)).toBe(true);
+    expect(corrigido('hipermetropia', PERTO, 0)).toBe(false);
   });
 });

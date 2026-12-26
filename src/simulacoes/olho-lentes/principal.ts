@@ -3,7 +3,8 @@ import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios, type Pergunta } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
-import { focalizar, LONGE, nitido, OLHOS, PERTO, tipoDeLente, type Defeito } from './calculos';
+import { misturar } from '../desafios';
+import { corrigido, focalizar, LONGE, OLHOS, PERTO, tipoDeLente, type Defeito } from './calculos';
 import { cenaDefeito, cenaImagem, DEFS, distanciaEmX, EIXO, xObjeto } from './desenho';
 import './estilo.css';
 
@@ -43,6 +44,7 @@ const palco = montarPalco<Id>(document.body, {
   },
   aoReiniciar: () => {
     ({ defeito, distancia, lente, luz } = inicial);
+    poeVer.definir(perguntaImagem);
     novaPrevisao();
     trilha.reiniciar();
     if (abaAtual === 'desafio') trilha.abrir();
@@ -133,14 +135,14 @@ const paciente = (d: Defeito, dist: number) => () => {
   lente = 0;
   palco.atualizar();
 };
-const corrigido = () => nitido(defeito, distancia, lente) && focalizar(defeito, distancia, lente).acomodacao < 4.5;
-const trilha = trilhaDeDesafios([
-  { enunciado: 'Bia não enxerga a lousa. Ajuste a lente até a árvore distante ficar nítida.', explicacao: 'Miopia: lente divergente (grau negativo), perto de −3.', conferir: () => distancia === LONGE && corrigido(), preparar: paciente('miopia', LONGE) },
-  { enunciado: 'Seu Zé, de 55 anos, afasta o jornal para ler. Faça o livro a 25 cm ficar nítido.', explicacao: 'Presbiopia: lente convergente para perto, em torno de +3.', conferir: () => distancia === PERTO && corrigido(), preparar: paciente('presbiopia', PERTO) },
-  { enunciado: 'Caio tem dor de cabeça ao ler. Deixe o livro nítido com o cristalino menos cansado.', explicacao: 'Hipermetropia: a lente convergente (perto de +4) faz o trabalho extra que o cristalino fazia.', conferir: () => distancia === PERTO && corrigido(), preparar: paciente('hipermetropia', PERTO) },
+const acertou = () => corrigido(defeito, distancia, lente);
+const trilha = trilhaDeDesafios(misturar([
+  { enunciado: 'Bia não enxerga a lousa. Ajuste a lente até a árvore distante ficar nítida.', explicacao: 'Miopia: lente divergente (grau negativo), perto de −3.', conferir: () => distancia === LONGE && acertou(), preparar: paciente('miopia', LONGE) },
+  { enunciado: 'Seu Zé, de 55 anos, afasta o jornal para ler. Faça o livro a 25 cm ficar nítido.', explicacao: 'Presbiopia: lente convergente para perto, em torno de +3.', conferir: () => distancia === PERTO && acertou(), preparar: paciente('presbiopia', PERTO) },
+  { enunciado: 'Caio tem dor de cabeça ao ler. Deixe o livro nítido com o cristalino menos cansado.', explicacao: 'Hipermetropia: a lente convergente (perto de +4) faz o trabalho extra que o cristalino fazia.', conferir: () => distancia === PERTO && acertou(), preparar: paciente('hipermetropia', PERTO) },
   { enunciado: 'Que parte do olho recebe a imagem e a transforma em sinais nervosos?', opcoes: ['Íris', 'Retina', 'Córnea'], certa: 1, explicacao: 'As células da retina convertem a luz em impulsos que seguem pelo nervo óptico.', preparar: paciente('normal', LONGE) },
   { enunciado: 'No escuro, o que acontece com a pupila?', opcoes: ['Aumenta', 'Diminui', 'Some'], certa: 0, explicacao: 'Ela se dilata para deixar entrar mais luz.', preparar: paciente('normal', LONGE) },
-]);
+]));
 const distanciaDesafio = escolha<'longe' | 'perto'>('Olhar para', 'distancia-desafio', [['longe', '🌳 Longe'], ['perto', '📖 Perto']], (v) => moverObjeto(v === 'longe' ? LONGE : PERTO));
 palco.painel('desafio').append(trilha.caixa, distanciaDesafio.grupo, ctrlLenteDesafio.caixa, resultadoDesafio);
 
@@ -161,7 +163,8 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   escolhaDistancia.marcar(onde!);
   distanciaDesafio.marcar(onde!);
   const f = focalizar(defeito, distancia, lente);
-  const frase = f.onde !== 'na retina' ? '✘ A imagem está borrada.' : f.acomodacao >= 4.5 ? '✔ Nítida, mas o cristalino faz muito esforço.' : '✔ A imagem está nítida.';
+  const forte = lente < 0 && distancia >= LONGE && f.acomodacao >= 1;
+  const frase = f.onde !== 'na retina' ? '✘ A imagem está borrada.' : forte ? '⚠ Nítida, mas a lente está forte demais: o cristalino precisa compensar.' : f.acomodacao >= 4.5 ? '✔ Nítida, mas o cristalino faz muito esforço.' : '✔ A imagem está nítida.';
   for (const saida of [resultado, resultadoDesafio]) if (saida.textContent !== frase) saida.textContent = frase;
   const explica = `${OLHOS[defeito].nome}. ${OLHOS[defeito].formato}`;
   if (formato.textContent !== explica) formato.textContent = explica;

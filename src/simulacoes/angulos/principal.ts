@@ -4,6 +4,7 @@ import { el, svg } from '../../base/dom';
 import { confete } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
+import { misturar } from '../desafios';
 import { anguloDeVisao, anguloDosPonteiros, centroNoVertice, classificar, conferirMedicao, continuar, direcao, normalizar, polar, sortearAngulo, zeroNumLado, type Ponto, type Veredito } from './calculos';
 import { cenaAbrir, cenaGol, cenaMedir, JOGADOR, RAIO, TRAVES, transferidor, VERTICE, type Objeto } from './desenho';
 import './estilo.css';
@@ -224,13 +225,13 @@ const preparar = (abertura: number) => () => {
   e.abertura = abertura;
   palco.atualizar();
 };
-const trilha = trilhaDeDesafios([
+const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'Abra um ângulo reto.', explicacao: 'O ângulo reto mede 90°: um quarto de volta.', conferir: () => e.abertura === 90, preparar: preparar(20) },
   { enunciado: 'Abra um ângulo obtuso.', explicacao: 'Obtuso é maior que 90° e menor que 180°.', conferir: () => classificar(e.abertura) === 'obtuso', preparar: preparar(30) },
   { enunciado: 'Abra o ângulo de meia volta.', explicacao: 'Meia volta são 180°: o ângulo raso.', conferir: () => e.abertura === 180, preparar: preparar(45) },
   { enunciado: 'Que ângulo os ponteiros de um relógio formam às 4 horas?', opcoes: ['90°', `${anguloDosPonteiros(4, 0)}°`, '160°'], certa: 1, explicacao: 'O mostrador tem 12 partes de 30°. De 12 até 4 são 4 partes: 120°.', preparar: preparar(anguloDosPonteiros(4, 0)) },
   { enunciado: 'Sem transferidor: quanto mede, aproximadamente, este ângulo?', opcoes: ['45°', '90°', '135°'], certa: 2, explicacao: 'É um ângulo reto mais meio reto: 90° + 45° = 135°.', preparar: preparar(135) },
-]);
+]));
 palco.painel('desafio').append(trilha.caixa);
 palco.rodape('desafio').append(el('p', { class: 'observacao' }, 'Arraste a bolinha vermelha ou use as setas do teclado.'));
 

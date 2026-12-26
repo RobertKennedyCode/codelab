@@ -4,6 +4,7 @@ import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
+import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
 import { celula, contar, limitar, preencher, type Tipo } from './calculos';
 import { BARRA, cenaLoja, cenaMalha, cenaPomar, G, posicaoDaCelula, PRODUTOS } from './desenho';
@@ -164,14 +165,14 @@ palco.rodape('loja').append(secao('Prever e observar', false, poeLoja.caixa));
 /* ---------- Desafios ---------- */
 const pintarMeta = (enunciado: string, meta: number, explicacao: string) => ({ enunciado, explicacao, conferir: () => contar(malha) === meta, preparar: () => pintarTudo(0) });
 const escolher = (enunciado: string, opcoes: string[], certa: number, explicacao: string) => ({ enunciado, opcoes, certa, explicacao, preparar: () => pintarTudo(0) });
-const trilha = trilhaDeDesafios([
+const trilha = trilhaDeDesafios(misturar([
   pintarMeta('pinte 30% da parede.', 30, '30% = 30 em cada 100: três colunas inteiras.'),
   pintarMeta('pinte 3/5 da parede.', 60, '100 ÷ 5 = 20 e 3 × 20 = 60. Então 3/5 = 60%.'),
   pintarMeta('pinte 0,07 da parede.', 7, '0,07 são 7 centésimos: 7%. Não confunda com 70%.'),
   escolher('quanto é 15% de 60?', ['9', '15', '4'], 0, '10% de 60 é 6; 5% é a metade, 3. Juntos: 9.'),
   escolher('um jogo de R$ 50,00 subiu 10%. Qual é o novo preço?', ['R$ 60,00', 'R$ 55,00', 'R$ 50,10'], 1, '10% de 50 é 5: 50 + 5 = 55.'),
   escolher('em uma turma de 40 estudantes, 30 vão de ônibus. Que porcentagem é essa?', ['30%', '75%', '70%'], 1, '30 de 40 é 3/4, e 3/4 = 75%.'),
-]);
+]));
 palco.painel('desafio').append(trilha.caixa);
 
 /* ---------- Desenho ---------- */

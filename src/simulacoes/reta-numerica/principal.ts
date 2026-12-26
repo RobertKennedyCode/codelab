@@ -4,6 +4,7 @@ import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
+import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
 import { decimal, encaixar, fracao, leitura, limitar, MAXIMO, saltos, valorNoX } from './calculos';
 import { cenaComparar, cenaExplorar, cenaSaltos, inicioDaReta, POLEIRO, RETAS, X0, X1 } from './desenho';
@@ -48,7 +49,7 @@ const palco = montarPalco<Id>(document.body, {
     if (abaAtual === 'saltos') relogio.configurar(relogioSaltos());
     trilha.reiniciar();
     if (abaAtual === 'desafio') trilha.abrir();
-    if (abaAtual === 'comparar') novaPrevisao();
+    novaPrevisao();
   },
 });
 const { cena, mundo, relogio } = palco;
@@ -154,14 +155,14 @@ const posicionar = (enunciado: string, meta: number, explicacao: string) => ({
   conferir: () => valor === meta,
   preparar: () => mudar(0),
 });
-const trilha = trilhaDeDesafios([
+const trilha = trilhaDeDesafios(misturar([
   posicionar('leve o sapo até três inteiros e sete décimos.', 370, '3,7 fica depois do 3: são 7 das 10 partes iguais entre 3 e 4.'),
   posicionar('leve o sapo até 5,25.', 525, '5,25 = 5 + 0,2 + 0,05. Fica bem no meio entre 5,2 e 5,3.'),
   posicionar('leve o sapo até a fração 3/4.', 75, '3 ÷ 4 = 0,75: a fração e o decimal marcam o mesmo ponto.'),
   posicionar('leve o sapo até 8,05.', 805, 'O zero dos décimos importa: 8,05 está muito mais perto de 8 do que 8,5.'),
   { enunciado: 'qual destes números fica entre 2,4 e 2,5?', opcoes: ['2,39', '2,45', '2,54'], certa: 1, explicacao: 'Ampliando o trecho entre 2,4 e 2,5 aparecem 2,41, 2,42, … 2,49.' },
   { enunciado: 'qual lista está em ordem crescente?', opcoes: ['0,5 · 0,45 · 0,405', '0,405 · 0,45 · 0,5', '0,45 · 0,5 · 0,405'], certa: 1, explicacao: '0,405 < 0,450 < 0,500.' },
-]);
+]));
 palco.painel('desafio').append(trilha.caixa, ajustes((d) => mudar(valor + d)));
 
 /* ---------- Desenho ---------- */

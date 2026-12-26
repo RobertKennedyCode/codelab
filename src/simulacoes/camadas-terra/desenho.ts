@@ -55,7 +55,7 @@ export function cenaInterior(tempo: number, km: number, mostrar: ReadonlySet<str
     ? `<path d="M700 129L710 325" stroke="#fff" stroke-width="3"/><clipPath id="c-lupa"><circle cx="710" cy="405" r="82"/></clipPath><g clip-path="url(#c-lupa)">
       <rect x="620" y="320" width="180" height="70" fill="#c5e8ff"/><rect x="620" y="382" width="88" height="20" fill="#1c7ed6"/><path d="M620 402h88v12h-88z" fill="#495057"/>
       <path d="M708 382l24-34 18 22 22-10 30 20v78l-26 26h-34l-34-50z" fill="#8d6e47"/><path d="M620 414h88l34 50h34l26-26v62H620z" fill="#e8590c"/></g>
-      <circle cx="710" cy="405" r="82" fill="none" stroke="#fff" stroke-width="6"/>${texto('lupa: crosta oceânica fina', 745, 515, 'style="font-size:15px"')}${texto('e continental grossa', 745, 540, 'style="font-size:15px"')}`
+      <circle cx="710" cy="405" r="82" fill="none" stroke="#fff" stroke-width="6"/>${texto('lupa: crosta oceânica', 722, 515, 'style="font-size:15px"')}${texto('fina, continental grossa', 722, 540, 'style="font-size:15px"')}`
     : '';
   const estrela = Array.from({ length: 50 }, (_, i) => `<circle cx="${((i * 173) % 1200) - 100}" cy="${(i * 89) % 600}" r="1.5" fill="#fff" opacity=".6"/>`).join('');
   return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#0b1026"/>${estrela}
@@ -104,7 +104,7 @@ export function cenaAtmosfera(tempo: number, mostrar: ReadonlySet<string>) {
     ? `<rect x="-2000" y="${yDaAltitude(35)}" width="5000" height="${yDaAltitude(20) - yDaAltitude(35)}" fill="#b197fc" opacity=".55"/>${texto('camada de ozônio (≈ 20 a 35 km)', 715, yDaAltitude(27) + 6, 'style="font-size:16px"')}`
     : '';
   const perfil = mostrar.has('temperatura')
-    ? `<path d="M${[[0, 15], [12, -56], [20, -56], [50, -2], [85, -90], [120, 80], [200, 600], [600, 1000]].map(([a, t]) => `${600 + (t > 15 ? 30 + t / 8 : t)} ${yDaAltitude(a)}`).join('L')}" fill="none" stroke="#ff6b6b" stroke-width="6" stroke-linejoin="round"/>${texto('temperatura →', 650, 545, 'style="font-size:15px"')}`
+    ? `<path d="M${[[0, 15], [12, -56], [20, -56], [50, -2], [85, -90], [120, 80], [200, 600], [600, 1000]].map(([a, t]) => `${600 + (t > 15 ? 30 + t / 8 : t)} ${yDaAltitude(a)}`).join('L')}" fill="none" stroke="#ff6b6b" stroke-width="6" stroke-linejoin="round"/>${texto('temperatura →', 725, 552, 'style="font-size:15px"')}`
     : '';
   return `<rect x="-2000" y="-2000" width="5000" height="2045" fill="#050816"/><rect x="-2000" y="40" width="5000" height="480" fill="url(#c-ar)"/>${estrelas(tempo)}${aurora}${ozonio}${faixas}${meteoros}${iss}
     <g transform="translate(720 ${yDaAltitude(800)}) rotate(${(tempo * 20) % 360})"><rect x="-7" y="-7" width="14" height="14" fill="#ffd43b"/><path d="M-24-5h14v10h-14zM10-5h14v10H10z" fill="#74c0fc"/></g>

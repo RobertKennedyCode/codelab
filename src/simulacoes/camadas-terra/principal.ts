@@ -5,6 +5,7 @@ import { semMovimento } from '../../base/efeitos';
 import { arrastavel, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { numero } from '../../base/palco/medidas';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
+import { misturar } from '../desafios';
 import { altitudeEmY, ATMOSFERA, camadaEm, INTERIOR, RAIO_KM, temperaturaAr, temperaturaInterior, yDaAltitude, type Onda } from './calculos';
 import { CENTRO, cenaAtmosfera, cenaInterior, cenaOndas, DEFS, profundidadeEmY, yDaProfundidade } from './desenho';
 import './estilo.css';
@@ -152,13 +153,13 @@ const ar = () => {
   fixoAr = 0;
   palco.atualizar();
 };
-const trilha = trilhaDeDesafios([
+const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'Leve a sonda até a única camada líquida do interior.', explicacao: 'O núcleo externo é de ferro e níquel líquidos.', conferir: () => camadaEm(INTERIOR, fundoAgora()).id === 'nucleo-ext', preparar: interior },
   { enunciado: 'Leve o balão até a camada onde está o ozônio.', explicacao: 'A camada de ozônio fica na estratosfera e filtra grande parte dos raios ultravioleta.', conferir: () => camadaEm(ATMOSFERA, arAgora()).id === 'estratosfera', preparar: ar },
   { enunciado: 'Qual é a camada mais espessa do interior (somando suas partes)?', opcoes: ['Crosta', 'Manto', 'Núcleo interno'], certa: 1, explicacao: 'O manto vai até cerca de 2 890 km de profundidade.', preparar: interior },
   { enunciado: 'Leve o balão até onde a maioria dos meteoros se queima.', explicacao: 'É a mesosfera, entre cerca de 50 e 85 km.', conferir: () => camadaEm(ATMOSFERA, arAgora()).id === 'mesosfera', preparar: ar },
   { enunciado: 'Como os cientistas estudam o núcleo da Terra?', opcoes: ['Perfurando até lá', 'Analisando ondas de terremotos', 'Olhando com telescópios'], certa: 1, explicacao: 'O caminho e a velocidade das ondas revelam o estado e a densidade das camadas.', preparar: interior },
-]);
+]));
 const leiturasDesafio = el('dl', { class: 'leituras' });
 palco.painel('desafio').append(trilha.caixa, leiturasDesafio);
 
@@ -180,7 +181,7 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   balao.setAttribute('transform', `translate(480 ${yDaAltitude(alt)})`);
   const c = noAr ? camadaEm(ATMOSFERA, alt) : camadaEm(INTERIOR, km);
   const valor = noAr ? `${numero(alt)} km` : `${numero(km)} km`;
-  const temp = noAr ? graus(temperaturaAr(alt), 1) : graus(temperaturaInterior(km), 10);
+  const temp = noAr ? graus(temperaturaAr(alt), 1) : graus(temperaturaInterior(km), km < 1 ? 1 : 10);
   etiqueta.innerHTML = noFundo || noAr
     ? `<g transform="translate(${noAr ? 570 : 215} ${Math.min(550, Math.max(40, noAr ? yDaAltitude(alt) : yDaProfundidade(km)))})"><rect x="-62" y="-30" width="124" height="54" rx="10" fill="#14182b" stroke="#fff" stroke-width="2"/><text text-anchor="middle" y="-7" fill="#fff">${valor}</text><text text-anchor="middle" y="17" fill="#ffd43b">${temp}</text></g>`
     : '';
