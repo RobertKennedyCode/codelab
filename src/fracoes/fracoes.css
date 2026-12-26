@@ -34,10 +34,11 @@
 .clara { fill: #ffffff; }
 .gema { fill: #f59e0b; }
 .cebola { fill: none; stroke: #8b3f8f; stroke-width: 1.4; }
-.saindo .fatia { visibility: hidden; }
+.saindo .fatia, .saindo .peca { visibility: hidden; }
 
 /* Chocolate */
-.chocolate { width: min(16rem, 46%); filter: drop-shadow(0 4px 4px #0004); }
+.chocolate { width: min(17rem, 100%); overflow: visible; filter: drop-shadow(0 4px 4px #0004); }
+.pratos .chocolate { width: min(7.5rem, 100%); }
 .cacau { fill: #6b3a1f; stroke: #3b1d0e; }
 .relevo { fill: #86502e; stroke: #a9714a; }
 

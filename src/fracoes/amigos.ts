@@ -7,10 +7,12 @@ const PELES = ['#f2c29b', '#8d5524', '#c68642', '#ffdbac', '#a5673f', '#e0ac69',
 const CABELOS = ['#3b2314', '#111111', '#a0521f', '#e3b23c', '#222222', '#7a3b12', '#111111', '#b5432c'];
 const CAMISAS = ['#2b3fb8', '#0f766e', '#a21caf', '#b45309', '#be123c', '#4d7c0f', '#0369a1', '#6d28d9'];
 
+/* O penteado é de cada personagem, não da posição na fila. */
+const CABELO_COMPRIDO = new Set(['Ana', 'Bia', 'Eva', 'Gabi']);
+
 export function avatar(i: number, feliz: boolean): SVGSVGElement {
   const cabelo = CABELOS[i];
-  // Cabelos compridos ou curtos, alternados.
-  const atras = i % 2 === 0 ? svg('path', { d: 'M12 34 Q8 2 32 3 Q56 2 52 34 L52 50 L12 50 Z', fill: cabelo }) : svg('g');
+  const atras = CABELO_COMPRIDO.has(NOMES[i]) ? svg('path', { d: 'M12 34 Q8 2 32 3 Q56 2 52 34 L52 50 L12 50 Z', fill: cabelo }) : svg('g');
   const boca = feliz
     ? svg('path', { d: 'M23 36 Q32 49 41 36 Z', fill: '#7f1d1d' })
     : svg('path', { d: 'M25 39 Q32 43 39 39', fill: 'none', stroke: '#14182b', 'stroke-width': 2, 'stroke-linecap': 'round' });

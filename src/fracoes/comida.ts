@@ -63,24 +63,60 @@ export function bandeja(rotulo: string, ...fatias: SVGElement[]): SVGSVGElement 
   return svg('svg', { viewBox: '0 0 100 100', class: 'pizza', role: 'img', 'aria-label': rotulo }, tabua, ...fatias) as SVGSVGElement;
 }
 
-/** Barra de chocolate dividida em n quadradinhos; os `cheios` primeiros estão lá. */
-export function chocolate(rotulo: string, n: number, cheios: number, novos: number): SVGSVGElement {
-  const barra = svg('svg', { viewBox: '0 0 200 70', class: 'chocolate', role: 'img', 'aria-label': rotulo }) as SVGSVGElement;
-  const largura = 200 / n;
-  for (let i = 0; i < n; i++) {
-    const x = i * largura;
-    if (i >= cheios) {
-      barra.append(svg('rect', { x: x + 1, y: 6, width: largura - 2, height: 58, rx: 3, class: 'vazio' }));
-      continue;
-    }
-    barra.append(
-      svg(
-        'g',
-        { class: i >= novos ? 'peca nova' : 'peca' },
-        svg('rect', { x: x + 0.5, y: 5, width: largura - 1, height: 60, rx: 3, class: 'cacau' }),
-        svg('rect', { x: x + largura * 0.14, y: 13, width: largura * 0.72, height: 44, rx: 2, class: 'relevo' }),
-      ),
-    );
+/* Barra de chocolate: os pedaços formam 1, 2 ou 3 fileiras, sem sobrar buraco. */
+const fileiras = (n: number) => (n <= 8 ? 1 : n % 2 === 0 ? 2 : n % 3 === 0 ? 3 : 1);
+
+function caixaDoPedaco(i: number, n: number) {
+  const linhas = fileiras(n);
+  const largura = 200 / (n / linhas);
+  const altura = 80 / linhas;
+  return { x: Math.floor(i / linhas) * largura, y: (i % linhas) * altura, largura, altura };
+}
+
+export function quadradinho(i: number, n: number): SVGElement {
+  const { x, y, largura, altura } = caixaDoPedaco(i, n);
+  return svg(
+    'g',
+    { class: 'peca' },
+    svg('rect', { x: x + 0.5, y: y + 0.5, width: largura - 1, height: altura - 1, rx: 2.5, class: 'cacau' }),
+    svg('rect', { x: x + largura * 0.15, y: y + altura * 0.17, width: largura * 0.7, height: altura * 0.66, rx: 1.5, class: 'relevo' }),
+  );
+}
+
+export function quadradinhoVazio(i: number, n: number): SVGElement {
+  const { x, y, largura, altura } = caixaDoPedaco(i, n);
+  return svg('rect', { x: x + 1, y: y + 1, width: largura - 2, height: altura - 2, rx: 2.5, class: 'vazio' });
+}
+
+export function barra(rotulo: string, ...pedacos: SVGElement[]): SVGSVGElement {
+  return svg('svg', { viewBox: '0 0 200 80', class: 'chocolate', role: 'img', 'aria-label': rotulo }, ...pedacos) as SVGSVGElement;
+}
+
+export type Alimento = 'pizza' | 'chocolate';
+
+/** Tudo o que muda entre pizza e chocolate na hora de repartir. */
+export function cardapio(alimento: Alimento, sabor: Sabor) {
+  if (alimento === 'chocolate') {
+    return {
+      caixa: '0 0 200 80',
+      inteiro: barra,
+      pedaco: quadradinho,
+      vazio: quadradinhoVazio,
+      nome: (n: number) => (n === 1 ? 'barra de chocolate' : 'barras de chocolate'),
+      /** Leva o pedaço i para a posição j do prato (arrasta, sem girar). */
+      mover(i: number, j: number, n: number) {
+        const de = caixaDoPedaco(i, n);
+        const para = caixaDoPedaco(j, n);
+        return { giro: 0, dx: para.x - de.x, dy: para.y - de.y };
+      },
+    };
   }
-  return barra;
+  return {
+    caixa: '0 0 100 100',
+    inteiro: bandeja,
+    pedaco: (i: number, n: number) => fatia(i, n, sabor),
+    vazio,
+    nome: (n: number) => (n === 1 ? 'pizza' : 'pizzas'),
+    mover: (i: number, j: number, n: number) => ({ giro: ((j - i) * 360) / n, dx: 0, dy: 0 }),
+  };
 }

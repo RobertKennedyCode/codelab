@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comparar, denominadorComum, divisao, limitar, mdc, limitarPartilha, partilhar, simplificar, entregaCerta, PEDIDOS } from './calculos';
+import { comparar, denominadorComum, divisao, limitar, mdc, limitarCortes, limitarPartilha, partilhar, simplificar, entregaCerta, PEDIDOS } from './calculos';
 
 const f = (num: number, den: number) => ({ num, den });
 
@@ -17,14 +17,22 @@ describe('frações', () => {
   });
 
   it('confere a comparação para todos os valores da simulação', () => {
-    for (let d1 = 1; d1 <= 12; d1++)
-      for (let d2 = 1; d2 <= 12; d2++)
-        for (let n1 = 0; n1 <= 2 * d1; n1++)
-          for (let n2 = 0; n2 <= 2 * d2; n2++) {
-            const [a, b] = denominadorComum(f(n1, d1), f(n2, d2));
-            expect(a.den).toBe(b.den);
-            expect(comparar(f(n1, d1), f(n2, d2))).toBe(comparar(a, b));
+    let erros = 0;
+    const valor = (x: { num: number; den: number }) => Math.round((x.num / x.den) * 1e9);
+    for (let d1 = 1; d1 <= 24; d1++)
+      for (let d2 = 1; d2 <= 24; d2++)
+        for (let n1 = 0; n1 <= 2 * d1; n1 += 1)
+          for (let n2 = 0; n2 <= 2 * d2; n2 += 1) {
+            const esperado = Math.sign(valor(f(n1, d1)) - valor(f(n2, d2)));
+            const obtido = { '<': -1, '=': 0, '>': 1 }[comparar(f(n1, d1), f(n2, d2))];
+            if (esperado !== obtido) erros++;
           }
+    expect(erros).toBe(0);
+  });
+
+  it('usa o mesmo denominador sem mudar o valor', () => {
+    const [a, b] = denominadorComum(f(5, 6), f(3, 8));
+    expect([a, b]).toEqual([f(20, 24), f(9, 24)]);
   });
 
   it('mostra a fração como divisão', () => {
@@ -36,7 +44,7 @@ describe('frações', () => {
     expect(limitar(f(30, 12))).toEqual(f(24, 12));
     expect(limitar(f(5, 2))).toEqual(f(4, 2));
     expect(limitar(f(-1, 0))).toEqual(f(0, 1));
-    expect(limitar(f(1, 13))).toEqual(f(1, 12));
+    expect(limitar(f(1, 25))).toEqual(f(1, 24));
   });
 });
 
@@ -62,5 +70,12 @@ describe('desafio da pizzaria', () => {
       const certas = Array.from({ length: pedido.fatias + 1 }, (_, n) => n).filter((n) => entregaCerta(n, pedido));
       expect(certas).toEqual([(pedido.num * pedido.fatias) / pedido.den]);
     }
+  });
+});
+
+describe('cortes em mais pedaços', () => {
+  it('não passa de 24 pedaços por inteiro', () => {
+    for (let amigos = 1; amigos <= 8; amigos++) expect(limitarCortes(99, amigos) * amigos).toBeLessThanOrEqual(24);
+    expect(limitarCortes(0, 4)).toBe(1);
   });
 });

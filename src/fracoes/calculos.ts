@@ -4,7 +4,7 @@ export interface Fracao {
   den: number;
 }
 
-export const DEN_MAXIMO = 12;
+export const DEN_MAXIMO = 24;
 /** A fração pode passar de um inteiro, até o limite de dois. */
 export const INTEIROS_MAXIMO = 2;
 
@@ -60,9 +60,14 @@ export function limitarPartilha({ pizzas, amigos }: Partilha): Partilha {
 }
 
 /**
- * Cada pizza é cortada em uma fatia por amigo, e cada um pega uma fatia de cada pizza.
- * Por isso cada amigo recebe pizzas/amigos de pizza.
+ * Quantos pedaços cada amigo tira de cada inteiro. O corte é sempre um múltiplo
+ * do número de amigos, para a divisão ficar justa, até DEN_MAXIMO pedaços.
  */
+export function limitarCortes(cortes: number, amigos: number): number {
+  return Math.min(Math.floor(DEN_MAXIMO / amigos), Math.max(1, cortes));
+}
+
+/** Cada amigo recebe pizzas/amigos, seja qual for o número de cortes. */
 export function partilhar({ pizzas, amigos }: Partilha) {
   const porAmigo: Fracao = { num: pizzas, den: amigos };
   return {
