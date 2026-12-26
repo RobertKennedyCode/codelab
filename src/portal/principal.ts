@@ -7,11 +7,16 @@ import type { ItemCatalogo } from '../dados/tipos';
 import { ANOS, filtrar, materia, type Materia } from './filtro';
 import '../base/moldura.css';
 import './portal.css';
+import './animacoes.css';
+import { arte, HEROI } from './artes';
 
 const ICONES: Record<string, string> = {
   fracoes: '🍕', misturas: '🧪', inteiros: '🌊', 'placas-tectonicas': '🌋',
   'reta-equacao': '📈', sistemas: '✖️', circuitos: '💡', pitagoras: '📐', 'luz-cores': '🔦',
   'reta-numerica': '📏', porcentagem: '🧱', probabilidade: '🎲', angulos: '📐', 'perimetro-area': '🌱',
+  'operacoes-fracoes': '➕', 'valor-posicional': '🔢', 'multiplos-primos': '🧩', estimativa: '🫙', 'balanca-igualdade': '⚖️', partilha: '🤝',
+  'prismas-piramides': '🔺', poligonos: '⬡', medidas: '🧴', 'planta-baixa': '🏠', graficos: '📊', fluxogramas: '🔀',
+  'transformacoes-quimicas': '🧫', celulas: '🦠', 'corpo-movimento': '💪', 'rochas-fosseis': '🪨', 'terra-redonda': '⛵',
   'plano-ampliacao': '🗺️', 'olho-lentes': '👁️', 'camadas-terra': '🌍', gnomon: '☀️',
 };
 
@@ -23,7 +28,7 @@ function cartao(item: ItemCatalogo) {
   return el(
     'li',
     { class: `cartao ${item.componente === 'Ciências' ? 'ciencias' : 'matematica'}${pronta ? '' : ' em-obra'}` },
-    el('span', { class: 'icone', 'aria-hidden': 'true' }, pronta ? (ICONES[item.id] ?? '🔭') : '🚧'),
+    arte(item.id) ?? el('span', { class: 'icone', 'aria-hidden': 'true' }, pronta ? (ICONES[item.id] ?? '🔭') : '🚧'),
     el('p', { class: 'etiquetas' }, el('span', { class: 'componente' }, materia(item)), ...(pronta ? [] : [el('span', { class: 'selo-obra' }, 'em construção')])),
     titulo,
     el('p', {}, item.resumo),
@@ -63,10 +68,14 @@ const cabecalho = el(
   'header',
   { class: 'capa' },
   el('p', {}, 'CodeLab · by The Code Academy'),
-  el('h1', {}, 'Ciências e Matemática para mexer, testar e descobrir'),
+  el('h1', {}, 'Mexa, teste e descubra.'),
   el('p', {}, 'Simulações interativas do 6º ao 9º ano, alinhadas à BNCC. Sem login e sem coleta de dados de alunos.'),
   el('nav', { 'aria-label': 'Anos' }, el('ul', {}, ...ANOS.map((ano) => el('li', {}, el('a', { href: `#ano-${ano}` }, `${ano}º ano`))))),
 );
+
+const heroi = el('div', { class: 'heroi', 'aria-hidden': 'true' });
+heroi.innerHTML = HEROI;
+cabecalho.append(heroi);
 
 const principal = el(
   'main',

@@ -77,6 +77,23 @@ describe('catálogo', () => {
       'olho-lentes.html': ['EF06CI08'],
       'camadas-terra.html': ['EF06CI11'],
       'sombra-gnomon.html': ['EF06CI14'],
+      'operacoes-fracoes.html': ['EF06MA09', 'EF06MA10'],
+      'valor-posicional.html': ['EF06MA02'],
+      'multiplos-primos.html': ['EF06MA05', 'EF06MA06'],
+      'estimativa.html': ['EF06MA11', 'EF06MA12'],
+      'balanca-igualdade.html': ['EF06MA14'],
+      'partilha.html': ['EF06MA15'],
+      'prismas-piramides.html': ['EF06MA17', 'EF06MA18'],
+      'poligonos.html': ['EF06MA18', 'EF06MA19', 'EF06MA20', 'EF06MA22'],
+      'medidas.html': ['EF06MA24'],
+      'planta-baixa.html': ['EF06MA28'],
+      'graficos.html': ['EF06MA31', 'EF06MA32', 'EF06MA33'],
+      'fluxogramas.html': ['EF06MA04', 'EF06MA23', 'EF06MA34'],
+      'transformacoes-quimicas.html': ['EF06CI02'],
+      'celulas.html': ['EF06CI05', 'EF06CI06'],
+      'corpo-movimento.html': ['EF06CI07', 'EF06CI09'],
+      'rochas-fosseis.html': ['EF06CI12'],
+      'terra-redonda.html': ['EF06CI13'],
     });
   });
 });

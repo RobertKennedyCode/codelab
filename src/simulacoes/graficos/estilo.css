@@ -1,0 +1,7 @@
+.tela-painel fieldset.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; padding: 0.25rem 0.75rem; }
+.tela-painel fieldset.duas legend { position: absolute; clip-path: inset(50%); }
+.tela-painel fieldset.duas .opcao { margin: 0; min-height: 2.5rem; font-size: 0.95rem; line-height: 1.2; }
+.tela-painel .dados { display: grid; gap: 0.35rem; }
+.tela-painel .linha-dado { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem auto; gap: 0.35rem; }
+.tela-painel .dados input { font: inherit; width: 100%; min-width: 0; min-height: 2.75rem; border: 2px solid var(--borda); border-radius: 0.5rem; padding: 0 0.5rem; }
+.tela-painel .linha-dado button { min-height: 2.75rem; padding: 0 0.6rem; }

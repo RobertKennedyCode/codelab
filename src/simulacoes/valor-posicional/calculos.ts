@@ -1,0 +1,35 @@
+/** Valor posicional com centésimos inteiros (sem erro de vírgula) e outros dois sistemas de numeração. */
+export const ORDENS = [
+  { nome: 'milhares', um: 'milhar', curto: 'Mil', valor: 100000 },
+  { nome: 'centenas', um: 'centena', curto: 'Cen', valor: 10000 },
+  { nome: 'dezenas', um: 'dezena', curto: 'Dez', valor: 1000 },
+  { nome: 'unidades', um: 'unidade', curto: 'Uni', valor: 100 },
+  { nome: 'décimos', um: 'décimo', curto: 'Déc', valor: 10 },
+  { nome: 'centésimos', um: 'centésimo', curto: 'Cent', valor: 1 },
+];
+export const MAXIMO = 999999;
+
+export const digito = (c: number, ordem: number) => Math.floor(c / ORDENS[ordem].valor) % 10;
+export const trocarDigito = (c: number, ordem: number, d: number) => c + (Math.min(9, Math.max(0, Math.round(d))) - digito(c, ordem)) * ORDENS[ordem].valor;
+
+/** 204500 → "2.045"; 307 → "3,07". */
+export const escrever = (c: number) => (c / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+export const decompor = (c: number) => ORDENS.map((o, i) => digito(c, i) * o.valor).filter(Boolean).map(escrever).join(' + ') || '0';
+export const porOrdens = (c: number) =>
+  ORDENS.flatMap((o, i) => {
+    const d = digito(c, i);
+    return d ? [`${d} ${d === 1 ? o.um : o.nome}`] : [];
+  }).join(', ') || 'zero';
+
+const ROMANOS: Array<[number, string]> = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+export function romano(n: number) {
+  let s = '';
+  for (const [v, r] of ROMANOS)
+    while (n >= v) {
+      s += r;
+      n -= v;
+    }
+  return s;
+}
+/** Sistema egípcio antigo: um símbolo para cada potência de 10, repetido e somado. */
+export const egipcio = (n: number) => [1000, 100, 10, 1].map((v) => ({ valor: v, vezes: Math.floor(n / v) % 10 }));
