@@ -12,7 +12,11 @@ export interface HabilidadeBncc {
   texto: string;
 }
 
+/** Divisão que as escolas usam nas Ciências do 9º ano. Na BNCC o componente continua sendo Ciências. */
+export type Disciplina = 'Física' | 'Química' | 'Biologia';
+
 export interface ItemCatalogo {
+  disciplina?: Disciplina;
   id: string;
   ano: Ano;
   componente: Componente;

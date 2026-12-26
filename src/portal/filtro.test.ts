@@ -14,3 +14,11 @@ describe('busca do portal', () => {
   it('filtra por componente', () => expect(ids(filtrar(itens, 'Ciências', ''))).toEqual(['b']));
   it('combina filtro e busca', () => expect(filtrar(itens, 'Ciências', 'fra')).toEqual([]));
 });
+
+describe('matérias do 9º ano', () => {
+  const nono: ItemCatalogo[] = [{ id: 'c', ano: 9, componente: 'Ciências', disciplina: 'Física', titulo: 'Luz', resumo: '', habilidades: ['EF09CI04'] }];
+  it('aparece em Física e não em Ciências', () => {
+    expect(ids(filtrar(nono, 'Física', ''))).toEqual(['c']);
+    expect(filtrar(nono, 'Ciências', '')).toEqual([]);
+  });
+});

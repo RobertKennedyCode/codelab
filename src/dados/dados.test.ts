@@ -80,3 +80,10 @@ describe('catálogo', () => {
     });
   });
 });
+
+describe('9º ano', () => {
+  it('toda simulação de Ciências tem disciplina, e só ela', () => {
+    for (const i of CATALOGO) expect(Boolean(i.disciplina)).toBe(i.ano === 9 && i.componente === 'Ciências');
+  });
+});
+

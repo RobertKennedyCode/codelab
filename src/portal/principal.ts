@@ -3,8 +3,8 @@ import { escolha } from '../base/controles';
 import { el } from '../base/dom';
 import { barraDaMarca, linkPular } from '../base/marca';
 import { CATALOGO } from '../dados/catalogo';
-import type { Componente, ItemCatalogo } from '../dados/tipos';
-import { ANOS, filtrar } from './filtro';
+import type { ItemCatalogo } from '../dados/tipos';
+import { ANOS, filtrar, materia, type Materia } from './filtro';
 import '../base/moldura.css';
 import './portal.css';
 
@@ -15,7 +15,7 @@ const ICONES: Record<string, string> = {
   'plano-ampliacao': '🗺️', 'olho-lentes': '👁️', 'camadas-terra': '🌍', gnomon: '☀️',
 };
 
-let componente: Componente | 'Todos' = 'Todos';
+let componente: Materia | 'Todos' = 'Todos';
 
 function cartao(item: ItemCatalogo) {
   const pronta = Boolean(item.pagina);
@@ -24,7 +24,7 @@ function cartao(item: ItemCatalogo) {
     'li',
     { class: `cartao ${item.componente === 'Ciências' ? 'ciencias' : 'matematica'}${pronta ? '' : ' em-obra'}` },
     el('span', { class: 'icone', 'aria-hidden': 'true' }, pronta ? (ICONES[item.id] ?? '🔭') : '🚧'),
-    el('p', { class: 'etiquetas' }, el('span', { class: 'componente' }, item.componente), ...(pronta ? [] : [el('span', { class: 'selo-obra' }, 'em construção')])),
+    el('p', { class: 'etiquetas' }, el('span', { class: 'componente' }, materia(item)), ...(pronta ? [] : [el('span', { class: 'selo-obra' }, 'em construção')])),
     titulo,
     el('p', {}, item.resumo),
     el('p', { class: 'codigos' }, `BNCC: ${item.habilidades.join(', ')}`),
@@ -53,7 +53,7 @@ function desenhar() {
 }
 
 busca.addEventListener('input', desenhar);
-const filtro = escolha<Componente | 'Todos'>('Componente', 'abas', [['Todos', 'Todos'], ['Matemática', '➗ Matemática'], ['Ciências', '🔬 Ciências']], (valor) => {
+const filtro = escolha<Materia | 'Todos'>('Matéria', 'abas', [['Todos', 'Todos'], ['Matemática', '➗ Matemática'], ['Ciências', '🔬 Ciências (6º ao 8º)'], ['Física', '⚡ Física (9º)'], ['Química', '⚗️ Química (9º)'], ['Biologia', '🧬 Biologia (9º)']], (valor) => {
   componente = valor;
   desenhar();
 });
