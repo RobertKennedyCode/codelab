@@ -1,0 +1,17 @@
+.palco > * { min-width: 0; }
+.cena { display: block; width: 100%; max-width: 46rem; height: auto; margin: 0 auto; border-radius: 1rem; user-select: none; -webkit-user-select: none; }
+.cena text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-weight: 700; }
+.arrastavel { cursor: grab; touch-action: none; }
+.arrastavel:active { cursor: grabbing; }
+.arrastavel:focus { outline: none; }
+.arrastavel:focus-visible { outline: 4px solid #a84300; outline-offset: 3px; }
+.deslizante { display: grid; grid-template-columns: 1fr auto; gap: 0 0.5rem; margin-bottom: 0.5rem; font-weight: 600; }
+.deslizante input { grid-column: 1 / -1; }
+.poe, .trilha { text-align: center; margin-top: 1rem; }
+.palpites { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+button.palpite { background: var(--superficie); color: var(--texto); font-weight: 700; }
+button.palpite[aria-pressed='true'], button[aria-pressed='true'].opcional { background: var(--destaque); color: var(--sobre-destaque); }
+button.opcional { background: var(--superficie); color: var(--texto); font-weight: 600; }
+.pilha { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
+.leitura { text-align: center; font-size: 1.5rem; font-weight: 700; margin: 0.75rem 0; }
+.observacao { font-size: 0.95rem; color: var(--texto-suave); text-align: center; }

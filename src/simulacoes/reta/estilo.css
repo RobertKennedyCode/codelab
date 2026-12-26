@@ -1,0 +1,6 @@
+.plano { max-width: 36rem; border: 1px solid var(--borda); }
+.azul { color: #2b3fb8; }
+.laranja { color: #c2410c; }
+.roxo { color: #7b1fa2; }
+.pulsa { animation: anel 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes anel { to { transform: scale(1.35); } }

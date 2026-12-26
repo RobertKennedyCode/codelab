@@ -4,5 +4,19 @@ import { defineConfig } from 'vite';
 // Cada simulação é uma página.
 export default defineConfig({
   base: './',
-  build: { rollupOptions: { input: ['index.html', 'misturas.html'] } },
+  build: {
+    rollupOptions: {
+      input: [
+        'index.html',
+        'fracoes.html',
+        'misturas.html',
+        'inteiros.html',
+        'placas-tectonicas.html',
+        'reta-equacao.html',
+        'circuitos.html',
+        'pitagoras.html',
+        'luz-cores.html',
+      ],
+    },
+  },
 });

@@ -1,0 +1,8 @@
+.foco-luz { mix-blend-mode: screen; pointer-events: none; }
+.raio { stroke-dasharray: 18 8; animation: viajar 0.9s linear infinite; }
+.canal-0 input { accent-color: #c92a2a; }
+.canal-1 input { accent-color: #2b8a3e; }
+.canal-2 input { accent-color: #1c4fd8; }
+.objeto-luz .opcao { display: flex; }
+@keyframes viajar { to { stroke-dashoffset: -26; } }
+@media (max-width: 40rem) { .moldura .cena > text { font-size: 30px; } }

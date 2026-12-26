@@ -15,14 +15,40 @@ npm run dev
 
 Outros comandos: `npm test` (testes) e `npm run build` (gera a pasta `dist/`).
 
+## Páginas
+
+`index.html` é o portal, com as áreas do 6º ao 9º ano, busca por título ou código da BNCC e filtro por componente. Itens do catálogo sem `pagina` aparecem como "em construção".
+
+| Página | Simulação | Ano | Código em |
+|---|---|---|---|
+| `fracoes.html` | Pizzaria das Frações | 6º | `src/fracoes/` |
+| `misturas.html` | Laboratório das Misturas | 6º | `src/misturas/` |
+| `inteiros.html` | Inteiros: céu e mar | 7º | `src/simulacoes/inteiros/` |
+| `placas-tectonicas.html` | Placas tectônicas | 7º | `src/simulacoes/placas/` |
+| `reta-equacao.html` | Equação e reta no plano | 8º | `src/simulacoes/reta/` |
+| `circuitos.html` | Circuitos elétricos | 8º | `src/simulacoes/circuitos/` |
+| `pitagoras.html` | Teorema de Pitágoras | 9º | `src/simulacoes/pitagoras/` |
+| `luz-cores.html` | Luz e cores | 9º | `src/simulacoes/luz/` |
+
 ## Organização
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/base/` | Tela comum a todas as simulações: reiniciar, tela cheia, roteiro, BNCC |
-| `src/fracoes/` | Pizzaria das Frações: repartir, comparar e desafio (EF06MA07) |
-| `src/misturas/` | Laboratório das Misturas (EF06CI01 e EF06CI03), em `misturas.html` |
+| `src/base/` | Tela e peças comuns: cabeçalho com logos, roteiro, BNCC, arrastar, deslizantes, prever-observar-explicar, desafios |
+| `src/portal/` | Página inicial |
+| `src/dados/` | Habilidades da BNCC e catálogo de simulações |
+| `public/logos/` | Logos da The Code Academy e do Colégio CPI |
 | `docs/` | Mapa das simulações do 6º ano |
+
+## Criar uma simulação
+
+1. Cadastre o item em `src/dados/catalogo.ts`, com `pagina`.
+2. Crie a pasta em `src/simulacoes/` e use `montarSimulacao`, que busca a ficha BNCC pelo nome da página.
+3. Crie a página HTML na raiz e acrescente-a em `vite.config.ts`.
+
+## Acessibilidade
+
+As telas seguem boas práticas alinhadas à ABNT NBR 17225 e à WCAG 2.1 AA: idioma declarado, regiões da página, link para pular ao conteúdo, foco visível, alternativa por teclado para tudo o que se arrasta e respeito à preferência por menos movimento. Isso não equivale a uma auditoria de conformidade.
 
 ## Privacidade
 

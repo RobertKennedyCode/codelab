@@ -24,6 +24,7 @@ body {
   margin: 0 auto;
   padding: 1rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -38,9 +39,11 @@ body {
   z-index: 10;
 }
 
-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; justify-content: space-between; padding: 1rem 1.25rem; border-radius: 1rem; background: linear-gradient(100deg, #2b3fb8, #7a1fa2 60%, #a3174f); color: #ffffff; }
-header .marca { color: #ffffff; }
-header button { background: #ffffff; color: var(--destaque); border-color: #ffffff; font-weight: 700; }
+.moldura > header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; justify-content: space-between; padding: 1rem 1.25rem; border-radius: 1rem; background: linear-gradient(100deg, #2b3fb8, #7a1fa2 60%, #a3174f); color: #ffffff; }
+.moldura > header .marca { color: #ffffff; }
+.moldura > header button { background: #ffffff; color: var(--destaque); border-color: #ffffff; font-weight: 700; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
+fieldset { min-width: 0; }
 h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.2; }
 h2 { font-size: 1.1rem; margin-bottom: 0.25rem; }
 .marca { margin: 0; color: var(--texto-suave); font-size: 1rem; }

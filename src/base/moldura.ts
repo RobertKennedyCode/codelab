@@ -1,4 +1,5 @@
 import { el } from './dom';
+import { barraDaMarca, linkPular } from './marca';
 import type { FichaBncc, Roteiro } from './tipos';
 import './moldura.css';
 
@@ -55,8 +56,9 @@ export function montarMoldura(raiz: HTMLElement, opcoes: OpcoesMoldura) {
     ...bncc.habilidades.map((h) => el('p', {}, el('strong', {}, `(${h.codigo}) `), h.texto)),
   );
 
-  const moldura = el('main', { class: 'moldura' }, cabecalho, area, guia, curriculo);
-  raiz.replaceChildren(moldura);
+  const conteudo = el('main', { id: 'conteudo', tabindex: '-1' }, area, guia, curriculo);
+  const moldura = el('div', { class: 'moldura' }, barraDaMarca(true), cabecalho, conteudo);
+  raiz.replaceChildren(linkPular(), moldura);
   ligarTelaCheia(moldura, telaCheia);
 
   return { palco, controles };

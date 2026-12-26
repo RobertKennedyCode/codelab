@@ -1,0 +1,33 @@
+.moldura > header.capa { display: block; padding: 1.5rem; border-radius: 1rem; color: #ffffff; background: linear-gradient(100deg, #2b3fb8, #7a1fa2 60%, #a3174f); }
+.capa h1 { max-width: 24ch; }
+.capa ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0 0; padding: 0; }
+.capa a { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.5rem; border-radius: 2rem; background: #ffffff; color: #2b3fb8; font-weight: 700; text-decoration: none; }
+.filtros { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: end; justify-content: space-between; }
+.filtros label[for='busca'] { display: grid; flex: 1 1 18rem; font-weight: 700; }
+.filtros input[type='search'] { font: inherit; min-height: 3rem; width: 100%; padding: 0 1rem; border: 2px solid var(--borda); border-radius: 0.5rem; background: #ffffff; color: var(--texto); }
+.contagem { margin: 0; color: var(--texto-suave); }
+.areas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.area-ano { --cor: #2b3fb8; scroll-margin-top: 1rem; min-width: 0; }
+.ano-7 { --cor: #0b6b4f; }
+.ano-8 { --cor: #7a1fa2; }
+.ano-9 { --cor: #a3174f; }
+.area-ano h2 { font-size: 1.75rem; margin: 0 0 0.75rem; color: var(--cor); border-bottom: 4px solid var(--cor); }
+.cartoes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: 1rem; }
+.cartao { position: relative; padding: 1rem; border: 1px solid var(--borda); border-top: 8px solid var(--cor); border-radius: 0.75rem; background: #ffffff; }
+.cartao h3 { margin: 0.25rem 0; font-size: 1.25rem; line-height: 1.3; }
+.cartao h3 a { color: var(--destaque); }
+/* O cartão inteiro é clicável. */
+.cartao h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 0.75rem; }
+.cartao h3 a:focus-visible { outline: none; }
+.cartao:focus-within { outline: 3px solid var(--foco); outline-offset: 3px; }
+.cartao:not(.em-obra):hover { box-shadow: 0 6px 18px #14182b30; }
+.cartao p { margin: 0.25rem 0; }
+.icone { float: right; font-size: 2.5rem; line-height: 1; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.9rem; }
+.componente, .selo-obra { padding: 0 0.75rem; border-radius: 2rem; font-weight: 700; }
+.matematica .componente { background: #e7ecff; color: #1e2e8c; }
+.ciencias .componente { background: #dff5e5; color: #0d5c2c; }
+.selo-obra { background: #fff0c2; color: #6b4200; }
+.codigos { font-size: 0.9rem; color: var(--texto-suave); }
+.em-obra { background: #f6f6f9; border-style: dashed; border-top-style: solid; }
+.rodape { padding: 1rem; border-top: 2px solid var(--borda); font-size: 1rem; overflow-wrap: anywhere; }

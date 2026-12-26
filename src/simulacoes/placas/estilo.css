@@ -1,0 +1,14 @@
+.corrente { stroke-dasharray: 14 12; animation: correr 1.2s linear infinite; }
+.pulsa { animation: pulsar 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.fumaca { opacity: 0.85; animation: fumegar 2.5s ease-out infinite; }
+.ondas circle { fill: none; stroke: #fff; stroke-width: 5; animation: onda 1.6s ease-out 2 both; transform-box: fill-box; transform-origin: center; }
+.ondas circle.foco { fill: #ffe066; stroke: #c92a2a; animation: none; }
+.info { margin-top: 0.5rem; }
+.limite .opcao { display: flex; }
+.limite .opcao span { flex: 1; }
+@keyframes correr { to { stroke-dashoffset: -52; } }
+@keyframes pulsar { to { transform: scale(1.15); } }
+@keyframes fumegar { from { transform: translateY(8px); } to { transform: translateY(-14px); opacity: 0; } }
+@keyframes onda { from { opacity: 1; } to { transform: scale(6); opacity: 0; } }
+/* Telas estreitas: o desenho encolhe, então os rótulos crescem. */
+@media (max-width: 40rem) { .moldura .cena text { font-size: 27px; } }
