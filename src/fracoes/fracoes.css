@@ -23,3 +23,11 @@ legend { font-weight: 700; }
 .passo output { text-align: center; font-size: 1.5rem; font-weight: 700; }
 .opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; margin-right: 1.5rem; }
 .opcao input { width: 1.5rem; height: 1.5rem; accent-color: var(--destaque); }
+
+/* Pizzas: a fatia do amigo 1 é mais escura, e todas têm o número do dono. */
+.pizzas { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.pizza { width: min(12rem, 45%); }
+.fatia { fill: #ffd66b; stroke: #8a4b08; stroke-width: 3; }
+.fatia.minha { fill: #9c2a12; }
+.dono { fill: #14182b; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.dono.meu { fill: #ffffff; }

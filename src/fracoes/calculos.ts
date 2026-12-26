@@ -44,3 +44,30 @@ export function divisao({ num, den }: Fracao): string {
   const valor = (num / den).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
   return `${num} ÷ ${den} ${exata ? '=' : '≈'} ${valor}`;
 }
+
+/* Partilha de pizzas: a fração como resultado de uma divisão. */
+export const PIZZAS_MAXIMO = 6;
+export const AMIGOS_MAXIMO = 8;
+
+export interface Partilha {
+  pizzas: number;
+  amigos: number;
+}
+
+export function limitarPartilha({ pizzas, amigos }: Partilha): Partilha {
+  const entre = (valor: number, maximo: number) => Math.min(maximo, Math.max(1, valor));
+  return { pizzas: entre(pizzas, PIZZAS_MAXIMO), amigos: entre(amigos, AMIGOS_MAXIMO) };
+}
+
+/**
+ * Cada pizza é cortada em uma fatia por amigo, e cada um pega uma fatia de cada pizza.
+ * Por isso cada amigo recebe pizzas/amigos de pizza.
+ */
+export function partilhar({ pizzas, amigos }: Partilha) {
+  const porAmigo: Fracao = { num: pizzas, den: amigos };
+  return {
+    porAmigo,
+    inteiras: Math.floor(pizzas / amigos),
+    resto: { num: pizzas % amigos, den: amigos },
+  };
+}

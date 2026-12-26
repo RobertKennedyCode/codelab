@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comparar, denominadorComum, divisao, limitar, mdc, simplificar } from './calculos';
+import { comparar, denominadorComum, divisao, limitar, mdc, limitarPartilha, partilhar, simplificar } from './calculos';
 
 const f = (num: number, den: number) => ({ num, den });
 
@@ -37,5 +37,21 @@ describe('frações', () => {
     expect(limitar(f(5, 2))).toEqual(f(4, 2));
     expect(limitar(f(-1, 0))).toEqual(f(0, 1));
     expect(limitar(f(1, 13))).toEqual(f(1, 12));
+  });
+});
+
+describe('partilha de pizzas', () => {
+  it('as partes de todos os amigos somam o total de pizzas', () => {
+    for (let pizzas = 1; pizzas <= 6; pizzas++)
+      for (let amigos = 1; amigos <= 8; amigos++) {
+        const { porAmigo, inteiras, resto } = partilhar({ pizzas, amigos });
+        expect(porAmigo).toEqual(f(pizzas, amigos));
+        expect(inteiras * amigos + resto.num).toBe(pizzas);
+      }
+  });
+
+  it('respeita os limites', () => {
+    expect(limitarPartilha({ pizzas: 0, amigos: 9 })).toEqual({ pizzas: 1, amigos: 8 });
+    expect(limitarPartilha({ pizzas: 7, amigos: 0 })).toEqual({ pizzas: 6, amigos: 1 });
   });
 });
