@@ -3,8 +3,9 @@ import { svg } from './comida';
 
 export const NOMES = ['Isaias', 'Ary', 'Robert', 'Michele', 'Eva', 'Fábio', 'Gabi', 'Hugo'];
 
-const PELES = ['#f2c29b', '#8d5524', '#c68642', '#ffdbac', '#a5673f', '#e0ac69', '#6f4221', '#f1c27d'];
-const CABELOS = ['#3b2314', '#111111', '#a0521f', '#e3b23c', '#222222', '#7a3b12', '#111111', '#b5432c'];
+// Na ordem de NOMES: cada posição é a aparência de um personagem.
+const PELES = ['#7a4a2a', '#f2c29b', '#ffdbac', '#f7cfa8', '#a5673f', '#e0ac69', '#6f4221', '#f1c27d'];
+const CABELOS = ['#111111', '#3b2314', '#a0521f', '#111111', '#222222', '#7a3b12', '#111111', '#b5432c'];
 const CAMISAS = ['#2b3fb8', '#0f766e', '#a21caf', '#b45309', '#be123c', '#4d7c0f', '#0369a1', '#6d28d9'];
 
 /* O penteado é de cada personagem, não da posição na fila. */
