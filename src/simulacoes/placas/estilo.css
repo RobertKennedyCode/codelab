@@ -1,15 +1,13 @@
-.corrente { stroke-dasharray: 14 12; animation: correr 1.2s linear infinite; }
-.pulsa { animation: pulsar 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-.fumaca { opacity: 0.85; animation: fumegar 2.5s ease-out infinite; }
-.ondas circle { fill: none; stroke: #fff; stroke-width: 5; animation: onda 1.6s ease-out 2 both; transform-box: fill-box; transform-origin: center; }
-.ondas circle.foco { fill: #ffe066; stroke: #c92a2a; animation: none; }
-.info { margin-top: 0.5rem; }
-.palco .cena { --proporcao: 1.78; }
-.limite .opcao { display: flex; }
-.limite .opcao span { flex: 1; }
-@keyframes correr { to { stroke-dashoffset: -52; } }
-@keyframes pulsar { to { transform: scale(1.15); } }
-@keyframes fumegar { from { transform: translateY(8px); } to { transform: translateY(-14px); opacity: 0; } }
-@keyframes onda { from { opacity: 1; } to { transform: scale(6); opacity: 0; } }
-/* Telas estreitas: o desenho encolhe, então os rótulos crescem. */
-@media (max-width: 40rem) { .moldura .cena text { font-size: 27px; } }
+.medida { margin: 0; text-align: center; font-weight: 700; }
+.tela-painel .explicacao, .tela-painel .observacao { margin: 0; }
+.tela-painel .limite { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; padding: 0.25rem 0.5rem; }
+.limite .opcao { display: flex; margin: 0; gap: 0.35rem; min-height: 2.75rem; font-size: 0.95rem; line-height: 1.2; }
+.limite .opcao input { flex: none; width: 1.35rem; height: 1.35rem; }
+.tela-painel .limite legend { position: absolute; clip-path: inset(50%); }
+.placa .area-placa { fill: #ffffff; fill-opacity: 0; }
+.placa:focus-visible .area-placa { stroke: #a84300; stroke-width: 6; stroke-dasharray: 14 8; }
+.placa:hover .area-placa { fill-opacity: 0.08; }
+.sismica { fill: none; stroke: #fff; stroke-width: 6; pointer-events: none; animation: onda 1.8s ease-out both; transform-box: fill-box; transform-origin: center; }
+.tsunami { fill: #4dabf7; stroke: #fff; stroke-width: 4; pointer-events: none; animation: avancar 3.5s ease-in forwards; }
+@keyframes onda { from { opacity: 1; } to { transform: scale(5); opacity: 0; } }
+@keyframes avancar { to { transform: translate(-460px, 0); opacity: 0.3; } }

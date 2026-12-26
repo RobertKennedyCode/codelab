@@ -1,0 +1,75 @@
+/* O palco ocupa a janela: topo, cena + painel lateral e abas. */
+.tela { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); background: #e9edf6; }
+.tela-topo { display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem 0.75rem; background: #ffffff; border-bottom: 4px solid #2b3fb8; }
+.tela-topo h1 { font-size: 1.25rem; margin: 0 auto 0 0; }
+.tela-topo button, .tela-voltar { min-height: 2.75rem; padding: 0 0.75rem; font-size: 1rem; }
+.tela-topo button { background: #ffffff; color: var(--destaque); font-weight: 700; }
+.tela-voltar { display: inline-flex; align-items: center; color: #2b3fb8; font-weight: 700; }
+.tela-topo .logos { margin: 0; gap: 0.75rem; }
+.tela-topo .logo { zoom: 0.75; }
+.tela-meio { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; grid-template-rows: minmax(0, 1fr); gap: 0.5rem; padding: 0.5rem; min-height: 0; }
+.tela-centro { display: flex; flex-direction: column; gap: 0.25rem; min-height: 0; min-width: 0; }
+.tela-cena { position: relative; flex: 1; min-height: 0; border-radius: 0.75rem; overflow: hidden; background: #cfe8fa; }
+.tela-desenho { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.tela-desenho text { font: 700 19px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.tela-relogio { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem; }
+.tela-relogio button.redondo { width: 2.75rem; min-height: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; font-size: 1.1rem; }
+.tela-relogio button.grandao { width: 3.5rem; height: 3.5rem; font-size: 1.5rem; }
+.tela-relogio fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 0.25rem; }
+.tela-relogio legend { position: absolute; clip-path: inset(50%); }
+.tela-relogio .opcao { margin: 0 0.5rem 0 0; min-height: 2.75rem; gap: 0.25rem; }
+.tela-lado { overflow: auto; display: flex; flex-direction: column; gap: 0.5rem; padding: 2px; }
+.tela-lado > * { flex: none; }
+.tela-lado details { padding: 0.1rem 0.75rem 0.5rem; }
+.tela-lado summary { min-height: 2.75rem; padding-block: 0.6rem; }
+.tela-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.tela-painel > button { width: 100%; }
+.tela-painel fieldset { margin: 0; border: 1px solid var(--borda); border-radius: 0.75rem; background: #ffffff; }
+.tela-painel .deslizante { background: #ffffff; border: 1px solid var(--borda); border-radius: 0.75rem; padding: 0.25rem 0.75rem; margin: 0; }
+.tela-painel .poe, .tela-painel .trilha { margin: 0; }
+.tela-painel .etapas { flex-wrap: nowrap; gap: 0.25rem; }
+.tela-painel .etapas li { padding-inline: 0.5rem; font-size: 0.9rem; }
+.tela-painel .veredito { font-size: 1.05rem; margin-block: 0.5rem; }
+.tela-painel .palpites { gap: 0.5rem; margin-bottom: 0.5rem; }
+.tela-painel .palpites button { width: 100%; }
+.tela-mostrar > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; }
+.tela-mostrar .opcao { display: flex; min-height: 2.25rem; margin: 0; gap: 0.35rem; font-size: 0.95rem; line-height: 1.2; }
+.tela-mostrar .opcao input { flex: none; width: 1.35rem; height: 1.35rem; }
+.tela-lado button.tela-reiniciar { margin-top: auto; background: #e8590c; border-color: #a84300; color: #14182b; font-weight: 700; }
+.tela-abas { background: #14182b; padding: 0.25rem 0.5rem; }
+.tela-abas .abas { justify-content: center; }
+.tela-abas legend { position: absolute; clip-path: inset(50%); }
+.tela-abas .abas span { padding: 0.35rem 1.25rem; border-color: #8ea2ff; background: transparent; color: #ffffff; }
+.tela-abas .abas input:checked + span { background: #ffffff; color: #14182b; }
+.professor { max-width: min(40rem, 92vw); max-height: 85vh; border: 3px solid var(--destaque); border-radius: 1rem; padding: 1rem 1.5rem; color: var(--texto); }
+.professor::backdrop { background: #14182b99; }
+.professor h2 { margin-top: 0; }
+.professor h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+.fita-linha { stroke: #14182b; stroke-width: 5; stroke-dasharray: 14 4; }
+.fita-projecao { stroke: #e8590c; stroke-width: 3; stroke-dasharray: 6 5; }
+.fita-ponta { fill: #ffd43b; stroke: #14182b; stroke-width: 3; }
+.fita-mira { stroke: #14182b; stroke-width: 2; }
+.tela-desenho text.fita-valor { fill: #14182b; stroke: #ffffff; stroke-width: 6px; paint-order: stroke; font-size: 22px; }
+.cronometro { position: absolute; left: 0; top: 0; display: grid; gap: 0.25rem; padding: 0.4rem; border-radius: 0.75rem; background: #14182b; color: #ffffff; box-shadow: 0 6px 16px #0005; text-align: center; z-index: 2; }
+.cronometro-visor { font-size: 1.25rem; font-weight: 700; color: #8ce99a; }
+.cronometro button { min-height: 2.5rem; padding: 0 0.6rem; font-size: 0.95rem; margin: 0 0.15rem; }
+.cronometro button.cronometro-pegador { background: transparent; border: 0; color: #ffffff; cursor: grab; touch-action: none; }
+
+/* Celular: a página rola; a cena continua no alto e as abas ficam presas embaixo. */
+@media (max-width: 48rem) {
+  .tela { height: auto; min-height: 100dvh; }
+  .tela-topo { flex-wrap: wrap; gap: 0.4rem; }
+  .tela-topo h1 { font-size: 1.1rem; }
+  .tela-topo .logos { margin-left: auto; }
+  .tela-meio { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .tela-cena { flex: none; height: min(81vw, 62dvh); }
+  .tela-lado { overflow: visible; }
+  .tela-abas { position: sticky; bottom: 0; z-index: 5; }
+  .tela-abas .abas { flex-wrap: nowrap; gap: 0.25rem; }
+  .tela-abas .abas .opcao { flex: 1 1 0; margin: 0; min-width: 0; }
+  .tela-abas .abas .opcao span { width: 100%; padding: 0.25rem 0.15rem; border-width: 2px; border-radius: 0.75rem; font-size: 0.8rem; line-height: 1.2; text-align: center; align-self: stretch; }
+  .cronometro { grid-auto-flow: column; align-items: center; padding: 0.2rem; }
+  .cronometro-visor { font-size: 0.95rem; }
+  .cronometro button { min-height: 2.25rem; padding: 0 0.4rem; font-size: 0.8rem; }
+  .tela-desenho text { font-size: 25px; }
+}

@@ -42,6 +42,8 @@ Outros comandos: `npm test` (testes), `npm run build` (gera a pasta `dist/`) e `
 
 ## Criar uma simulação
 
+Simulações novas usam a base de palco: veja `src/base/palco/PALCO.md`. Placas tectônicas é o exemplo. Os passos abaixo valem para as simulações na tela anterior.
+
 1. Cadastre o item em `src/dados/catalogo.ts`, com `pagina`.
 2. Crie a pasta em `src/simulacoes/` e use `montarSimulacao`, que busca a ficha BNCC pelo nome da página.
 3. Crie a página HTML na raiz e acrescente-a em `vite.config.ts`.

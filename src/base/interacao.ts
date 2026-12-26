@@ -30,7 +30,7 @@ function noDesenho(desenho: SVGSVGElement, evento: PointerEvent): Ponto {
 export function arrastavel(
   desenho: SVGSVGElement,
   alvo: SVGElement,
-  opcoes: { rotulo: string; aoArrastar: (p: Ponto) => void; aoMover: (dx: number, dy: number) => void },
+  opcoes: { rotulo: string; aoPegar?: (p: Ponto) => void; aoArrastar: (p: Ponto) => void; aoMover: (dx: number, dy: number) => void },
 ) {
   alvo.classList.add('arrastavel');
   alvo.setAttribute('tabindex', '0');
@@ -42,6 +42,7 @@ export function arrastavel(
     e.preventDefault();
     alvo.focus({ preventScroll: true });
     alvo.setPointerCapture(e.pointerId);
+    opcoes.aoPegar?.(noDesenho(desenho, e));
   });
   alvo.addEventListener('pointermove', (e) => {
     if (alvo.hasPointerCapture(e.pointerId)) opcoes.aoArrastar(noDesenho(desenho, e));
