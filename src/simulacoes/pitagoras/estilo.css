@@ -1,1 +1,1 @@
-.pitagoras { max-width: 36rem; border: 1px solid var(--borda); }
+.pitagoras { max-width: 36rem; border: 1px solid var(--borda); --proporcao: 1; }

@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "offline": "npm run build && node scripts/baixar-offline.mjs",
     "test": "vitest run"
   },
   "devDependencies": {

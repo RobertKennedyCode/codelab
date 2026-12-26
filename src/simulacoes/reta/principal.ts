@@ -3,8 +3,9 @@ import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { criarEstado } from '../../base/estado';
 import { arrastavel, escrito, preverObservarExplicar, trilhaDeDesafios, type Ponto } from '../../base/interacao';
+import { acomodar } from '../../base/layout';
 import { montarSimulacao } from '../../base/simulacao';
-import { equacao, explicita, limitar, numero, pertence, resolver, retaPorPontos, type Reta } from './calculos';
+import { equacao, exemplo, explicita, limitar, mesmaReta, numero, pertence, resolver, retaPorPontos, type Reta } from './calculos';
 import './estilo.css';
 
 type Modo = 'uma' | 'sistema' | 'desafio';
@@ -68,7 +69,7 @@ const nomes: Nome[] = ['A', 'B', 'C', 'D', 'P'];
 const CORES: Record<Nome, string> = { A: '#2b3fb8', B: '#2b3fb8', C: '#c2410c', D: '#c2410c', P: '#7b1fa2' };
 const marcas = Object.fromEntries(
   nomes.map((nome) => {
-    const g = svg('g', {},
+    const g = svg('g', { class: 'marca' },
       svg('circle', { r: 24, fill: 'transparent' }),
       svg(nome === 'P' ? 'rect' : 'circle', nome === 'P' ? { x: -13, y: -13, width: 26, height: 26, rx: 4, fill: CORES[nome], stroke: '#fff', 'stroke-width': 3 } : { r: 14, fill: CORES[nome], stroke: '#fff', 'stroke-width': 3 }),
       escrito(nome, 0, 5, { 'font-size': 15, fill: '#fff' }));
@@ -106,23 +107,19 @@ const retaCD = () => retaPorPontos(estado.ler().pontos.C, estado.ler().pontos.D)
 
 /* ---------- Prever, observar, explicar ---------- */
 let mostrar = false;
+/** Ponto pedido na pergunta, marcado no plano ao conferir. */
+let pedido: Ponto | null = null;
 const poe = preverObservarExplicar('👀 Conferir no plano', () => {
   mostrar = true;
   estado.mudar({});
 });
-
-/** Um valor de x em que y fica inteiro e dentro do plano, quando existe. */
-function exemplo({ a, b, c }: Reta) {
-  if (b === 0) return null;
-  for (const x of [3, 1, -2, 2, -1, 4, 0, 5, -3, 6, -4]) {
-    const y = (c - a * x) / b;
-    if (Number.isInteger(y) && Math.abs(y) <= 8) return { x, y };
-  }
-  return null;
-}
+const esconder = el('input', { type: 'checkbox', checked: '' });
+esconder.addEventListener('change', () => novaPrevisao());
+const opcaoEsconder = el('label', { class: 'opcao' }, esconder, el('span', {}, 'Prever antes de ver a reta'));
 
 function novaPrevisao() {
   mostrar = false;
+  pedido = null;
   const r = retaAB();
   if (estado.ler().duas) {
     const s = resolver(r, retaCD());
@@ -133,7 +130,9 @@ function novaPrevisao() {
       explicacao: s.tipo === 'uma' ? `As retas se cruzam em (${numero(s.ponto.x)}; ${numero(s.ponto.y)}), o único par que satisfaz as duas equações.` : s.tipo === 'nenhuma' ? 'As retas são paralelas: nenhum ponto está nas duas (sistema impossível).' : 'As duas equações descrevem a mesma reta (sistema indeterminado).',
     });
   } else {
-    const e = exemplo(r);
+    const { A, B } = estado.ler().pontos;
+    const e = exemplo(r, [A, B]);
+    pedido = e;
     const y = e?.y ?? 0;
     poe.definir(
       e
@@ -141,54 +140,71 @@ function novaPrevisao() {
         : { pergunta: `A equação ${equacao(r)} é de que tipo de reta?`, opcoes: ['Horizontal', 'Vertical', 'Inclinada'], certa: r.b === 0 ? 1 : r.a === 0 ? 0 : 2, explicacao: 'Sem o termo em y a reta é vertical; sem o termo em x, horizontal.' },
     );
   }
+  estado.mudar({});
 }
 
 /* ---------- Desafios ---------- */
+/** As duas retas do plano são as equações pedidas, em qualquer ordem. */
+const resolveEste = ([r, s]: Reta[]) => (mesmaReta(retaAB(), r) && mesmaReta(retaCD(), s)) || (mesmaReta(retaAB(), s) && mesmaReta(retaCD(), r));
 const trilha = trilhaDeDesafios([
   { enunciado: 'Arraste A e B para montar a reta x + y = 4.', explicacao: 'Todo ponto em que a soma das coordenadas é 4 está nela: (0; 4), (4; 0), (1; 3)…', conferir: () => equacao(retaAB()) === 'x + y = 4', preparar: () => estado.mudar({ duas: false }) },
   { enunciado: 'O par (2; 1) é solução de 2x + y = 5?', opcoes: ['Sim', 'Não'], certa: 0, explicacao: '2·2 + 1 = 5: o ponto está na reta.', preparar: () => estado.mudar({ duas: false }) },
   { enunciado: 'Coloque o ponto P sobre a reta azul, fora dos pontos A e B.', explicacao: 'Qualquer ponto da reta é solução da equação: há infinitas soluções.', conferir: () => { const { pontos: p } = estado.ler(); return pertence(retaAB(), p.P) && ![p.A, p.B].some((q) => q.x === p.P.x && q.y === p.P.y); }, preparar: () => estado.mudar({ duas: false }) },
   { enunciado: 'Monte um sistema sem solução.', explicacao: 'Retas paralelas têm a mesma inclinação e não se cruzam.', conferir: () => resolver(retaAB(), retaCD()).tipo === 'nenhuma', preparar: () => estado.mudar({ duas: true }) },
   { enunciado: 'Monte um sistema cuja solução seja (1; 2).', explicacao: 'As duas retas passam por (1; 2): o par satisfaz as duas equações.', conferir: () => { const s = resolver(retaAB(), retaCD()); return s.tipo === 'uma' && s.ponto.x === 1 && s.ponto.y === 2; }, preparar: () => estado.mudar({ duas: true }) },
+  { enunciado: 'Na cantina, um suco (x) e um salgado (y) custam juntos R$ 7, e o salgado custa R$ 1 a mais que o suco. Monte as duas equações com as retas.', explicacao: 'x + y = 7 e y − x = 1 se cruzam em (3; 4): o suco custa R$ 3 e o salgado, R$ 4.', conferir: () => resolveEste([{ a: 1, b: 1, c: 7 }, { a: 1, b: -1, c: -1 }]), preparar: () => estado.mudar({ duas: true }) },
+  { enunciado: 'No estacionamento há 5 veículos, entre motos (x) e carros (y), e 14 rodas. Monte o sistema com as duas retas.', explicacao: 'x + y = 5 e 2x + 4y = 14 se cruzam em (3; 2): são 3 motos e 2 carros.', conferir: () => resolveEste([{ a: 1, b: 1, c: 5 }, { a: 1, b: 2, c: 7 }]), preparar: () => estado.mudar({ duas: true }) },
 ]);
 
 const leitura = el('div', { class: 'leitura', 'aria-live': 'polite' });
 const teste = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 palco.append(el('div', {}, leitura, plano, teste), poe.caixa, trilha.caixa);
 controles.append(
+  opcaoEsconder,
   el('p', {}, 'Arraste os pontos ou selecione um deles e use as setas.'),
   el('p', {}, el('strong', { class: 'azul' }, 'A e B: '), 'reta azul, contínua.'),
   el('p', {}, el('strong', { class: 'laranja' }, 'C e D: '), 'reta laranja, tracejada (no sistema).'),
   el('p', {}, el('strong', { class: 'roxo' }, 'P: '), 'ponto de teste, para ver se é solução.'),
 );
 
+acomodar(palco, controles, poe.caixa, trilha.caixa);
+
 estado.observar(({ modo, duas, pontos }) => {
   abas.marcar(modo);
-  poe.caixa.hidden = modo === 'desafio';
+  // Explorando livre, ou nos desafios, a reta fica sempre à vista.
+  const prevendo = modo !== 'desafio' && esconder.checked;
+  const oculta = prevendo && !mostrar;
+  poe.caixa.hidden = !prevendo;
+  opcaoEsconder.hidden = modo === 'desafio';
   trilha.caixa.hidden = modo !== 'desafio';
   const r = retaAB();
   const s = retaCD();
   tracar(linha1, pontos.A, pontos.B);
   tracar(linha2, pontos.C, pontos.D);
-  linha2.style.display = marcas.C.g.style.display = marcas.D.g.style.display = duas ? '' : 'none';
-  marcas.P.g.style.display = duas ? 'none' : '';
+  linha1.style.display = oculta ? 'none' : '';
+  linha2.style.display = duas && !oculta ? '' : 'none';
+  marcas.C.g.style.display = marcas.D.g.style.display = duas ? '' : 'none';
+  marcas.P.g.style.display = duas || oculta ? 'none' : '';
   for (const nome of nomes) {
     const { x, y } = pontos[nome];
     marcas[nome].g.setAttribute('transform', `translate(${X(x)} ${Y(y)})`);
     marcas[nome].rotular(`Ponto ${nome} em x = ${x}, y = ${y}. Use as setas.`);
   }
   const sistema = resolver(r, s);
-  const revelar = duas && sistema.tipo === 'uma' && (mostrar || modo === 'desafio') && Math.abs(sistema.ponto.x) <= 8.4 && Math.abs(sistema.ponto.y) <= 8.4;
-  encontro.style.display = revelar ? '' : 'none';
-  if (revelar && sistema.tipo === 'uma') {
-    encontro.setAttribute('transform', `translate(${X(sistema.ponto.x)} ${Y(sistema.ponto.y)})`);
-    encontro.querySelector('text')!.textContent = `(${numero(sistema.ponto.x)}; ${numero(sistema.ponto.y)})`;
+  let destaque: Ponto | null = null;
+  if (duas && sistema.tipo === 'uma' && (mostrar || modo === 'desafio' || !esconder.checked)) destaque = sistema.ponto;
+  else if (!duas && prevendo && mostrar) destaque = pedido;
+  const cabe = destaque && Math.abs(destaque.x) <= 8.4 && Math.abs(destaque.y) <= 8.4;
+  encontro.style.display = cabe ? '' : 'none';
+  if (destaque && cabe) {
+    encontro.setAttribute('transform', `translate(${X(destaque.x)} ${Y(destaque.y)})`);
+    encontro.querySelector('text')!.textContent = `(${numero(destaque.x)}; ${numero(destaque.y)})`;
   }
   leitura.replaceChildren(
-    el('div', { class: 'azul' }, `${equacao(r)}   (${explicita(r)})`),
-    ...(duas ? [el('div', { class: 'laranja' }, `${equacao(s)}   (${explicita(s)})`)] : []),
+    el('div', { class: 'azul' }, oculta ? equacao(r) : `${equacao(r)}   (${explicita(r)})`),
+    ...(duas ? [el('div', { class: 'laranja' }, oculta ? equacao(s) : `${equacao(s)}   (${explicita(s)})`)] : []),
   );
-  teste.hidden = duas;
+  teste.hidden = duas || oculta;
   const { x, y } = pontos.P;
   teste.textContent = `P(${numero(x)}; ${numero(y)}): ${numero(r.a)}·(${numero(x)}) + (${numero(r.b)})·(${numero(y)}) = ${numero(r.a * x + r.b * y)}. ${pertence(r, pontos.P) ? `✔ É igual a ${numero(r.c)}: P é solução.` : `✘ É diferente de ${numero(r.c)}: P não é solução.`}`;
 });
@@ -198,6 +214,7 @@ function reiniciar() {
   estado.reiniciar();
   estado.mudar({ modo, duas: modo === 'sistema' });
   trilha.reiniciar();
+  if (modo === 'desafio') trilha.abrir();
   novaPrevisao();
 }
 novaPrevisao();

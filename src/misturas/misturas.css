@@ -42,6 +42,18 @@ button.metodo { width: 100%; margin-bottom: 0.5rem; text-align: left; }
 button[aria-pressed='true'] { background: var(--destaque); color: var(--sobre-destaque); }
 .material-a .opcao, .material-b .opcao { min-width: 45%; margin-right: 0.5rem; }
 
+/* Sem animação (comum.css desliga todas), cada cena já aparece no estado final. */
+@media (prefers-reduced-motion: reduce) {
+  .dissolvendo { opacity: 0; }
+  .ima { transform: translateY(58px); }
+  .atraido { transform: translateY(-58px); }
+  .vapor { opacity: 0.8; }
+  .escoando { transform: scaleY(0.06); }
+  .torneira.aberta { transform: rotate(90deg); }
+}
+
+.parcial { font-weight: 700; color: #7a4a00; }
+
 @keyframes surgir { from { opacity: 0; transform: scale(0.3) translate(-40px, 30px); } }
 @keyframes encher { from { transform: scaleY(0); } }
 @keyframes escoar { to { transform: scaleY(0.06); } }

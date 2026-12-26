@@ -2,6 +2,7 @@
 import { botao } from './controles';
 import { el, svg } from './dom';
 import { confete } from './efeitos';
+import { embaralhar } from './sorteio';
 import './interacao.css';
 
 export interface Ponto {
@@ -54,6 +55,8 @@ export function arrastavel(
   return (rotulo: string) => alvo.setAttribute('aria-label', rotulo);
 }
 
+let deslizantes = 0;
+
 /** Controle deslizante com rótulo e valor visível. */
 export function deslizante(
   rotulo: string,
@@ -61,10 +64,12 @@ export function deslizante(
   formatar: (v: number) => string,
   aoMudar: (v: number) => void,
 ) {
-  const entrada = el('input', { type: 'range', min: String(min), max: String(max), step: String(passo) });
+  const id = `deslizante-${++deslizantes}`;
+  const entrada = el('input', { id, type: 'range', min: String(min), max: String(max), step: String(passo) });
   const saida = el('output', {});
   entrada.addEventListener('input', () => aoMudar(Number(entrada.value)));
-  const caixa = el('label', { class: 'deslizante' }, el('span', {}, rotulo), saida, entrada);
+  // O <label> aponta para o controle; se envolvesse o <output>, nomearia o elemento errado.
+  const caixa = el('div', { class: 'deslizante' }, el('label', { for: id }, rotulo), saida, entrada);
   return {
     caixa,
     definir(v: number) {
@@ -87,7 +92,7 @@ export function preverObservarExplicar(rotuloObservar: string, aoObservar: () =>
   const passos = ['1. Prever', '2. Observar', '3. Explicar'].map((t) => el('li', {}, t));
   const enunciado = el('p', { class: 'veredito' });
   const opcoes = el('div', { class: 'palpites' });
-  const retorno = el('div', { 'aria-live': 'polite' });
+  const retorno = el('div', { 'aria-live': 'polite', tabindex: '-1' });
   let atual: Pergunta;
   let palpite = -1;
   let visto = false;
@@ -109,6 +114,8 @@ export function preverObservarExplicar(rotuloObservar: string, aoObservar: () =>
       );
       if (acertou) confete();
       aoObservar();
+      // O botão sumiu: o foco do teclado segue para a explicação.
+      retorno.focus({ preventScroll: true });
     },
     'observar',
   );
@@ -120,7 +127,10 @@ export function preverObservarExplicar(rotuloObservar: string, aoObservar: () =>
       return visto;
     },
     definir(nova: Pergunta) {
-      atual = nova;
+      // A certa muda de lugar a cada pergunta.
+      const ordem = embaralhar(nova.opcoes.map((_, i) => i));
+      atual = { ...nova, opcoes: ordem.map((i) => nova.opcoes[i]), certa: ordem.indexOf(nova.certa) };
+      nova = atual;
       palpite = -1;
       visto = false;
       etapa(0);
@@ -178,7 +188,7 @@ export function trilhaDeDesafios(lista: Desafio[]) {
     } else retorno.replaceChildren(el('p', { class: 'erro' }, '✘ Ainda não. Observe o desenho e tente de novo.'));
     placar();
   };
-  const mostrar = (i: number) => {
+  const mostrar = (i: number, preparando = true) => {
     indice = i;
     const d = lista[i];
     enunciado.textContent = `Desafio ${i + 1}: ${d.enunciado}`;
@@ -189,16 +199,17 @@ export function trilhaDeDesafios(lista: Desafio[]) {
         : [botao('✔ Conferir', () => responder(d.conferir!()), 'observar')]),
     );
     placar();
-    d.preparar?.();
+    if (preparando) d.preparar?.();
   };
   const proximo = botao('Próximo desafio ➡️', () => mostrar((indice + 1) % lista.length), 'proximo');
 
   return {
     caixa: el('section', { class: 'trilha', 'aria-label': 'Desafios' }, estrelas, enunciado, respostas, retorno, proximo),
     abrir: () => mostrar(indice),
+    /** Zera as estrelas sem mexer na cena; quem estiver no desafio chama `abrir` em seguida. */
     reiniciar() {
       ganhas.clear();
-      mostrar(0);
+      mostrar(0, false);
     },
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { equacao, explicita, pertence, resolver, retaPorPontos, simplificar } from './calculos';
+import { equacao, exemplo, explicita, pertence, resolver, retaPorPontos, simplificar } from './calculos';
 
 describe('retas e sistemas', () => {
   it('acha a reta por dois pontos', () => {
@@ -14,6 +14,10 @@ describe('retas e sistemas', () => {
     expect(explicita({ a: 1, b: -1, c: -2 })).toBe('y = x + 2');
     expect(explicita({ a: 1, b: 0, c: 3 })).toBe('reta vertical: x = 3');
     expect(explicita({ a: 2, b: 4, c: 0 })).toBe('y = −0,50x');
+  });
+  it('escolhe um ponto da reta que ainda não está marcado', () => {
+    expect(exemplo({ a: 1, b: -1, c: -2 }, [{ x: 3, y: 5 }])).toEqual({ x: 1, y: 3 });
+    expect(exemplo({ a: 1, b: 0, c: 3 })).toBeNull();
   });
   it('classifica sistemas', () => {
     const s = { a: 1, b: 1, c: 3 };

@@ -1,4 +1,9 @@
-.plano { max-width: 36rem; border: 1px solid var(--borda); }
+.plano { max-width: 36rem; border: 1px solid var(--borda); --proporcao: 1; }
+.moldura .palco .plano { --proporcao: 1; }
+@media (max-width: 40rem) {
+  .moldura .cena text { font-size: 23px; }
+  .plano .marca circle:nth-child(2) { r: 19px; }
+}
 .azul { color: #2b3fb8; }
 .laranja { color: #c2410c; }
 .roxo { color: #7b1fa2; }

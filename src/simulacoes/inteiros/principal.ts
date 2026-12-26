@@ -4,6 +4,7 @@ import { el, svg } from '../../base/dom';
 import { confete } from '../../base/efeitos';
 import { criarEstado } from '../../base/estado';
 import { arrastavel, deslizante, escrito, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
+import { acomodar } from '../../base/layout';
 import { montarSimulacao } from '../../base/simulacao';
 import { alternativas, anularPares, calcular, comSinal, conta, deslocamento, explicar, LIMITE, limitar, type Operacao } from './calculos';
 import './estilo.css';
@@ -36,8 +37,12 @@ const { palco, controles } = montarSimulacao(document.body, {
   },
 });
 
+let guardada: { a: number; b: number; op: Operacao };
 const abas = escolha<Modo>('Atividade', 'abas', [['reta', '🤿 Subir e mergulhar'], ['fichas', '⚪ Fichas'], ['desafio', '⭐ Desafio']], (modo) => {
-  estado.mudar({ modo, andou: false });
+  const antes = estado.ler();
+  // Os desafios mexem na conta: ao sair, ela volta a ser a que a turma tinha montado.
+  if (modo === 'desafio') guardada = { a: antes.a, b: antes.b, op: antes.op };
+  estado.mudar({ modo, andou: false, ...(antes.modo === 'desafio' ? guardada : {}) });
   if (modo === 'desafio') trilha.abrir();
   else novaPrevisao();
 });
@@ -63,13 +68,13 @@ cena.innerHTML = `<defs>
 <g stroke-linecap="round" fill="none"><path d="M520 560v-46m0 26-18-22m18 8 17-20" stroke="#ff6b6b" stroke-width="9"/><path d="M580 556q-14-24 0-46t-2-40" stroke="#2f9e44" stroke-width="8"/><path d="M370 570v-34m0 18 14-18" stroke="#c084fc" stroke-width="8"/></g>
 <g fill="#ffb454"><path class="peixe" d="M420 420q24-20 50 0-26 20-50 0zm50 0 18-13v26z"/><path class="peixe lento" d="M250 500q18-15 38 0-20 15-38 0zm38 0 13-10v20z" fill="#ff8fab"/></g>`;
 
-const escala = svg('g', {}, svg('rect', { x: 62, y: 20, width: 46, height: 560, rx: 12, fill: '#fff', opacity: 0.92 }), svg('line', { x1: 100, y1: 30, x2: 100, y2: 570, stroke: '#14182b', 'stroke-width': 3 }));
+const escala = svg('g', {}, svg('rect', { x: 42, y: 20, width: 66, height: 560, rx: 12, fill: '#fff', opacity: 0.92 }), svg('line', { x1: 100, y1: 30, x2: 100, y2: 570, stroke: '#14182b', 'stroke-width': 3 }));
 for (let n = -ALCANCE; n <= ALCANCE; n++) {
   const marcado = n % 2 === 0;
   escala.append(svg('line', { x1: marcado ? 90 : 95, x2: 108, y1: Y(n), y2: Y(n), stroke: '#14182b', 'stroke-width': n === 0 ? 4 : 1.5 }));
-  if (marcado) escala.append(escrito(comSinal(n), 78, Y(n) + 5, { 'font-size': 14, fill: '#14182b' }));
+  if (marcado) escala.append(escrito(comSinal(n), 86, Y(n) + 5, { 'font-size': 14, fill: '#14182b', 'text-anchor': 'end', class: n % 4 ? 'intermediario' : 'principal' }));
 }
-escala.append(escrito('nível do mar (0)', 180, 292, { 'font-size': 14, fill: '#06304f' }));
+escala.append(escrito('nível do mar (0)', 220, 292, { 'font-size': 14, fill: '#06304f' }));
 
 /** Explorador: meio drone, meio submarino. */
 const explorador = (classe: string) => {
@@ -103,7 +108,7 @@ function mudarPartida(valor: number) {
 
 /* ---------- Fichas ---------- */
 const mesa = svg('svg', { viewBox: '0 0 640 260', class: 'cena', role: 'group', 'aria-label': 'Mesa de fichas' }) as SVGSVGElement;
-const resumoFichas = el('p', { class: 'leitura', 'aria-live': 'polite' });
+const resumoFichas = el('p', { class: 'leitura', 'aria-live': 'polite', tabindex: '-1' });
 const anular = botao('✨ Anular um par', () => {
   const { positivas, negativas } = estado.ler();
   if (positivas && negativas) estado.mudar({ positivas: positivas - 1, negativas: negativas - 1 });
@@ -111,6 +116,7 @@ const anular = botao('✨ Anular um par', () => {
 const telaFichas = el('div', {}, resumoFichas, mesa, el('p', { class: 'observacao' }, 'Toque em um par circulado para anulá-lo: +1 e −1 juntos valem zero.'), anular);
 
 function desenharFichas(positivas: number, negativas: number) {
+  const tinhaFoco = mesa.contains(document.activeElement) || document.activeElement === anular;
   const { pares, valor } = anularPares(positivas, negativas);
   mesa.replaceChildren(svg('rect', { width: 640, height: 260, rx: 16, fill: '#155e4b' }));
   const ficha = (i: number, y: number, sinal: number) =>
@@ -132,6 +138,8 @@ function desenharFichas(positivas: number, negativas: number) {
   for (let i = pares; i < negativas; i++) mesa.append(ficha(i, 180, -1));
   resumoFichas.textContent = `${positivas} fichas +1 e ${negativas} fichas −1: valor ${comSinal(valor)}`;
   anular.disabled = pares === 0;
+  // O par anulado some (e o botão desliga no último): o foco vai para o próximo passo possível.
+  if (tinhaFoco) (mesa.querySelector<SVGElement>('.par') ?? resumoFichas).focus();
 }
 
 /* ---------- Prever, observar, explicar e desafios ---------- */
@@ -173,6 +181,7 @@ const painelFichas = el('div', {}, ctrlP.caixa, ctrlN.caixa);
 const telaReta = el('div', {}, leitura, cena);
 palco.append(telaReta, poe.caixa, trilha.caixa, telaFichas);
 controles.append(painelReta, painelFichas);
+acomodar(palco, controles, poe.caixa, trilha.caixa);
 
 let paresAntes = 0;
 estado.observar(({ modo, a, b, op, andou, positivas, negativas }) => {
@@ -213,6 +222,7 @@ function reiniciar() {
   estado.reiniciar();
   estado.mudar({ modo });
   trilha.reiniciar();
+  if (modo === 'desafio') trilha.abrir();
   novaPrevisao();
 }
 novaPrevisao();

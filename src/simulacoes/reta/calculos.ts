@@ -57,3 +57,13 @@ export function explicita({ a, b, c }: Reta): string {
   const mx = `${m === 1 ? '' : m === -1 ? '−' : numero(m)}x`;
   return `y = ${mx}${n === 0 ? '' : ` ${n < 0 ? '−' : '+'} ${numero(Math.abs(n))}`}`;
 }
+
+/** Um valor de x em que y fica inteiro e dentro do plano, fora dos pontos já marcados. */
+export function exemplo({ a, b, c }: Reta, evitar: Ponto[] = []): Ponto | null {
+  if (b === 0) return null;
+  for (const x of [3, 1, -2, 2, -1, 4, 0, 5, -3, 6, -4, 7, -5, 8, -6, -7, -8]) {
+    const y = (c - a * x) / b + 0;
+    if (Number.isInteger(y) && Math.abs(y) <= LIMITE && !evitar.some((p) => p.x === x && p.y === y)) return { x, y };
+  }
+  return null;
+}

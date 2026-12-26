@@ -1,4 +1,9 @@
-.moldura .palco .cena { max-width: 40rem; }
+.moldura .palco .cena { max-width: 40rem; --proporcao: 1.067; }
+@media (min-width: 64rem) { .moldura.lado-a-lado .palco .cena { max-width: min(40rem, calc(56vh * var(--proporcao))); } }
+@media (max-width: 40rem) {
+  .moldura .cena text { font-size: 24px; }
+  .moldura .cena text.intermediario { display: none; }
+}
 .explorador { transition: transform 1.1s cubic-bezier(0.4, 0, 0.3, 1); }
 .arrastavel:active { transition: none; }
 .fantasma { opacity: 0.3; transition: none; }

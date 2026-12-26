@@ -10,7 +10,7 @@ import './portal.css';
 
 const ICONES: Record<string, string> = {
   fracoes: '🍕', misturas: '🧪', inteiros: '🌊', 'placas-tectonicas': '🌋',
-  'reta-equacao': '📈', circuitos: '💡', pitagoras: '📐', 'luz-cores': '🔦',
+  'reta-equacao': '📈', sistemas: '✖️', circuitos: '💡', pitagoras: '📐', 'luz-cores': '🔦',
 };
 
 let componente: Componente | 'Todos' = 'Todos';

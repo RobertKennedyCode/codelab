@@ -1,0 +1,26 @@
+@media (min-width: 64rem) {
+  .moldura.lado-a-lado { gap: 0.5rem; padding-block: 0.5rem; }
+  .lado-a-lado .barra-marca { padding-block: 0; }
+  .lado-a-lado .logo { zoom: 0.75; }
+  .moldura.lado-a-lado > header { padding-block: 0.4rem; align-items: center; }
+  .lado-a-lado > header h1 { font-size: 1.6rem; }
+  .lado-a-lado > header .marca { font-size: 0.85rem; }
+  .lado-a-lado main, .lado-a-lado .area { gap: 0.5rem; }
+  .lado-a-lado .abas span { padding-block: 0.3rem; }
+  .lado-a-lado .area { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .lado-a-lado .palco, .lado-a-lado .controles { padding: 0.75rem; }
+  .lado-a-lado .palco .leitura { margin: 0 0 0.5rem; font-size: 1.3rem; }
+  /* A cena cabe inteira na altura da tela; --proporcao é largura / altura do desenho. */
+  .moldura.lado-a-lado .palco .cena { max-width: min(46rem, calc(56vh * var(--proporcao, 1.6))); }
+  .lado-a-lado .controles .poe, .lado-a-lado .controles .trilha { margin: 0 0 1rem; }
+  .lado-a-lado .controles .veredito { font-size: 1.15rem; margin-block: 0.5rem; }
+  .lado-a-lado .controles .placar { font-size: 1.6rem; margin: 0; }
+  .lado-a-lado .controles .etapas { flex-wrap: nowrap; gap: 0.25rem; margin: 0; }
+  .lado-a-lado .controles .etapas li { padding-inline: 0.6rem; font-size: 0.95rem; }
+  .lado-a-lado .controles .palpites { gap: 0.5rem; margin-bottom: 0.5rem; }
+}
+/* Telas estreitas: menos margem, para o desenho ficar o maior possível. */
+@media (max-width: 40rem) {
+  .moldura.lado-a-lado { padding: 0.5rem; }
+  .lado-a-lado .palco { padding: 0.25rem; }
+}

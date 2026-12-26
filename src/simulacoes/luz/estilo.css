@@ -5,4 +5,10 @@
 .canal-2 input { accent-color: #1c4fd8; }
 .objeto-luz .opcao { display: flex; }
 @keyframes viajar { to { stroke-dashoffset: -26; } }
-@media (max-width: 40rem) { .moldura .cena > text { font-size: 30px; } }
+@media (max-width: 40rem) {
+  .moldura .cena text { font-size: 28px; }
+  /* Alvos de toque com pelo menos 24 px. */
+  .lanterna circle:first-child { r: 36px; }
+  .lanterna circle:nth-child(2) { r: 22px; }
+}
+.palco .cena { --proporcao: 1.78; }

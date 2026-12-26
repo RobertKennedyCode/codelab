@@ -48,6 +48,13 @@ export interface Desafio {
   porque: string;
   /** Onde o método aparece na vida real. */
   noDiaADia: string;
+  /** Métodos que separam só em parte: não contam como erro. */
+  parcial?: Partial<Record<Metodo, string>>;
+}
+
+export function avaliar(desafio: Desafio, metodo: Metodo): 'certo' | 'parcial' | 'errado' {
+  if (metodo === desafio.certo) return 'certo';
+  return desafio.parcial?.[metodo] ? 'parcial' : 'errado';
 }
 
 export const DESAFIOS: Desafio[] = [
@@ -57,6 +64,9 @@ export const DESAFIOS: Desafio[] = [
     certo: 'filtracao',
     porque: 'O filtro deixa a água passar e segura os grãos de areia.',
     noDiaADia: 'Coar o café usa a mesma ideia.',
+    parcial: {
+      decantacao: 'A areia se deposita no fundo e dá para escoar boa parte da água, mas é lento e sobra água com a areia. A filtração separa melhor. Qual é o método?',
+    },
   },
   {
     nome: 'Água com óleo',

@@ -63,7 +63,7 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'potencias', ano: 8, componente: 'Matemática', titulo: 'Potências, raízes e notação científica', resumo: 'Escrever números muito grandes ou pequenos e relacionar raízes e potências.', habilidades: ['EF08MA01', 'EF08MA02'] },
   { id: 'contagem', ano: 8, componente: 'Matemática', titulo: 'Contagem e probabilidade', resumo: 'Montar árvores de possibilidades e calcular chances.', habilidades: ['EF08MA03', 'EF08MA22'] },
   { id: 'dizimas', ano: 8, componente: 'Matemática', titulo: 'Porcentagens e dízimas', resumo: 'Calcular porcentagens e achar a fração geratriz.', habilidades: ['EF08MA04', 'EF08MA05'] },
-  { id: 'sistemas', ano: 8, componente: 'Matemática', titulo: 'Sistemas de equações', resumo: 'Cruzar duas retas e interpretar a solução.', habilidades: ['EF08MA08'] },
+  { id: 'sistemas', ano: 8, componente: 'Matemática', titulo: 'Sistemas de equações', resumo: 'Cruzar duas retas e interpretar a solução.', habilidades: ['EF08MA08'], pagina: 'reta-equacao.html' },
   { id: 'expressoes', ano: 8, componente: 'Matemática', titulo: 'Valor de expressões', resumo: 'Trocar valores das variáveis e resolver equações do tipo ax² = b.', habilidades: ['EF08MA06', 'EF08MA09'] },
   { id: 'sequencias-fluxograma', ano: 8, componente: 'Matemática', titulo: 'Sequências e fluxogramas', resumo: 'Construir o algoritmo que gera uma sequência.', habilidades: ['EF08MA10', 'EF08MA11'] },
   { id: 'variacao', ano: 8, componente: 'Matemática', titulo: 'Variação de grandezas', resumo: 'Classificar relações diretas, inversas ou não proporcionais.', habilidades: ['EF08MA12', 'EF08MA13'] },

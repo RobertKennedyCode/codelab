@@ -4,6 +4,7 @@ import { el, svg } from '../../base/dom';
 import { confete, semMovimento } from '../../base/efeitos';
 import { criarEstado } from '../../base/estado';
 import { arrastavel, deslizante, escrito, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
+import { acomodar } from '../../base/layout';
 import { montarSimulacao } from '../../base/simulacao';
 import { ABERTURA_ATLANTICO, deslocamentoKm, encaixou, LIMITES, limitarTempo, separacao, TEMPO_MAXIMO, type Limite } from './calculos';
 import { AFRICA, AMERICA, corte, corteBrasil, DEFS } from './desenho';
@@ -94,8 +95,8 @@ const novaPrevisao = (limite: Limite) => poe.definir({ pergunta: `Se ${LIMITES[l
 
 const tipos = escolha<Limite>('Tipo de limite', 'limite', (Object.keys(LIMITES) as Limite[]).map((l) => [l, LIMITES[l].nome]), (limite) => {
   parar();
-  estado.mudar({ limite, tempo: 0 });
   novaPrevisao(limite);
+  estado.mudar({ limite, tempo: 0 });
 });
 const ctrlTempo = deslizante('Tempo', { min: 0, max: TEMPO_MAXIMO, passo: 0.5 }, (v) => `${v.toFixed(1).replace('.', ',')} milhões de anos`, mover);
 const tremer = botao('〰️ Provocar terremoto', () => {
@@ -159,6 +160,7 @@ const trilha = trilhaDeDesafios([
 
 palco.append(telaLimites, telaBrasil, telaContinentes, poe.caixa, trilha.caixa);
 controles.append(painelLimites, painelContinentes, el('p', { class: 'notaModo' }));
+acomodar(palco, controles, poe.caixa, trilha.caixa);
 const nota = controles.querySelector<HTMLElement>('.notaModo')!;
 
 let desenhado = '';
@@ -175,15 +177,15 @@ estado.observar(({ modo, limite, tempo, dx, dy }) => {
   nota.hidden = modo !== 'brasil';
   nota.textContent = 'Compare as bordas da placa com o seu interior. Onde os desenhos mostram vulcões e focos de terremoto?';
 
-  const chave = `${limite}-${tempo}`;
+  // Nomes dos fenômenos e exemplo só depois de observar, para não entregar a previsão.
+  const revelado = modo === 'limites' && poe.observado;
+  const chave = `${limite}-${tempo}-${revelado}`;
   if (chave !== desenhado) {
-    if (!desenhado.startsWith(limite)) {
-      ondas.replaceChildren();
-      const { nome, fenomenos, exemplo } = LIMITES[limite];
-      info.replaceChildren(el('p', {}, el('strong', {}, `${nome}. `), `Fenômenos: ${fenomenos.join(', ').toLowerCase()}. Exemplo: ${exemplo}`));
-    }
+    if (!desenhado.startsWith(limite)) ondas.replaceChildren();
     desenhado = chave;
-    camada.replaceChildren(...corte(limite, tempo));
+    const { nome, movimento, fenomenos, exemplo } = LIMITES[limite];
+    info.replaceChildren(el('p', {}, el('strong', {}, `${nome}. `), revelado ? `Fenômenos: ${fenomenos.join(', ').toLowerCase()}. Exemplo: ${exemplo}` : `Aqui ${movimento}. Faça a previsão e observe.`));
+    camada.replaceChildren(...corte(limite, tempo, revelado));
   }
   puxador.setAttribute('transform', `translate(${500 + tempo * 24} 420)`);
   rotularPuxador(`Puxador da placa: ${tempo.toFixed(1)} milhões de anos. Setas mudam o tempo.`);
@@ -199,10 +201,11 @@ estado.observar(({ modo, limite, tempo, dx, dy }) => {
 function reiniciar() {
   parar();
   const { modo } = estado.ler();
+  novaPrevisao('divergente');
   estado.reiniciar();
   estado.mudar({ modo });
   ondas.replaceChildren();
   trilha.reiniciar();
-  novaPrevisao('divergente');
+  if (modo === 'desafio') trilha.abrir();
 }
 novaPrevisao('divergente');

@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Outros comandos: `npm test` (testes) e `npm run build` (gera a pasta `dist/`).
+Outros comandos: `npm test` (testes), `npm run build` (gera a pasta `dist/`) e `npm run offline` (gera em `dist/offline/` um arquivo por página, que abre com duplo clique; um novo `build` apaga essa pasta).
 
 ## Páginas
 
@@ -25,7 +25,7 @@ Outros comandos: `npm test` (testes) e `npm run build` (gera a pasta `dist/`).
 | `misturas.html` | Laboratório das Misturas | 6º | `src/misturas/` |
 | `inteiros.html` | Inteiros: céu e mar | 7º | `src/simulacoes/inteiros/` |
 | `placas-tectonicas.html` | Placas tectônicas | 7º | `src/simulacoes/placas/` |
-| `reta-equacao.html` | Equação e reta no plano | 8º | `src/simulacoes/reta/` |
+| `reta-equacao.html` | Equação, reta e sistemas no plano | 8º | `src/simulacoes/reta/` |
 | `circuitos.html` | Circuitos elétricos | 8º | `src/simulacoes/circuitos/` |
 | `pitagoras.html` | Teorema de Pitágoras | 9º | `src/simulacoes/pitagoras/` |
 | `luz-cores.html` | Luz e cores | 9º | `src/simulacoes/luz/` |

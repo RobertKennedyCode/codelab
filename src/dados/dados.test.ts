@@ -30,9 +30,9 @@ describe('BNCC', () => {
 });
 
 describe('catálogo', () => {
-  it('não repete ids nem páginas', () => {
+  it('não repete ids, e só a página de retas serve a dois itens', () => {
     unicos(CATALOGO.map((i) => i.id));
-    unicos(CATALOGO.flatMap((i) => i.pagina ?? []));
+    unicos(CATALOGO.flatMap((i) => (i.id === 'sistemas' ? [] : (i.pagina ?? []))));
   });
 
   it('aponta só para habilidades do mesmo ano e componente', () => {
@@ -56,13 +56,15 @@ describe('catálogo', () => {
   });
 
   it('tem as páginas combinadas com o front-end', () => {
-    const paginas = Object.fromEntries(CATALOGO.flatMap((i) => (i.pagina ? [[i.pagina, i.habilidades]] : [])));
+    const paginas: Record<string, string[]> = {};
+    // Dois itens podem abrir a mesma página (equação e sistemas).
+    for (const i of CATALOGO) if (i.pagina) paginas[i.pagina] = [...(paginas[i.pagina] ?? []), ...i.habilidades];
     expect(paginas).toEqual({
       'fracoes.html': ['EF06MA07'],
       'misturas.html': ['EF06CI01', 'EF06CI03'],
       'inteiros.html': ['EF07MA03', 'EF07MA04'],
       'placas-tectonicas.html': ['EF07CI15', 'EF07CI16'],
-      'reta-equacao.html': ['EF08MA07'],
+      'reta-equacao.html': ['EF08MA07', 'EF08MA08'],
       'circuitos.html': ['EF08CI02'],
       'pitagoras.html': ['EF09MA13', 'EF09MA14'],
       'luz-cores.html': ['EF09CI04'],

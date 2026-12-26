@@ -4,7 +4,7 @@ import { el } from '../base/dom';
 import { confete, semMovimento } from '../base/efeitos';
 import { criarEstado } from '../base/estado';
 import { montarMoldura } from '../base/moldura';
-import { DESAFIOS, explicar, homogenea, MATERIAIS, METODOS, type Material, type Metodo } from './calculos';
+import { avaliar, DESAFIOS, explicar, homogenea, MATERIAIS, METODOS, type Material, type Metodo } from './calculos';
 import { aparelho, copo, lupa } from './desenho';
 import './misturas.css';
 
@@ -138,7 +138,8 @@ estado.observar(({ modo, a, b, misturado, palpite, desafio, metodo }) => {
 
   /* Separar */
   const d = DESAFIOS[desafio];
-  const acertou = metodo === d.certo;
+  const avaliacao = metodo ? avaliar(d, metodo) : null;
+  const acertou = avaliacao === 'certo';
   placar.replaceChildren(
     el('span', { role: 'img', 'aria-label': `Desafio ${desafio + 1} de ${DESAFIOS.length}` }, '★'.repeat(desafio + (acertou ? 1 : 0)) + '☆'.repeat(DESAFIOS.length - desafio - (acertou ? 1 : 0))),
   );
@@ -153,11 +154,13 @@ estado.observar(({ modo, a, b, misturado, palpite, desafio, metodo }) => {
   const chaveSep = `${desafio}-${metodo}`;
   if (chaveSep === desenhoSeparacao) return;
   desenhoSeparacao = chaveSep;
-  montagem.replaceChildren(metodo ? aparelho(metodo, d.materiais, acertou) : copo(d.materiais[0], d.materiais[1], true));
+  montagem.replaceChildren(metodo ? aparelho(metodo, d.materiais, avaliacao !== 'errado') : copo(d.materiais[0], d.materiais[1], true));
   if (!metodo) retorno.replaceChildren(el('p', {}, 'Escolha um método ao lado.'));
   else if (acertou) {
     retorno.replaceChildren(el('p', { class: 'acerto' }, '✔ Método certo!'), el('p', {}, d.porque), el('p', {}, d.noDiaADia));
     if (modo === 'separar') confete();
+  } else if (avaliacao === 'parcial') {
+    retorno.replaceChildren(el('p', { class: 'parcial' }, '◐ Funciona em parte.'), el('p', {}, d.parcial![metodo]!));
   } else {
     retorno.replaceChildren(el('p', { class: 'erro' }, '✘ Este não é o método mais adequado. Pense: o que um material tem de diferente do outro?'));
     if (!semMovimento()) montagem.animate([{ transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'none' }], { duration: 120, iterations: 3 });

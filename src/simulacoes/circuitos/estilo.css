@@ -5,9 +5,11 @@
 .chave:focus-visible rect, .lampada:focus-visible rect { stroke: #a84300; stroke-width: 6; }
 .objeto .ficha { stroke: #495057; stroke-width: 2; }
 .objeto:focus-visible .ficha { stroke: #a84300; stroke-width: 6; }
-/* Telas estreitas: rótulos maiores; nos objetos o nome aparece no texto abaixo, após a escolha. */
+.lista-objetos { display: none; }
+.palco .cena { --proporcao: 1.6; }
+/* Telas estreitas: rótulos maiores e botões grandes no lugar dos cartões do desenho. */
 @media (max-width: 40rem) {
   .moldura .cena text { font-size: 28px; }
-  .moldura .cena .objeto > text, .moldura .cena .legenda { display: none; }
-  .objeto > g { transform: translate(0, 0) scale(1.15); }
+  .moldura .cena .legenda, .moldura .cena .objeto > text, .objeto:not(.no-vao) { display: none; }
+  .lista-objetos.ativa { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 }

@@ -4,6 +4,7 @@ import { el, svg } from '../../base/dom';
 import { confete } from '../../base/efeitos';
 import { criarEstado } from '../../base/estado';
 import { arrastavel, deslizante, escrito, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
+import { acomodar } from '../../base/layout';
 import { montarSimulacao } from '../../base/simulacao';
 import { analisar, correnteNoTeste, decimal, OBJETOS, type Ligacao } from './calculos';
 import './estilo.css';
@@ -115,6 +116,10 @@ const desenhoObjeto: Record<string, string> = {
 const POSICAO = (i: number) => [180 + (i % 4) * 160, i < 4 ? 402 : 462];
 const vao = svg('g');
 vao.innerHTML = '<rect x="330" y="300" width="140" height="60" rx="12" fill="#fff" fill-opacity=".6" stroke="#495057" stroke-width="3" stroke-dasharray="8 6"/><circle cx="335" cy="330" r="10" fill="#adb5bd" stroke="#495057" stroke-width="2"/><circle cx="465" cy="330" r="10" fill="#adb5bd" stroke="#495057" stroke-width="2"/>';
+const escolherObjeto = (id: string) => estado.mudar({ objeto: estado.ler().objeto === id ? '' : id, fechado: true });
+// No celular os cartões do desenho ficariam pequenos demais para tocar: entram botões comuns.
+const botoesObjeto = OBJETOS.map((o) => botao(o.nome, () => escolherObjeto(o.id), 'opcional'));
+const listaObjetos = el('div', { class: 'lista-objetos', role: 'group', 'aria-label': 'Objetos para testar' }, ...botoesObjeto);
 const objetos = OBJETOS.map((o, i) => {
   const g = svg('g', { class: 'objeto' });
   const [x, y] = POSICAO(i);
@@ -129,7 +134,7 @@ const objetos = OBJETOS.map((o, i) => {
     aoArrastar: (p) => g.setAttribute('transform', `translate(${p.x} ${p.y})`),
     aoMover: () => {},
   });
-  const trocar = () => estado.mudar({ objeto: estado.ler().objeto === o.id ? '' : o.id, fechado: true });
+  const trocar = () => escolherObjeto(o.id);
   g.addEventListener('pointerup', (e) => {
     if (!moveu(e as PointerEvent)) return trocar();
     const p = new DOMPoint((e as PointerEvent).clientX, (e as PointerEvent).clientY).matrixTransform(bancada.getScreenCTM()!.inverse());
@@ -154,7 +159,9 @@ const poe = preverObservarExplicar('🔧 Fechar a chave e tirar a lâmpada 1', (
   estado.mudar({ fechado: true, lampadas: estado.ler().lampadas.map((_, i) => i !== 0) });
 });
 const novaPrevisao = () => {
-  const { ligacao } = estado.ler();
+  const { ligacao, lampadas } = estado.ler();
+  // A pergunta vale para o circuito completo e desligado.
+  if (lampadas.includes(false)) estado.mudar({ lampadas: lampadas.map(() => true), fechado: false });
   poe.definir({
     pergunta: `Ligação em ${ligacao === 'serie' ? 'série' : 'paralelo'}: se a lâmpada 1 for retirada, o que acontece com as outras?`,
     opcoes: ['Continuam acesas', 'Apagam'],
@@ -183,8 +190,9 @@ const trilha = trilhaDeDesafios([
   { enunciado: 'Numa casa, os aparelhos são ligados:', opcoes: ['Em série', 'Em paralelo'], certa: 1, explicacao: 'Assim cada um recebe a tensão da rede e pode ser desligado sem afetar os outros.' },
 ]);
 
-palco.append(el('div', {}, leitura, bancada, nota), poe.caixa, trilha.caixa, casa);
+palco.append(el('div', {}, leitura, bancada, nota, listaObjetos), poe.caixa, trilha.caixa, casa);
 controles.append(botaoChave, ctrlTensao.caixa, painelMontar);
+acomodar(palco, controles, poe.caixa, trilha.caixa);
 
 let luz = false;
 estado.observar((e) => {
@@ -195,7 +203,8 @@ estado.observar((e) => {
   ctrlTensao.definir(tensao);
   ctrlN.definir(lampadas.length);
   painelMontar.hidden = testando;
-  poe.caixa.hidden = modo !== 'montar';
+  // Com uma lâmpada só não há "as outras" para prever.
+  poe.caixa.hidden = modo !== 'montar' || lampadas.length < 2;
   trilha.caixa.hidden = modo !== 'desafio';
   botaoChave.textContent = fechado ? '⏻ Abrir a chave' : '⏻ Fechar a chave';
   chave.setAttribute('aria-label', `Chave ${fechado ? 'fechada' : 'aberta'}. Acionar para ${fechado ? 'abrir' : 'fechar'}.`);
@@ -209,7 +218,12 @@ estado.observar((e) => {
   eletrons.replaceChildren();
   pecas.replaceChildren();
   camadaObjetos.style.display = testando ? '' : 'none';
-  objetos.forEach((o) => o.casa());
+  objetos.forEach((o, i) => {
+    o.casa();
+    o.g.classList.toggle('no-vao', OBJETOS[i].id === objeto);
+    botoesObjeto[i].setAttribute('aria-pressed', String(OBJETOS[i].id === objeto));
+  });
+  listaObjetos.classList.toggle('ativa', testando);
 
   let total: number;
   // Sentido dos elétrons: saem do polo negativo (embaixo) e voltam ao positivo.
@@ -266,6 +280,7 @@ function reiniciar() {
   estado.reiniciar();
   estado.mudar({ modo });
   trilha.reiniciar();
+  if (modo === 'desafio') trilha.abrir();
   novaPrevisao();
 }
 novaPrevisao();

@@ -3,6 +3,7 @@ import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { criarEstado } from '../../base/estado';
 import { arrastavel, deslizante, escrito, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
+import { acomodar } from '../../base/layout';
 import { montarSimulacao } from '../../base/simulacao';
 import { css, nomeDaCor, objeto, OBJETOS, refletir, somar, type IdObjeto, type RGB } from './calculos';
 import './estilo.css';
@@ -36,7 +37,9 @@ const { palco, controles } = montarSimulacao(document.body, {
 });
 
 const abas = escolha<Modo>('Atividade', 'abas', [['misturar', '🔦 Misturar luzes'], ['objetos', '🍎 Cor dos objetos'], ['desafio', '⭐ Desafio']], (modo) => {
-  estado.mudar({ modo });
+  // Os desafios apagam as luzes: ao sair deles, voltam acesas.
+  const acender = estado.ler().modo === 'desafio' ? { r: 100, g: 100, b: 100 } : {};
+  estado.mudar({ modo, ...acender });
   if (modo === 'desafio') trilha.abrir();
   else if (modo === 'objetos') novaPrevisao();
 });
@@ -54,7 +57,7 @@ const escuro = svg('svg', { viewBox: '0 0 800 450', class: 'cena', role: 'group'
 escuro.append(svg('rect', { width: 800, height: 450, fill: '#000' }));
 const circulos = [0, 1, 2].map((i) => svg('circle', { r: 125, class: 'foco-luz', 'data-i': i }));
 const lanternas = [0, 1, 2].map((i) => {
-  const g = svg('g');
+  const g = svg('g', { class: 'lanterna' });
   g.innerHTML = `<circle r="24" fill="#343a40" stroke="#fff" stroke-width="3"/><circle r="13" fill="${css(pura(i, 1))}"/>`;
   g.append(escrito(['R', 'G', 'B'][i], 0, 5, { 'font-size': 15, fill: i === 1 ? '#000' : '#fff' }));
   return g;
@@ -161,6 +164,7 @@ const escolhaObjeto = escolha<IdObjeto>('Objeto', 'objeto-luz', OBJETOS.map((o) 
 const painelObjetos = el('div', {}, el('p', {}, 'Luz pronta:'), atalhos, escolhaObjeto.grupo);
 palco.append(el('div', {}, leitura, escuro, palcoObjeto, nota), poe.caixa, trilha.caixa);
 controles.append(...ctrls.map((c) => c.caixa), painelObjetos);
+acomodar(palco, controles, poe.caixa, trilha.caixa);
 
 estado.observar((e) => {
   abas.marcar(e.modo);
@@ -198,6 +202,7 @@ function reiniciar() {
   estado.reiniciar();
   estado.mudar({ modo });
   trilha.reiniciar();
+  if (modo === 'desafio') trilha.abrir();
   novaPrevisao();
 }
 novaPrevisao();

@@ -4,6 +4,7 @@ import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
 import { criarEstado } from '../../base/estado';
 import { arrastavel, deslizante, escrito, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
+import { acomodar } from '../../base/layout';
 import { montarSimulacao } from '../../base/simulacao';
 import { decimal, escreverHipotenusa, limitarCateto, MAXIMO, triangulos, type Ponto } from './calculos';
 import './estilo.css';
@@ -82,17 +83,21 @@ function desenharQuadrados(a: number, b: number, contar: boolean) {
   quadrado([b, 0], [-b, a], [a, b], c, '#ffd8a8', contar ? `c² = ${a * a + b * b}` : 'c² = ?');
   desenho.append(poligono([em(0, 0), em(b, 0), em(0, a)], { fill: '#ffec99', stroke: '#14182b', 'stroke-width': 3 }));
   if (a > 1 && b > 1) desenho.append(svg('path', { d: `M${C.x + 14} ${C.y}v-14h-14`, fill: 'none', stroke: '#14182b', 'stroke-width': 2 }));
-  alcaA.setAttribute('transform', `translate(${C.x} ${C.y - a * U})`);
-  alcaB.setAttribute('transform', `translate(${C.x + b * U} ${C.y})`);
   // Aproxima a figura; durante o arraste a vista fica parada para o vértice seguir o dedo.
   if (!arrastando) {
     const lado = Math.max(a + 2 * b, 2 * a + b, 10) * U + 50;
     const meioX = C.x + (b / 2) * U;
     const meioY = C.y - (a / 2) * U;
     tela.setAttribute('viewBox', `${meioX - lado / 2} ${meioY - lado / 2} ${lado} ${lado}`);
+    // Vista afastada: rótulos e alças crescem para continuar legíveis no celular.
+    escala = Math.max(1, lado / 420);
+    desenho.querySelectorAll('text').forEach((t) => t.setAttribute('font-size', String(Math.max(Number(t.getAttribute('font-size')), lado / 27))));
   }
+  alcaA.setAttribute('transform', `translate(${C.x} ${C.y - a * U}) scale(${escala})`);
+  alcaB.setAttribute('transform', `translate(${C.x + b * U} ${C.y}) scale(${escala})`);
 }
 let arrastando = false;
+let escala = 1;
 for (const alca of [alcaA, alcaB]) {
   alca.addEventListener('pointerdown', () => (arrastando = true));
   alca.addEventListener('lostpointercapture', () => {
@@ -170,6 +175,7 @@ const ctrlT = deslizante('Rearranjo', { min: 0, max: 1, passo: 0.05 }, (v) => `$
 const painelProva = el('div', {}, mover, ctrlT.caixa);
 palco.append(telaQuadrados, telaProva, poe.caixa, trilha.caixa);
 controles.append(ctrlA.caixa, ctrlB.caixa, painelProva);
+acomodar(palco, controles, poe.caixa, trilha.caixa);
 
 estado.observar(({ modo, a, b, t, contar }) => {
   abas.marcar(modo);
@@ -194,6 +200,7 @@ function reiniciar() {
   estado.reiniciar();
   estado.mudar({ modo });
   trilha.reiniciar();
+  if (modo === 'desafio') trilha.abrir();
   novaPrevisao();
 }
 novaPrevisao();

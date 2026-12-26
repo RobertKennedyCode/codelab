@@ -3,6 +3,7 @@
  * repartir pizzas, comparar frações e o desafio da pizzaria.
  */
 import { el } from '../base/dom';
+import { preservandoFoco } from '../base/foco';
 import { criarEstado } from '../base/estado';
 import { montarMoldura } from '../base/moldura';
 import { avatar, NOMES } from './amigos';
@@ -195,6 +196,7 @@ async function servirFatias() {
   if (servido) return estado.mudar(novaMesa);
   if (!semMovimento()) {
     const vez = ++servindo;
+    const tinhaFoco = document.activeElement === servir;
     servir.disabled = true;
     const comida = cardapio(alimento, sabor);
     const total = pedacosPorInteiro();
@@ -223,6 +225,8 @@ async function servirFatias() {
     if (vez !== servindo) return;
     limparVoos();
     servir.disabled = false;
+    // Botão desligado perde o foco do teclado: devolve.
+    if (tinhaFoco) servir.focus();
   }
   estado.mudar({ servido: true });
 }
@@ -454,6 +458,7 @@ const entregar = botao('🛎️ Entregar', () => {
   if (entregaCerta(escolhidas.size, pedido)) {
     estado.mudar({ entregue: true });
     confete();
+    proximo.focus();
     return;
   }
   recado.replaceChildren('Ainda não: você separou ', escrita({ num: escolhidas.size, den: pedido.fatias }), ' e o pedido é ', escrita(pedido), '.');
@@ -464,6 +469,7 @@ const entregar = botao('🛎️ Entregar', () => {
 const proximo = botao('➡️ Próximo pedido', () => {
   const { pedido } = estado.ler();
   estado.mudar({ entregue: false, pedido: (pedido + 1) % PEDIDOS.length });
+  entregar.focus();
 }, 'grande');
 paineis.desafio.append(el('p', {}, 'Toque nas fatias para separar o pedido do cliente.'), entregar, proximo);
 
@@ -551,6 +557,7 @@ estado.observar((s) => {
   formato.marcar(s.forma);
   for (const lado of lados) desenharLado(lado, s[lado], s.forma);
   desenharComparacao(s.a, s.b);
-  if (s.modo === 'pizza') desenharEtapas(s.partilha, s.servido, s.palpite, s.passo, s.alimento, total);
+  if (s.modo === 'pizza')
+    preservandoFoco(telas.pizza, () => desenharEtapas(s.partilha, s.servido, s.palpite, s.passo, s.alimento, total));
   desenharDesafio(s.pedido, s.entregue);
 });

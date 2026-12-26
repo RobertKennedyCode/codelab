@@ -44,7 +44,9 @@ const vulcao = (x: number, base: number, altura: number, ativo: boolean) =>
     : '');
 
 /** Cena de um limite de placas. `t` vai de 0 a 10 milhões de anos. */
-export function corte(limite: Limite, t: number): SVGElement[] {
+export function corte(limite: Limite, t: number, revelar: boolean): SVGElement[] {
+  // Rótulo que responde à previsão: só aparece depois de observar.
+  const resposta = (texto: string, x: number, y: number) => (revelar ? [rotulo(texto, x, y)] : []);
   const f = t / 10;
   if (limite === 'divergente') {
     const d = f * 90;
@@ -62,7 +64,7 @@ export function corte(limite: Limite, t: number): SVGElement[] {
       <path d="M${370 - d / 3} 250L392 ${250 - f * 45}l8 12 8-12L${430 + d / 3} 250z" fill="#495057"/>
       <ellipse cx="400" cy="345" rx="${20 + f * 25}" ry="${18 + f * 22}" fill="url(#p-magma)" class="pulsa"/>
       <path d="M400 340V${262 - f * 40}" stroke="#ffa94d" stroke-width="7" class="corrente"/>
-      ${seta(290 - d, 282, -70)}${seta(510 + d, 282, 70)}`), rotulo('oceano', 110, 195), rotulo('dorsal (rocha nova)', 400, 150), rotulo('magma sobe', 490, 355)];
+      ${seta(290 - d, 282, -70)}${seta(510 + d, 282, 70)}`), rotulo('oceano', 110, 195), ...resposta('dorsal (rocha nova)', 400, 150), ...resposta('magma sobe', 490, 355)];
   }
   if (limite === 'subducao') {
     return [html(`${fundo(-1)}
@@ -76,7 +78,7 @@ export function corte(limite: Limite, t: number): SVGElement[] {
       ${arvores([730, 755, 778], 180)}
       <ellipse cx="590" cy="375" rx="${24 * f}" ry="${18 * f}" fill="url(#p-magma)" class="pulsa"/>
       ${t >= 4 ? '<path d="M590 365q-20-60-4-120" fill="none" stroke="#ffa94d" stroke-width="7" class="corrente"/>' : ''}
-      ${seta(90, 296, 90)}${seta(760, 300, -60)}`), rotulo('placa oceânica', 160, 236), rotulo('placa continental', 665, 232), rotulo('fossa', 436, 180), rotulo('a placa mergulha e parte do manto derrete', 400, 438)];
+      ${seta(90, 296, 90)}${seta(760, 300, -60)}`), rotulo('placa oceânica', 160, 236), rotulo('placa continental', 665, 232), ...resposta('fossa', 436, 180), ...resposta('a placa mergulha e parte do manto derrete', 400, 438)];
   }
   if (limite === 'colisao') {
     const pico = 190 - f * 130;
@@ -87,7 +89,7 @@ export function corte(limite: Limite, t: number): SVGElement[] {
       <path d="M-20 200H${260 + f * 30}M${540 - f * 30} 200H820" stroke="#69b34c" stroke-width="12"/>
       ${f > 0.45 ? `<path d="M400 ${pico}l-22 ${f * 38}l12-7l10 12l9-14l13 8z" fill="#fff"/>` : ''}
       ${arvores([40, 70, 110, 700, 735], 194)}
-      ${seta(80, 250, 90)}${seta(720, 250, -90)}`), rotulo('continente A', 150, 160), rotulo('continente B', 650, 160), rotulo('rochas dobradas formam montanhas', 400, 355)];
+      ${seta(80, 250, 90)}${seta(720, 250, -90)}`), rotulo('continente A', 150, 160), rotulo('continente B', 650, 160), ...resposta('rochas dobradas formam montanhas', 400, 355)];
   }
   const d = f * 90;
   const metade = (x: number, dy: number, cor: string) =>
@@ -99,7 +101,7 @@ export function corte(limite: Limite, t: number): SVGElement[] {
   return [html(`${metade(0, -d, '#b2d58a')}${metade(400, d, '#d5c98a')}
     <path d="M400 0l-6 60 10 70-9 80 11 90-8 75 2 75" fill="none" stroke="#3b2a1d" stroke-width="7"/>
     <path d="M340 ${400 - d}v-70" stroke="#14182b" stroke-width="10" marker-end="url(#p-seta)"/><path d="M460 ${50 + d}v70" stroke="#14182b" stroke-width="10" marker-end="url(#p-seta)"/>`),
-  rotulo('vista de cima', 90, 30), rotulo('falha', 440, 30), rotulo('estrada quebrada', 200, 190)];
+  rotulo('vista de cima', 90, 30), rotulo('falha', 440, 30), ...resposta('estrada quebrada', 200, 190)];
 }
 
 /** A placa Sul-Americana inteira: onde há abalos fortes e onde está o Brasil. */

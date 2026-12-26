@@ -27,6 +27,17 @@ function monte(material: Material, cx: number, base: number, largura: number, al
   });
 }
 
+/** Dois sólidos secos num monte só, com os grãos alternados (e não em camadas). */
+function monteMisturado(a: Material, b: Material, cx: number, base: number, largura: number, altura: number, quantos: number) {
+  return Array.from({ length: quantos }, (_, i) => {
+    const [u, v] = espalhar(i + 1);
+    const lado = u * 2 - 1;
+    // Sorteio fixo, independente da posição, para os dois materiais se espalharem por igual.
+    const material = (i * 0.381966 * 7) % 1 < 0.5 ? a : b;
+    return grao(material, cx + (lado * largura) / 2, base - v * altura * (1 - lado * lado * 0.85), i, 'caindo');
+  });
+}
+
 function texto(conteudo: string, x: number, y: number): SVGElement {
   const t = svg('text', { x, y, class: 'etiqueta' });
   t.textContent = conteudo;
@@ -65,7 +76,7 @@ export function copo(a: Material, b: Material, misturado: boolean): SVGSVGElemen
     camadas = [{ cor: MATERIAIS[liquidos[0]].cor, altura: 135 }];
     dentro = monte(solidos[0], 130, 244, 140, 44, 130, 0, 'caindo');
   } else {
-    dentro = [...monte(a, 130, 244, 140, 80, 140, 0, 'caindo'), ...monte(b, 130, 244, 140, 80, 140, 57, 'caindo')];
+    dentro = monteMisturado(a, b, 130, 244, 140, 80, 260);
   }
 
   const bastao = svg('g', { class: 'colher' }, svg('rect', { x: 127, y: 18, width: 8, height: 205, rx: 4, fill: '#e0f2fe', stroke: '#64748b', 'stroke-width': 2 }));
@@ -79,17 +90,22 @@ export function lupa(a: Material, b: Material): SVGSVGElement {
   // A mesma ordem do béquer: óleo por cima, água no meio, sólidos no fundo.
   const posicao = (m: Material) => (m === 'oleo' ? 0 : m === 'agua' ? 1 : 2);
   const [emCima, embaixo] = posicao(a) <= posicao(b) ? [a, b] : [b, a];
+  // Dois sólidos secos: grãos dos dois misturados, sem formar camadas.
+  const secos = !MATERIAIS[a].liquido && !MATERIAIS[b].liquido;
   const particulas = Array.from({ length: 56 }, (_, i) => {
     const col = i % 8;
     const lin = Math.floor(i / 8);
     // Homogênea: os dois ficam intercalados. Heterogênea: cada um de um lado.
-    const segundo = uma ? (col * 3 + lin * 5) % 7 < 2 : lin < 4;
-    const material: Material = uma ? (segundo ? (a === 'agua' ? b : a) : 'agua') : segundo ? emCima : embaixo;
-    return svg('circle', { cx: 24 + col * 16 + (lin % 2) * 5, cy: 24 + lin * 16, r: 7, fill: MATERIAIS[material].cor, class: 'particula', style: `animation-delay:${(i % 7) * 0.2}s` });
+    const segundo = uma ? (col * 3 + lin * 5) % 7 < 2 : secos ? (col * 3 + lin * 5) % 7 < 3 : lin < 4;
+    const material: Material = uma ? (segundo ? (a === 'agua' ? b : a) : 'agua') : secos ? (segundo ? a : b) : segundo ? emCima : embaixo;
+    const [x, y] = [24 + col * 16 + (lin % 2) * 5, 24 + lin * 16];
+    const comum = { fill: MATERIAIS[material].cor, class: 'particula', style: `animation-delay:${(i % 7) * 0.2}s` };
+    // Sal é cúbico, para não se confundir com o açúcar.
+    return secos && material === 'sal' ? svg('rect', { x: x - 6, y: y - 6, width: 12, height: 12, rx: 1, ...comum }) : svg('circle', { cx: x, cy: y, r: 7, ...comum });
   });
   return svg(
     'svg',
-    { viewBox: '0 0 190 190', class: 'lupa', role: 'img', 'aria-label': uma ? 'Modelo ampliado: partículas intercaladas por igual' : 'Modelo ampliado: cada material ocupa uma região' },
+    { viewBox: '0 0 190 190', class: 'lupa', role: 'img', 'aria-label': uma ? 'Modelo ampliado: partículas intercaladas por igual' : secos ? 'Modelo ampliado: grãos dos dois materiais misturados' : 'Modelo ampliado: cada material ocupa uma região' },
     svg('rect', { x: 130, y: 130, width: 62, height: 20, rx: 9, fill: '#7c4a1e', transform: 'rotate(45 130 130)' }),
     svg('circle', { cx: 82, cy: 82, r: 76, fill: '#f8fafc', stroke: '#475569', 'stroke-width': 9 }),
     ...particulas,

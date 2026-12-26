@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DESAFIOS, explicar, homogenea, MATERIAIS, METODOS, type Material } from './calculos';
+import { avaliar, DESAFIOS, explicar, homogenea, MATERIAIS, METODOS, type Material } from './calculos';
 
 const todos = Object.keys(MATERIAIS) as Material[];
 const pares = todos.flatMap((a, i) => todos.slice(i + 1).map((b) => [a, b] as const));
@@ -24,5 +24,13 @@ describe('misturas', () => {
     const metodos = METODOS.map(([m]) => m);
     for (const d of DESAFIOS) expect(metodos).toContain(d.certo);
     expect(new Set(DESAFIOS.map((d) => d.certo)).size).toBe(DESAFIOS.length);
+  });
+
+  it('decantar água com areia funciona em parte; filtrar é o certo', () => {
+    const [areia, oleo] = DESAFIOS;
+    expect(avaliar(areia, 'filtracao')).toBe('certo');
+    expect(avaliar(areia, 'decantacao')).toBe('parcial');
+    expect(avaliar(areia, 'ima')).toBe('errado');
+    expect(avaliar(oleo, 'decantacao')).toBe('certo');
   });
 });
