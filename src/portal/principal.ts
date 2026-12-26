@@ -11,6 +11,8 @@ import './portal.css';
 const ICONES: Record<string, string> = {
   fracoes: '🍕', misturas: '🧪', inteiros: '🌊', 'placas-tectonicas': '🌋',
   'reta-equacao': '📈', sistemas: '✖️', circuitos: '💡', pitagoras: '📐', 'luz-cores': '🔦',
+  'reta-numerica': '📏', porcentagem: '🧱', probabilidade: '🎲', angulos: '📐', 'perimetro-area': '🌱',
+  'plano-ampliacao': '🗺️', 'olho-lentes': '👁️', 'camadas-terra': '🌍', gnomon: '☀️',
 };
 
 let componente: Componente | 'Todos' = 'Todos';

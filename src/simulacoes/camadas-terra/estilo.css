@@ -1,0 +1,5 @@
+.tela-painel .explicacao, .tela-painel .observacao { margin: 0; }
+.leituras { margin: 0; padding: 0.4rem 0.75rem; display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.5rem; background: #14182b; color: #ffffff; border-radius: 0.75rem; }
+.leituras dt { color: #bac8ff; }
+.leituras dd { margin: 0; font-weight: 700; text-align: right; }
+.sonda-pega { fill: #ffffff; fill-opacity: 0.001; }

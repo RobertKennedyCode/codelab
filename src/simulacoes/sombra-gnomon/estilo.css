@@ -1,0 +1,6 @@
+.tela-painel .explicacao, .tela-painel .observacao { margin: 0; }
+.tela-painel fieldset.cidade, .tela-painel fieldset.data { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; padding: 0.25rem 0.5rem; }
+.cidade .opcao, .data .opcao { display: flex; margin: 0; gap: 0.35rem; min-height: 2.5rem; font-size: 0.92rem; line-height: 1.2; }
+.cidade .opcao input, .data .opcao input { flex: none; width: 1.35rem; height: 1.35rem; }
+.medida { margin: 0; text-align: center; font-weight: 700; }
+.sol-pega { fill: #ffffff; fill-opacity: 0.001; }

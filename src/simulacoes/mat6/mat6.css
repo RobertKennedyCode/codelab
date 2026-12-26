@@ -1,0 +1,16 @@
+.tela-desenho text.p { font-size: 17px; }
+.tela-desenho text.g { font-size: 30px; }
+.tela-desenho text.gg { font-size: 46px; }
+.tela-desenho text.halo { stroke: #fff; stroke-width: 6px; paint-order: stroke; stroke-linejoin: round; }
+.alca .area { fill: #fff; fill-opacity: 0; }
+.alca:focus-visible .area { stroke: #a84300; stroke-width: 6; stroke-dasharray: 14 8; }
+.tela-painel .numeros { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.tela-painel .numeros button { min-height: 2.75rem; padding: 0.25rem 0.8rem; flex: 1 1 auto; }
+.tela-painel .nota { margin: 0; text-align: center; font-size: 0.95rem; }
+.tela-painel select { font: inherit; width: 100%; min-height: 2.75rem; border: 2px solid var(--destaque); border-radius: 0.5rem; background: #fff; color: var(--texto); padding: 0 0.5rem; }
+.tela-painel .campo { display: grid; gap: 0.15rem; font-weight: 600; }
+@media (max-width: 48rem) {
+  .tela-desenho text.p { font-size: 23px; }
+  .tela-desenho text.g { font-size: 36px; }
+  .tela-desenho text.gg { font-size: 52px; }
+}

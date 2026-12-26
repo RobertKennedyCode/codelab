@@ -68,6 +68,15 @@ describe('catálogo', () => {
       'circuitos.html': ['EF08CI02'],
       'pitagoras.html': ['EF09MA13', 'EF09MA14'],
       'luz-cores.html': ['EF09CI04'],
+      'reta-numerica.html': ['EF06MA01', 'EF06MA08'],
+      'porcentagem.html': ['EF06MA13', 'EF06MA08'],
+      'probabilidade.html': ['EF06MA30'],
+      'angulos.html': ['EF06MA25', 'EF06MA26', 'EF06MA27'],
+      'perimetro-area.html': ['EF06MA29'],
+      'plano-cartesiano.html': ['EF06MA16', 'EF06MA21'],
+      'olho-lentes.html': ['EF06CI08'],
+      'camadas-terra.html': ['EF06CI11'],
+      'sombra-gnomon.html': ['EF06CI14'],
     });
   });
 });

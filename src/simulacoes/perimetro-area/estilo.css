@@ -1,0 +1,15 @@
+.tela-painel p { margin: 0; }
+.medida { text-align: center; font-weight: 700; }
+.tela-painel fieldset.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; padding: 0.25rem 0.5rem; }
+.grade .opcao { display: flex; margin: 0; gap: 0.35rem; min-height: 2.75rem; font-size: 0.95rem; line-height: 1.2; }
+.grade .opcao input { flex: none; width: 1.35rem; height: 1.35rem; }
+.tela-painel .grade legend { position: absolute; clip-path: inset(50%); }
+.botoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.5rem, 1fr)); gap: 0.35rem; }
+.botoes button { min-height: 2.75rem; padding: 0 0.35rem; }
+.tabela { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.95rem; text-align: center; }
+.tabela caption { font-weight: 700; padding: 0.25rem; }
+.tabela th, .tabela td { border: 1px solid var(--borda); padding: 0.15rem 0.25rem; }
+.alca .foco { fill: none; stroke: transparent; stroke-width: 5; }
+.alca:focus-visible { outline: none; }
+.alca:focus-visible .foco { stroke: #14182b; stroke-dasharray: 9 6; }
+.alca:hover .foco { stroke: #ffffff; }

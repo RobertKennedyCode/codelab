@@ -1,0 +1,7 @@
+.tela-painel .numeros button { font-size: 1rem; }
+.tela-painel .calculos { display: grid; gap: 0.5rem; }
+.calculos:empty { display: none; }
+.calculos p { margin: 0; display: grid; text-align: center; background: #fff; border: 3px solid #2b3fb8; border-radius: 0.75rem; padding: 0.25rem 0.5rem; }
+.calculos p.frequencia { border-color: #a84300; }
+.calculos span { font-size: 0.85rem; }
+.calculos strong { font-size: 1.2rem; }
