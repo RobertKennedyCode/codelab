@@ -71,3 +71,22 @@ export function partilhar({ pizzas, amigos }: Partilha) {
     resto: { num: pizzas % amigos, den: amigos },
   };
 }
+
+/* Desafio: o cliente pede uma fração de uma pizza já cortada. */
+export interface Pedido extends Fracao {
+  cliente: number;
+  fatias: number;
+}
+
+export const PEDIDOS: Pedido[] = [
+  { cliente: 0, num: 1, den: 2, fatias: 4 },
+  { cliente: 2, num: 1, den: 4, fatias: 8 },
+  { cliente: 4, num: 2, den: 3, fatias: 6 },
+  { cliente: 3, num: 3, den: 4, fatias: 8 },
+  { cliente: 6, num: 5, den: 6, fatias: 12 },
+];
+
+/** A entrega está certa quando entregues/fatias é equivalente à fração pedida. */
+export function entregaCerta(entregues: number, { num, den, fatias }: Pedido): boolean {
+  return comparar({ num: entregues, den: fatias }, { num, den }) === '=';
+}

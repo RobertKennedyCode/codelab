@@ -20,7 +20,7 @@ Outros comandos: `npm test` (testes) e `npm run build` (gera a pasta `dist/`).
 | Pasta | Conteúdo |
 |---|---|
 | `src/base/` | Tela comum a todas as simulações: reiniciar, tela cheia, roteiro, BNCC |
-| `src/fracoes/` | Simulação de Frações: comparar e repartir pizzas (EF06MA07) |
+| `src/fracoes/` | Pizzaria das Frações: repartir, comparar e desafio (EF06MA07) |
 | `docs/` | Mapa das simulações do 6º ano |
 
 ## Privacidade

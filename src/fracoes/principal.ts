@@ -1,29 +1,41 @@
-/** Simulação de Frações: comparar, reconhecer equivalentes e partilhar pizzas (EF06MA07). */
+/**
+ * Simulação de Frações (EF06MA07), com três atividades:
+ * repartir pizzas, comparar frações e o desafio da pizzaria.
+ */
 import { el } from '../base/dom';
 import { criarEstado } from '../base/estado';
 import { montarMoldura } from '../base/moldura';
+import { avatar, NOMES } from './amigos';
+import { confete, limparVoos, semMovimento, voar } from './animacao';
 import {
   comparar,
   denominadorComum,
   divisao,
+  entregaCerta,
   limitar,
   limitarPartilha,
   partilhar,
+  PEDIDOS,
   simplificar,
   type Fracao,
   type Partilha,
 } from './calculos';
-import { desenhar, desenharPizza, type Forma } from './desenho';
+import { bandeja, chocolate, fatia, SABORES, vazio, type Sabor } from './comida';
 import './fracoes.css';
 
-type Modo = 'comparar' | 'pizza';
+type Modo = 'pizza' | 'comparar' | 'desafio';
+type Forma = 'pizza' | 'chocolate';
 
-const estado = criarEstado<{ modo: Modo; a: Fracao; b: Fracao; forma: Forma; partilha: Partilha }>({
-  modo: 'comparar',
-  a: { num: 1, den: 2 },
-  b: { num: 2, den: 4 },
-  forma: 'barra',
-  partilha: { pizzas: 3, amigos: 4 },
+const estado = criarEstado({
+  modo: 'pizza' as Modo,
+  partilha: { pizzas: 3, amigos: 4 } as Partilha,
+  sabor: 'calabresa' as Sabor,
+  servido: false,
+  a: { num: 1, den: 2 } as Fracao,
+  b: { num: 2, den: 4 } as Fracao,
+  forma: 'pizza' as Forma,
+  pedido: 0,
+  entregue: false,
 });
 
 /** Reiniciar volta os valores ao começo, sem tirar a turma da atividade aberta. */
@@ -34,7 +46,7 @@ function reiniciar() {
 }
 
 const { palco, controles } = montarMoldura(document.body, {
-  titulo: 'Frações',
+  titulo: '🍕 Pizzaria das Frações',
   aoReiniciar: reiniciar,
   bncc: {
     etapa: 'Ensino Fundamental',
@@ -52,34 +64,20 @@ const { palco, controles } = montarMoldura(document.body, {
     ],
   },
   roteiro: {
-    objetivo: 'Comparar frações e perceber que frações diferentes podem representar a mesma quantidade.',
+    objetivo: 'Entender a fração como parte de um inteiro e como divisão, comparar frações e reconhecer equivalentes.',
     perguntas: [
-      'As frações 1/2 e 2/4 pintam a mesma quantidade? Por quê?',
-      'O que acontece com o tamanho de cada parte quando o denominador aumenta?',
-      'Qual é maior, 2/3 ou 3/5? Como você pode ter certeza?',
-      'Quando uma fração fica maior que um inteiro?',
-      'Se 3 pizzas são repartidas entre 4 amigos, quanto cada um recebe?',
+      'Antes de servir: se 3 pizzas são repartidas entre 4 amigos, quanto cada um recebe?',
       'E se chegar mais um amigo, a parte de cada um aumenta ou diminui?',
+      'As frações 1/2 e 2/4 representam a mesma quantidade? Por quê?',
+      'O que acontece com o tamanho de cada parte quando o denominador aumenta?',
     ],
     atividade:
-      'Em duplas, encontrem três frações equivalentes a 2/3. Antes de montar cada uma, escrevam a previsão no caderno e depois confiram no desenho.',
+      'Em duplas: façam uma previsão no caderno, sirvam a pizza e confiram. Depois joguem o Desafio e expliquem cada entrega à turma.',
   },
 });
 
-const nomes = { a: 'A', b: 'B' } as const;
-type Lado = keyof typeof nomes;
-const lados = Object.keys(nomes) as Lado[];
+/* ---------- Peças de interface ---------- */
 
-/* Desenhos e resultado */
-const linhas = { a: el('div', { class: 'linha a' }), b: el('div', { class: 'linha b' }) };
-const resultado = el('div', { class: 'resultado', 'aria-live': 'polite' });
-const telaComparar = el('div', {}, linhas.a, linhas.b, resultado);
-const pizzas = el('div', { class: 'pizzas' });
-const partes = el('div', { class: 'resultado', 'aria-live': 'polite' });
-const telaPizza = el('div', {}, pizzas, partes);
-palco.append(telaComparar, telaPizza);
-
-/** Fração escrita com traço, lida por leitores de tela como "1 de 2". */
 const escrita = ({ num, den }: Fracao) =>
   el(
     'span',
@@ -88,123 +86,334 @@ const escrita = ({ num, den }: Fracao) =>
     el('span', {}, String(den)),
   );
 
-/* Controles: botões grandes, que funcionam com toque, mouse e teclado. */
-function linhaDePasso(rotulo: string, alvo: string, saida: HTMLOutputElement, mudar: (variacao: number) => void) {
-  const botao = (variacao: number) => {
-    const b = el(
-      'button',
-      { type: 'button', 'aria-label': `${variacao > 0 ? 'Aumentar' : 'Diminuir'} ${alvo}` },
-      variacao > 0 ? '+' : '−',
-    );
-    b.addEventListener('click', () => mudar(variacao));
-    return b;
-  };
-  return el('div', { class: 'passo' }, el('span', {}, rotulo), botao(-1), saida, botao(1));
+function botao(texto: string, aoClicar: () => void, classe = '') {
+  const b = el('button', { type: 'button', class: classe }, texto);
+  b.addEventListener('click', aoClicar);
+  return b;
 }
 
 /** Grupo de opções em que só uma fica marcada. */
 function escolha<T extends string>(titulo: string, nome: string, itens: Array<[T, string]>, aoEscolher: (valor: T) => void) {
-  const grupo = el('fieldset', {}, el('legend', {}, titulo));
+  const grupo = el('fieldset', { class: nome }, el('legend', {}, titulo));
   const opcoes = itens.map(([valor, rotulo]) => {
     const opcao = el('input', { type: 'radio', name: nome, value: valor });
     opcao.addEventListener('change', () => aoEscolher(valor));
-    grupo.append(el('label', { class: 'opcao' }, opcao, rotulo));
+    grupo.append(el('label', { class: 'opcao' }, opcao, el('span', {}, rotulo)));
     return opcao;
   });
   return { grupo, marcar: (valor: T) => opcoes.forEach((o) => (o.checked = o.value === valor)) };
 }
 
-const atividade = escolha<Modo>(
+function linhaDePasso(rotulo: string, alvo: string, saida: HTMLOutputElement, mudar: (variacao: number) => void) {
+  const passo = (variacao: number) => {
+    const b = botao(variacao > 0 ? '+' : '−', () => mudar(variacao));
+    b.setAttribute('aria-label', `${variacao > 0 ? 'Aumentar' : 'Diminuir'} ${alvo}`);
+    return b;
+  };
+  return el('div', { class: 'passo' }, el('span', {}, rotulo), passo(-1), saida, passo(1));
+}
+
+/* ---------- Estrutura da tela ---------- */
+
+const abas = escolha<Modo>(
   'Atividade',
-  'modo',
-  [['comparar', 'Comparar frações'], ['pizza', 'Repartir pizzas']],
+  'abas',
+  [['pizza', '🍕 Repartir'], ['comparar', '⚖️ Comparar'], ['desafio', '⭐ Desafio']],
   (modo) => estado.mudar({ modo }),
 );
-const painelComparar = el('div');
-const painelPizza = el('div');
-controles.append(atividade.grupo, painelComparar, painelPizza);
+palco.parentElement!.before(abas.grupo);
+
+const telas = { pizza: el('div'), comparar: el('div'), desafio: el('div') };
+const paineis = { pizza: el('div'), comparar: el('div'), desafio: el('div') };
+palco.append(...Object.values(telas));
+controles.append(...Object.values(paineis));
+
+/* ---------- Atividade 1: repartir pizzas ---------- */
+
+const forno = el('div', { class: 'forno' });
+const mesa = el('ul', { class: 'mesa' });
+const conta = el('div', { class: 'resultado', 'aria-live': 'polite' });
+telas.pizza.append(forno, mesa, conta);
+
+const valoresPizza = { pizzas: el('output'), amigos: el('output') };
+const grupoPartilha = el('fieldset', {}, el('legend', {}, 'Na mesa'));
+for (const [parte, rotulo] of [['pizzas', 'Pizzas'], ['amigos', 'Amigos']] as const) {
+  grupoPartilha.append(
+    linhaDePasso(rotulo, `número de ${parte}`, valoresPizza[parte], (variacao) => {
+      const { partilha } = estado.ler();
+      estado.mudar({ servido: false, partilha: limitarPartilha({ ...partilha, [parte]: partilha[parte] + variacao }) });
+    }),
+  );
+}
+const sabores = escolha<Sabor>('Sabor', 'sabor', SABORES, (sabor) => estado.mudar({ sabor }));
+const servir = botao('🍽️ Servir as fatias', () => void servirFatias(), 'grande');
+paineis.pizza.append(servir, grupoPartilha, sabores.grupo);
+
+let servindo = 0; // muda quando um serviço em andamento deve ser abandonado
+
+async function servirFatias() {
+  const { partilha, sabor, servido } = estado.ler();
+  if (servido) return estado.mudar({ servido: false });
+  if (!semMovimento()) {
+    const vez = ++servindo;
+    servir.disabled = true;
+    const bandejas = [...forno.querySelectorAll('svg')];
+    const voos: Promise<void>[] = [];
+    mesa.querySelectorAll('li').forEach((lugar, amigo) => {
+      const pratos = lugar.querySelectorAll('.pizza');
+      bandejas.forEach((origem, p) => {
+        const slot = p % partilha.amigos;
+        const giro = ((slot - amigo) * 360) / partilha.amigos;
+        const atraso = p * 250 + amigo * 90;
+        voos.push(voar(fatia(amigo, partilha.amigos, sabor), origem, pratos[Math.floor(p / partilha.amigos)], giro, atraso));
+      });
+    });
+    // As fatias saem das bandejas assim que começam a voar.
+    bandejas.forEach((b) => b.classList.add('saindo'));
+    await Promise.all(voos);
+    if (vez !== servindo) return;
+    limparVoos();
+    servir.disabled = false;
+  }
+  estado.mudar({ servido: true });
+}
+
+function desenharPartilha(partilha: Partilha, sabor: Sabor, servido: boolean) {
+  servindo++;
+  limparVoos();
+  servir.disabled = false;
+  const { pizzas, amigos } = partilha;
+  const { porAmigo, inteiras, resto } = partilhar(partilha);
+
+  forno.replaceChildren(
+    ...Array.from({ length: pizzas }, (_, p) =>
+      bandeja(
+        servido ? `Bandeja ${p + 1}, vazia` : `Pizza ${p + 1}, cortada em ${amigos} partes iguais`,
+        ...Array.from({ length: amigos }, (_, i) => (servido ? vazio(i, amigos) : fatia(i, amigos, sabor))),
+      ),
+    ),
+  );
+
+  mesa.replaceChildren(
+    ...Array.from({ length: amigos }, (_, amigo) => {
+      // Um prato para cada "pizza inteira" que o amigo pode juntar.
+      const pratos = Array.from({ length: Math.ceil(pizzas / amigos) }, (_, prato) => {
+        const slots = Math.min(amigos, pizzas - prato * amigos);
+        return bandeja(
+          `Prato de ${NOMES[amigo]}`,
+          ...Array.from({ length: amigos }, (_, slot) => {
+            if (!servido || slot >= slots) return vazio(slot, amigos);
+            const pedaco = fatia(amigo, amigos, sabor);
+            pedaco.setAttribute('transform', `rotate(${((slot - amigo) * 360) / amigos} 50 50)`);
+            return pedaco;
+          }),
+        );
+      });
+      return el('li', { class: servido ? 'feliz' : '' }, avatar(amigo, servido), el('strong', {}, NOMES[amigo]), el('div', { class: 'pratos' }, ...pratos));
+    }),
+  );
+
+  valoresPizza.pizzas.textContent = String(pizzas);
+  valoresPizza.amigos.textContent = String(amigos);
+  servir.textContent = servido ? '↩️ Juntar de novo' : '🍽️ Servir as fatias';
+
+  const quantos = `${pizzas} ${pizzas === 1 ? 'pizza' : 'pizzas'} para ${amigos} ${amigos === 1 ? 'amigo' : 'amigos'}`;
+  if (!servido) {
+    conta.replaceChildren(el('p', { class: 'veredito' }, `${quantos}: quanto cada um vai receber?`));
+    return;
+  }
+  conta.replaceChildren(el('p', { class: 'veredito' }, 'Cada um recebe ', escrita(porAmigo), ' de pizza'), el('p', {}, `${quantos}: ${divisao(porAmigo)}`));
+  const simples = simplificar(porAmigo);
+  if (simples.den !== porAmigo.den && resto.num !== 0) conta.append(el('p', {}, 'É o mesmo que ', escrita(simples), ' de pizza.'));
+  if (inteiras > 0 && amigos > 1) {
+    const extra = el('p', {}, `Ou seja: ${inteiras} ${inteiras === 1 ? 'pizza inteira' : 'pizzas inteiras'}`);
+    if (resto.num > 0) extra.append(' e mais ', escrita(resto));
+    conta.append(extra);
+  }
+}
+
+/* ---------- Atividade 2: comparar ---------- */
+
+const nomes = { a: 'A', b: 'B' } as const;
+type Lado = keyof typeof nomes;
+const lados = Object.keys(nomes) as Lado[];
+
+const linhas = { a: el('div', { class: 'linha' }), b: el('div', { class: 'linha' }) };
+const resultado = el('div', { class: 'resultado', 'aria-live': 'polite' });
+telas.comparar.append(linhas.a, linhas.b, resultado);
 
 const valores = {} as Record<Lado, Record<keyof Fracao, HTMLOutputElement>>;
 for (const lado of lados) {
   valores[lado] = { num: el('output'), den: el('output') };
-  const grupo = el('fieldset', { class: lado }, el('legend', {}, `Fração ${nomes[lado]}`));
+  const grupo = el('fieldset', {}, el('legend', {}, `Fração ${nomes[lado]}`));
   for (const [parte, rotulo] of [['num', 'Numerador'], ['den', 'Denominador']] as const) {
-    const alvo = `${rotulo.toLowerCase()} da fração ${nomes[lado]}`;
     grupo.append(
-      linhaDePasso(rotulo, alvo, valores[lado][parte], (variacao) => {
+      linhaDePasso(rotulo, `${rotulo.toLowerCase()} da fração ${nomes[lado]}`, valores[lado][parte], (variacao) => {
         const fracao = estado.ler()[lado];
         estado.mudar({ [lado]: limitar({ ...fracao, [parte]: fracao[parte] + variacao }) });
       }),
     );
   }
-  painelComparar.append(grupo);
+  paineis.comparar.append(grupo);
 }
-
-const formato = escolha<Forma>('Formato', 'forma', [['barra', 'Barra'], ['circulo', 'Círculo']], (forma) =>
+const formato = escolha<Forma>('Alimento', 'forma', [['pizza', 'Pizza'], ['chocolate', 'Chocolate']], (forma) =>
   estado.mudar({ forma }),
 );
-painelComparar.append(formato.grupo);
+paineis.comparar.append(formato.grupo);
 
-const valoresPizza: Record<keyof Partilha, HTMLOutputElement> = { pizzas: el('output'), amigos: el('output') };
-const grupoPizza = el('fieldset', {}, el('legend', {}, 'Partilha'));
-for (const [parte, rotulo] of [['pizzas', 'Pizzas'], ['amigos', 'Amigos']] as const) {
-  grupoPizza.append(
-    linhaDePasso(rotulo, `número de ${parte}`, valoresPizza[parte], (variacao) => {
-      const { partilha } = estado.ler();
-      estado.mudar({ partilha: limitarPartilha({ ...partilha, [parte]: partilha[parte] + variacao }) });
-    }),
-  );
-}
-painelPizza.append(grupoPizza);
+/** Guarda o que já está desenhado, para animar só as peças novas. */
+const desenhado: Partial<Record<Lado, Fracao & { forma: Forma }>> = {};
+let eramEquivalentes = true;
 
-function desenharPartilha(partilha: Partilha) {
-  const { pizzas: total, amigos } = partilha;
-  const { porAmigo, inteiras, resto } = partilhar(partilha);
-  pizzas.replaceChildren(...Array.from({ length: total }, (_, i) => desenharPizza(i + 1, amigos)));
-  valoresPizza.pizzas.textContent = String(total);
-  valoresPizza.amigos.textContent = String(amigos);
+function desenharLado(lado: Lado, fracao: Fracao, forma: Forma) {
+  const antes = desenhado[lado];
+  if (antes && antes.num === fracao.num && antes.den === fracao.den && antes.forma === forma) return;
+  const novos = antes && antes.den === fracao.den && antes.forma === forma ? antes.num : 0;
+  desenhado[lado] = { ...fracao, forma };
 
-  partes.replaceChildren(
-    el('p', {}, `${total} ${total === 1 ? 'pizza' : 'pizzas'} para ${amigos} ${amigos === 1 ? 'amigo' : 'amigos'}: ${divisao(porAmigo)}`),
-    el('p', { class: 'veredito' }, 'Cada um recebe ', escrita(porAmigo), ' de pizza'),
-  );
-  const simples = simplificar(porAmigo);
-  if (simples.den !== porAmigo.den && resto.num !== 0) {
-    partes.append(el('p', {}, 'É o mesmo que ', escrita(simples), ' de pizza.'));
-  }
-  if (inteiras > 0 && amigos > 1) {
-    const sobra = el('p', {}, `Ou seja: ${inteiras} ${inteiras === 1 ? 'pizza inteira' : 'pizzas inteiras'}`);
-    if (resto.num > 0) sobra.append(' e mais ', escrita(resto));
-    partes.append(sobra);
-  }
+  const { num, den } = fracao;
+  const inteiros = Math.max(1, Math.ceil(num / den));
+  const desenhos = Array.from({ length: inteiros }, (_, u) => {
+    const rotulo = `Fração ${nomes[lado]}: ${num} partes de um inteiro dividido em ${den}`;
+    if (forma === 'chocolate') return chocolate(rotulo, den, num - u * den, novos - u * den);
+    return bandeja(
+      rotulo,
+      ...Array.from({ length: den }, (_, i) => {
+        const indice = u * den + i;
+        if (indice >= num) return vazio(i, den);
+        const pedaco = fatia(i, den, 'calabresa');
+        if (indice >= novos) pedaco.classList.add('nova');
+        return pedaco;
+      }),
+    );
+  });
+
+  const legenda = el('p', {}, el('strong', { class: 'selo' }, nomes[lado]), ' ', escrita(fracao), ` · ${divisao(fracao)}`);
+  const simples = simplificar(fracao);
+  if (simples.den !== den) legenda.append(' · forma simplificada: ', escrita(simples));
+  linhas[lado].replaceChildren(legenda, el('div', { class: 'inteiros' }, ...desenhos));
+  valores[lado].num.textContent = String(num);
+  valores[lado].den.textContent = String(den);
 }
 
 const palavras = { '<': 'é menor que', '=': 'é equivalente a', '>': 'é maior que' };
 
-estado.observar(({ modo, a, b, forma, partilha }) => {
-  atividade.marcar(modo);
-  telaComparar.hidden = painelComparar.hidden = modo !== 'comparar';
-  telaPizza.hidden = painelPizza.hidden = modo !== 'pizza';
-  desenharPartilha(partilha);
-
-  const fracoes = { a, b };
-  for (const lado of lados) {
-    const fracao = fracoes[lado];
-    const simples = simplificar(fracao);
-    const legenda = el('p', {}, el('strong', {}, `${nomes[lado]}: `), escrita(fracao), ` · ${divisao(fracao)}`);
-    if (simples.den !== fracao.den) legenda.append(' · forma simplificada: ', escrita(simples));
-    linhas[lado].replaceChildren(legenda, desenhar(fracao, forma));
-    valores[lado].num.textContent = String(fracao.num);
-    valores[lado].den.textContent = String(fracao.den);
-  }
-  formato.marcar(forma);
-
+function desenharComparacao(a: Fracao, b: Fracao) {
   const sinal = comparar(a, b);
-  resultado.replaceChildren(
-    el('p', { class: 'veredito' }, escrita(a), ` ${sinal} `, escrita(b), ` — A ${palavras[sinal]} B`),
-  );
+  resultado.replaceChildren(el('p', { class: 'veredito' }, escrita(a), ` ${sinal} `, escrita(b), ` — A ${palavras[sinal]} B`));
   if (a.den !== b.den) {
     const [a2, b2] = denominadorComum(a, b);
     resultado.append(el('p', {}, 'Com o mesmo denominador: ', escrita(a2), ` ${sinal} `, escrita(b2)));
   }
+  // Comemora quando a turma descobre uma equivalência.
+  const equivalentes = sinal === '=';
+  if (equivalentes && !eramEquivalentes && a.den !== b.den) confete();
+  eramEquivalentes = equivalentes;
+}
+
+/* ---------- Atividade 3: desafio da pizzaria ---------- */
+
+const placar = el('p', { class: 'placar' });
+const cliente = el('div', { class: 'cliente' });
+const tabuleiro = el('div', { class: 'tabuleiro' });
+const recado = el('p', { class: 'veredito', 'aria-live': 'polite' });
+telas.desafio.append(placar, cliente, tabuleiro, recado);
+
+const escolhidas = new Set<number>();
+const entregar = botao('🛎️ Entregar', () => {
+  const pedido = PEDIDOS[estado.ler().pedido];
+  if (entregaCerta(escolhidas.size, pedido)) {
+    estado.mudar({ entregue: true });
+    confete();
+    return;
+  }
+  recado.replaceChildren('Ainda não: você separou ', escrita({ num: escolhidas.size, den: pedido.fatias }), ' e o pedido é ', escrita(pedido), '.');
+  if (!semMovimento()) {
+    tabuleiro.animate([{ transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'none' }], { duration: 120, iterations: 3 });
+  }
+}, 'grande');
+const proximo = botao('➡️ Próximo pedido', () => {
+  const { pedido } = estado.ler();
+  estado.mudar({ entregue: false, pedido: (pedido + 1) % PEDIDOS.length });
+}, 'grande');
+paineis.desafio.append(el('p', {}, 'Toque nas fatias para separar o pedido do cliente.'), entregar, proximo);
+
+let pedidoDesenhado = '';
+
+function desenharDesafio(indice: number, entregue: boolean) {
+  const chave = `${indice}-${entregue}`;
+  if (chave === pedidoDesenhado) return;
+  pedidoDesenhado = chave;
+  const pedido = PEDIDOS[indice];
+  const prontos = indice + (entregue ? 1 : 0);
+
+  placar.replaceChildren(
+    el('span', { role: 'img', 'aria-label': `${prontos} de ${PEDIDOS.length} pedidos entregues` }, '★'.repeat(prontos) + '☆'.repeat(PEDIDOS.length - prontos)),
+  );
+  cliente.replaceChildren(
+    avatar(pedido.cliente, entregue),
+    el('p', { class: 'balao' }, `${NOMES[pedido.cliente]}: “Quero `, escrita(pedido), ' da pizza, por favor!”'),
+  );
+  entregar.hidden = entregue;
+  proximo.hidden = !entregue;
+  proximo.textContent = prontos === PEDIDOS.length ? '🔁 Jogar de novo' : '➡️ Próximo pedido';
+  if (entregue) {
+    const fim = prontos === PEDIDOS.length ? ' Todos os pedidos entregues!' : '';
+    recado.replaceChildren('Pedido certo! ', escrita({ num: escolhidas.size, den: pedido.fatias }), ' é equivalente a ', escrita(pedido), `.${fim}`);
+    tabuleiro.querySelectorAll('[role=button]').forEach((f) => f.setAttribute('tabindex', '-1'));
+    tabuleiro.classList.add('entregue');
+    return;
+  }
+
+  escolhidas.clear();
+  recado.textContent = `A pizza está cortada em ${pedido.fatias} fatias iguais.`;
+  tabuleiro.classList.remove('entregue');
+  const fatias = Array.from({ length: pedido.fatias }, (_, i) => {
+    const pedaco = fatia(i, pedido.fatias, estado.ler().sabor);
+    const atributos = { role: 'button', tabindex: '0', 'aria-pressed': 'false', 'aria-label': `Fatia ${i + 1}` };
+    for (const [nome, valor] of Object.entries(atributos)) pedaco.setAttribute(nome, valor);
+    // A fatia escolhida sai um pouco para fora.
+    const angulo = ((i + 0.5) / pedido.fatias) * 2 * Math.PI - Math.PI / 2;
+    pedaco.style.setProperty('--sai-x', `${7 * Math.cos(angulo)}px`);
+    pedaco.style.setProperty('--sai-y', `${7 * Math.sin(angulo)}px`);
+    const alternar = () => {
+      if (tabuleiro.classList.contains('entregue')) return;
+      if (!escolhidas.delete(i)) escolhidas.add(i);
+      pedaco.setAttribute('aria-pressed', String(escolhidas.has(i)));
+      recado.replaceChildren('Separadas: ', escrita({ num: escolhidas.size, den: pedido.fatias }));
+    };
+    pedaco.addEventListener('click', alternar);
+    pedaco.addEventListener('keydown', (e) => {
+      const tecla = (e as KeyboardEvent).key;
+      if (tecla === 'Enter' || tecla === ' ') {
+        e.preventDefault();
+        alternar();
+      }
+    });
+    return pedaco;
+  });
+  const pizza = bandeja(`Pizza do desafio`, ...fatias);
+  pizza.setAttribute('role', 'group');
+  tabuleiro.replaceChildren(pizza);
+}
+
+/* ---------- Atualização da tela ---------- */
+
+let partilhaDesenhada = '';
+
+estado.observar((s) => {
+  abas.marcar(s.modo);
+  for (const modo of Object.keys(telas) as Modo[]) telas[modo].hidden = paineis[modo].hidden = s.modo !== modo;
+
+  sabores.marcar(s.sabor);
+  const chave = JSON.stringify([s.partilha, s.sabor, s.servido]);
+  if (chave !== partilhaDesenhada || s.modo !== 'pizza') {
+    partilhaDesenhada = chave;
+    desenharPartilha(s.partilha, s.sabor, s.servido);
+  }
+
+  formato.marcar(s.forma);
+  for (const lado of lados) desenharLado(lado, s[lado], s.forma);
+  desenharComparacao(s.a, s.b);
+  desenharDesafio(s.pedido, s.entregue);
 });

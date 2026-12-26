@@ -1,33 +1,89 @@
 .palco { align-content: start; place-items: stretch; }
-.linha p { margin: 0.5rem 0 0; }
+.resultado, .placar, .tabuleiro + .veredito { text-align: center; }
+.veredito { font-size: 1.4rem; font-weight: 700; }
 
-/* Cor e letra (A, B) identificam cada fração: a cor nunca é a única pista. */
-.a { --cor: var(--destaque); }
-.b { --cor: var(--foco); }
+/* Abas das atividades */
+.abas { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.abas legend { position: absolute; clip-path: inset(50%); }
+.abas .opcao { margin: 0; position: relative; }
+.abas input { position: absolute; opacity: 0; }
+.abas span { display: block; padding: 0.6rem 1.4rem; border: 3px solid var(--destaque); border-radius: 2rem; background: var(--superficie); font-weight: 700; cursor: pointer; }
+.abas input:checked + span { background: var(--destaque); color: var(--sobre-destaque); }
+.abas input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 3px; }
 
-.desenho { display: block; width: 100%; max-height: 11rem; }
-.desenho.circulo { max-width: 24rem; }
-.parte { fill: var(--superficie); stroke: var(--texto); stroke-width: 1; }
-.parte.pintada { fill: var(--cor); }
+/* Toalha xadrez */
+.forno, .tabuleiro, .inteiros { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.forno, .tabuleiro { padding: 1rem; border-radius: 1rem; background: repeating-conic-gradient(#fbd5cf 0 25%, #fff1ee 0 50%) 0 0 / 3rem 3rem; }
 
-.resultado { text-align: center; }
-.veredito { font-size: 1.5rem; font-weight: 700; }
+/* Pizza */
+.pizza { width: min(11rem, 44%); overflow: visible; filter: drop-shadow(0 4px 4px #0004); }
+.tabuleiro .pizza { width: min(20rem, 90%); }
+.inteiros .pizza { width: min(13rem, 46%); }
+.tabua { fill: #c8915a; stroke: #7a4a21; stroke-width: 1; }
+.borda { fill: #d98e2b; stroke: #7a4a10; stroke-width: 0.8; }
+.molho { fill: #c53a1f; }
+.queijo { fill: #ffd35a; stroke: #e7a62c; stroke-width: 0.6; }
+.vazio { fill: #fff8ec; stroke: #6b4a2b; stroke-width: 0.8; stroke-dasharray: 3 2; }
+.calabresa { fill: #a3231b; stroke: #6d130e; }
+.gordura { fill: #f3b0a3; }
+.azeitona { fill: #20251a; }
+.caroco { fill: #8a9a5b; }
+.manjericao { fill: #1f7a34; }
+.tomate { fill: #e0402a; stroke: #9e2414; }
+.semente { fill: #ffc9a0; }
+.clara { fill: #ffffff; }
+.gema { fill: #f59e0b; }
+.cebola { fill: none; stroke: #8b3f8f; stroke-width: 1.4; }
+.saindo .fatia { visibility: hidden; }
 
-.fracao { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; min-width: 1.5em; }
-.fracao span:first-child { border-bottom: 0.12em solid currentColor; }
+/* Chocolate */
+.chocolate { width: min(16rem, 46%); filter: drop-shadow(0 4px 4px #0004); }
+.cacau { fill: #6b3a1f; stroke: #3b1d0e; }
+.relevo { fill: #86502e; stroke: #a9714a; }
 
-.controles fieldset { border: 2px solid var(--cor, var(--borda)); border-radius: 0.5rem; margin: 0 0 1rem; }
+/* Mesa dos amigos */
+.mesa { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.75rem; }
+.mesa li { display: grid; justify-items: center; align-content: start; gap: 0.25rem; padding: 0.5rem; border-radius: 1rem; background: #eef2ff; }
+.avatar { width: 4.5rem; }
+.olho { animation: piscar 4s infinite; transform-box: fill-box; transform-origin: center; }
+.feliz .avatar { animation: pular 0.5s ease 3; }
+.pratos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; }
+.pratos .pizza { width: 5.5rem; }
+.pratos .tabua { fill: #ffffff; stroke: #767c99; }
+
+/* Desafio */
+.placar { font-size: 2.2rem; color: #a84300; margin: 0 0 0.5rem; }
+.cliente { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.balao { background: #eef2ff; border: 2px solid var(--destaque); border-radius: 1rem; padding: 0.75rem 1rem; font-weight: 600; }
+.tabuleiro [role='button'] { cursor: pointer; transition: transform 0.2s; }
+.tabuleiro [role='button']:hover { filter: brightness(1.12); }
+.tabuleiro [aria-pressed='true'] { transform: translate(var(--sai-x), var(--sai-y)); }
+.tabuleiro [aria-pressed='true'] path { stroke: var(--destaque); stroke-width: 1.8; }
+.tabuleiro [role='button']:focus-visible path, .tabuleiro [role='button']:focus-visible circle.borda { stroke: #14182b; stroke-width: 2.5; }
+
+/* Controles */
+button.grande { width: 100%; font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; }
+button:disabled { opacity: 0.6; cursor: wait; }
+.controles fieldset { border: 2px solid var(--borda); border-radius: 0.75rem; margin: 0 0 1rem; }
 legend { font-weight: 700; }
 .passo { display: grid; grid-template-columns: 1fr auto 2.5rem auto; gap: 0.5rem; align-items: center; margin-block: 0.5rem; }
 .passo button { min-width: 3rem; padding: 0; font-size: 1.5rem; }
 .passo output { text-align: center; font-size: 1.5rem; font-weight: 700; }
-.opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; margin-right: 1.5rem; }
+.opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; margin-right: 1rem; }
 .opcao input { width: 1.5rem; height: 1.5rem; accent-color: var(--destaque); }
 
-/* Pizzas: a fatia do amigo 1 é mais escura, e todas têm o número do dono. */
-.pizzas { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
-.pizza { width: min(12rem, 45%); }
-.fatia { fill: #ffd66b; stroke: #8a4b08; stroke-width: 3; }
-.fatia.minha { fill: #9c2a12; }
-.dono { fill: #14182b; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
-.dono.meu { fill: #ffffff; }
+.selo { display: inline-block; min-width: 2rem; text-align: center; border-radius: 2rem; background: var(--destaque); color: var(--sobre-destaque); }
+.fracao { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; min-width: 1.5em; }
+.fracao span:first-child { border-bottom: 0.12em solid currentColor; }
+
+/* Animações */
+.voando { position: fixed; z-index: 20; pointer-events: none; overflow: visible; filter: drop-shadow(0 6px 6px #0006); }
+.confete { position: fixed; top: -2vh; width: 0.6rem; height: 1rem; z-index: 30; pointer-events: none; }
+.nova { animation: chegar 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); transform-origin: 50% 50%; }
+@keyframes chegar { from { opacity: 0; transform: scale(1.35); } }
+@keyframes pular { 50% { transform: translateY(-0.6rem); } }
+@keyframes piscar { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comparar, denominadorComum, divisao, limitar, mdc, limitarPartilha, partilhar, simplificar } from './calculos';
+import { comparar, denominadorComum, divisao, limitar, mdc, limitarPartilha, partilhar, simplificar, entregaCerta, PEDIDOS } from './calculos';
 
 const f = (num: number, den: number) => ({ num, den });
 
@@ -53,5 +53,14 @@ describe('partilha de pizzas', () => {
   it('respeita os limites', () => {
     expect(limitarPartilha({ pizzas: 0, amigos: 9 })).toEqual({ pizzas: 1, amigos: 8 });
     expect(limitarPartilha({ pizzas: 7, amigos: 0 })).toEqual({ pizzas: 6, amigos: 1 });
+  });
+});
+
+describe('desafio da pizzaria', () => {
+  it('todo pedido tem exatamente uma quantidade certa de fatias', () => {
+    for (const pedido of PEDIDOS) {
+      const certas = Array.from({ length: pedido.fatias + 1 }, (_, n) => n).filter((n) => entregaCerta(n, pedido));
+      expect(certas).toEqual([(pedido.num * pedido.fatias) / pedido.den]);
+    }
   });
 });
