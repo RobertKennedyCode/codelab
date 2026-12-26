@@ -24,10 +24,10 @@ let e = inicio();
 let aba: Id = 'abrir';
 
 const abas: Aba<Id>[] = [
-  { id: 'abrir', rotulo: '📐 Abrir', mostrar: [['medida', 'Medida'], ['tipo', 'Nome do ângulo'], ['nomes', 'Vértice e lados']] },
-  { id: 'medir', rotulo: '🧭 Transferidor', mostrar: [['resposta', 'Resposta']] },
+  { id: 'abrir', rotulo: 'Abrir', mostrar: [['medida', 'Medida'], ['tipo', 'Nome do ângulo'], ['nomes', 'Vértice e lados']] },
+  { id: 'medir', rotulo: 'Transferidor', mostrar: [['resposta', 'Resposta']] },
   { id: 'visao', rotulo: '⚽ Ângulo de visão', mostrar: [['medida', 'Medida'], ['distancia', 'Distância']] },
-  { id: 'desafio', rotulo: '⭐ Desafio' },
+  { id: 'desafio', rotulo: 'Desafio' },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -151,7 +151,7 @@ const novaPrevisaoLados = () => poeLados.definir({
 });
 palco.painel('abrir').append(objetos.grupo, ctrlAbertura.caixa, ctrlLado.caixa);
 palco.rodape('abrir').append(
-  secao('🔎 Investigar: prever e observar', false, poeLados.caixa),
+  secao('Investigar: prever e observar', false, poeLados.caixa),
   el('p', { class: 'explicacao' }, 'Arraste a bolinha vermelha (ou use as setas). Agudo: menor que 90°. Reto: 90°. Obtuso: entre 90° e 180°. Raso: 180°. Uma volta: 360°.'),
 );
 
@@ -198,7 +198,7 @@ palco.painel('medir').append(
 const situacao = el('p', { class: 'observacao', 'aria-live': 'polite' });
 palco.rodape('medir').append(
   situacao,
-  botao('🎲 Novo ângulo', () => {
+  botao('Novo ângulo', () => {
     e.angulo = sortearAngulo();
     retorno.textContent = '';
     palco.atualizar();
@@ -216,7 +216,7 @@ const novaPrevisaoGol = () => poeGol.definir({
 palco.painel('visao').append(
   el('p', { class: 'explicacao' }, 'Arraste o jogador (ou use as setas). O ângulo de visão vai de uma trave até a outra, com o vértice no jogador.'),
 );
-palco.rodape('visao').append(secao('🔎 Investigar: prever e observar', true, poeGol.caixa));
+palco.rodape('visao').append(secao('Investigar: prever e observar', true, poeGol.caixa));
 
 /* ---------- Desafios ---------- */
 const preparar = (abertura: number) => () => {

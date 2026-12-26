@@ -37,9 +37,9 @@ const palco = montarPalco<Id>(document.body, {
     atividade: 'Com a mão no próprio braço, dobrem e estiquem o cotovelo e sintam qual músculo endurece em cada caso. Depois, em duplas, testem o tempo de reação segurando e soltando uma régua. Os tempos da simulação são valores arredondados e variam; o desenho mostra poucos músculos e nervos (há muitos outros envolvidos). Nunca teste reflexos com calor ou objetos perigosos.',
   },
   abas: [
-    { id: 'braco', rotulo: '💪 Músculos e ossos', mostrar },
-    { id: 'impulso', rotulo: '⚡ Impulso', relogio: relogio3, mostrar },
-    { id: 'desafio', rotulo: '⭐ Desafio', relogio: relogio3, mostrar },
+    { id: 'braco', rotulo: 'Músculos e ossos', mostrar },
+    { id: 'impulso', rotulo: 'Impulso', relogio: relogio3, mostrar },
+    { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar },
   ] satisfies Aba<Id>[],
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
@@ -83,7 +83,7 @@ const estado = el('p', { class: 'medida', 'aria-live': 'polite' });
 palco.painel('braco').append(el('p', { class: 'observacao' }, 'Arraste a mão (ou use as setas).'), ctrl.caixa, estado);
 const poeBraco = preverObservarExplicar('▶ Esticar e observar', () => moverBraco(10));
 const P_BRACO: Pergunta = { pergunta: 'Com o cotovelo dobrado, que músculo puxa o antebraço para esticar o braço?', opcoes: ['O bíceps, empurrando', 'O tríceps, puxando', 'Os ossos sozinhos'], certa: 1, explicacao: 'Músculos só puxam. O tríceps, atrás do braço, contrai e estica o cotovelo enquanto o bíceps relaxa. Eles são antagonistas.' };
-palco.rodape('braco').append(secao('🔎 Investigar: prever e observar', false, poeBraco.caixa));
+palco.rodape('braco').append(secao('Investigar: prever e observar', false, poeBraco.caixa));
 
 /* ---------- Impulso ---------- */
 function soltar(c: Caminho) {
@@ -93,18 +93,18 @@ function soltar(c: Caminho) {
   if (semMovimento()) relogio.irPara(total(c));
   else relogio.tocar();
 }
-const menu = escolha<Caminho>('Situação', 'caminho', [['voluntario', '🥤 Pegar o copo'], ['reflexo', '🔥 Panela quente']], (c) => {
+const menu = escolha<Caminho>('Situação', 'caminho', [['voluntario', 'Pegar o copo'], ['reflexo', 'Panela quente']], (c) => {
   caminho = c;
   comecou = false;
   relogio.voltar();
 });
-const enviar = el('button', { type: 'button' }, '⚡ Enviar o impulso');
+const enviar = el('button', { type: 'button' }, 'Enviar o impulso');
 enviar.addEventListener('click', () => soltar(caminho));
 const passos = el('ol', { class: 'observacao' });
 palco.painel('impulso').append(menu.grupo, enviar, passos);
 const poeImpulso = preverObservarExplicar('▶ Encostar e observar', () => soltar('reflexo'));
 const P_IMPULSO: Pergunta = { pergunta: 'Você encosta na panela quente. O que acontece primeiro?', opcoes: ['Sinto a dor e depois tiro a mão', 'Tiro a mão e depois sinto a dor', 'O cérebro pensa e decide tirar'], certa: 1, explicacao: 'No reflexo, a medula responde direto ao músculo. O aviso ao cérebro chega um pouco depois.' };
-palco.rodape('impulso').append(secao('🔎 Investigar: prever e observar', false, poeImpulso.caixa));
+palco.rodape('impulso').append(secao('Investigar: prever e observar', false, poeImpulso.caixa));
 function novasPrevisoes() {
   poeBraco.definir(P_BRACO);
   poeImpulso.definir(P_IMPULSO);

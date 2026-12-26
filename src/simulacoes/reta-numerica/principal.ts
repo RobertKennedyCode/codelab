@@ -16,10 +16,10 @@ let abaAtual: Id = 'explorar';
 
 const relogioSaltos = () => ({ duracao: saltos(alvo).length || 1, porSegundo: 1.4, passo: 1 });
 const abas: Aba<Id>[] = [
-  { id: 'explorar', rotulo: '🔍 Zoom', mostrar: [['valor', 'Número decimal'], ['fracao', 'Fração'], ['leitura', 'Como se lê']] },
-  { id: 'saltos', rotulo: '🐸 Saltos', relogio: relogioSaltos(), mostrar: [['soma', 'Soma dos saltos']] },
-  { id: 'comparar', rotulo: '⚖️ Comparar', mostrar: [['zoom', 'Ampliar o trecho'], ['casas', 'Quadro de casas'], ['sinal', 'Sinal < > =']] },
-  { id: 'desafio', rotulo: '⭐ Desafio', mostrar: [['leitura', 'Como se lê']] },
+  { id: 'explorar', rotulo: 'Zoom', mostrar: [['valor', 'Número decimal'], ['fracao', 'Fração'], ['leitura', 'Como se lê']] },
+  { id: 'saltos', rotulo: 'Saltos', relogio: relogioSaltos(), mostrar: [['soma', 'Soma dos saltos']] },
+  { id: 'comparar', rotulo: 'Comparar', mostrar: [['zoom', 'Ampliar o trecho'], ['casas', 'Quadro de casas'], ['sinal', 'Sinal < > =']] },
+  { id: 'desafio', rotulo: 'Desafio', mostrar: [['leitura', 'Como se lê']] },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -116,11 +116,11 @@ function novoAlvo(v: number) {
   relogio.configurar(relogioSaltos());
 }
 const contagem = el('p', { class: 'medida', 'aria-live': 'polite' });
-palco.painel('saltos').append(ctrlAlvo.caixa, ajustes((d) => novoAlvo(alvo + d)), botao('🎲 Outro destino', () => novoAlvo(101 + Math.floor(Math.random() * 899))));
+palco.painel('saltos').append(ctrlAlvo.caixa, ajustes((d) => novoAlvo(alvo + d)), botao('Outro destino', () => novoAlvo(101 + Math.floor(Math.random() * 899))));
 palco.rodape('saltos').append(contagem, el('p', { class: 'explicacao' }, 'Toque ▶ ou ⏭: o sapo salta primeiro de 1 em 1, depois de 0,1 em 0,1 e por fim de 0,01 em 0,01.'));
 
 /* ---------- Painel: comparar ---------- */
-const poe = preverObservarExplicar('🔎 Ampliar e observar', () => {
+const poe = preverObservarExplicar('Ampliar e observar', () => {
   // A observação liga as três ajudas do "Mostrar".
   for (const caixa of document.querySelectorAll<HTMLInputElement>('.tela-mostrar input'))
     if (!caixa.checked) caixa.click();
@@ -140,7 +140,7 @@ function novaPrevisao() {
 const PARES: [number, number][] = [[250, 245], [30, 300], [105, 150], [709, 790], [480, 48], [60, 600], [325, 332]];
 let par = 0;
 palco.painel('comparar').append(
-  botao('🔀 Outro par', () => {
+  botao('Outro par', () => {
     [a, b] = PARES[++par % PARES.length];
     novaPrevisao();
     palco.atualizar();

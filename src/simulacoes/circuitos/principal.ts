@@ -22,7 +22,7 @@ const estado = criarEstado({
 
 const { palco, controles } = montarSimulacao(document.body, {
   pagina: 'circuitos.html',
-  titulo: '💡 Circuitos elétricos',
+  titulo: 'Circuitos elétricos',
   aoReiniciar: reiniciar,
   roteiro: {
     objetivo: 'Montar circuitos com pilhas, fios e lâmpadas, comparar ligações em série e em paralelo e relacioná-las com a instalação de casa.',
@@ -36,7 +36,7 @@ const { palco, controles } = montarSimulacao(document.body, {
   },
 });
 
-const abas = escolha<Modo>('Atividade', 'abas', [['montar', '🔌 Montar'], ['testar', '🪙 Conduz ou isola?'], ['desafio', '⭐ Desafio']], (modo) => {
+const abas = escolha<Modo>('Atividade', 'abas', [['montar', 'Montar'], ['testar', 'Conduz ou isola?'], ['desafio', 'Desafio']], (modo) => {
   estado.mudar({ modo });
   if (modo === 'desafio') trilha.abrir();
   else if (modo === 'montar') novaPrevisao();
@@ -155,7 +155,7 @@ const casa = el('details', {}, el('summary', {}, 'E na sua casa?'),
   el('p', {}, 'Lâmpadas e tomadas de uma casa são ligadas em paralelo à rede (127 V ou 220 V): cada aparelho recebe toda a tensão e funciona sozinho. O disjuntor desliga o circuito quando a corrente total fica alta demais.'),
   el('p', {}, el('strong', {}, 'Atenção: '), 'faça experiências só com pilhas. Nunca com tomadas.'));
 
-const poe = preverObservarExplicar('🔧 Fechar a chave e tirar a lâmpada 1', () => {
+const poe = preverObservarExplicar('Fechar a chave e tirar a lâmpada 1', () => {
   estado.mudar({ fechado: true, lampadas: estado.ler().lampadas.map((_, i) => i !== 0) });
 });
 const novaPrevisao = () => {

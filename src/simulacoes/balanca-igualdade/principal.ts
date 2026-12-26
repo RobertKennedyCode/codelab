@@ -21,9 +21,9 @@ let aba: Id = 'descobrir';
 const atual = () => e[aba];
 
 const abas: Aba<Id>[] = [
-  { id: 'descobrir', rotulo: '🎁 Descobrir', mostrar: [['equacao', 'Escrever em símbolos']] },
-  { id: 'resolver', rotulo: '⚖️ Resolver', mostrar: [['equacao', 'Equação'], ['passos', 'Passos feitos']] },
-  { id: 'desafio', rotulo: '⭐ Desafio' },
+  { id: 'descobrir', rotulo: 'Descobrir', mostrar: [['equacao', 'Escrever em símbolos']] },
+  { id: 'resolver', rotulo: 'Resolver', mostrar: [['equacao', 'Equação'], ['passos', 'Passos feitos']] },
+  { id: 'desafio', rotulo: 'Desafio' },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -104,7 +104,7 @@ palco.painel('descobrir').append(
     nomeado('+1 direita', 'Pôr 1 kg no prato direito', () => peso('dir', 'por-peso')),
     nomeado('−1 esquerda', 'Tirar 1 kg do prato esquerdo', () => peso('esq', 'tirar-peso')),
     nomeado('−1 direita', 'Tirar 1 kg do prato direito', () => peso('dir', 'tirar-peso'))),
-  botao('🎲 Outra caixa', () => {
+  botao('Outra caixa', () => {
     e.descobrir = { ...livre(), x: 2 + Math.floor(Math.random() * 11) };
     palco.atualizar();
   }),
@@ -165,8 +165,8 @@ function novasPrevisoes() {
   poes.descobrir.definir({ pergunta: 'Uma caixa equilibra 6 kg. Quantos quilos equilibram 2 caixas iguais a ela?', opcoes: ['8 kg', '12 kg', '6 kg'], certa: 1, explicacao: 'Dobrando os dois lados, o equilíbrio continua: 2 caixas pesam 2 × 6 = 12 kg.' });
   poes.resolver.definir({ pergunta: 'A balança mostra 3 caixas + 2 kg = 14 kg. Se tirarmos 2 kg só da esquerda, ela…', opcoes: ['continua equilibrada', 'desce do lado direito', 'desce do lado esquerdo'], certa: 1, explicacao: 'A esquerda ficou 2 kg mais leve, então o lado direito desce. Para manter a igualdade, é preciso tirar 2 kg dos dois lados.' });
 }
-palco.rodape('descobrir').append(secao('🔎 Prever e observar', false, poes.descobrir.caixa));
-palco.rodape('resolver').append(secao('🔎 Prever e observar', false, poes.resolver.caixa));
+palco.rodape('descobrir').append(secao('Prever e observar', false, poes.descobrir.caixa));
+palco.rodape('resolver').append(secao('Prever e observar', false, poes.resolver.caixa));
 
 /* ---------- Desafios ---------- */
 const montar = (b: Balanca) => () => { e.desafio = copia(b); palco.atualizar(); };

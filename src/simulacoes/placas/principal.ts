@@ -21,10 +21,10 @@ const TREMORES: [string, string] = ['terremotos', 'Focos de terremotos'];
 const MANTO: [string, string] = ['conveccao', 'Movimento do manto'];
 const SETAS: [string, string] = ['setas', 'Sentido das placas'];
 const abas: Aba<Id>[] = [
-  { id: 'limites', rotulo: '🌋 Limites', relogio: geologico, fita, cronometro, mostrar: [NOMES, SETAS, TREMORES, MANTO, ['idade', 'Idade da rocha nova'], ['faixas', 'Faixas alternadas']] },
-  { id: 'continentes', rotulo: '🧩 Continentes', relogio: { duracao: HISTORIA, porSegundo: 10, passo: 10 }, cronometro, mostrar: [NOMES, ['fosseis', 'Fósseis iguais'], ['rochas', 'Rochas iguais'], ['dorsal', 'Dorsal no Atlântico']] },
-  { id: 'brasil', rotulo: '🇧🇷 E o Brasil?', relogio: geologico, fita, cronometro, mostrar: [NOMES, SETAS, TREMORES, MANTO] },
-  { id: 'desafio', rotulo: '⭐ Desafio', relogio: geologico, fita, cronometro, mostrar: [NOMES, SETAS, TREMORES] },
+  { id: 'limites', rotulo: 'Limites', relogio: geologico, fita, cronometro, mostrar: [NOMES, SETAS, TREMORES, MANTO, ['idade', 'Idade da rocha nova'], ['faixas', 'Faixas alternadas']] },
+  { id: 'continentes', rotulo: 'Continentes', relogio: { duracao: HISTORIA, porSegundo: 10, passo: 10 }, cronometro, mostrar: [NOMES, ['fosseis', 'Fósseis iguais'], ['rochas', 'Rochas iguais'], ['dorsal', 'Dorsal no Atlântico']] },
+  { id: 'brasil', rotulo: '🇧E o Brasil?', relogio: geologico, fita, cronometro, mostrar: [NOMES, SETAS, TREMORES, MANTO] },
+  { id: 'desafio', rotulo: 'Desafio', relogio: geologico, fita, cronometro, mostrar: [NOMES, SETAS, TREMORES] },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -147,7 +147,7 @@ palco.painel('limites').append(
   tipos.grupo, ctrlVelocidade.caixa,
 );
 palco.rodape('limites').append(
-  secao('🔎 Investigar: prever e observar', false, poe.caixa),
+  secao('Investigar: prever e observar', false, poe.caixa),
   leitura, info, tremer, aviso,
 );
 

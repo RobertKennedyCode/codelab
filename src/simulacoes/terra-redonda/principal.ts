@@ -34,9 +34,9 @@ const palco = montarPalco<Id>(document.body, {
   },
   abas: [
     { id: 'navio', rotulo: '⛵ Navio', relogio: relogio3, mostrar: [['visao', 'Linha de visão'], ['medidas', 'Medidas']] },
-    { id: 'eclipse', rotulo: '🌘 Eclipse', relogio: relogio3, mostrar: [['nomes', 'Nomes'], ['contorno', 'Contorno da sombra']] },
-    { id: 'sombras', rotulo: '📏 Sombras', mostrar: [['nomes', 'Nomes'], ['medidas', 'Medidas']] },
-    { id: 'desafio', rotulo: '⭐ Desafio', relogio: relogio3, mostrar: [['nomes', 'Nomes'], ['medidas', 'Medidas']] },
+    { id: 'eclipse', rotulo: 'Eclipse', relogio: relogio3, mostrar: [['nomes', 'Nomes'], ['contorno', 'Contorno da sombra']] },
+    { id: 'sombras', rotulo: 'Sombras', mostrar: [['nomes', 'Nomes'], ['medidas', 'Medidas']] },
+    { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar: [['nomes', 'Nomes'], ['medidas', 'Medidas']] },
   ] satisfies Aba<Id>[],
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
@@ -75,7 +75,7 @@ const rotularCidade = arrastavel(palco.cena, estacaB, { rotulo: 'Cidade B', aoAr
 /* ---------- Controles ---------- */
 const menus: Array<{ marcar: (f: Forma) => void }> = [];
 const menuForma = (aba: Id) => {
-  const m = escolha<Forma>('Modelo de Terra', `forma-${aba}`, [['esfera', '🌍 Redonda'], ['disco', '💿 Plana']], (f) => {
+  const m = escolha<Forma>('Modelo de Terra', `forma-${aba}`, [['esfera', 'Redonda'], ['disco', 'Plana']], (f) => {
     forma = f;
     palco.atualizar();
   });
@@ -103,7 +103,7 @@ const poeNavio = preverObservarExplicar('▶ Zarpar e observar', () => {
   zarpar();
 });
 const P_NAVIO: Pergunta = { pergunta: 'Um navio se afasta. Na Terra redonda, o que a luneta mostra sumir primeiro?', opcoes: ['O casco (parte de baixo)', 'As velas (parte de cima)', 'Tudo de uma vez'], certa: 0, explicacao: 'A curva do mar esconde primeiro a parte de baixo. No modelo plano, o navio só ficaria menor.' };
-palco.rodape('navio').append(secao('🔎 Investigar: prever e observar', false, poeNavio.caixa));
+palco.rodape('navio').append(secao('Investigar: prever e observar', false, poeNavio.caixa));
 
 function eclipsar() {
   relogio.voltar();
@@ -116,7 +116,7 @@ const novaInclinacao = () => deslizante('Girar a Terra', { min: 0, max: 85, pass
 });
 const ctrlGiro = novaInclinacao();
 const ctrlGiroDesafio = novaInclinacao();
-const botaoEclipse = el('button', { type: 'button' }, '🌘 Passar a Lua na sombra');
+const botaoEclipse = el('button', { type: 'button' }, 'Passar a Lua na sombra');
 botaoEclipse.addEventListener('click', eclipsar);
 const notaEclipse = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 palco.painel('eclipse').append(menuForma('eclipse'), ctrlGiro.caixa, botaoEclipse, notaEclipse);
@@ -126,7 +126,7 @@ const poeEclipse = preverObservarExplicar('▶ Girar o disco e observar', () => 
   relogio.irPara(VIAGEM / 2);
 });
 const P_ECLIPSE: Pergunta = { pergunta: 'Se a Terra fosse um disco virado de lado para o Sol, a sombra na Lua seria…', opcoes: ['redonda', 'uma faixa estreita', 'igual à de uma bola'], certa: 1, explicacao: 'Um disco muda de sombra conforme a posição. Nos eclipses, a borda da sombra da Terra é sempre curva como a de um círculo: isso combina com uma esfera.' };
-palco.rodape('eclipse').append(secao('🔎 Investigar: prever e observar', false, poeEclipse.caixa));
+palco.rodape('eclipse').append(secao('Investigar: prever e observar', false, poeEclipse.caixa));
 
 const ctrlCidade = deslizante('Distância entre A e B', { min: 200, max: 900, passo: 50 }, (v) => `${v} km`, moverCidade);
 const notaSombras = el('p', { class: 'explicacao' }, 'Meio-dia nas duas cidades. Os raios do Sol chegam praticamente paralelos. Há mais de 2 mil anos, Eratóstenes usou essa ideia para calcular o tamanho da Terra.');
@@ -138,7 +138,7 @@ const poeSombras = preverObservarExplicar('▶ Medir e observar', () => {
   palco.atualizar();
 });
 const P_SOMBRAS: Pergunta = { pergunta: 'Na Terra redonda, se a cidade B ficar mais longe de A, o ângulo da sombra em B…', opcoes: ['aumenta', 'diminui', 'não muda'], certa: 0, explicacao: 'Quanto mais longe, mais a vertical de B se inclina em relação aos raios do Sol. Cerca de 800 km dão 7°.' };
-palco.rodape('sombras').append(secao('🔎 Investigar: prever e observar', false, poeSombras.caixa));
+palco.rodape('sombras').append(secao('Investigar: prever e observar', false, poeSombras.caixa));
 function novasPrevisoes() {
   poeNavio.definir(P_NAVIO);
   poeEclipse.definir(P_ECLIPSE);

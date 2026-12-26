@@ -25,9 +25,9 @@ let escolhido: Nome = 'cama';
 let aba: Id = 'montar';
 
 const abas: Aba<Id>[] = [
-  { id: 'montar', rotulo: '📝 Planta', mostrar: [['nomes', 'Porta e janela'], ['cotas', 'Medidas das paredes'], ['metro', 'Quadrados de 1 m²'], ['area', 'Área e perímetro']] },
-  { id: 'vista', rotulo: '🛩️ Vista aérea', relogio: { duracao: 1, porSegundo: 0.35, passo: 0.25 }, mostrar: [['nomes', 'Nomes dos móveis']] },
-  { id: 'desafio', rotulo: '⭐ Desafio', mostrar: [['nomes', 'Porta e janela']] },
+  { id: 'montar', rotulo: 'Planta', mostrar: [['nomes', 'Porta e janela'], ['cotas', 'Medidas das paredes'], ['metro', 'Quadrados de 1 m²'], ['area', 'Área e perímetro']] },
+  { id: 'vista', rotulo: 'Vista aérea', relogio: { duracao: 1, porSegundo: 0.35, passo: 0.25 }, mostrar: [['nomes', 'Nomes dos móveis']] },
+  { id: 'desafio', rotulo: 'Desafio', mostrar: [['nomes', 'Porta e janela']] },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -119,13 +119,13 @@ palco.painel('montar').append(
   botao('⟳ Girar o móvel escolhido', girar, 'opcional'),
   controles.largura.caixa, controles.comprimento.caixa,
 );
-const poe = preverObservarExplicar('📏 Medir e observar', () => {
+const poe = preverObservarExplicar('Medir e observar', () => {
   sala = { ...sala, largura: 8 };
   palco.atualizar();
   for (const l of document.querySelectorAll('.tela-mostrar label'))
     if (l.textContent === 'Medidas das paredes' && !l.querySelector('input')!.checked) l.querySelector('input')!.click();
 });
-const poeVista = preverObservarExplicar('🛩️ Subir e observar', () => relogio.irPara(1));
+const poeVista = preverObservarExplicar('Subir e observar', () => relogio.irPara(1));
 function novas() {
   poe.definir({ pergunta: 'Cada quadradinho vale 0,5 m. Uma parede com 8 quadradinhos mede quanto?', opcoes: ['8 m', '4 m', '16 m'], certa: 1, explicacao: '8 × 0,5 m = 4 m. Dois quadradinhos formam 1 metro.' });
   poeVista.definir({ pergunta: 'Olhando o quarto exatamente de cima, o que NÃO dá para saber?', opcoes: ['A altura do guarda-roupa', 'A largura da cama', 'Onde fica a mesa'], certa: 0, explicacao: 'Na vista aérea vemos comprimentos e larguras, além das posições. As alturas somem: o guarda-roupa vira um retângulo.' });
@@ -146,7 +146,7 @@ const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'uma sala de 4 m por 3 m tem que área?', opcoes: ['7 m²', '14 m²', '12 m²'], certa: 2, explicacao: 'São 3 fileiras de 4 quadrados de 1 m²: 12 m². 14 m é o contorno.', preparar: arrumar },
 ]));
 const controlesD = controlesDaSala();
-const sofaD = botao('🛋️ Colocar o sofá', () => { escolhido = 'sofa'; mudar('sofa', { na: true }); }, 'opcional');
+const sofaD = botao('Colocar o sofá', () => { escolhido = 'sofa'; mudar('sofa', { na: true }); }, 'opcional');
 palco.painel('desafio').append(trilha.caixa, sofaD, botao('⟳ Girar o móvel escolhido', girar, 'opcional'), controlesD.largura.caixa, controlesD.comprimento.caixa);
 
 function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {

@@ -15,9 +15,9 @@ let aba: Id = 'retangulos';
 const achados = new Set<number>();
 
 const abas: Aba<Id>[] = [
-  { id: 'retangulos', rotulo: '🟦 Retângulos', mostrar: [['divisores', 'Divisores'], ['tipo', 'Primo ou composto']] },
-  { id: 'multiplos', rotulo: '🐸 Múltiplos', mostrar: [['comuns', 'Múltiplos comuns']] },
-  { id: 'desafio', rotulo: '⭐ Desafio' },
+  { id: 'retangulos', rotulo: 'Retângulos', mostrar: [['divisores', 'Divisores'], ['tipo', 'Primo ou composto']] },
+  { id: 'multiplos', rotulo: 'Múltiplos', mostrar: [['comuns', 'Múltiplos comuns']] },
+  { id: 'desafio', rotulo: 'Desafio' },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -75,12 +75,12 @@ const redondo = (cor: string) => svg('g', { class: 'alca' },
   svg('circle', { r: 17, fill: cor, stroke: '#fff', 'stroke-width': 4 }),
   svg('path', { d: 'M-4-6l-6 6 6 6M4-6l6 6-6 6', fill: 'none', stroke: '#fff', 'stroke-width': 3 }));
 const canto = redondo('#c2255c');
+// A escala fica parada enquanto se arrasta: as peças mudam de tamanho ao arrumar.
+let escala = 56;
 const rotularCanto = arrastavel(cena, canto, {
   rotulo: 'Largura do retângulo',
-  aoArrastar: (p) => {
-    // A largura segue o ponteiro na escala do tamanho atual das peças.
-    arranjar((p.x - AREA.x) / lado(e.n, e.colunas));
-  },
+  aoPegar: () => (escala = Math.min(56, AREA.w / Math.min(e.n, 12))),
+  aoArrastar: (p) => arranjar((p.x - AREA.x) / escala),
   aoMover: (dx, dy) => arranjar(e.colunas + dx - dy),
 });
 
@@ -122,8 +122,8 @@ function novasPrevisoes() {
   poes.retangulos.definir({ pergunta: 'Quantos retângulos diferentes dá para montar com 13 peças? (3×4 e 4×3 contam como um só.)', opcoes: ['Só um', 'Dois', 'Três'], certa: 0, explicacao: 'Só 1 × 13 fecha sem sobra. 13 tem apenas dois divisores, 1 e 13: é um número primo.' });
   poes.multiplos.definir({ pergunta: 'Todo múltiplo de 6 é também múltiplo de 3?', opcoes: ['Sim, todos', 'Só os ímpares', 'Nenhum'], certa: 0, explicacao: '6 = 2 × 3. Então todo número formado por grupos de 6 também se divide em grupos de 3: todo quadrado amarelo ganhou um círculo.' });
 }
-palco.rodape('retangulos').append(secao('🔎 Prever e observar', false, poes.retangulos.caixa), el('p', { class: 'explicacao' }, 'Arraste a bolinha rosa (ou use as setas) para mudar quantas peças cabem em cada linha.'));
-palco.rodape('multiplos').append(secao('🔎 Prever e observar', false, poes.multiplos.caixa), el('p', { class: 'explicacao' }, 'Arraste o quadrado vermelho pelo quadro, ou use as setas.'));
+palco.rodape('retangulos').append(secao('Prever e observar', false, poes.retangulos.caixa), el('p', { class: 'explicacao' }, 'Arraste a bolinha rosa (ou use as setas) para mudar quantas peças cabem em cada linha.'));
+palco.rodape('multiplos').append(secao('Prever e observar', false, poes.multiplos.caixa), el('p', { class: 'explicacao' }, 'Arraste o quadrado vermelho pelo quadro, ou use as setas.'));
 
 const comecar = (n: number) => () => { pecas(n); arranjar(1); };
 const trilha = trilhaDeDesafios(misturar([

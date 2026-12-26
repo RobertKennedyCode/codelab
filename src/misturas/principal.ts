@@ -28,7 +28,7 @@ function reiniciar() {
 }
 
 const { palco, controles } = montarMoldura(document.body, {
-  titulo: '🧪 Laboratório das Misturas',
+  titulo: 'Laboratório das Misturas',
   aoReiniciar: reiniciar,
   bncc: {
     etapa: 'Ensino Fundamental',
@@ -60,7 +60,7 @@ const { palco, controles } = montarMoldura(document.body, {
   },
 });
 
-const abas = escolha<Modo>('Atividade', 'abas', [['misturar', '🥄 Misturar'], ['separar', '🔬 Separar']], (modo) => estado.mudar({ modo }));
+const abas = escolha<Modo>('Atividade', 'abas', [['misturar', 'Misturar'], ['separar', 'Separar']], (modo) => estado.mudar({ modo }));
 palco.parentElement!.before(abas.grupo);
 
 /* ---------- Misturar ---------- */
@@ -71,7 +71,7 @@ const bancada = el('div', { class: 'bancada' });
 const resposta = el('div', { class: 'resultado', 'aria-live': 'polite' });
 const telaMisturar = el('div', {}, etapas, pergunta, palpites, bancada, resposta);
 
-const misturar = botao('🥄 Misturar', () => estado.mudar(estado.ler().misturado ? { misturado: false, palpite: null } : { misturado: true }), 'grande');
+const misturar = botao('Misturar', () => estado.mudar(estado.ler().misturado ? { misturado: false, palpite: null } : { misturado: true }), 'grande');
 const itens = (Object.keys(MATERIAIS) as Material[]).map((m): [Material, string] => [m, MATERIAIS[m].nome]);
 const escolhaA = escolha<Material>('1º material', 'material-a', itens, (a) => estado.mudar({ a, misturado: false, palpite: null }));
 const escolhaB = escolha<Material>('2º material', 'material-b', itens, (b) => estado.mudar({ b, misturado: false, palpite: null }));
@@ -116,7 +116,7 @@ estado.observar(({ modo, a, b, misturado, palpite, desafio, metodo }) => {
   // O mesmo material não pode ser escolhido duas vezes.
   escolhaA.grupo.querySelectorAll('input').forEach((i) => (i.disabled = i.value === b));
   escolhaB.grupo.querySelectorAll('input').forEach((i) => (i.disabled = i.value === a));
-  misturar.textContent = misturado ? '↩️ Separar os potes' : '🥄 Misturar';
+  misturar.textContent = misturado ? '↩️ Separar os potes' : 'Misturar';
   etapas.querySelectorAll('li').forEach((li, i) => li.toggleAttribute('data-atual', i === (misturado ? 2 : 0)));
   pergunta.textContent = `${MATERIAIS[a].nome} + ${MATERIAIS[b].nome}: ${misturado ? 'o que aconteceu?' : 'a mistura será homogênea ou heterogênea?'}`;
   palpites.hidden = misturado;
@@ -149,7 +149,7 @@ estado.observar(({ modo, a, b, misturado, palpite, desafio, metodo }) => {
     botaoMetodo.disabled = acertou;
   });
   proximo.hidden = !acertou;
-  proximo.textContent = desafio === DESAFIOS.length - 1 ? '🔁 Jogar de novo' : '➡️ Próxima mistura';
+  proximo.textContent = desafio === DESAFIOS.length - 1 ? 'Jogar de novo' : '➡️ Próxima mistura';
 
   const chaveSep = `${desafio}-${metodo}`;
   if (chaveSep === desenhoSeparacao) return;

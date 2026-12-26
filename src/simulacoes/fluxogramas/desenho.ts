@@ -91,6 +91,8 @@ export function cenaMapa(rota: number[], mostrar: ReadonlySet<string>) {
     const [x, y] = [(p.x + q.x) / 2, (p.y + q.y) / 2];
     s += `<rect x="${x - 36}" y="${y - 16}" width="72" height="30" rx="8" fill="#fff" stroke="#495057"/>${tx(`${km} km`, x, y + 6, 'p')}`;
   }
+  // Cidade já escolhida ganha um anel: o toque responde mesmo antes de formar uma estrada.
+  for (const i of new Set(rota)) s += `<circle cx="${CIDADES[i].x}" cy="${CIDADES[i].y}" r="39" fill="none" stroke="#e8590c" stroke-width="9"/>`;
   if (mostrar.has('rota')) s += `<rect x="160" y="14" width="680" height="44" rx="10" fill="#fff"/>${tx(rota.length ? rota.map((c) => CIDADES[c].nome).join(' → ') : 'Toque nas cidades para traçar a rota', 500, 43, 'p')}`;
   if (mostrar.has('soma')) s += `<rect x="300" y="540" width="400" height="44" rx="10" fill="#14182b"/>${tx(`Distância: ${comprimento(rota)} km`, 500, 570, '', '#fff')}`;
   return s;

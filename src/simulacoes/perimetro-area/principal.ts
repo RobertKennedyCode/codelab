@@ -15,11 +15,11 @@ let e = inicio();
 let aba: Id = 'quadrado';
 
 const abas: Aba<Id>[] = [
-  { id: 'quadrado', rotulo: '🌻 Jardim', mostrar: [['medidas', 'Perímetro e área'], ['numeros', 'Contar canteiros']] },
+  { id: 'quadrado', rotulo: 'Jardim', mostrar: [['medidas', 'Perímetro e área'], ['numeros', 'Contar canteiros']] },
   // Nesta aba o tempo faz o lado crescer 1 m por segundo, de 1 m a 10 m.
-  { id: 'graficos', rotulo: '📈 Gráficos', relogio: { duracao: LADO_MAXIMO - 1, porSegundo: 1, passo: 1 }, mostrar: [['valores', 'Valores nos pontos'], ['linhas', 'Ligar os pontos'], ['razoes', 'Razões na tabela']] },
-  { id: 'comparar', rotulo: '🔍 Dobrar', mostrar: [['copias', 'Cópias do menor'], ['medidas', 'Perímetro e área']] },
-  { id: 'desafio', rotulo: '⭐ Desafio', mostrar: [['numeros', 'Contar canteiros']] },
+  { id: 'graficos', rotulo: 'Gráficos', relogio: { duracao: LADO_MAXIMO - 1, porSegundo: 1, passo: 1 }, mostrar: [['valores', 'Valores nos pontos'], ['linhas', 'Ligar os pontos'], ['razoes', 'Razões na tabela']] },
+  { id: 'comparar', rotulo: 'Dobrar', mostrar: [['copias', 'Cópias do menor'], ['medidas', 'Perímetro e área']] },
+  { id: 'desafio', rotulo: 'Desafio', mostrar: [['numeros', 'Contar canteiros']] },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -131,7 +131,7 @@ function novaPrevisao() {
   });
 }
 palco.painel('comparar').append(fatores.grupo, ctrlBase.caixa);
-palco.rodape('comparar').append(secao('🔎 Investigar: prever e observar', true, poe.caixa), conta);
+palco.rodape('comparar').append(secao('Investigar: prever e observar', true, poe.caixa), conta);
 
 /* ---------- Desafios ---------- */
 const preparar = (lado: number) => () => {

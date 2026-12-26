@@ -37,7 +37,7 @@ export function cenaPartilha({ total, a, mostrar, grupo }: Vista) {
   let s = paisagem(250) + `<rect x="150" y="262" width="700" height="140" rx="14" fill="#fff4e6" stroke="#8a5a22" stroke-width="6"/>` + crianca(220, 0) + crianca(780, 1);
   for (let k = 0; k < total; k++) s += estrela(FILA.x0 + (k + 0.5) * w, FILA.y + (total > 24 ? (k % 2 ? 22 : -22) : 0), total > 24 ? Math.min(16, w) : r, k < a ? 0 : 1);
   s += `<path d="M${FILA.x0 + a * w} 268v128" stroke="#c92a2a" stroke-width="6" stroke-dasharray="12 6"/>`;
-  if (mostrar.has('quantidades') || grupo)
+  if (mostrar.has('quantidades'))
     s += `<rect x="290" y="66" width="120" height="70" rx="14" fill="#fff" stroke="${COR[0]}" stroke-width="5"/>${tx(a, 350, 113, 'g')}<rect x="590" y="66" width="120" height="70" rx="14" fill="#fff" stroke="${COR[1]}" stroke-width="5"/>${tx(b, 650, 113, 'g')}`;
   s += tx(`${total} adesivos`, 500, 248, 'halo');
   if (grupo) {

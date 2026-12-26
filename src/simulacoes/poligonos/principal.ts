@@ -28,8 +28,8 @@ let aba: Id = 'construir';
 
 const abas: Aba<Id>[] = [
   { id: 'construir', rotulo: '✏️ Construir', mostrar: [['contagem', 'Lados e vértices'], ['nome', 'Classificação'], ['medidas', 'Medida dos lados'], ['angulos', 'Ângulos'], ['retos', 'Cantos retos'], ['paralelos', 'Lados paralelos']] },
-  { id: 'retas', rotulo: '📏 Paralelas', relogio: { duracao: 1, porSegundo: 0.4, passo: 0.25 }, mostrar: [['distancia', 'Distância de P a r']] },
-  { id: 'desafio', rotulo: '⭐ Desafio', mostrar: [['medidas', 'Medida dos lados'], ['angulos', 'Ângulos']] },
+  { id: 'retas', rotulo: 'Paralelas', relogio: { duracao: 1, porSegundo: 0.4, passo: 0.25 }, mostrar: [['distancia', 'Distância de P a r']] },
+  { id: 'desafio', rotulo: 'Desafio', mostrar: [['medidas', 'Medida dos lados'], ['angulos', 'Ângulos']] },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -174,7 +174,7 @@ const novaPrevisao = () => poe.definir({
 palco.rodape('construir').append(secao('Prever e observar', false, poe.caixa), el('p', { class: 'explicacao' }, 'Arraste os vértices (ou Tab e setas). Eles encaixam nos pontos da malha.'));
 
 const modos = escolha<'paralela' | 'perpendicular'>('Construir por P', 'duas modo', [['paralela', 'Paralela'], ['perpendicular', 'Perpendicular']], (m) => { modo = m; relogio.voltar(); });
-const poeRetas = preverObservarExplicar('📐 Construir e observar', () => { modo = 'perpendicular'; relogio.irPara(1); });
+const poeRetas = preverObservarExplicar('Construir e observar', () => { modo = 'perpendicular'; relogio.irPara(1); });
 const novaPrevisaoRetas = () => poeRetas.definir({
   pergunta: 'Quantas retas perpendiculares à reta r passam pelo ponto P?',
   opcoes: ['Nenhuma', 'Só uma', 'Duas'],
@@ -196,7 +196,10 @@ const trilha = trilhaDeDesafios(misturar([
   montar('construa um quadrilátero sem nenhum lado paralelo.', () => v.length === 4 && paralelos(v).length === 0, 'Nem todo quadrilátero tem nome especial.'),
   { enunciado: 'qual afirmação é verdadeira?', opcoes: ['Todo retângulo é quadrado', 'Todo quadrado é retângulo', 'Todo losango é quadrado'], certa: 1, explicacao: 'O quadrado tem os 4 cantos retos, então é um tipo especial de retângulo.', preparar: () => { v = MODELOS.quadrado(); palco.atualizar(); } },
 ]));
-palco.painel('desafio').append(trilha.caixa);
+palco.painel('desafio').append(trilha.caixa, el('div', { class: 'numeros' },
+  botao('➖ Vértice', () => mudarVertices(-1), 'opcional'),
+  botao('➕ Vértice', () => mudarVertices(1), 'opcional')),
+  el('p', { class: 'explicacao' }, 'Arraste os vértices (ou Tab e setas).'));
 
 function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   aba = atual;

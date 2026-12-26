@@ -72,11 +72,14 @@ export function cenaJarra(ml: number, copo: number, derramando: boolean, mostrar
 
 /** Bloco c × l × a em perspectiva isométrica; só as faces à vista são desenhadas. */
 export function cenaBlocos(c: number, l: number, a: number, mostrar: ReadonlySet<string>) {
-  const u = Math.min(46, 640 / ((c + l) * 0.87), 420 / ((c + l) / 2 + a));
-  const P = (x: number, y: number, z: number) => `${(500 + (x - y - (c - l) / 2) * u * 0.866).toFixed(1)} ${(300 + (x + y - (c + l) / 2) * u * 0.5 - (z - a / 2) * u).toFixed(1)}`;
+  const camadas = mostrar.has('camadas');
+  // Camadas separadas ocupam mais altura; o bloco precisa caber entre as duas faixas de texto.
+  const folga = camadas ? (a - 1) * 0.45 : 0;
+  const u = Math.min(46, 640 / ((c + l) * 0.87), 400 / ((c + l) / 2 + a + folga));
+  const meio = 322 + (folga * u) / 2;
+  const P = (x: number, y: number, z: number) => `${(500 + (x - y - (c - l) / 2) * u * 0.866).toFixed(1)} ${(meio + (x + y - (c + l) / 2) * u * 0.5 - (z - a / 2) * u).toFixed(1)}`;
   const face = (cor: string, ...p: string[]) => `<path d="M${p.join('L')}Z" fill="${cor}" stroke="#7a3e00" stroke-width="2" stroke-linejoin="round"/>`;
   let s = cozinha;
-  const camadas = mostrar.has('camadas');
   for (let z = 0; z < a; z++) {
     const sobe = camadas ? z * 0.45 : 0;
     const topo = camadas || z === a - 1;

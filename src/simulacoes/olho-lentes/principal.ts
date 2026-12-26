@@ -16,9 +16,9 @@ let abaAtual: Id = 'vemos';
 const relogio3 = { duracao: 3600, porSegundo: 1, passo: 0.25 };
 const mostrarDefeito: Array<[string, string]> = [['nomes', 'Nomes'], ['foco', 'Onde fica o foco'], ['esforco', 'Esforço do cristalino']];
 const abas: Aba<Id>[] = [
-  { id: 'vemos', rotulo: '👁️ Como vemos', relogio: relogio3, mostrar: [['nomes', 'Nomes'], ['imagem', 'Imagem na retina'], ['cerebro', 'Caminho até o cérebro']] },
-  { id: 'defeitos', rotulo: '👓 Defeitos e lentes', relogio: relogio3, mostrar: mostrarDefeito },
-  { id: 'desafio', rotulo: '⭐ Consultório', relogio: relogio3, mostrar: mostrarDefeito },
+  { id: 'vemos', rotulo: 'Como vemos', relogio: relogio3, mostrar: [['nomes', 'Nomes'], ['imagem', 'Imagem na retina'], ['cerebro', 'Caminho até o cérebro']] },
+  { id: 'defeitos', rotulo: 'Defeitos e lentes', relogio: relogio3, mostrar: mostrarDefeito },
+  { id: 'desafio', rotulo: 'Consultório', relogio: relogio3, mostrar: mostrarDefeito },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -88,7 +88,7 @@ const poeVer = preverObservarExplicar('▶ Observar na retina', () => {
 const perguntaImagem: Pergunta = { pergunta: 'Como a imagem da vela se forma no fundo do olho?', opcoes: ['Em pé, igual à vela', 'De cabeça para baixo', 'Não se forma imagem'], certa: 1, explicacao: 'A luz viaja em linha reta: o que vem de cima chega embaixo da retina. O nervo óptico leva os sinais ao cérebro, que interpreta a cena em pé.' };
 poeVer.definir(perguntaImagem);
 palco.rodape('vemos').append(
-  secao('🔎 Investigar: prever e observar', false, poeVer.caixa),
+  secao('Investigar: prever e observar', false, poeVer.caixa),
   el('p', { class: 'explicacao' }, 'A luz atravessa a córnea, passa pela pupila e pelo cristalino e chega à retina, onde células sensíveis à luz a transformam em sinais. A pupila se ajusta à quantidade de luz. Nunca olhe direto para o Sol nem aponte laser para os olhos.'),
 );
 
@@ -99,7 +99,7 @@ const escolhaDefeito = escolha<Defeito>('Olho', 'olho', [['normal', 'Sem defeito
   novaPrevisao();
   palco.atualizar();
 });
-const escolhaDistancia = escolha<'longe' | 'perto'>('Olhar para', 'distancia', [['longe', '🌳 Longe'], ['perto', '📖 Perto']], (v) => moverObjeto(v === 'longe' ? LONGE : PERTO));
+const escolhaDistancia = escolha<'longe' | 'perto'>('Olhar para', 'distancia', [['longe', 'Longe'], ['perto', 'Perto']], (v) => moverObjeto(v === 'longe' ? LONGE : PERTO));
 const grau = (v: number) => (v ? `${v > 0 ? '+' : '−'}${String(Math.abs(v)).replace('.', ',')} grau (${tipoDeLente(v)})` : 'sem lente');
 const novaLente = () => deslizante('Lente dos óculos', { min: -6, max: 6, passo: 0.5 }, grau, (v) => {
   lente = v;
@@ -126,7 +126,7 @@ const poe = preverObservarExplicar('▶ Observar sem óculos', () => {
 function novaPrevisao() {
   poe.definir(PREVER[defeito]);
 }
-palco.rodape('defeitos').append(secao('🔎 Investigar: prever e observar', false, poe.caixa), formato);
+palco.rodape('defeitos').append(secao('Investigar: prever e observar', false, poe.caixa), formato);
 
 /* ---------- Desafios ---------- */
 const paciente = (d: Defeito, dist: number) => () => {
@@ -143,7 +143,7 @@ const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'Que parte do olho recebe a imagem e a transforma em sinais nervosos?', opcoes: ['Íris', 'Retina', 'Córnea'], certa: 1, explicacao: 'As células da retina convertem a luz em impulsos que seguem pelo nervo óptico.', preparar: paciente('normal', LONGE) },
   { enunciado: 'No escuro, o que acontece com a pupila?', opcoes: ['Aumenta', 'Diminui', 'Some'], certa: 0, explicacao: 'Ela se dilata para deixar entrar mais luz.', preparar: paciente('normal', LONGE) },
 ]));
-const distanciaDesafio = escolha<'longe' | 'perto'>('Olhar para', 'distancia-desafio', [['longe', '🌳 Longe'], ['perto', '📖 Perto']], (v) => moverObjeto(v === 'longe' ? LONGE : PERTO));
+const distanciaDesafio = escolha<'longe' | 'perto'>('Olhar para', 'distancia-desafio', [['longe', 'Longe'], ['perto', 'Perto']], (v) => moverObjeto(v === 'longe' ? LONGE : PERTO));
 palco.painel('desafio').append(trilha.caixa, distanciaDesafio.grupo, ctrlLenteDesafio.caixa, resultadoDesafio);
 
 /* ---------- Desenho ---------- */

@@ -24,8 +24,8 @@ const opcoes: Array<[string, string]> = [['pedacos', 'Pedaços iguais'], ['total
 const abas: Aba<Id>[] = [
   { id: 'juntar', rotulo: '➕ Juntar', mostrar: opcoes },
   { id: 'tirar', rotulo: '➖ Tirar', mostrar: opcoes },
-  { id: 'quantidade', rotulo: '🔮 Quantidade', mostrar: [['cada', 'Bolinhas por bandeja'], ['total', 'Resultado']] },
-  { id: 'desafio', rotulo: '⭐ Desafio' },
+  { id: 'quantidade', rotulo: 'Quantidade', mostrar: [['cada', 'Bolinhas por bandeja'], ['total', 'Resultado']] },
+  { id: 'desafio', rotulo: 'Desafio' },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -150,7 +150,7 @@ function novasPrevisoes() {
   poes.tirar.definir({ pergunta: 'Você tem 3/4 de uma barra e dá 1/8 dela. Quanto sobra?', opcoes: ['2/4', '5/8', '2/8'], certa: 1, explicacao: '3/4 é o mesmo que 6/8. Tirando 1/8, sobram 5/8.' });
   poes.quantidade.definir({ pergunta: 'Quanto é 2/3 de 18 bolinhas?', opcoes: ['6', '12', '9'], certa: 1, explicacao: '18 ÷ 3 = 6 bolinhas em cada terço. Dois terços são 2 × 6 = 12.' });
 }
-for (const id of ['juntar', 'tirar', 'quantidade'] as const) palco.rodape(id).append(secao('🔎 Prever e observar', false, poes[id].caixa));
+for (const id of ['juntar', 'tirar', 'quantidade'] as const) palco.rodape(id).append(secao('Prever e observar', false, poes[id].caixa));
 
 /* ---------- Desafios ---------- */
 const preparar = (a: Fracao, b: Fracao) => () => {
@@ -164,7 +164,7 @@ const somaIgual = (n: number, d: number) => () => {
   return s.n * d === n * s.d && e.juntar.a.n > 0 && e.juntar.b.n > 0;
 };
 const trilha = trilhaDeDesafios(misturar([
-  { enunciado: 'monte duas partes que juntas formem exatamente 1 inteiro. (Use os controles da aba Juntar ou os puxadores.)', explicacao: 'Qualquer par que encha uma tira inteira vale: 1/4 + 6/8, por exemplo.', conferir: somaIgual(1, 1), preparar: zero },
+  { enunciado: 'monte duas partes que juntas formem exatamente 1 inteiro. (Arraste os puxadores redondos ou use as setas.)', explicacao: 'Qualquer par que encha uma tira inteira vale: 1/4 + 6/8, por exemplo.', conferir: somaIgual(1, 1), preparar: zero },
   { enunciado: 'com quartos e oitavos, faça a soma dar 5/8.', explicacao: '1/4 = 2/8. Com 1/4 + 3/8 ou 2/4 + 1/8 chega-se a 5/8.', conferir: somaIgual(5, 8), preparar: zero },
   { enunciado: 'quanto é 2/5 + 1/5?', opcoes: ['3/10', '3/5', '2/5'], certa: 1, explicacao: 'Os pedaços já têm o mesmo tamanho: 2 quintos mais 1 quinto são 3 quintos.', preparar: zero },
   { enunciado: 'Lia leu 2/3 de um gibi de 36 páginas. Quantas páginas faltam?', opcoes: ['24', '12', '18'], certa: 1, explicacao: `2/3 de 36 = ${deQuantidade({ n: 2, d: 3 }, 36)} páginas lidas. Faltam 36 − 24 = 12.`, preparar: zero },

@@ -74,7 +74,7 @@ export function montarPalco<A extends string>(raiz: HTMLElement, opcoes: Opcoes<
   const topo = el('header', { class: 'tela-topo' },
     el('a', { href: './index.html', class: 'tela-voltar' }, '← Início'),
     el('h1', {}, titulo),
-    botao('🎓 Professor', () => professor.showModal()),
+    botao('Professor', () => professor.showModal()),
     telaCheia,
     logos());
 
@@ -141,7 +141,7 @@ export function montarPalco<A extends string>(raiz: HTMLElement, opcoes: Opcoes<
 
   function montarCaixas() {
     const itens = [...(atual.mostrar ?? [])];
-    if (atual.fita) itens.push(['fita', '📏 Fita métrica']);
+    if (atual.fita) itens.push(['fita', 'Fita métrica']);
     if (atual.cronometro) itens.push(['cronometro', '⏱ Cronômetro']);
     caixas.replaceChildren(...itens.map(([id, rotulo]) => {
       const caixa = el('input', { type: 'checkbox' });

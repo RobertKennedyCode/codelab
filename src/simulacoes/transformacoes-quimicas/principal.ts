@@ -35,9 +35,9 @@ const palco = montarPalco<Tela>(document.body, {
     atividade: 'Em grupos, preencham uma tabela com cada experiência: previsão, pistas observadas e conclusão. Depois, com um adulto, repitam vinagre + bicarbonato em um copo grande. Na simulação o tempo é acelerado e as temperaturas são aproximadas. Fogo, forno e panelas só com um adulto.',
   },
   abas: [
-    { id: 'bancada', rotulo: '🥣 Misturar', relogio: relogio3, mostrar },
-    { id: 'calor', rotulo: '🔥 Aquecer', relogio: relogio3, mostrar },
-    { id: 'desafio', rotulo: '⭐ Desafio', relogio: relogio3, mostrar },
+    { id: 'bancada', rotulo: 'Misturar', relogio: relogio3, mostrar },
+    { id: 'calor', rotulo: 'Aquecer', relogio: relogio3, mostrar },
+    { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar },
   ] satisfies Aba<Tela>[],
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
@@ -101,7 +101,7 @@ function painelDaAba(tela: 'bancada' | 'calor') {
     novaPrevisao();
     palco.atualizar();
   });
-  const botaoJuntar = el('button', { type: 'button' }, tela === 'bancada' ? '➕ Juntar' : '🔥 Levar ao fogo');
+  const botaoJuntar = el('button', { type: 'button' }, tela === 'bancada' ? '➕ Juntar' : 'Levar ao fogo');
   botaoJuntar.addEventListener('click', juntar);
   const nota = el('p', { class: 'medida', 'aria-live': 'polite' });
   const poe = preverObservarExplicar(tela === 'bancada' ? '▶ Juntar e observar' : '▶ Aquecer e observar', () => {
@@ -126,7 +126,7 @@ function painelDaAba(tela: 'bancada' | 'calor') {
     const e = porId(idAtual());
     retorno.textContent = !posto || relogio.tempo < DURACAO ? 'Primeiro faça a experiência até o fim.' : pistasCertas(e, marcadas) ? '✔ Seu caderno confere!' : '✘ Falta ou sobra alguma pista. Observe de novo.';
   });
-  palco.rodape(tela).append(secao('🔎 Investigar: prever e observar', false, poe.caixa), secao('📓 Caderno de pistas', false, caderno, conferir, retorno));
+  palco.rodape(tela).append(secao('Investigar: prever e observar', false, poe.caixa), secao('Caderno de pistas', false, caderno, conferir, retorno));
   return { menu, nota, poe, botaoJuntar, limparCaderno: () => { caixas.forEach(({ k, c }) => (c.checked = marcadas.has(k))); if (!posto) retorno.textContent = ''; } };
 }
 const paineis = { bancada: painelDaAba('bancada'), calor: painelDaAba('calor') };

@@ -23,10 +23,10 @@ const opcoesDia: Array<[string, string]> = [
   ['angulo', 'Altura do Sol'], ['comprimento', 'Comprimento'], ['comparar', 'Comparar junho e dezembro'],
 ];
 const abas: Aba<Id>[] = [
-  { id: 'dia', rotulo: '🌤️ Um dia', relogio: relogioDia, mostrar: opcoesDia },
-  { id: 'ano', rotulo: '📅 Um ano', relogio: relogioAno, mostrar: [...opcoesDia.filter(([id]) => id !== 'marcas'), ['grafico', 'Gráfico do ano']] },
-  { id: 'orbita', rotulo: '🌍 Por quê?', relogio: relogioAno },
-  { id: 'desafio', rotulo: '⭐ Desafio', relogio: relogioDia, mostrar: opcoesDia },
+  { id: 'dia', rotulo: 'Um dia', relogio: relogioDia, mostrar: opcoesDia },
+  { id: 'ano', rotulo: 'Um ano', relogio: relogioAno, mostrar: [...opcoesDia.filter(([id]) => id !== 'marcas'), ['grafico', 'Gráfico do ano']] },
+  { id: 'orbita', rotulo: 'Por quê?', relogio: relogioAno },
+  { id: 'desafio', rotulo: 'Desafio', relogio: relogioDia, mostrar: opcoesDia },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -119,7 +119,7 @@ const poeDia = preverObservarExplicar('▶ Das 8h em diante', () => {
 });
 poeDia.definir(PREVISAO_DIA);
 palco.rodape('dia').append(
-  secao('🔎 Investigar: prever e observar', false, poeDia.caixa),
+  secao('Investigar: prever e observar', false, poeDia.caixa),
   el('p', { class: 'explicacao' }, 'Toque ▶ ou arraste o Sol. Quem gira é a Terra, de oeste para leste: por isso vemos o Sol subir do lado leste e descer do lado oeste.'),
 );
 
@@ -148,7 +148,7 @@ function novaPrevisao() {
       : 'Em junho o hemisfério sul está inclinado para longe do Sol: ao meio-dia o Sol fica mais baixo, ao norte, e a sombra é maior.',
   });
 }
-palco.rodape('ano').append(secao('🔎 Investigar: prever e observar', false, poeAno.caixa));
+palco.rodape('ano').append(secao('Investigar: prever e observar', false, poeAno.caixa));
 
 palco.painel('orbita').append(
   el('p', { class: 'observacao' }, 'Toque ▶ para a Terra percorrer a órbita.'),

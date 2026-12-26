@@ -16,9 +16,9 @@ let aba: Id = 'livre';
 const comuns: Array<[string, string]> = [['quantidades', 'Quantidades'], ['partes', 'Razão entre as partes'], ['todo', 'Parte do todo']];
 const abas: Aba<Id>[] = [
   { id: 'livre', rotulo: '✂️ Repartir', mostrar: comuns },
-  { id: 'razao', rotulo: '⚖️ Na razão', mostrar: comuns },
+  { id: 'razao', rotulo: 'Na razão', mostrar: comuns },
   { id: 'diferenca', rotulo: '➕ A mais', mostrar: comuns },
-  { id: 'desafio', rotulo: '⭐ Desafio' },
+  { id: 'desafio', rotulo: 'Desafio' },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -80,7 +80,7 @@ const de = (rotulo: string, max: number, aoMudar: (v: number) => void, formatar 
   deslizante(rotulo, { min: 1, max }, formatar, (v) => { aoMudar(v); palco.atualizar(); });
 const ra = de(`Partes de ${NOMES[0]}`, 5, (v) => (e.ra = v));
 const rb = de(`Partes de ${NOMES[1]}`, 5, (v) => (e.rb = v));
-const grupos = de('Quantos grupos iguais', 4, (v) => (e.grupos = v));
+const grupos = de('Quantos grupos iguais', 6, (v) => (e.grupos = v));
 palco.painel('razao').append(ra.caixa, rb.caixa, grupos.caixa);
 
 const totalD = deslizante('Total de adesivos', { min: 4, max: 40 }, (v) => `${v}`, (v) => { e.totalD = v; palco.atualizar(); });
@@ -107,7 +107,7 @@ function novasPrevisoes() {
   poes.razao.definir({ pergunta: '30 adesivos na razão 2 : 3 (Bia : Davi). Quanto fica para cada um?', opcoes: ['12 e 18', '10 e 20', '14 e 16'], certa: 0, explicacao: 'Cada grupo tem 2 + 3 = 5 adesivos. Cabem 6 grupos em 30: Bia 6 × 2 = 12 e Davi 6 × 3 = 18.' });
   poes.diferenca.definir({ pergunta: '26 adesivos, e Bia deve ficar com 6 a mais que Davi. Como fica?', opcoes: ['19 e 7', '16 e 10', '20 e 6'], certa: 1, explicacao: 'Separe os 6 a mais: 26 − 6 = 20. Metade de 20 é 10. Davi fica com 10 e Bia com 10 + 6 = 16.' });
 }
-for (const id of ['livre', 'razao', 'diferenca'] as const) palco.rodape(id).append(secao('🔎 Prever e observar', false, poes[id].caixa));
+for (const id of ['livre', 'razao', 'diferenca'] as const) palco.rodape(id).append(secao('Prever e observar', false, poes[id].caixa));
 
 /* ---------- Desafios ---------- */
 const preparar = (t: number) => () => {

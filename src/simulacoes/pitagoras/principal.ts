@@ -17,7 +17,7 @@ const parar = () => cancelAnimationFrame(animacao);
 
 const { palco, controles } = montarSimulacao(document.body, {
   pagina: 'pitagoras.html',
-  titulo: '📐 Teorema de Pitágoras',
+  titulo: 'Teorema de Pitágoras',
   aoReiniciar: reiniciar,
   roteiro: {
     objetivo: 'Demonstrar o teorema de Pitágoras comparando áreas e usá-lo para resolver problemas.',
@@ -31,7 +31,7 @@ const { palco, controles } = montarSimulacao(document.body, {
   },
 });
 
-const abas = escolha<Modo>('Atividade', 'abas', [['explorar', '🔲 Quadrados'], ['demonstrar', '🧩 Demonstrar'], ['desafio', '⭐ Desafio']], (modo) => {
+const abas = escolha<Modo>('Atividade', 'abas', [['explorar', 'Quadrados'], ['demonstrar', 'Demonstrar'], ['desafio', 'Desafio']], (modo) => {
   parar();
   estado.mudar({ modo });
   if (modo === 'desafio') trilha.abrir();
@@ -143,7 +143,7 @@ function rearranjar() {
 }
 
 /* ---------- Ciclo e desafios ---------- */
-const poe = preverObservarExplicar('🔢 Mostrar a área', () => estado.mudar({ contar: true }));
+const poe = preverObservarExplicar('Mostrar a área', () => estado.mudar({ contar: true }));
 function novaPrevisao() {
   const { a, b } = estado.ler();
   const opcoes = [(a + b) ** 2, a * a + b * b, 2 * (a + b)];

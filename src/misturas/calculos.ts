@@ -34,11 +34,11 @@ export function explicar(a: Material, b: Material): string {
 export type Metodo = 'filtracao' | 'decantacao' | 'ima' | 'evaporacao' | 'dissolucao';
 
 export const METODOS: Array<[Metodo, string]> = [
-  ['filtracao', '🧻 Filtração'],
-  ['decantacao', '⏳ Decantação'],
-  ['ima', '🧲 Separação magnética'],
-  ['evaporacao', '🔥 Evaporação'],
-  ['dissolucao', '🥄 Dissolver e filtrar'],
+  ['filtracao', 'Filtração'],
+  ['decantacao', 'Decantação'],
+  ['ima', 'Separação magnética'],
+  ['evaporacao', 'Evaporação'],
+  ['dissolucao', 'Dissolver e filtrar'],
 ];
 
 export interface Desafio {

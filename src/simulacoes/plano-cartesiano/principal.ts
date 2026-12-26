@@ -38,10 +38,10 @@ let e = inicio();
 let aba: Id = 'pontos';
 
 const abas: Aba<Id>[] = [
-  { id: 'pontos', rotulo: '📍 Pontos', mostrar: [['guias', 'Guias até os eixos'], ['par', 'Par ordenado']] },
-  { id: 'poligono', rotulo: '🔷 Polígono', mostrar: [['pares', 'Pares ordenados'], ['guias', 'Guias até os eixos']] },
-  { id: 'ampliar', rotulo: '🔍 Ampliar', mostrar: [['pares', 'Pares ordenados'], ['medidas', 'Lados e ângulos'], ['raios', 'Linhas da origem'], ['resumo', 'Perímetro e área']] },
-  { id: 'desafio', rotulo: '⭐ Desafio', mostrar: [['pares', 'Pares ordenados']] },
+  { id: 'pontos', rotulo: 'Pontos', mostrar: [['guias', 'Guias até os eixos'], ['par', 'Par ordenado']] },
+  { id: 'poligono', rotulo: 'Polígono', mostrar: [['pares', 'Pares ordenados'], ['guias', 'Guias até os eixos']] },
+  { id: 'ampliar', rotulo: 'Ampliar', mostrar: [['pares', 'Pares ordenados'], ['medidas', 'Lados e ângulos'], ['raios', 'Linhas da origem'], ['resumo', 'Perímetro e área']] },
+  { id: 'desafio', rotulo: 'Desafio', mostrar: [['pares', 'Pares ordenados']] },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -140,7 +140,7 @@ palco.painel('pontos').append(
     palco.atualizar();
   }, 'observar'),
   retorno,
-  botao('🗺 Novo tesouro', () => {
+  botao('Novo tesouro', () => {
     const antes = e.alvo;
     do e.alvo = [1 + Math.floor(Math.random() * (X_MAXIMO - 2)), 1 + Math.floor(Math.random() * (Y_MAXIMO - 1))];
     while (mesmoPonto(e.alvo, antes) || mesmoPonto(e.alvo, e.ponto));
@@ -151,7 +151,7 @@ palco.painel('pontos').append(
 );
 palco.rodape('pontos').append(
   secao('⌨ Mover pelos valores', false, ctrlX.caixa, ctrlY.caixa),
-  secao('🔎 Investigar: prever e observar', false, poePonto.caixa),
+  secao('Investigar: prever e observar', false, poePonto.caixa),
   leitura,
 );
 
@@ -200,7 +200,7 @@ const novaPrevisaoFator = () => poeFator.definir({
   explicacao: 'Só as medidas na horizontal dobraram: os ângulos mudaram e os lados não cresceram na mesma proporção. Para ampliar, multiplique x e y pelo mesmo número.',
 });
 palco.painel('ampliar').append(figuras.grupo, fatores.grupo, modos.grupo, regra);
-palco.rodape('ampliar').append(resumo, comparacao, secao('🔎 Investigar: prever e observar', false, poeFator.caixa));
+palco.rodape('ampliar').append(resumo, comparacao, secao('Investigar: prever e observar', false, poeFator.caixa));
 
 /* ---------- Desafios ---------- */
 const TRIANGULO: Par[] = [[1, 1], [3, 1], [1, 2]];

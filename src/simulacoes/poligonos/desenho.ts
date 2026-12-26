@@ -56,7 +56,7 @@ export function cenaPoligono(v: Ponto[], mostrar: ReadonlySet<string>, aviso = '
   if (mostrar.has('nome')) {
     const classes = v.length === 4 ? classesDoQuadrilatero(v) : [];
     s += `<rect x="190" y="8" width="620" height="44" rx="12" fill="#fff"/>${tx(descrever(v), 500, 38)}`;
-    if (classes.length > 2) s += `<rect x="190" y="546" width="640" height="40" rx="12" fill="#fff"/>${tx(`Também é: ${classes.slice(1, -1).join(', ')}`, 510, 573, 'p')}`;
+    if (classes.length > 2) s += `<rect x="300" y="546" width="540" height="40" rx="12" fill="#fff"/>${tx(`Também é: ${classes.slice(1, -1).join(', ')}`, 570, 573, 'p')}`;
   } else if (mostrar.has('contagem')) s += `<rect x="260" y="8" width="480" height="44" rx="12" fill="#fff"/>${tx(`${v.length} lados, ${v.length} vértices: ${nomePorLados(v.length)}`, 500, 38, 'p')}`;
   if (aviso) s += `<rect x="190" y="480" width="620" height="44" rx="12" fill="#fff3bf" stroke="#a84300" stroke-width="3"/>${tx(aviso, 500, 510, 'p', '#a84300')}`;
   return s;

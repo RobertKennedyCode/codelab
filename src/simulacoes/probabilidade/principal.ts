@@ -23,10 +23,10 @@ let meta: number | null = null;
 const relogioDe = { duracao: MAXIMO, porSegundo: 1.2, passo: 1 };
 const MOSTRAR: Array<[string, string]> = [['numeros', 'Contagens'], ['calculo', 'Probabilidade'], ['frequencia', 'Frequência'], ['teorica', 'Linha teórica']];
 const abas: Aba<Id>[] = [
-  { id: 'moeda', rotulo: '🪙 Moeda', relogio: relogioDe, mostrar: MOSTRAR },
-  { id: 'dado', rotulo: '🎲 Um dado', relogio: relogioDe, mostrar: MOSTRAR },
-  { id: 'dados', rotulo: '🎲🎲 Dois dados', relogio: relogioDe, mostrar: [...MOSTRAR, ['espaco', 'Tabela dos pares']] },
-  { id: 'desafio', rotulo: '⭐ Desafio', relogio: relogioDe, mostrar: [['numeros', 'Contagens'], ['espaco', 'Tabela dos pares']] },
+  { id: 'moeda', rotulo: 'Moeda', relogio: relogioDe, mostrar: MOSTRAR },
+  { id: 'dado', rotulo: 'Um dado', relogio: relogioDe, mostrar: MOSTRAR },
+  { id: 'dados', rotulo: '🎲Dois dados', relogio: relogioDe, mostrar: [...MOSTRAR, ['espaco', 'Tabela dos pares']] },
+  { id: 'desafio', rotulo: 'Desafio', relogio: relogioDe, mostrar: [['numeros', 'Contagens'], ['espaco', 'Tabela dos pares']] },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -144,13 +144,13 @@ for (const e of EXPERIMENTOS) {
     el('div', { class: 'numeros', role: 'group', 'aria-label': 'Lançar' },
       botao('Lançar 1', lancar),
       ...[10, 100, 1000].map((q) => botao(`+${q}`, () => saltar(Math.floor(relogio.tempo) + q), 'opcional'))),
-    botao('🔁 Começar outra série', () => {
+    botao('Começar outra série', () => {
       semente += 11;
       listas = gerar();
       saltar(0);
     }, 'opcional'),
   );
-  poes[e] = preverObservarExplicar(e === 'moeda' ? '🪙 Lançar 10 e observar' : '🎲 Lançar 1000 e observar', () => saltar(e === 'moeda' ? 10 : 1000));
+  poes[e] = preverObservarExplicar(e === 'moeda' ? 'Lançar 10 e observar' : 'Lançar 1000 e observar', () => saltar(e === 'moeda' ? 10 : 1000));
   poes[e].definir(PERGUNTAS[e]);
   palco.rodape(e).append(calculos[e], secao('Prever e observar', false, poes[e].caixa), leituras[e]);
 }

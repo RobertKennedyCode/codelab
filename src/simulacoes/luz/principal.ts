@@ -22,7 +22,7 @@ const estado = criarEstado({
 
 const { palco, controles } = montarSimulacao(document.body, {
   pagina: 'luz-cores.html',
-  titulo: '🔦 Luz e cores',
+  titulo: 'Luz e cores',
   aoReiniciar: reiniciar,
   roteiro: {
     objetivo: 'Mostrar que as cores de luz se formam a partir de vermelho, verde e azul e que a cor de um objeto depende da luz que o ilumina.',
@@ -36,7 +36,7 @@ const { palco, controles } = montarSimulacao(document.body, {
   },
 });
 
-const abas = escolha<Modo>('Atividade', 'abas', [['misturar', '🔦 Misturar luzes'], ['objetos', '🍎 Cor dos objetos'], ['desafio', '⭐ Desafio']], (modo) => {
+const abas = escolha<Modo>('Atividade', 'abas', [['misturar', 'Misturar luzes'], ['objetos', 'Cor dos objetos'], ['desafio', 'Desafio']], (modo) => {
   // Os desafios apagam as luzes: ao sair deles, voltam acesas.
   const acender = estado.ler().modo === 'desafio' ? { r: 100, g: 100, b: 100 } : {};
   estado.mudar({ modo, ...acender });
@@ -120,7 +120,7 @@ function desenharObjeto(id: IdObjeto, luz: RGB) {
 const CORES_LUZ: Array<[string, RGB]> = [['Branca', [1, 1, 1]], ['Vermelha', [1, 0, 0]], ['Verde', [0, 1, 0]], ['Azul', [0, 0, 1]]];
 const usarLuz = ([r, g, b]: RGB) => estado.mudar({ r: r * 100, g: g * 100, b: b * 100 });
 let luzPrevista: RGB = [0, 1, 0];
-const poe = preverObservarExplicar('💡 Acender essa luz', () => usarLuz(luzPrevista));
+const poe = preverObservarExplicar('Acender essa luz', () => usarLuz(luzPrevista));
 function novaPrevisao() {
   const o = objeto(estado.ler().objeto);
   // Cada objeto tem uma luz escolhida para surpreender.

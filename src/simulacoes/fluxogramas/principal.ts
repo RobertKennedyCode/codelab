@@ -19,10 +19,10 @@ let cenaDesafio: 'robo' | 'mapa' | 'decidir' = 'robo';
 const relogioDecisao = { duracao: 5, porSegundo: 0.8, passo: 1 };
 const relogioRobo = () => ({ duracao: e.comandos.length, porSegundo: 1.2, passo: 1 });
 const abas: Aba<Id>[] = [
-  { id: 'decidir', rotulo: '🔀 Decidir', relogio: relogioDecisao, mostrar: [['conta', 'A divisão']] },
-  { id: 'robo', rotulo: '🤖 Robô', relogio: relogioRobo(), mostrar: [['rastro', 'Rastro'], ['posicao', 'Posição']] },
-  { id: 'mapa', rotulo: '🗺️ Mapa', mostrar: [['rota', 'Nomes da rota'], ['soma', 'Distância']] },
-  { id: 'desafio', rotulo: '⭐ Desafio', relogio: relogioRobo() },
+  { id: 'decidir', rotulo: 'Decidir', relogio: relogioDecisao, mostrar: [['conta', 'A divisão']] },
+  { id: 'robo', rotulo: 'Robô', relogio: relogioRobo(), mostrar: [['rastro', 'Rastro'], ['posicao', 'Posição']] },
+  { id: 'mapa', rotulo: 'Mapa', mostrar: [['rota', 'Nomes da rota'], ['soma', 'Distância']] },
+  { id: 'desafio', rotulo: 'Desafio', relogio: relogioRobo() },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -97,7 +97,7 @@ function editorDePrograma() {
   const botoes = el('div', { class: 'numeros' },
     ...(Object.keys(NOMES) as Comando[]).map((c) => botao({ andar: '⬆️ Avançar 1', direita: '↪️ Virar à direita', esquerda: '↩️ Virar à esquerda' }[c], () => programar([...e.comandos, c]), 'opcional')),
     botao('⌫ Apagar último', () => programar(e.comandos.slice(0, -1)), 'opcional'),
-    botao('🧽 Limpar', () => programar([]), 'opcional'),
+    botao('Limpar', () => programar([]), 'opcional'),
     botao('▶ Executar', () => { if (semMovimento()) relogio.irPara(e.comandos.length); else { relogio.voltar(); relogio.tocar(); } }, 'observar'));
   return { caixa: el('div', { class: 'tela-painel' }, botoes, conta), conta };
 }
@@ -105,19 +105,19 @@ const editores = [editorDePrograma(), editorDePrograma()];
 palco.painel('robo').append(editores[0].caixa);
 
 const aviso = el('p', { class: 'observacao', 'aria-live': 'polite' });
-palco.painel('mapa').append(el('p', { class: 'explicacao' }, 'Toque nas cidades, uma depois da outra, seguindo as estradas. Toque de novo na última para voltar.'), aviso, botao('🧽 Apagar rota', () => { e.rota = []; aviso.textContent = ''; palco.atualizar(); }, 'opcional'));
+palco.painel('mapa').append(el('p', { class: 'explicacao' }, 'Toque nas cidades, uma depois da outra, seguindo as estradas. Toque de novo na última para voltar.'), aviso, botao('Apagar rota', () => { e.rota = []; aviso.textContent = ''; palco.atualizar(); }, 'opcional'));
 
-const poeDecisao = preverObservarExplicar('🔀 Executar e observar', () => {
+const poeDecisao = preverObservarExplicar('Executar e observar', () => {
   e.problema = 'par';
   e.n = 0;
   relogio.irPara(4);
 });
-const poeRobo = preverObservarExplicar('🤖 Executar e observar', () => {
+const poeRobo = preverObservarExplicar('Executar e observar', () => {
   e.comandos = ['direita', 'direita', 'direita', 'direita'];
   relogio.configurar(relogioRobo());
   relogio.irPara(4);
 });
-const poeMapa = preverObservarExplicar('🗺️ Traçar e observar', () => {
+const poeMapa = preverObservarExplicar('Traçar e observar', () => {
   e.rota = [0, 1, 3, 5, 4];
   palco.atualizar();
   for (const l of document.querySelectorAll('.tela-mostrar label'))

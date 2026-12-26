@@ -19,10 +19,10 @@ let abaAtual: Id = 'malha';
 
 const colheita = () => ({ duracao: p || 1, porSegundo: 18, passo: 5 });
 const abas: Aba<Id>[] = [
-  { id: 'malha', rotulo: '🟦 Malha', mostrar: [['porcentagem', 'Porcentagem'], ['fracao', 'Fração'], ['decimal', 'Decimal'], ['colunas', 'Contar colunas']] },
-  { id: 'quantidade', rotulo: '🍊 Quantidade', relogio: colheita(), mostrar: [['cem', 'Valor de cada 10%'], ['estrategia', 'Estratégia'], ['valor', 'Resultado']] },
-  { id: 'loja', rotulo: '🏷️ Loja', relogio: { duracao: 1, porSegundo: 0.6, passo: 0.25 }, mostrar: [['pedacos', 'Valor de cada 10%'], ['variacao', 'Valor em reais'], ['final', 'Preço final']] },
-  { id: 'desafio', rotulo: '⭐ Desafio', mostrar: [['porcentagem', 'Porcentagem'], ['colunas', 'Contar colunas']] },
+  { id: 'malha', rotulo: 'Malha', mostrar: [['porcentagem', 'Porcentagem'], ['fracao', 'Fração'], ['decimal', 'Decimal'], ['colunas', 'Contar colunas']] },
+  { id: 'quantidade', rotulo: 'Quantidade', relogio: colheita(), mostrar: [['cem', 'Valor de cada 10%'], ['estrategia', 'Estratégia'], ['valor', 'Resultado']] },
+  { id: 'loja', rotulo: 'Loja', relogio: { duracao: 1, porSegundo: 0.6, passo: 0.25 }, mostrar: [['pedacos', 'Valor de cada 10%'], ['variacao', 'Valor em reais'], ['final', 'Preço final']] },
+  { id: 'desafio', rotulo: 'Desafio', mostrar: [['porcentagem', 'Porcentagem'], ['colunas', 'Contar colunas']] },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -116,7 +116,7 @@ mundo.append(fundo, pincel, puxador);
 
 /* ---------- Painel: malha ---------- */
 const ctrlMalha = deslizante('Azulejos pintados', { min: 0, max: 100 }, (v) => `${v} de 100`, pintarTudo);
-const poeMalha = preverObservarExplicar('🎨 Pintar e observar', () => pintarTudo(25));
+const poeMalha = preverObservarExplicar('Pintar e observar', () => pintarTudo(25));
 function novaPrevisaoMalha() {
   poeMalha.definir({
     pergunta: 'Para pintar 1/4 da parede, quantos dos 100 azulejos são necessários?',
@@ -125,7 +125,7 @@ function novaPrevisaoMalha() {
     explicacao: '1/4 quer dizer dividir os 100 em 4 partes iguais: 100 ÷ 4 = 25. Por isso 1/4 = 25/100 = 25% = 0,25.',
   });
 }
-palco.painel('malha').append(ctrlMalha.caixa, el('div', { class: 'numeros' }, botao('🧽 Limpar', () => pintarTudo(0), 'opcional'), botao('+10', () => pintarTudo(contar(malha) + 10), 'opcional'), botao('+1', () => pintarTudo(contar(malha) + 1), 'opcional')));
+palco.painel('malha').append(ctrlMalha.caixa, el('div', { class: 'numeros' }, botao('Limpar', () => pintarTudo(0), 'opcional'), botao('+10', () => pintarTudo(contar(malha) + 10), 'opcional'), botao('+1', () => pintarTudo(contar(malha) + 1), 'opcional')));
 palco.rodape('malha').append(secao('Prever e observar', false, poeMalha.caixa), el('p', { class: 'explicacao' }, 'Arraste sobre a parede para pintar. Cada azulejo é 1 em 100, ou seja, 1%.'));
 
 /* ---------- Painel: quantidade ---------- */
@@ -143,7 +143,7 @@ function mudarLoja() {
   if (semMovimento()) relogio.irPara(1);
   else relogio.tocar();
 }
-const poeLoja = preverObservarExplicar('🏷️ Aplicar e observar', () => {
+const poeLoja = preverObservarExplicar('Aplicar e observar', () => {
   produto = 0;
   desconto = 25;
   tipo = 'desconto';

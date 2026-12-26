@@ -23,10 +23,10 @@ const VIAGEM = 30;
 const relogio3 = { duracao: 3600, porSegundo: 1, passo: 1 };
 const nomes: [string, string] = ['nomes', 'Nomes e limites'];
 const abas: Aba<Id>[] = [
-  { id: 'interior', rotulo: '🌍 Por dentro', relogio: relogio3, mostrar: [nomes, ['regua', 'Espessuras'], ['lupa', 'Lupa na crosta']] },
-  { id: 'atmosfera', rotulo: '🎈 Atmosfera', relogio: relogio3, mostrar: [nomes, ['temperatura', 'Gráfico da temperatura'], ['ozonio', 'Camada de ozônio']] },
+  { id: 'interior', rotulo: 'Por dentro', relogio: relogio3, mostrar: [nomes, ['regua', 'Espessuras'], ['lupa', 'Lupa na crosta']] },
+  { id: 'atmosfera', rotulo: 'Atmosfera', relogio: relogio3, mostrar: [nomes, ['temperatura', 'Gráfico da temperatura'], ['ozonio', 'Camada de ozônio']] },
   { id: 'ondas', rotulo: '〰️ Como sabemos?', relogio: relogio3, mostrar: [nomes, ['sombra', 'Zona de sombra']] },
-  { id: 'desafio', rotulo: '⭐ Desafio', relogio: relogio3, mostrar: [nomes] },
+  { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar: [nomes] },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -114,15 +114,15 @@ const viajar = (qual: 'fundo' | 'ar') => () => {
   relogio.voltar();
   if (!semMovimento()) relogio.tocar();
 };
-const dentro = painelDeViagem('🚀 Viajar ao centro', viajar('fundo'));
-const fora = painelDeViagem('🎈 Soltar o balão', viajar('ar'));
+const dentro = painelDeViagem('Viajar ao centro', viajar('fundo'));
+const fora = painelDeViagem('Soltar o balão', viajar('ar'));
 palco.painel('interior').append(dentro.viajar, dentro.leituras);
 palco.painel('atmosfera').append(fora.viajar, fora.leituras);
 
 const PREVISAO = { pergunta: 'Indo para o centro da Terra, a temperatura…', opcoes: ['só aumenta', 'diminui', 'fica igual'], certa: 0, explicacao: 'Ela aumenta de cerca de 15 °C na superfície para mais de 5 000 °C no centro.' };
 const poe = preverObservarExplicar('▶ Viajar e observar', viajar('fundo'));
 poe.definir(PREVISAO);
-palco.rodape('interior').append(secao('🔎 Investigar: prever e observar', false, poe.caixa), dentro.nota);
+palco.rodape('interior').append(secao('Investigar: prever e observar', false, poe.caixa), dentro.nota);
 palco.rodape('atmosfera').append(fora.nota, el('p', { class: 'observacao' }, 'Na termosfera a temperatura é alta, mas há tão poucas partículas que quase não transmitiriam calor a você.'));
 
 const tipoOnda = escolha<Onda>('Onda do terremoto', 'onda', [['P', 'Onda P'], ['S', 'Onda S']], (v) => {
@@ -140,7 +140,7 @@ const poeOndas = preverObservarExplicar('▶ Soltar a onda S', () => {
 poeOndas.definir(PREVISAO_ONDAS);
 const notaOndas = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 palco.painel('ondas').append(tipoOnda.grupo);
-palco.rodape('ondas').append(secao('🔎 Investigar: prever e observar', false, poeOndas.caixa), notaOndas);
+palco.rodape('ondas').append(secao('Investigar: prever e observar', false, poeOndas.caixa), notaOndas);
 
 /* ---------- Desafios ---------- */
 const interior = () => {

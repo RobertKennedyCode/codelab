@@ -12,17 +12,17 @@ import './estilo.css';
 
 type Id = 'massa' | 'capacidade' | 'volume' | 'desafio';
 type Cena = 'massa' | 'capacidade' | 'volume';
-const inicial = () => ({ objeto: 2, pesos: [] as Peso[], jarra: 0, copo: 200, despejo: 200, c: 4, l: 3, a: 2 });
+const inicial = () => ({ objeto: 2, pesos: [] as Peso[], jarra: 0, copo: 200, despejo: 0, c: 4, l: 3, a: 2 });
 let e = inicial();
 let aba: Id = 'massa';
 let cenaDesafio: Cena = 'massa';
 
 const relogioJarra = () => ({ duracao: e.despejo / 100, porSegundo: 1.5, passo: 0.5 });
 const abas: Aba<Id>[] = [
-  { id: 'massa', rotulo: '⚖️ Massa', mostrar: [['estado', 'Qual lado pesa mais'], ['total', 'Soma dos pesos']] },
-  { id: 'capacidade', rotulo: '🫙 Capacidade', relogio: relogioJarra(), mostrar: [['volume', 'Quanto há na jarra'], ['copos', 'Quantos copos']] },
-  { id: 'volume', rotulo: '🧊 Volume', mostrar: [['camadas', 'Separar camadas'], ['camada', 'Contar por camada'], ['total', 'Volume']] },
-  { id: 'desafio', rotulo: '⭐ Desafio' },
+  { id: 'massa', rotulo: 'Massa', mostrar: [['estado', 'Qual lado pesa mais'], ['total', 'Soma dos pesos']] },
+  { id: 'capacidade', rotulo: 'Capacidade', relogio: relogioJarra(), mostrar: [['volume', 'Quanto há na jarra'], ['copos', 'Quantos copos']] },
+  { id: 'volume', rotulo: 'Volume', mostrar: [['camadas', 'Separar camadas'], ['camada', 'Contar por camada'], ['total', 'Volume']] },
+  { id: 'desafio', rotulo: 'Desafio' },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -42,8 +42,10 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
-    // O copo que estava caindo termina de cair antes de sair da aba.
-    if (aba === 'capacidade') { e.jarra += e.despejo; e.despejo = 0; }
+    // O copo que estava caindo termina de cair quando se troca de aba.
+    // (O palco já redesenhou a aba nova, então `aba` não serve para saber de onde veio.)
+    e.jarra = Math.min(1200, e.jarra + e.despejo);
+    e.despejo = 0;
     aba = nova;
     if (nova === 'capacidade') relogio.configurar(relogioJarra());
     if (nova === 'desafio') trilha.abrir();
@@ -114,7 +116,7 @@ function despejar(ml: number) {
   else relogio.tocar();
 }
 const copos = escolha<string>('Tamanho do copo', 'duas copo', [['200', '200 mL'], ['250', '250 mL'], ['100', '100 mL'], ['500', '500 mL']], (v) => { e.copo = Number(v); palco.atualizar(); });
-palco.painel('capacidade').append(copos.grupo, el('div', { class: 'numeros' }, botao('🥤 Despejar 1 copo', () => despejar(e.copo), 'observar'), botao('Esvaziar', () => { e.jarra = 0; e.despejo = 0; relogio.configurar(relogioJarra()); }, 'opcional')));
+palco.painel('capacidade').append(copos.grupo, el('div', { class: 'numeros' }, botao('Despejar 1 copo', () => despejar(e.copo), 'observar'), botao('Esvaziar', () => { e.jarra = 0; e.despejo = 0; relogio.configurar(relogioJarra()); }, 'opcional')));
 
 const dims = (['c', 'l', 'a'] as const).map((k) => {
   const nome = { c: 'Comprimento', l: 'Largura', a: 'Altura' }[k];
@@ -123,9 +125,9 @@ const dims = (['c', 'l', 'a'] as const).map((k) => {
   return { k, d };
 });
 
-const poeMassa = preverObservarExplicar('⚖️ Pesar e observar', () => { e.objeto = 1; e.pesos = [500, 200, 200, 100]; palco.atualizar(); });
-const poeJarra = preverObservarExplicar('🫙 Despejar e observar', () => { e.jarra = 0; e.despejo = 0; e.copo = 250; relogio.configurar(relogioJarra()); despejar(1000); });
-const poeBloco = preverObservarExplicar('🧊 Montar e observar', () => { Object.assign(e, { c: 10, l: 10, a: 10 }); palco.atualizar(); });
+const poeMassa = preverObservarExplicar('Pesar e observar', () => { e.objeto = 1; e.pesos = [500, 200, 200, 100]; palco.atualizar(); });
+const poeJarra = preverObservarExplicar('Despejar e observar', () => { e.jarra = 0; e.despejo = 0; e.copo = 250; relogio.configurar(relogioJarra()); despejar(1000); });
+const poeBloco = preverObservarExplicar('Montar e observar', () => { Object.assign(e, { c: 10, l: 10, a: 10 }); palco.atualizar(); });
 function novas() {
   poeMassa.definir({ pergunta: 'O pacote de arroz tem 1 kg. Quais pesos equilibram a balança?', opcoes: ['500 g + 200 g + 200 g + 100 g', '500 g + 200 g + 100 g', '100 g + 100 g'], certa: 0, explicacao: '1 kg = 1000 g, e 500 + 200 + 200 + 100 = 1000.' });
   poeJarra.definir({ pergunta: 'Quantos copos de 250 mL são necessários para encher 1 litro?', opcoes: ['2', '4', '5'], certa: 1, explicacao: '1 L = 1000 mL e 250 + 250 + 250 + 250 = 1000. São 4 copos.' });

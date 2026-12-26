@@ -23,7 +23,7 @@ const estado = criarEstado({
 
 const { palco, controles } = montarSimulacao(document.body, {
   pagina: 'inteiros.html',
-  titulo: '🌊 Inteiros: céu e mar',
+  titulo: 'Inteiros: céu e mar',
   aoReiniciar: reiniciar,
   roteiro: {
     objetivo: 'Comparar, ordenar, somar e subtrair números inteiros usando a reta numérica e fichas de sinal.',
@@ -38,7 +38,7 @@ const { palco, controles } = montarSimulacao(document.body, {
 });
 
 let guardada: { a: number; b: number; op: Operacao };
-const abas = escolha<Modo>('Atividade', 'abas', [['reta', '🤿 Subir e mergulhar'], ['fichas', '⚪ Fichas'], ['desafio', '⭐ Desafio']], (modo) => {
+const abas = escolha<Modo>('Atividade', 'abas', [['reta', 'Subir e mergulhar'], ['fichas', '⚪ Fichas'], ['desafio', 'Desafio']], (modo) => {
   const antes = estado.ler();
   // Os desafios mexem na conta: ao sair, ela volta a ser a que a turma tinha montado.
   if (modo === 'desafio') guardada = { a: antes.a, b: antes.b, op: antes.op };
@@ -143,7 +143,7 @@ function desenharFichas(positivas: number, negativas: number) {
 }
 
 /* ---------- Prever, observar, explicar e desafios ---------- */
-const poe = preverObservarExplicar('🤿 Mover o explorador', () => estado.mudar({ andou: true }));
+const poe = preverObservarExplicar('Mover o explorador', () => estado.mudar({ andou: true }));
 
 let opcoesAtuais: number[] = [];
 function novaPrevisao() {

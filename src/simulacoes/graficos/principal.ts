@@ -34,10 +34,10 @@ let aba: Id = 'montar';
 
 const ELEMENTOS: Array<[string, string]> = [['titulo', 'Título'], ['eixos', 'Nomes dos eixos'], ['valores', 'Valores'], ['tabela', 'Tabela'], ['fonte', 'Fonte e data']];
 const abas: Aba<Id>[] = [
-  { id: 'montar', rotulo: '📊 Montar', mostrar: ELEMENTOS },
-  { id: 'comparar', rotulo: '👥 Duas turmas', mostrar: [...ELEMENTOS, ['legenda', 'Legenda']] },
-  { id: 'cuidado', rotulo: '🔍 Cuidado!', mostrar: [['valores', 'Valores'], ['comparar', 'Comparação']] },
-  { id: 'desafio', rotulo: '⭐ Desafio' },
+  { id: 'montar', rotulo: 'Montar', mostrar: ELEMENTOS },
+  { id: 'comparar', rotulo: 'Duas turmas', mostrar: [...ELEMENTOS, ['legenda', 'Legenda']] },
+  { id: 'cuidado', rotulo: 'Cuidado!', mostrar: [['valores', 'Valores'], ['comparar', 'Comparação']] },
+  { id: 'desafio', rotulo: 'Desafio' },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -128,7 +128,7 @@ palco.painel('montar').append(
   el('div', { class: 'dados' },
     el('label', { class: 'campo' }, 'Título', titulo),
     ...linhas.flatMap((l, i) => [el('div', { class: 'linha-dado' }, l.nome, l.valor, botao('+1', () => definirValor(i, dados.series[0].valores[i] + 1), 'opcional'))])),
-  botao('🗳️ Zerar para nova coleta', () => { dados.series[0].valores = [0, 0, 0, 0]; preencher(); palco.atualizar(); }, 'opcional'),
+  botao('Zerar para nova coleta', () => { dados.series[0].valores = [0, 0, 0, 0]; preencher(); palco.atualizar(); }, 'opcional'),
 );
 palco.painel('comparar').append(formatos[1].grupo, el('p', { class: 'explicacao' }, 'Colunas lisas: 6º A. Colunas listradas: 6º B. Marque a legenda e a tabela para conferir.'));
 const ctrlEixo = deslizante('O eixo começa em', { min: 0, max: 40, passo: 5 }, (v) => `${v}%`, (v) => { eixo = v; palco.atualizar(); });
@@ -138,7 +138,7 @@ const marcar = (rotulo: string) => {
   for (const l of document.querySelectorAll('.tela-mostrar label'))
     if (l.textContent === rotulo && !l.querySelector('input')!.checked) l.querySelector('input')!.click();
 };
-const poe = preverObservarExplicar('🗳️ Registrar e observar', () => { definirValor(2, 16); marcar('Valores'); });
+const poe = preverObservarExplicar('Registrar e observar', () => { definirValor(2, 16); marcar('Valores'); });
 const poeEixo = preverObservarExplicar('0️⃣ Começar do zero e observar', () => { eixo = 0; marcar('Valores'); palco.atualizar(); });
 function novas() {
   poe.definir({ pergunta: 'Se 16 estudantes passarem a ir de bicicleta, qual será a coluna mais alta?', opcoes: ['Bicicleta', 'Ônibus', 'A pé'], certa: 0, explicacao: 'A altura da coluna mostra a frequência: 16 é maior que 15 (ônibus) e que 12 (a pé).' });

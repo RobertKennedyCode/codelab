@@ -19,7 +19,7 @@ const estado = criarEstado({
 
 const { palco, controles } = montarSimulacao(document.body, {
   pagina: 'reta-equacao.html',
-  titulo: '📈 Equação e reta no plano',
+  titulo: 'Equação e reta no plano',
   aoReiniciar: reiniciar,
   roteiro: {
     objetivo: 'Associar uma equação do 1º grau com duas incógnitas a uma reta e interpretar o cruzamento de duas retas como solução de um sistema.',
@@ -33,7 +33,7 @@ const { palco, controles } = montarSimulacao(document.body, {
   },
 });
 
-const abas = escolha<Modo>('Atividade', 'abas', [['uma', '📏 Uma equação'], ['sistema', '✖️ Sistema'], ['desafio', '⭐ Desafio']], (modo) => {
+const abas = escolha<Modo>('Atividade', 'abas', [['uma', 'Uma equação'], ['sistema', '✖️ Sistema'], ['desafio', 'Desafio']], (modo) => {
   estado.mudar({ modo, duas: modo === 'sistema' ? true : modo === 'uma' ? false : estado.ler().duas });
   if (modo === 'desafio') trilha.abrir();
   else novaPrevisao();
@@ -109,7 +109,7 @@ const retaCD = () => retaPorPontos(estado.ler().pontos.C, estado.ler().pontos.D)
 let mostrar = false;
 /** Ponto pedido na pergunta, marcado no plano ao conferir. */
 let pedido: Ponto | null = null;
-const poe = preverObservarExplicar('👀 Conferir no plano', () => {
+const poe = preverObservarExplicar('Conferir no plano', () => {
   mostrar = true;
   estado.mudar({});
 });

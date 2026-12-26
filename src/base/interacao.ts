@@ -196,7 +196,8 @@ export function trilhaDeDesafios(lista: Desafio[]) {
     retorno.replaceChildren();
     respostas.replaceChildren(
       ...(d.opcoes
-        ? d.opcoes.map((texto, j) => botao(texto, () => responder(j === d.certa), 'palpite'))
+        // A certa muda de lugar a cada vez que o desafio aparece.
+        ? embaralhar(d.opcoes.map((_, j) => j)).map((j) => botao(d.opcoes![j], () => responder(j === d.certa), 'palpite'))
         : [botao('✔ Conferir', () => responder(d.conferir!()), 'observar')]),
     );
     placar();

@@ -72,7 +72,7 @@ function reiniciar() {
 const novaMesa = { servido: false, palpite: null, passo: 0 };
 
 const { palco, controles } = montarMoldura(document.body, {
-  titulo: '🍕 Pizzaria das Frações',
+  titulo: 'Pizzaria das Frações',
   aoReiniciar: reiniciar,
   bncc: {
     etapa: 'Ensino Fundamental',
@@ -126,7 +126,7 @@ function linhaDePasso(rotulo: string, alvo: string, saida: HTMLOutputElement, mu
 const abas = escolha<Modo>(
   'Atividade',
   'abas',
-  [['pizza', '🍕 Repartir'], ['comparar', '⚖️ Comparar'], ['desafio', '⭐ Desafio']],
+  [['pizza', 'Repartir'], ['comparar', 'Comparar'], ['desafio', 'Desafio']],
   (modo) => estado.mudar({ modo }),
 );
 palco.parentElement!.before(abas.grupo);
@@ -172,11 +172,11 @@ const fatiasDaPizza = escolha<string>(
 const alimentos = escolha<Alimento>(
   'O que repartir',
   'alimento',
-  [['pizza', '🍕 Pizza'], ['chocolate', '🍫 Chocolate']],
+  [['pizza', 'Pizza'], ['chocolate', 'Chocolate']],
   (alimento) => estado.mudar({ ...novaMesa, alimento }),
 );
 const sabores = escolha<Sabor>('Sabor', 'sabor', SABORES, (sabor) => estado.mudar({ sabor }));
-const servir = botao('🍽️ Servir os pedaços', () => void servirFatias(), 'grande');
+const servir = botao('Servir os pedaços', () => void servirFatias(), 'grande');
 const maisOpcoes = el('details', {}, el('summary', {}, 'Mais opções'), sabores.grupo);
 paineis.pizza.append(servir, alimentos.grupo, grupoPartilha, fatiasDaPizza.grupo, maisOpcoes);
 
@@ -277,7 +277,7 @@ function desenharPartilha(partilha: Partilha, sabor: Sabor, servido: boolean, al
 
   valoresPizza.pizzas.textContent = String(pizzas);
   valoresPizza.amigos.textContent = String(amigos);
-  servir.textContent = servido ? '↩️ Juntar de novo' : '🍽️ Servir os pedaços';
+  servir.textContent = servido ? '↩️ Juntar de novo' : 'Servir os pedaços';
   // Bandeja vazia não ensina nada: some quando tudo foi servido.
   forno.hidden = servido && sobra === 0;
 }
@@ -453,7 +453,7 @@ const recado = el('p', { class: 'veredito', 'aria-live': 'polite' });
 telas.desafio.append(placar, cliente, tabuleiro, recado);
 
 const escolhidas = new Set<number>();
-const entregar = botao('🛎️ Entregar', () => {
+const entregar = botao('Entregar', () => {
   const pedido = PEDIDOS[estado.ler().pedido];
   if (entregaCerta(escolhidas.size, pedido)) {
     estado.mudar({ entregue: true });
@@ -491,7 +491,7 @@ function desenharDesafio(indice: number, entregue: boolean) {
   );
   entregar.hidden = entregue;
   proximo.hidden = !entregue;
-  proximo.textContent = prontos === PEDIDOS.length ? '🔁 Jogar de novo' : '➡️ Próximo pedido';
+  proximo.textContent = prontos === PEDIDOS.length ? 'Jogar de novo' : '➡️ Próximo pedido';
   if (entregue) {
     const fim = prontos === PEDIDOS.length ? ' Todos os pedidos entregues!' : '';
     recado.replaceChildren('Pedido certo! ', escrita({ num: escolhidas.size, den: pedido.fatias }), ' é equivalente a ', escrita(pedido), `.${fim}`);

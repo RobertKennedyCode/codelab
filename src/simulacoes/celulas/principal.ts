@@ -39,10 +39,10 @@ const palco = montarPalco<Id>(document.body, {
     atividade: 'Os grupos montam um modelo de célula com massinha ou gelatina, identificando cada parte, e depois explicam qual parte é animal, vegetal ou das duas. O desenho não está em escala, as cores são inventadas e foram mostradas só algumas estruturas: células reais são tridimensionais e muito variadas (a maioria só é vista ao microscópio).',
   },
   abas: [
-    { id: 'zoom', rotulo: '🔍 Zoom', relogio: relogio3, mostrar: nomes },
-    { id: 'dentro', rotulo: '🧫 Na célula', relogio: relogio3, mostrar: nomes },
-    { id: 'montar', rotulo: '🧱 Montar níveis' },
-    { id: 'desafio', rotulo: '⭐ Desafio', relogio: relogio3, mostrar: nomes },
+    { id: 'zoom', rotulo: 'Zoom', relogio: relogio3, mostrar: nomes },
+    { id: 'dentro', rotulo: 'Na célula', relogio: relogio3, mostrar: nomes },
+    { id: 'montar', rotulo: 'Montar níveis' },
+    { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar: nomes },
   ] satisfies Aba<Id>[],
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
@@ -120,7 +120,7 @@ const viajar = () => {
   relogio.voltar();
   if (viajando) relogio.tocar();
 };
-const quem = escolha<Vida>('Ser vivo', 'vida', [['pessoa', '🧒 Pessoa'], ['planta', '🌱 Planta'], ['bacteria', '🦠 Bactéria']], (v) => trocarVida(v));
+const quem = escolha<Vida>('Ser vivo', 'vida', [['pessoa', 'Pessoa'], ['planta', 'Planta'], ['bacteria', 'Bactéria']], (v) => trocarVida(v));
 const quemDentro = escolha<Vida>('Célula', 'celula-de', [['pessoa', 'Animal'], ['planta', 'Vegetal'], ['bacteria', 'Bactéria']], (v) => trocarVida(v));
 function trocarVida(v: Vida) {
   vida = v;
@@ -139,14 +139,14 @@ const poeZoom = preverObservarExplicar('▶ Mergulhar e observar', () => {
   viajar();
 });
 const P_ZOOM: Pergunta = { pergunta: 'Ao aproximar o estômago, o que você espera encontrar primeiro?', opcoes: ['Tecidos, feitos de células', 'Um outro órgão menor', 'Um líquido sem nenhuma organização'], certa: 0, explicacao: 'Órgãos são formados por tecidos, e tecidos são formados por células.' };
-palco.rodape('zoom').append(secao('🔎 Investigar: prever e observar', false, poeZoom.caixa));
+palco.rodape('zoom').append(secao('Investigar: prever e observar', false, poeZoom.caixa));
 
 /* ---------- Dentro da célula ---------- */
 const notaParte = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 const poeCel = preverObservarExplicar('▶ Ver a célula vegetal', () => trocarVida('planta'));
 const P_CEL: Pergunta = { pergunta: 'Qual destas estruturas a célula vegetal tem e a animal não tem?', opcoes: ['Núcleo', 'Cloroplasto', 'Membrana'], certa: 1, explicacao: 'Cloroplastos (fotossíntese) e parede celular estão na célula vegetal, não na animal. As duas têm membrana, núcleo, citoplasma e mitocôndrias.' };
 palco.painel('dentro').append(quemDentro.grupo, el('p', { class: 'observacao' }, 'Arraste a lupa (ou use as setas) sobre a célula.'), notaParte);
-palco.rodape('dentro').append(secao('🔎 Investigar: prever e observar', false, poeCel.caixa));
+palco.rodape('dentro').append(secao('Investigar: prever e observar', false, poeCel.caixa));
 function novasPrevisoes() {
   poeZoom.definir(P_ZOOM);
   poeCel.definir(P_CEL);

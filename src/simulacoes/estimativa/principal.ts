@@ -15,10 +15,10 @@ let e = inicio();
 let aba: Id = 'pote';
 
 const abas: Aba<Id>[] = [
-  { id: 'pote', rotulo: '🫙 Quantos?', mostrar: [['grade', 'Dividir em 8 partes']] },
-  { id: 'reta', rotulo: '📍 Arredondar', mostrar: [['meio', 'Meio do caminho'], ['resposta', 'Resposta']] },
-  { id: 'feira', rotulo: '🛒 Compras', mostrar: [['arredondado', 'Preços arredondados'], ['estimativa', 'Estimativa'], ['exato', 'Valor exato']] },
-  { id: 'desafio', rotulo: '⭐ Desafio' },
+  { id: 'pote', rotulo: 'Quantos?', mostrar: [['grade', 'Dividir em 8 partes']] },
+  { id: 'reta', rotulo: 'Arredondar', mostrar: [['meio', 'Meio do caminho'], ['resposta', 'Resposta']] },
+  { id: 'feira', rotulo: 'Compras', mostrar: [['arredondado', 'Preços arredondados'], ['estimativa', 'Estimativa'], ['exato', 'Valor exato']] },
+  { id: 'desafio', rotulo: 'Desafio' },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -68,7 +68,7 @@ palco.painel('pote').append(
     retorno.textContent = `Há ${e.total} sementes. Seu palpite ficou ${avaliar(e.palpite, e.total)}.`;
     palco.atualizar();
   }, 'observar'),
-  botao('🎲 Novo pote', () => {
+  botao('Novo pote', () => {
     e.semente += 1;
     e.total = 60 + Math.floor(Math.random() * 320);
     e.conferido = false;
@@ -116,8 +116,8 @@ function novasPrevisoes() {
   poes.reta.definir({ pergunta: 'Arredondando 2.650 para a centena, o resultado é…', opcoes: ['2.600', '2.700', '3.000'], certa: 1, explicacao: '2.650 está bem no meio entre 2.600 e 2.700. Pela regra combinada, no meio arredonda-se para cima: 2.700.' });
   poes.feira.definir({ pergunta: '3 cadernos de R$ 12,90 e 2 estojos de R$ 18,85. Qual estimativa é a melhor?', opcoes: ['cerca de R$ 77', 'cerca de R$ 50', 'cerca de R$ 110'], certa: 0, explicacao: '3 × 13 = 39 e 2 × 19 = 38: cerca de 77 reais. O valor exato é 38,70 + 37,70 = R$ 76,40.' });
 }
-palco.rodape('reta').append(secao('🔎 Prever e observar', false, poes.reta.caixa));
-palco.rodape('feira').append(secao('🔎 Prever e observar', false, poes.feira.caixa));
+palco.rodape('reta').append(secao('Prever e observar', false, poes.reta.caixa));
+palco.rodape('feira').append(secao('Prever e observar', false, poes.feira.caixa));
 
 /* ---------- Desafios ---------- */
 const marcar = (n: number, ordem: Ordem) => () => { e.n = n; e.ordem = ordem; palco.atualizar(); };

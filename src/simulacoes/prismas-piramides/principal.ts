@@ -16,10 +16,10 @@ let aba: Id = 'girar';
 
 const CONTAR: Array<[string, string]> = [['nome', 'Nome do sólido'], ['vertices', 'Vértices numerados'], ['faces', 'Faces numeradas'], ['arestas', 'Arestas numeradas'], ['formas', 'Formas das faces']];
 const abas: Aba<Id>[] = [
-  { id: 'girar', rotulo: '🔄 Girar', mostrar: CONTAR },
-  { id: 'planificar', rotulo: '📦 Planificar', relogio: { duracao: 1, porSegundo: 0.35, passo: 0.25 }, mostrar: [['nome', 'Nome do sólido'], ['faces', 'Faces numeradas'], ['formas', 'Formas das faces']] },
-  { id: 'padrao', rotulo: '🔢 Padrão', mostrar: [['linha', 'Linha do escolhido'], ['tabela', 'Tabela inteira']] },
-  { id: 'desafio', rotulo: '⭐ Desafio' },
+  { id: 'girar', rotulo: 'Girar', mostrar: CONTAR },
+  { id: 'planificar', rotulo: 'Planificar', relogio: { duracao: 1, porSegundo: 0.35, passo: 0.25 }, mostrar: [['nome', 'Nome do sólido'], ['faces', 'Faces numeradas'], ['formas', 'Formas das faces']] },
+  { id: 'padrao', rotulo: 'Padrão', mostrar: [['linha', 'Linha do escolhido'], ['tabela', 'Tabela inteira']] },
+  { id: 'desafio', rotulo: 'Desafio' },
 ];
 
 const palco = montarPalco<Id>(document.body, {
@@ -80,7 +80,7 @@ const controles = (['girar', 'planificar', 'padrao'] as const).map((id) => {
   return c;
 });
 
-const poe = preverObservarExplicar('🔎 Contar e observar', () => {
+const poe = preverObservarExplicar('Contar e observar', () => {
   e = { ...e, tipo: 'prisma', n: 6 };
   palco.atualizar();
   marcarCaixa('Vértices numerados');
@@ -97,7 +97,7 @@ function marcarCaixa(rotulo: string) {
 }
 palco.rodape('girar').append(secao('Prever e observar', false, poe.caixa), el('p', { class: 'explicacao' }, 'Arraste o sólido (ou use as setas). Aresta pontilhada está atrás.'));
 
-const poeNet = preverObservarExplicar('📦 Abrir e observar', () => {
+const poeNet = preverObservarExplicar('Abrir e observar', () => {
   e = { ...e, tipo: 'piramide', n: 5 };
   relogio.irPara(1);
 });

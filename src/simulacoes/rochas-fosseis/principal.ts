@@ -36,10 +36,10 @@ const palco = montarPalco<Id>(document.body, {
     atividade: 'Montem "camadas" em um pote transparente com terra, areia e pedrinhas, colocando conchas ou folhas em cada uma, e peçam a outro grupo que diga a ordem de formação. A regra "a de baixo é a mais antiga" só vale se as camadas não foram dobradas ou reviradas. As idades são arredondadas, o tempo está fora de escala e a coluna reúne fósseis que, na natureza, raramente aparecem todos no mesmo lugar.',
   },
   abas: [
-    { id: 'fossil', rotulo: '🐟 Fóssil', relogio: relogio3, mostrar: nomes },
+    { id: 'fossil', rotulo: 'Fóssil', relogio: relogio3, mostrar: nomes },
     { id: 'camadas', rotulo: '⛏️ Camadas', mostrar: [['idades', 'Idades']] },
-    { id: 'rochas', rotulo: '🪨 Rochas', relogio: { duracao: 3600, porSegundo: 1, passo: 0.25 }, mostrar: nomes },
-    { id: 'desafio', rotulo: '⭐ Desafio', relogio: relogio3, mostrar: [...nomes, ['idades', 'Idades']] },
+    { id: 'rochas', rotulo: 'Rochas', relogio: { duracao: 3600, porSegundo: 1, passo: 0.25 }, mostrar: nomes },
+    { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar: [...nomes, ['idades', 'Idades']] },
   ] satisfies Aba<Id>[],
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
@@ -109,7 +109,7 @@ const menuDestino = escolha<Destino>('Depois que o peixe morre', 'destino', [['s
   destino = v;
   relogio.voltar();
 });
-const passar = el('button', { type: 'button' }, '⏳ Passar o tempo');
+const passar = el('button', { type: 'button' }, 'Passar o tempo');
 passar.addEventListener('click', correr);
 const nota = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 palco.painel('fossil').append(menuDestino.grupo, passar, nota);
@@ -118,7 +118,7 @@ const poeFossil = preverObservarExplicar('▶ Passar o tempo e observar', () => 
   correr();
 });
 const P_FOSSIL: Pergunta = { pergunta: 'Em que situação o peixe tem mais chance de virar fóssil?', opcoes: ['Coberto depressa por sedimentos', 'Descoberto no fundo do lago', 'Sobre lava derretida'], certa: 0, explicacao: 'Coberto, o corpo fica protegido de animais e de parte da decomposição. Lava destruiria os restos.' };
-palco.rodape('fossil').append(secao('🔎 Investigar: prever e observar', false, poeFossil.caixa));
+palco.rodape('fossil').append(secao('Investigar: prever e observar', false, poeFossil.caixa));
 
 /* ---------- Camadas ---------- */
 const achado = el('p', { class: 'explicacao', 'aria-live': 'polite' });
@@ -129,7 +129,7 @@ const poeCamadas = preverObservarExplicar('▶ Cavar tudo e observar', () => {
   palco.atualizar();
 });
 const P_CAMADAS: Pergunta = { pergunta: 'Sem revirar o terreno, onde deve estar o fóssil mais antigo?', opcoes: ['Na camada de cima', 'Na camada do meio', 'Na camada de baixo'], certa: 2, explicacao: 'Os sedimentos se depositam um sobre o outro: a camada de baixo se formou primeiro.' };
-palco.rodape('camadas').append(secao('🔎 Investigar: prever e observar', false, poeCamadas.caixa));
+palco.rodape('camadas').append(secao('Investigar: prever e observar', false, poeCamadas.caixa));
 
 /* ---------- Rochas ---------- */
 const botoes = (Object.keys(PROCESSOS) as Processo[]).map((k) => {
@@ -141,7 +141,7 @@ const notaRocha = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 palco.painel('rochas').append(el('p', { class: 'observacao' }, 'Leve a rocha até um dos círculos ou use os botões.'), ...botoes, notaRocha);
 const poeRocha = preverObservarExplicar('▶ Aplicar e observar', () => transformar('calor'));
 const P_ROCHA: Pergunta = { pergunta: 'Um calcário sofre muito calor e pressão, sem derreter. Ele vira uma rocha…', opcoes: ['ígnea', 'metamórfica', 'sedimentar'], certa: 1, explicacao: 'Vira mármore, uma rocha metamórfica.' };
-palco.rodape('rochas').append(secao('🔎 Investigar: prever e observar', false, poeRocha.caixa));
+palco.rodape('rochas').append(secao('Investigar: prever e observar', false, poeRocha.caixa));
 function novasPrevisoes() {
   poeFossil.definir(P_FOSSIL);
   poeCamadas.definir(P_CAMADAS);
@@ -160,12 +160,12 @@ const vista = (v: typeof desafioVista) => () => {
 };
 const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'Cave até encontrar o trilobita.', explicacao: 'Ele está na camada mais funda, a mais antiga desta coluna.', conferir: () => COLUNA[picareta].id === 'trilobita', preparar: vista('camadas') },
-  { enunciado: 'Transforme a rocha em uma rocha ígnea.', explicacao: 'Derretida, a rocha vira magma; ao esfriar, forma rocha ígnea.', conferir: () => rocha === 'ignea', preparar: vista('rochas') },
-  { enunciado: 'Em qual tipo de rocha se encontra a maioria dos fósseis?', opcoes: ['Ígnea', 'Sedimentar', 'Metamórfica'], certa: 1, explicacao: 'Na sedimentar os restos podem ser cobertos sem derreter nem ser esmagados pelo calor.', preparar: vista('fossil') },
+  { enunciado: 'Transforme a rocha em uma rocha ígnea. (Arraste a amostra até um círculo ou use as setas.)', explicacao: 'Derretida, a rocha vira magma; ao esfriar, forma rocha ígnea.', conferir: () => rocha === 'ignea', preparar: vista('rochas') },
+  { enunciado: 'Em qual tipo de rocha se encontra a maioria dos fósseis?', opcoes: ['Ígnea', 'Sedimentar', 'Metamórfica'], certa: 1, explicacao: 'Na sedimentar os restos podem ser cobertos sem serem destruídos por calor intenso.', preparar: vista('fossil') },
   { enunciado: 'Um fóssil está 3 camadas abaixo de outro, em terreno não revirado. Ele é…', opcoes: ['mais novo', 'mais antigo', 'da mesma idade'], certa: 1, explicacao: 'Camadas de baixo se formaram antes.', preparar: vista('camadas') },
   { enunciado: 'O mármore é uma rocha…', opcoes: ['ígnea', 'sedimentar', 'metamórfica'], certa: 2, explicacao: 'O mármore vem do calcário transformado por calor e pressão.', preparar: vista('rochas') },
 ]));
-const passarDesafio = el('button', { type: 'button' }, '⏳ Passar o tempo');
+const passarDesafio = el('button', { type: 'button' }, 'Passar o tempo');
 passarDesafio.addEventListener('click', correr);
 palco.painel('desafio').append(trilha.caixa, passarDesafio);
 
@@ -176,6 +176,7 @@ const escrever = (no: HTMLElement, t: string) => {
 function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   abaAtual = aba;
   const v = aba === 'desafio' ? desafioVista : aba;
+  passarDesafio.hidden = desafioVista !== 'fossil';
   desenhoMundo.innerHTML = v === 'fossil' ? cenaLago(destino, tempo, mostrar) : v === 'camadas' ? cenaColuna(picareta, abertas, mostrar) : cenaCiclo(tempo, mostrar, rocha);
   pica.setAttribute('display', v === 'camadas' ? 'inline' : 'none');
   pica.setAttribute('transform', `translate(770 ${520 - picareta * 100})`);
