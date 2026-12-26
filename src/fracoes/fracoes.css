@@ -34,7 +34,6 @@
 .clara { fill: #ffffff; }
 .gema { fill: #f59e0b; }
 .cebola { fill: none; stroke: #8b3f8f; stroke-width: 1.4; }
-.saindo .fatia, .saindo .peca { visibility: hidden; }
 
 /* Chocolate */
 .chocolate { width: min(17rem, 100%); overflow: visible; filter: drop-shadow(0 4px 4px #0004); }
@@ -88,3 +87,27 @@ legend { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Etapas: prever, servir, explicar */
+.etapas { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; }
+.etapas li { padding: 0.25rem 1rem; border: 2px solid var(--borda); border-radius: 2rem; color: var(--texto-suave); }
+.etapas li[data-atual] { background: var(--destaque); border-color: var(--destaque); color: var(--sobre-destaque); font-weight: 700; }
+.previsao { text-align: center; }
+.previsao .veredito { margin-top: 0; }
+.palpites { display: flex; justify-content: center; gap: 1rem; margin-bottom: 1rem; }
+button.palpite { min-width: 5rem; background: var(--superficie); color: var(--texto); font-size: 1.5rem; font-weight: 700; }
+button.palpite[aria-pressed='true'] { background: var(--destaque); color: var(--sobre-destaque); }
+.acerto, .erro { font-weight: 700; }
+.acerto { color: #146c2e; }
+.erro { color: var(--foco); }
+.explicacao { text-align: center; background: #eef2ff; border-radius: 1rem; padding: 0.5rem 1rem; }
+.frase { font-size: 1.25rem; min-height: 3.5rem; }
+.navega { display: flex; justify-content: center; align-items: center; gap: 1rem; }
+[hidden] { display: none !important; }
+
+/* Reta numérica */
+.reta { display: block; width: 100%; max-width: 36rem; margin: 0.5rem auto; overflow: visible; }
+.reta .eixo { stroke: var(--texto); stroke-width: 2; }
+.reta .numero { font-size: 13px; font-weight: 700; text-anchor: middle; fill: var(--texto); }
+.reta circle.marca-a, .reta text.marca-a { fill: var(--destaque); }
+.reta circle.marca-b, .reta text.marca-b { fill: var(--foco); }

@@ -95,3 +95,25 @@ export const PEDIDOS: Pedido[] = [
 export function entregaCerta(entregues: number, { num, den, fatias }: Pedido): boolean {
   return comparar({ num: entregues, den: fatias }, { num, den }) === '=';
 }
+
+/** Cortes possíveis de uma pizza. */
+export const FATIAS_PIZZA = [8, 10, 12, 24];
+
+/** Divide os pedaços de todos os inteiros em partes iguais; o resto fica na bandeja. */
+export function distribuir({ pizzas, amigos }: Partilha, pedacos: number) {
+  const total = pizzas * pedacos;
+  return { cada: Math.floor(total / amigos), sobra: total % amigos };
+}
+
+/** Três palpites para a turma: o certo e os enganos mais comuns, do menor ao maior. */
+export function palpites({ pizzas, amigos }: Partilha): Fracao[] {
+  const candidatos = [
+    { num: pizzas, den: amigos },
+    { num: 1, den: amigos },
+    { num: amigos, den: pizzas },
+    { num: pizzas, den: amigos + 1 },
+    { num: pizzas + 1, den: amigos },
+  ];
+  const distintos = candidatos.filter((c, i) => candidatos.findIndex((o) => comparar(o, c) === '=') === i);
+  return distintos.slice(0, 3).sort((a, b) => a.num / a.den - b.num / b.den);
+}

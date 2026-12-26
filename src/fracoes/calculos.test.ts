@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comparar, denominadorComum, divisao, limitar, mdc, limitarCortes, limitarPartilha, partilhar, simplificar, entregaCerta, PEDIDOS } from './calculos';
+import { comparar, denominadorComum, divisao, limitar, mdc, distribuir, FATIAS_PIZZA, limitarCortes, limitarPartilha, palpites, partilhar, simplificar, entregaCerta, PEDIDOS } from './calculos';
 
 const f = (num: number, den: number) => ({ num, den });
 
@@ -77,5 +77,31 @@ describe('cortes em mais pedaços', () => {
   it('não passa de 24 pedaços por inteiro', () => {
     for (let amigos = 1; amigos <= 8; amigos++) expect(limitarCortes(99, amigos) * amigos).toBeLessThanOrEqual(24);
     expect(limitarCortes(0, 4)).toBe(1);
+  });
+});
+
+describe('pizza em 8, 10, 12 ou 24 pedaços', () => {
+  it('distribui igual e guarda o resto', () => {
+    expect(distribuir({ pizzas: 3, amigos: 4 }, 8)).toEqual({ cada: 6, sobra: 0 });
+    expect(distribuir({ pizzas: 1, amigos: 3 }, 8)).toEqual({ cada: 2, sobra: 2 });
+    for (const pedacos of FATIAS_PIZZA)
+      for (let pizzas = 1; pizzas <= 6; pizzas++)
+        for (let amigos = 1; amigos <= 8; amigos++) {
+          const { cada, sobra } = distribuir({ pizzas, amigos }, pedacos);
+          expect(cada * amigos + sobra).toBe(pizzas * pedacos);
+          expect(sobra).toBeLessThan(amigos);
+        }
+  });
+});
+
+describe('palpites da turma', () => {
+  it('são três valores diferentes e um deles é o certo', () => {
+    for (let pizzas = 1; pizzas <= 6; pizzas++)
+      for (let amigos = 1; amigos <= 8; amigos++) {
+        const opcoes = palpites({ pizzas, amigos });
+        expect(opcoes).toHaveLength(3);
+        expect(new Set(opcoes.map((o) => o.num / o.den)).size).toBe(3);
+        expect(opcoes.filter((o) => comparar(o, f(pizzas, amigos)) === '=')).toHaveLength(1);
+      }
   });
 });

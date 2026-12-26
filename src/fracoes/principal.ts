@@ -10,11 +10,14 @@ import { confete, limparVoos, semMovimento, voar } from './animacao';
 import {
   comparar,
   denominadorComum,
+  distribuir,
+  FATIAS_PIZZA,
   divisao,
   entregaCerta,
   limitar,
   limitarCortes,
   limitarPartilha,
+  palpites,
   partilhar,
   PEDIDOS,
   simplificar,
@@ -33,6 +36,7 @@ import {
   type Alimento,
   type Sabor,
 } from './comida';
+import { retaNumerica } from './reta';
 import './fracoes.css';
 
 type Modo = 'pizza' | 'comparar' | 'desafio';
@@ -43,7 +47,10 @@ const estado = criarEstado({
   sabor: 'calabresa' as Sabor,
   alimento: 'pizza' as Alimento,
   cortes: 1,
+  fatias: 8,
   servido: false,
+  palpite: null as number | null,
+  passo: 0,
   a: { num: 1, den: 2 } as Fracao,
   b: { num: 2, den: 4 } as Fracao,
   forma: 'pizza' as Alimento,
@@ -57,6 +64,9 @@ function reiniciar() {
   estado.reiniciar();
   estado.mudar({ modo });
 }
+
+/** Mudou a mesa: a turma volta a prever. */
+const novaMesa = { servido: false, palpite: null, passo: 0 };
 
 const { palco, controles } = montarMoldura(document.body, {
   titulo: '🍕 Pizzaria das Frações',
@@ -146,7 +156,10 @@ controles.append(...Object.values(paineis));
 const forno = el('div', { class: 'forno' });
 const mesa = el('ul', { class: 'mesa' });
 const conta = el('div', { class: 'resultado', 'aria-live': 'polite' });
-telas.pizza.append(forno, mesa, conta);
+const etapas = el('ol', { class: 'etapas' }, el('li', {}, '1. Prever'), el('li', {}, '2. Servir'), el('li', {}, '3. Explicar'));
+const previsao = el('div', { class: 'previsao' });
+const explicacao = el('div', { class: 'explicacao' });
+telas.pizza.append(etapas, previsao, forno, mesa, conta, explicacao);
 
 const valoresPizza = { pizzas: el('output'), amigos: el('output') };
 const grupoPartilha = el('fieldset', {}, el('legend', {}, 'Na mesa'));
@@ -155,61 +168,73 @@ for (const [parte, rotulo] of [['pizzas', 'Inteiros'], ['amigos', 'Amigos']] as 
     linhaDePasso(rotulo, `número de ${rotulo.toLowerCase()}`, valoresPizza[parte], (variacao) => {
       const { partilha, cortes } = estado.ler();
       const nova = limitarPartilha({ ...partilha, [parte]: partilha[parte] + variacao });
-      estado.mudar({ servido: false, partilha: nova, cortes: limitarCortes(cortes, nova.amigos) });
+      estado.mudar({ ...novaMesa, partilha: nova, cortes: limitarCortes(cortes, nova.amigos) });
     }),
   );
 }
 const saidaCortes = el('output');
-grupoPartilha.append(
-  linhaDePasso('Pedaços', 'número de pedaços por inteiro', saidaCortes, (variacao) => {
-    const { partilha, cortes } = estado.ler();
-    estado.mudar({ servido: false, cortes: limitarCortes(cortes + variacao, partilha.amigos) });
-  }),
+const passoCortes = linhaDePasso('Pedaços', 'número de pedaços por inteiro', saidaCortes, (variacao) => {
+  const { partilha, cortes } = estado.ler();
+  estado.mudar({ ...novaMesa, cortes: limitarCortes(cortes + variacao, partilha.amigos) });
+});
+grupoPartilha.append(passoCortes);
+const fatiasDaPizza = escolha<string>(
+  'Pedaços por pizza',
+  'fatias',
+  FATIAS_PIZZA.map((n) => [String(n), String(n)]),
+  (n) => estado.mudar({ ...novaMesa, fatias: Number(n) }),
 );
 const alimentos = escolha<Alimento>(
   'O que repartir',
   'alimento',
   [['pizza', '🍕 Pizza'], ['chocolate', '🍫 Chocolate']],
-  (alimento) => estado.mudar({ alimento, servido: false }),
+  (alimento) => estado.mudar({ ...novaMesa, alimento }),
 );
 const sabores = escolha<Sabor>('Sabor', 'sabor', SABORES, (sabor) => estado.mudar({ sabor }));
 const servir = botao('🍽️ Servir os pedaços', () => void servirFatias(), 'grande');
-paineis.pizza.append(servir, alimentos.grupo, grupoPartilha, sabores.grupo);
+const maisOpcoes = el('details', {}, el('summary', {}, 'Mais opções'), sabores.grupo);
+paineis.pizza.append(servir, alimentos.grupo, grupoPartilha, fatiasDaPizza.grupo, maisOpcoes);
 
 let servindo = 0; // muda quando um serviço em andamento deve ser abandonado
 
+/** Elementos dos pedaços nas bandejas, para tirar de lá os que saem voando. */
+let noForno: SVGElement[] = [];
+
+/** Pedaços em cada inteiro: a pizza tem cortes fixos; o chocolate acompanha os amigos. */
+const pedacosPorInteiro = () => {
+  const { alimento, fatias, cortes, partilha } = estado.ler();
+  return alimento === 'pizza' ? fatias : partilha.amigos * cortes;
+};
+
 async function servirFatias() {
-  const { partilha, sabor, servido, alimento, cortes } = estado.ler();
-  if (servido) return estado.mudar({ servido: false });
+  const { partilha, sabor, servido, alimento } = estado.ler();
+  if (servido) return estado.mudar(novaMesa);
   if (!semMovimento()) {
     const vez = ++servindo;
     servir.disabled = true;
     const comida = cardapio(alimento, sabor);
-    const { amigos } = partilha;
-    const total = amigos * cortes;
+    const total = pedacosPorInteiro();
+    const { cada } = distribuir(partilha, total);
     const inteiros = [...forno.querySelectorAll('svg')];
     const voos: Promise<void>[] = [];
     mesa.querySelectorAll('li').forEach((lugar, amigo) => {
       const pratos = lugar.querySelectorAll('.pratos svg');
-      inteiros.forEach((origem, p) => {
-        const slot = p % amigos;
-        for (let c = 0; c < cortes; c++) {
-          const i = amigo * cortes + c;
-          voos.push(
-            voar({
-              pedaco: comida.pedaco(i, total),
-              origem,
-              destino: pratos[Math.floor(p / amigos)],
-              caixa: comida.caixa,
-              ajuste: comida.mover(i, slot * cortes + c, total),
-              atraso: p * 250 + amigo * 90 + c * 40,
-            }),
-          );
-        }
-      });
+      for (let j = 0; j < cada; j++) {
+        const g = amigo * cada + j; // posição do pedaço contando todos os inteiros
+        const i = g % total;
+        voos.push(
+          voar({
+            pedaco: comida.pedaco(i, total),
+            origem: inteiros[Math.floor(g / total)],
+            destino: pratos[Math.floor(j / total)],
+            caixa: comida.caixa,
+            ajuste: comida.mover(i, j % total, total),
+            atraso: Math.floor(g / total) * 250 + amigo * 90 + (j % total) * 25,
+          }),
+        );
+        noForno[g].style.visibility = 'hidden';
+      }
     });
-    // Os pedaços saem das bandejas assim que começam a voar.
-    inteiros.forEach((b) => b.classList.add('saindo'));
     await Promise.all(voos);
     if (vez !== servindo) return;
     limparVoos();
@@ -218,42 +243,46 @@ async function servirFatias() {
   estado.mudar({ servido: true });
 }
 
-function desenharPartilha(partilha: Partilha, sabor: Sabor, servido: boolean, alimento: Alimento, cortes: number) {
+function desenharPartilha(partilha: Partilha, sabor: Sabor, servido: boolean, alimento: Alimento, total: number) {
   servindo++;
   limparVoos();
   servir.disabled = false;
   const { pizzas, amigos } = partilha;
-  const { porAmigo, inteiras, resto } = partilhar(partilha);
   const comida = cardapio(alimento, sabor);
-  const total = amigos * cortes;
+  const { cada, sobra } = distribuir(partilha, total);
 
+  noForno = [];
   forno.replaceChildren(
     ...Array.from({ length: pizzas }, (_, p) =>
       comida.inteiro(
-        servido ? `Bandeja ${p + 1}, vazia` : `Inteiro ${p + 1}, cortado em ${total} pedaços iguais`,
-        ...Array.from({ length: total }, (_, i) => (servido ? comida.vazio(i, total) : comida.pedaco(i, total))),
+        `Bandeja ${p + 1}: inteiro cortado em ${total} pedaços iguais`,
+        ...Array.from({ length: total }, (_, i) => {
+          const saiu = servido && p * total + i < cada * amigos;
+          const pedaco = saiu ? comida.vazio(i, total) : comida.pedaco(i, total);
+          noForno.push(pedaco);
+          return pedaco;
+        }),
       ),
     ),
   );
 
   mesa.replaceChildren(
     ...Array.from({ length: amigos }, (_, amigo) => {
-      // Um prato para cada inteiro que o amigo pode juntar.
-      const pratos = Array.from({ length: Math.ceil(pizzas / amigos) }, (_, prato) => {
-        const slots = Math.min(amigos, pizzas - prato * amigos);
-        return comida.inteiro(
+      // Um prato para cada inteiro que o amigo consegue juntar.
+      const pratos = Array.from({ length: Math.ceil(cada / total) }, (_, prato) =>
+        comida.inteiro(
           `Prato de ${NOMES[amigo]}`,
-          ...Array.from({ length: total }, (_, j) => {
-            const slot = Math.floor(j / cortes);
-            if (!servido || slot >= slots) return comida.vazio(j, total);
-            const i = amigo * cortes + (j % cortes);
+          ...Array.from({ length: total }, (_, slot) => {
+            const j = prato * total + slot;
+            if (!servido || j >= cada) return comida.vazio(slot, total);
+            const i = (amigo * cada + j) % total;
             const pedaco = comida.pedaco(i, total);
-            const { giro, dx, dy } = comida.mover(i, j, total);
+            const { giro, dx, dy } = comida.mover(i, slot, total);
             pedaco.setAttribute('transform', alimento === 'pizza' ? `rotate(${giro} 50 50)` : `translate(${dx} ${dy})`);
             return pedaco;
           }),
-        );
-      });
+        ),
+      );
       return el('li', { class: servido ? 'feliz' : '' }, avatar(amigo, servido), el('strong', {}, NOMES[amigo]), el('div', { class: 'pratos' }, ...pratos));
     }),
   );
@@ -261,24 +290,76 @@ function desenharPartilha(partilha: Partilha, sabor: Sabor, servido: boolean, al
   valoresPizza.pizzas.textContent = String(pizzas);
   valoresPizza.amigos.textContent = String(amigos);
   servir.textContent = servido ? '↩️ Juntar de novo' : '🍽️ Servir os pedaços';
-  saidaCortes.textContent = String(total);
+  // Bandeja vazia não ensina nada: some quando tudo foi servido.
+  forno.hidden = servido && sobra === 0;
+}
 
-  const quantos = `${pizzas} ${comida.nome(pizzas)} para ${amigos} ${amigos === 1 ? 'amigo' : 'amigos'}`;
+/** Etapa 1 (prever) antes de servir; etapa 3 (explicar) depois, uma ideia por vez. */
+function desenharEtapas(partilha: Partilha, servido: boolean, palpite: number | null, passo: number, alimento: Alimento, total: number) {
+  const { pizzas, amigos } = partilha;
+  const { porAmigo, inteiras, resto } = partilhar(partilha);
+  const comida = cardapio(alimento, estado.ler().sabor);
+  const { cada, sobra } = distribuir(partilha, total);
+  const recebido = { num: cada, den: total };
+  const opcoes = palpites(partilha);
+
+  etapas.querySelectorAll('li').forEach((li, i) => li.toggleAttribute('data-atual', i === (servido ? 2 : 0)));
+  previsao.hidden = servido;
+  conta.hidden = explicacao.hidden = !servido;
+
   if (!servido) {
-    conta.replaceChildren(el('p', { class: 'veredito' }, `${quantos}: quanto cada um vai receber?`));
+    previsao.replaceChildren(
+      el('p', { class: 'veredito' }, `${pizzas} ${comida.nome(pizzas)} para ${amigos} ${amigos === 1 ? 'amigo' : 'amigos'}. Quanto cada um vai receber?`),
+      el(
+        'div',
+        { class: 'palpites' },
+        ...opcoes.map((opcao, i) => {
+          const b = botao('', () => estado.mudar({ palpite: i }), 'palpite');
+          b.setAttribute('aria-pressed', String(palpite === i));
+          b.setAttribute('aria-label', `Palpite: ${opcao.num} sobre ${opcao.den}`);
+          b.append(escrita(opcao));
+          return b;
+        }),
+      ),
+    );
     return;
   }
-  conta.replaceChildren(el('p', { class: 'veredito' }, 'Cada um recebe ', escrita(porAmigo), ` de ${comida.nome(1)}`), el('p', {}, `${quantos}: ${divisao(porAmigo)}`));
-  if (cortes > 1) {
-    const cortado = { num: pizzas * cortes, den: total };
-    conta.append(el('p', {}, `Cortando em ${total} pedaços: `, escrita(cortado), ' = ', escrita(porAmigo), '. São frações equivalentes.'));
+
+  const acertou = palpite !== null && comparar(opcoes[palpite], porAmigo) === '=';
+  conta.replaceChildren(el('p', { class: 'veredito' }, 'Cada um recebe ', escrita(sobra ? recebido : porAmigo), ` de ${comida.nome(1)}`));
+  if (palpite !== null && !sobra) {
+    conta.append(el('p', { class: acertou ? 'acerto' : 'erro' }, acertou ? '✔ A previsão estava certa!' : '✘ A previsão foi diferente. Vamos entender:'));
   }
-  const simples = simplificar(porAmigo);
-  if (simples.den !== porAmigo.den && resto.num !== 0) conta.append(el('p', {}, 'É o mesmo que ', escrita(simples), ` de ${comida.nome(1)}.`));
-  if (inteiras > 0 && amigos > 1) {
-    const extra = el('p', {}, `Ou seja: ${inteiras} ${comida.nome(inteiras)} ${inteiras === 1 ? 'inteira' : 'inteiras'}`);
-    if (resto.num > 0) extra.append(' e mais ', escrita(resto));
-    conta.append(extra);
+
+  // Cada passo da explicação é uma frase curta.
+  const frases: Array<Array<Node | string>> = [
+    [`${pizzas} ÷ ${amigos}: são ${pizzas} ${comida.nome(pizzas)} para ${amigos}.`],
+    [`Cada inteiro tem ${total} pedaços: ${pizzas * total} no total. Cada um pega ${cada}${sobra ? ` e sobram ${sobra}` : ''}.`],
+  ];
+  if (sobra) {
+    frases.push(['Para não sobrar, cada um teria de receber ', escrita(porAmigo), '. Experimente outro corte!']);
+  } else {
+    const iguais: Array<Node | string> = [`${cada} pedaços de ${total} é `, escrita(recebido)];
+    if (total !== porAmigo.den) iguais.push(', o mesmo que ', escrita(porAmigo), '. São frações equivalentes.');
+    const simples = simplificar(porAmigo);
+    if (simples.den !== porAmigo.den && resto.num !== 0) iguais.push(' Simplificando: ', escrita(simples), '.');
+    if (inteiras > 0 && amigos > 1) iguais.push(` Dá ${inteiras} ${comida.nome(inteiras)} ${inteiras === 1 ? 'inteira' : 'inteiras'}${resto.num ? ' e mais um pedaço de outra' : ''}.`);
+    frases.push(iguais);
+  }
+  frases.push([`Na reta numérica: ${divisao(sobra ? recebido : porAmigo)}.`]);
+
+  const atual = Math.min(passo, frases.length - 1);
+  const voltar = botao('◀ Voltar', () => estado.mudar({ passo: atual - 1 }));
+  const avancar = botao('Próximo ▶', () => estado.mudar({ passo: atual + 1 }));
+  voltar.disabled = atual === 0;
+  avancar.disabled = atual === frases.length - 1;
+  explicacao.replaceChildren(
+    el('p', { class: 'frase', 'aria-live': 'polite' }, ...frases[atual]),
+    el('div', { class: 'navega' }, voltar, el('span', {}, `${atual + 1} de ${frases.length}`), avancar),
+  );
+  // A reta aparece no último passo.
+  if (atual === frases.length - 1) {
+    explicacao.append(retaNumerica([{ ...(sobra ? recebido : porAmigo), rotulo: 'cada um', classe: 'marca-a' }], total));
   }
 }
 
@@ -349,9 +430,9 @@ function desenharLado(lado: Lado, fracao: Fracao, forma: Alimento) {
     );
   });
 
-  const legenda = el('p', {}, el('strong', { class: 'selo' }, nomes[lado]), ' ', escrita(fracao), ` · ${divisao(fracao)}`);
+  const legenda = el('p', {}, el('strong', { class: 'selo' }, nomes[lado]), ' ', escrita(fracao));
   const simples = simplificar(fracao);
-  if (simples.den !== den) legenda.append(' · forma simplificada: ', escrita(simples));
+  if (simples.den !== den) legenda.append(' = ', escrita(simples));
   linhas[lado].replaceChildren(legenda, el('div', { class: 'inteiros' }, ...desenhos));
   valores[lado].num.textContent = String(num);
   valores[lado].den.textContent = String(den);
@@ -366,6 +447,9 @@ function desenharComparacao(a: Fracao, b: Fracao) {
     const [a2, b2] = denominadorComum(a, b);
     resultado.append(el('p', {}, 'Com o mesmo denominador: ', escrita(a2), ` ${sinal} `, escrita(b2)));
   }
+  const [a3, b3] = denominadorComum(a, b);
+  const partes = a3.den <= 48 ? a3.den : 1;
+  resultado.append(retaNumerica([{ ...a, rotulo: 'A', classe: 'marca-a' }, { ...b3, ...b, rotulo: 'B', classe: 'marca-b' }], partes));
   // Comemora quando a turma descobre uma equivalência.
   const equivalentes = sinal === '=';
   if (equivalentes && !eramEquivalentes && a.den !== b.den) confete();
@@ -469,14 +553,20 @@ estado.observar((s) => {
   sabores.marcar(s.sabor);
   alimentos.marcar(s.alimento);
   sabores.grupo.hidden = s.alimento !== 'pizza';
-  const chave = JSON.stringify([s.partilha, s.sabor, s.servido, s.alimento, s.cortes]);
-  if (chave !== partilhaDesenhada || s.modo !== 'pizza') {
+  fatiasDaPizza.marcar(String(s.fatias));
+  fatiasDaPizza.grupo.hidden = s.alimento !== 'pizza';
+  passoCortes.hidden = s.alimento !== 'chocolate';
+  const total = pedacosPorInteiro();
+  saidaCortes.textContent = String(total);
+  const chave = JSON.stringify([s.partilha, s.sabor, s.servido, s.alimento, total, s.modo]);
+  if (chave !== partilhaDesenhada) {
     partilhaDesenhada = chave;
-    desenharPartilha(s.partilha, s.sabor, s.servido, s.alimento, s.cortes);
+    desenharPartilha(s.partilha, s.sabor, s.servido, s.alimento, total);
   }
 
   formato.marcar(s.forma);
   for (const lado of lados) desenharLado(lado, s[lado], s.forma);
   desenharComparacao(s.a, s.b);
+  if (s.modo === 'pizza') desenharEtapas(s.partilha, s.servido, s.palpite, s.passo, s.alimento, total);
   desenharDesafio(s.pedido, s.entregue);
 });
