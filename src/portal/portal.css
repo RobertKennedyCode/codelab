@@ -16,12 +16,10 @@ h2 { font-size: 1.75rem; margin: 0 0 1.25rem; padding-bottom: .5rem; border-bott
 .faixa { margin: 0; padding: .35rem 1.5rem; background: var(--marinho); color: #fff; font-size: .875rem; text-align: center; }
 .barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .75rem; }
 .marcas { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
-.selo-marca { display: block; overflow: hidden; }
-.selo-marca img { display: block; }
-.selo-marca.cpi { width: 78px; height: 66px; }
-.selo-marca.cpi img { width: 124px; margin: -29px 0 0 -22px; }
-.selo-marca.tca { width: 156px; height: 60px; }
-.selo-marca.tca img { width: 168px; margin: -55px 0 0 -6px; }
+.selo-marca { display: block; }
+.selo-marca img { display: block; width: auto; }
+.selo-marca.cpi img { height: 66px; }
+.selo-marca.tca img { height: 58px; }
 .nome { margin: 0; display: grid; border-left: 1px solid var(--linha); padding-left: 1.25rem; line-height: 1.3; }
 .nome strong { font-size: 1.35rem; color: var(--marinho); }
 .nome span { font-size: .875rem; color: var(--cinza); }

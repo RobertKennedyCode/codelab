@@ -1,11 +1,10 @@
 .barra-marca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 1rem; background: #ffffff; border: 1px solid #d7dbe8; border-radius: 1rem; }
 .logos { display: flex; align-items: center; gap: 1.25rem; margin-left: auto; }
-.logo { display: block; position: relative; overflow: hidden; background: #ffffff; }
-.logo img { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; height: auto; max-width: none; }
-.logo-codeacademy { width: 9rem; height: 3.6rem; }
-.logo-codeacademy img { width: 100%; transform: translate(-50%, -50%); }
-.logo-cpi { width: 4.4rem; height: 3.6rem; }
-.logo-cpi img { width: 138%; transform: translate(-51%, -50%); }
+/* Os arquivos já vêm sem margem: basta definir a altura, sem cortar nada. */
+.logo { display: flex; align-items: center; background: #ffffff; }
+.logo img { display: block; width: auto; max-width: none; }
+.logo-codeacademy img { height: 3.2rem; }
+.logo-cpi img { height: 3.6rem; }
 .voltar { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 0.75rem; color: #2b3fb8; font-weight: 700; }
 .pular { position: absolute; left: 0.5rem; top: -6rem; z-index: 50; padding: 0.75rem 1rem; background: #ffffff; color: #2b3fb8; border: 3px solid #a84300; border-radius: 0.5rem; font-weight: 700; }
 .pular:focus { top: 0.5rem; }
