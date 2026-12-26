@@ -39,7 +39,7 @@ body {
   z-index: 10;
 }
 
-.moldura > header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; justify-content: space-between; padding: 1rem 1.25rem; border-radius: 1rem; background: linear-gradient(100deg, #2b3fb8, #7a1fa2 60%, #a3174f); color: #ffffff; }
+.moldura > header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; justify-content: space-between; padding: 1rem 1.25rem; border-radius: 1rem; background: #0b2545; color: #ffffff; }
 .moldura > header .marca { color: #ffffff; }
 .moldura > header button { background: #ffffff; color: var(--destaque); border-color: #ffffff; font-weight: 700; }
 main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
