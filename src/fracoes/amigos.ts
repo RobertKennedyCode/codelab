@@ -1,14 +1,14 @@
 /** Personagens originais da mesa. */
 import { svg } from './comida';
 
-export const NOMES = ['Ana', 'Bia', 'Caio', 'Davi', 'Eva', 'Fábio', 'Gabi', 'Hugo'];
+export const NOMES = ['Isaias', 'Ary', 'Robert', 'Michele', 'Eva', 'Fábio', 'Gabi', 'Hugo'];
 
 const PELES = ['#f2c29b', '#8d5524', '#c68642', '#ffdbac', '#a5673f', '#e0ac69', '#6f4221', '#f1c27d'];
 const CABELOS = ['#3b2314', '#111111', '#a0521f', '#e3b23c', '#222222', '#7a3b12', '#111111', '#b5432c'];
 const CAMISAS = ['#2b3fb8', '#0f766e', '#a21caf', '#b45309', '#be123c', '#4d7c0f', '#0369a1', '#6d28d9'];
 
 /* O penteado é de cada personagem, não da posição na fila. */
-const CABELO_COMPRIDO = new Set(['Ana', 'Bia', 'Eva', 'Gabi']);
+const CABELO_COMPRIDO = new Set(['Michele', 'Eva', 'Gabi']);
 
 export function avatar(i: number, feliz: boolean): SVGSVGElement {
   const cabelo = CABELOS[i];
