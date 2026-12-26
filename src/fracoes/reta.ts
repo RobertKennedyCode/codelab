@@ -1,6 +1,6 @@
 /** Reta numérica: liga o desenho do alimento ao número. */
 import type { Fracao } from './calculos';
-import { svg } from './comida';
+import { svg } from '../base/dom';
 
 interface Marca extends Fracao {
   rotulo: string;

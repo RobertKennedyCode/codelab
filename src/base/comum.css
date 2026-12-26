@@ -1,0 +1,33 @@
+/* Telas e textos de resultado, abas, etapas, explicação e controles, comuns às simulações. */
+.palco { align-content: start; place-items: stretch; }
+.resultado, .placar, .tabuleiro + .veredito { text-align: center; }
+.veredito { font-size: 1.4rem; font-weight: 700; }
+.abas { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.abas legend { position: absolute; clip-path: inset(50%); }
+.abas .opcao { margin: 0; position: relative; }
+.abas input { position: absolute; opacity: 0; }
+.abas span { display: block; padding: 0.6rem 1.4rem; border: 3px solid var(--destaque); border-radius: 2rem; background: var(--superficie); font-weight: 700; cursor: pointer; }
+.abas input:checked + span { background: var(--destaque); color: var(--sobre-destaque); }
+.abas input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 3px; }
+.placar { font-size: 2.2rem; color: #a84300; margin: 0 0 0.5rem; }
+button.grande { width: 100%; font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; }
+button:disabled { opacity: 0.6; cursor: wait; }
+.controles fieldset { border: 2px solid var(--borda); border-radius: 0.75rem; margin: 0 0 1rem; }
+legend { font-weight: 700; }
+.opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; margin-right: 1rem; }
+.opcao input { width: 1.5rem; height: 1.5rem; accent-color: var(--destaque); }
+.confete { position: fixed; top: -2vh; width: 0.6rem; height: 1rem; z-index: 30; pointer-events: none; }
+@keyframes pular { 50% { transform: translateY(-0.6rem); } }
+.etapas { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; }
+.etapas li { padding: 0.25rem 1rem; border: 2px solid var(--borda); border-radius: 2rem; color: var(--texto-suave); }
+.etapas li[data-atual] { background: var(--destaque); border-color: var(--destaque); color: var(--sobre-destaque); font-weight: 700; }
+.acerto, .erro { font-weight: 700; }
+.acerto { color: #146c2e; }
+.erro { color: var(--foco); }
+.explicacao { text-align: center; background: #eef2ff; border-radius: 1rem; padding: 0.5rem 1rem; }
+.frase { font-size: 1.25rem; min-height: 3.5rem; }
+.navega { display: flex; justify-content: center; align-items: center; gap: 1rem; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

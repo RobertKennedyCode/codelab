@@ -6,7 +6,9 @@ import { el } from '../base/dom';
 import { criarEstado } from '../base/estado';
 import { montarMoldura } from '../base/moldura';
 import { avatar, NOMES } from './amigos';
-import { confete, limparVoos, semMovimento, voar } from './animacao';
+import { botao, escolha } from '../base/controles';
+import { confete, semMovimento } from '../base/efeitos';
+import { limparVoos, voar } from './animacao';
 import {
   comparar,
   denominadorComum,
@@ -108,24 +110,6 @@ const escrita = ({ num, den }: Fracao) =>
     el('span', {}, String(num)),
     el('span', {}, String(den)),
   );
-
-function botao(texto: string, aoClicar: () => void, classe = '') {
-  const b = el('button', { type: 'button', class: classe }, texto);
-  b.addEventListener('click', aoClicar);
-  return b;
-}
-
-/** Grupo de opções em que só uma fica marcada. */
-function escolha<T extends string>(titulo: string, nome: string, itens: Array<[T, string]>, aoEscolher: (valor: T) => void) {
-  const grupo = el('fieldset', { class: nome }, el('legend', {}, titulo));
-  const opcoes = itens.map(([valor, rotulo]) => {
-    const opcao = el('input', { type: 'radio', name: nome, value: valor });
-    opcao.addEventListener('change', () => aoEscolher(valor));
-    grupo.append(el('label', { class: 'opcao' }, opcao, el('span', {}, rotulo)));
-    return opcao;
-  });
-  return { grupo, marcar: (valor: T) => opcoes.forEach((o) => (o.checked = o.value === valor)) };
-}
 
 function linhaDePasso(rotulo: string, alvo: string, saida: HTMLOutputElement, mudar: (variacao: number) => void) {
   const passo = (variacao: number) => {

@@ -9,3 +9,11 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   elemento.append(...filhos);
   return elemento;
 }
+
+/** Cria um elemento SVG. */
+export function svg(nome: string, atributos: Record<string, string | number> = {}, ...filhos: SVGElement[]): SVGElement {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', nome);
+  for (const [chave, valor] of Object.entries(atributos)) e.setAttribute(chave, String(valor));
+  e.append(...filhos);
+  return e;
+}

@@ -1,5 +1,5 @@
 /** Personagens originais da mesa. */
-import { svg } from './comida';
+import { svg } from '../base/dom';
 
 export const NOMES = ['Isaias', 'Ary', 'Robert', 'Michele', 'Eva', 'Fábio', 'Gabi', 'Hugo'];
 

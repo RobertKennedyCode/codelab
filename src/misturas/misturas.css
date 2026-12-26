@@ -1,0 +1,35 @@
+.bancada { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5rem; padding: 1rem; border-radius: 1rem; background: linear-gradient(#e0f2fe 70%, #d6b48c 70%); }
+.copo { width: min(15rem, 60%); overflow: visible; }
+.lupa { width: min(13rem, 55%); animation: surgir 0.5s 0.8s both; }
+.vidro { fill: none; stroke: #334155; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.pote { fill: #ffffff99; stroke: #334155; stroke-width: 3; }
+.filtro { fill: #fff8e7; stroke: #8a6d3b; stroke-width: 3; }
+.liquido { opacity: 0.85; animation: encher 0.8s ease-out; transform-origin: bottom; transform-box: fill-box; }
+.colher { fill: #94a3b8; stroke: #334155; opacity: 0; animation: mexer 1.4s ease-in-out; transform-origin: 100px 190px; }
+.caindo { animation: cair 1.2s ease-in both; }
+.dissolvendo { animation: dissolver 1.8s forwards; }
+.gota { animation: pingar 1.2s ease-in infinite; }
+.enchendo { animation: encher 3s ease-out both; transform-origin: bottom; transform-box: fill-box; }
+.escoando { animation: escoar 3s ease-in forwards; transform-origin: bottom; transform-box: fill-box; }
+.ima { animation: aproximar 1.5s ease-in-out both; }
+.atraido { animation: subir 1.2s 1s ease-in forwards; }
+.vapor { fill: #cbd5e1; animation: evaporar 1.6s ease-out infinite; }
+.chama { animation: tremer 0.3s infinite alternate; transform-origin: bottom; transform-box: fill-box; }
+.nota { font-size: 0.95rem; color: var(--texto-suave); }
+.palpites { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+button.palpite, button.metodo { background: var(--superficie); color: var(--texto); font-weight: 700; }
+button.metodo { width: 100%; margin-bottom: 0.5rem; text-align: left; }
+button[aria-pressed='true'] { background: var(--destaque); color: var(--sobre-destaque); }
+.material-a .opcao, .material-b .opcao { min-width: 45%; margin-right: 0.5rem; }
+
+@keyframes surgir { from { opacity: 0; transform: scale(0.4); } }
+@keyframes encher { from { transform: scaleY(0); } }
+@keyframes escoar { to { transform: scaleY(0.05); } }
+@keyframes mexer { 0% { opacity: 1; transform: rotate(-18deg); } 25%, 75% { opacity: 1; transform: rotate(14deg); } 50% { opacity: 1; transform: rotate(-18deg); } 100% { opacity: 0; } }
+@keyframes cair { from { transform: translateY(-90px); opacity: 0; } }
+@keyframes dissolver { 60% { opacity: 0.7; } to { opacity: 0; transform: translateY(12px); } }
+@keyframes pingar { to { transform: translateY(70px); opacity: 0.2; } }
+@keyframes aproximar { 0% { transform: translateY(0); } 60%, 100% { transform: translateY(50px); } }
+@keyframes subir { to { transform: translateY(-70px); } }
+@keyframes evaporar { to { transform: translateY(-80px) scale(1.8); opacity: 0; } }
+@keyframes tremer { to { transform: scaleY(1.25); } }

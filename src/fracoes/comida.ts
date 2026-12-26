@@ -1,4 +1,6 @@
 /** Desenhos originais da simulação: pizza e barra de chocolate, em SVG. */
+import { svg } from '../base/dom';
+
 export type Sabor = 'calabresa' | 'marguerita' | 'portuguesa';
 
 export const SABORES: Array<[Sabor, string]> = [
@@ -6,13 +8,6 @@ export const SABORES: Array<[Sabor, string]> = [
   ['marguerita', 'Marguerita'],
   ['portuguesa', 'Portuguesa'],
 ];
-
-export function svg(nome: string, atributos: Record<string, string | number> = {}, ...filhos: SVGElement[]): SVGElement {
-  const e = document.createElementNS('http://www.w3.org/2000/svg', nome);
-  for (const [chave, valor] of Object.entries(atributos)) e.setAttribute(chave, String(valor));
-  e.append(...filhos);
-  return e;
-}
 
 const ponto = (raio: number, volta: number) => {
   const a = volta * 2 * Math.PI - Math.PI / 2;
