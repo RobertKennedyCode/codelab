@@ -15,11 +15,12 @@ h2 { font-size: 1.75rem; margin: 0 0 1.25rem; padding-bottom: .5rem; border-bott
 
 .faixa { margin: 0; padding: .35rem 1.5rem; background: var(--marinho); color: #fff; font-size: .875rem; text-align: center; }
 .barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .75rem; }
-.marcas { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+.marcas { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
 .selo-marca { display: block; }
 .selo-marca img { display: block; width: auto; }
-.selo-marca.cpi img { height: 66px; }
+.selo-marca.cpi img { height: 76px; }
 .selo-marca.tca img { height: 58px; }
+.selo-marca.tca { border-left: 1px solid var(--linha); padding-left: 1.5rem; }
 .nome { margin: 0; display: grid; border-left: 1px solid var(--linha); padding-left: 1.25rem; line-height: 1.3; }
 .nome strong { font-size: 1.35rem; color: var(--marinho); }
 .nome span { font-size: .875rem; color: var(--cinza); }
@@ -34,9 +35,22 @@ h1 { font-size: clamp(2rem, 4vw, 2.9rem); margin: .5rem 0 1rem; }
 .acoes { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
 .botao { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.5rem; border: 1px solid var(--azul); border-radius: 3px; background: var(--azul); color: #fff; font-weight: 600; text-decoration: none; }
 .botao.claro { background: #fff; color: var(--azul); }
-.destaque { margin: 0; }
-.destaque img { display: block; width: 100%; height: auto; border: 1px solid var(--linha); box-shadow: 0 20px 40px #0b254522; animation: revelar 1.1s cubic-bezier(.2,.7,.2,1) both; }
-figcaption { margin-top: .5rem; color: var(--cinza); font-size: .875rem; }
+.espaco { margin: 0; padding: 1rem; background: radial-gradient(circle, #16315c 0, #070d1f 75%); border-radius: 6px; }
+.espaco .sistema { max-width: 34rem; margin: 0 auto; }
+.espaco figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; color: #c9d6ea; }
+.pausar { font: inherit; min-height: 2.75rem; padding: 0 1rem; border: 1px solid #7fa6e8; border-radius: 3px; background: transparent; color: #fff; cursor: pointer; }
+.sistema { display: block; width: 100%; height: auto; }
+.sistema .estrela { fill: #ffffff; opacity: .7; animation: cintilar 4s ease-in-out infinite; }
+.sistema .orbita-linha { fill: none; stroke: #ffffff; stroke-opacity: .16; }
+.sistema text { fill: #dbe6f7; font-size: 11px; text-anchor: middle; }
+/* Translação no sentido anti-horário (vista a partir do norte); o nome fica sempre em pé. */
+.sistema .translacao { animation: orbitar linear infinite; }
+.sistema .contra { animation: desorbitar linear infinite; }
+.sistema .lua { animation: orbitar 2.2s linear infinite; }
+.parado .sistema * { animation-play-state: paused !important; }
+@keyframes orbitar { to { transform: rotate(-360deg); } }
+@keyframes desorbitar { to { transform: rotate(360deg); } }
+@keyframes cintilar { 50% { opacity: .25; } }
 
 .numeros { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin-block: 0; padding-block: 1.5rem; }
 .numeros li { display: grid; padding: .5rem 1rem; border-left: 3px solid var(--azul); color: var(--cinza); font-size: .9375rem; }
@@ -75,7 +89,6 @@ footer { background: var(--marinho); color: #e8edf5; padding-block: 2.5rem; font
 footer h2 { color: #fff; border-color: #ffffff33; font-size: 1.25rem; }
 footer a { color: #a8d1ff; }
 
-@keyframes revelar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes contar { from { --n: 0; } }
 @supports (animation-timeline: view()) {
   #professor .passos li, #privacidade p { animation: surgir linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }

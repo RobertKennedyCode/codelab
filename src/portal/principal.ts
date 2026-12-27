@@ -6,6 +6,7 @@ import { CATALOGO } from '../dados/catalogo';
 import type { Ano, ItemCatalogo } from '../dados/tipos';
 import { ANOS, filtrar, materia, type Materia } from './filtro';
 import { MINIATURAS } from './miniaturas';
+import { sistemaSolar } from './solar';
 import './portal.css';
 
 const BNCC_PDF = 'https://cdn.mec.gov.br/basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf';
@@ -49,7 +50,6 @@ const cabecalho = el(
 );
 
 /* ---------- Abertura ---------- */
-const destaque = prontas.find((i) => i.id === 'camadas-terra') ?? prontas[0];
 const abertura = el(
   'div',
   { class: 'abertura' },
@@ -64,12 +64,7 @@ const abertura = el(
       el('p', {}, 'Simulações para demonstrar conteúdos em sala de aula, do 6º ao 9º ano, cada uma ligada a habilidades da Base Nacional Comum Curricular.'),
       el('p', { class: 'acoes' }, el('a', { class: 'botao', href: '#catalogo' }, 'Ver simulações'), el('a', { class: 'botao claro', href: '#professor' }, 'Orientações ao professor')),
     ),
-    el(
-      'figure',
-      { class: 'destaque' },
-      el('img', { src: miniatura(destaque.pagina!), alt: `Tela da simulação ${destaque.titulo}`, width: '560', height: '350' }),
-      el('figcaption', {}, `${destaque.titulo} · ${destaque.habilidades.join(', ')}`),
-    ),
+    sistemaSolar(),
   ),
 );
 
