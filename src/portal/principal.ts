@@ -1,7 +1,6 @@
 /** Página inicial institucional: catálogo por ano, orientação ao professor e referências. */
 import { el } from '../base/dom';
 import { linkPular } from '../base/marca';
-import { HABILIDADES } from '../dados/bncc';
 import { CATALOGO } from '../dados/catalogo';
 import type { Ano, ItemCatalogo } from '../dados/tipos';
 import { ANOS, filtrar, materia, type Materia } from './filtro';
@@ -11,7 +10,6 @@ import './portal.css';
 
 const BNCC_PDF = 'https://cdn.mec.gov.br/basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf';
 const miniatura = (pagina: string) => MINIATURAS[pagina];
-const prontas = CATALOGO.filter((i) => i.pagina);
 
 let ano: Ano = 6;
 let escolhida: Materia | 'Todos' = 'Todos';
@@ -59,32 +57,12 @@ const abertura = el(
     el(
       'div',
       {},
-      el('p', { class: 'sobretitulo' }, 'Ensino Fundamental · Anos finais'),
       el('h1', {}, 'Laboratório virtual de ensino'),
       el('p', {}, 'Simulações de Matemática, Ciências, Física, Química e Biologia para demonstrar conteúdos em sala de aula, do 6º ao 9º ano, cada uma ligada a habilidades da Base Nacional Comum Curricular.'),
       el('p', { class: 'acoes' }, el('a', { class: 'botao', href: '#catalogo' }, 'Ver simulações'), el('a', { class: 'botao claro', href: '#professor' }, 'Orientações ao professor')),
     ),
     sistemaSolar(),
   ),
-);
-
-/** Número que conta até o valor (só CSS). O texto real fica disponível para leitores de tela. */
-function numero(valor: number, legenda: string) {
-  return el(
-    'li',
-    {},
-    el('span', { class: 'contador', style: `--alvo:${valor}`, 'aria-hidden': 'true' }),
-    el('span', { class: 'so-leitor' }, String(valor)),
-    el('span', {}, legenda),
-  );
-}
-const numeros = el(
-  'ul',
-  { class: 'numeros largura' },
-  numero(prontas.length, 'simulações disponíveis'),
-  numero(CATALOGO.length, 'temas no plano do catálogo'),
-  numero(HABILIDADES.length, 'habilidades da BNCC consultadas'),
-  numero(ANOS.length, 'anos do Ensino Fundamental'),
 );
 
 /* ---------- Catálogo ---------- */
@@ -165,7 +143,6 @@ const catalogo = el(
 );
 
 /* ---------- Informações ---------- */
-const passo = (titulo: string, texto: string) => el('li', {}, el('h3', {}, titulo), el('p', {}, texto));
 const professor = el(
   'section',
   { id: 'professor', class: 'faixa-clara', 'aria-labelledby': 't-professor' },
@@ -173,13 +150,7 @@ const professor = el(
     'div',
     { class: 'largura' },
     el('h2', { id: 't-professor' }, 'Para o professor'),
-    el(
-      'ol',
-      { class: 'passos' },
-      passo('Escolha pela habilidade', 'Selecione o ano ou busque o código da BNCC previsto no seu planejamento.'),
-      passo('Peça a previsão', 'Antes de mostrar o resultado, peça à turma que registre o que acha que vai acontecer.'),
-      passo('Demonstre e discuta', 'Projete em tela cheia e use o roteiro da própria simulação, com objetivo, perguntas e atividade.'),
-    ),
+    el('p', {}, 'Escolha o ano ou busque o código da BNCC do seu planejamento. Antes de mostrar o resultado, peça à turma que registre o que acha que vai acontecer. Em sala, projete em tela cheia e use o roteiro da própria simulação, com objetivo, perguntas e atividade.'),
   ),
 );
 
@@ -214,7 +185,7 @@ const rodape = el(
 document.body.replaceChildren(
   linkPular(),
   cabecalho,
-  el('main', { id: 'conteudo', tabindex: '-1' }, abertura, numeros, catalogo, professor, privacidade),
+  el('main', { id: 'conteudo', tabindex: '-1' }, abertura, catalogo, professor, privacidade),
   rodape,
 );
 desenhar();

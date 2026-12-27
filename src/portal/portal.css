@@ -1,6 +1,5 @@
 /* Página inicial institucional: azul-marinho, branco e linhas retas. */
 :root { --marinho: #0b2545; --azul: #005a9c; --tinta: #1a1f29; --cinza: #525b6b; --linha: #d9dee7; --fundo: #f5f7fa; }
-@view-transition { navigation: auto; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: #ffffff; color: var(--tinta); font: 1.0625rem/1.6 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
@@ -30,33 +29,22 @@ nav a:hover { border-color: var(--azul); }
 
 .abertura { background: var(--fundo); border-block: 1px solid var(--linha); }
 .colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: center; padding-block: 3.5rem; }
-.sobretitulo { margin: 0; color: var(--azul); font-weight: 700; font-size: .875rem; text-transform: uppercase; letter-spacing: .08em; }
 h1 { font-size: clamp(2rem, 4vw, 2.9rem); margin: .5rem 0 1rem; }
 .acoes { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
 .botao { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.5rem; border: 1px solid var(--azul); border-radius: 3px; background: var(--azul); color: #fff; font-weight: 600; text-decoration: none; }
 .botao.claro { background: #fff; color: var(--azul); }
-.espaco { margin: 0; padding: 1rem; background: radial-gradient(circle, #16315c 0, #070d1f 75%); border-radius: 6px; }
+.espaco { margin: 0; }
 .espaco .sistema { max-width: 34rem; margin: 0 auto; }
-.espaco figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
-.pausar { font: inherit; min-height: 2.75rem; padding: 0 1rem; border: 1px solid #7fa6e8; border-radius: 3px; background: transparent; color: #fff; cursor: pointer; }
 .sistema { display: block; width: 100%; height: auto; }
-.sistema .estrela { fill: #ffffff; opacity: .7; animation: cintilar 4s ease-in-out infinite; }
+.sistema .estrela { fill: #ffffff; opacity: .6; }
 .sistema .orbita-linha { fill: none; stroke: #ffffff; stroke-opacity: .16; }
 .sistema text { fill: #dbe6f7; font-size: 11px; text-anchor: middle; }
 /* Translação no sentido anti-horário (vista a partir do norte); o nome fica sempre em pé. */
 .sistema .translacao { animation: orbitar linear infinite; }
 .sistema .contra { animation: desorbitar linear infinite; }
 .sistema .lua { animation: orbitar 2.2s linear infinite; }
-.parado .sistema * { animation-play-state: paused !important; }
 @keyframes orbitar { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
 @keyframes desorbitar { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes cintilar { 50% { opacity: .25; } }
-
-.numeros { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin-block: 0; padding-block: 1.5rem; }
-.numeros li { display: grid; padding: .5rem 1rem; border-left: 3px solid var(--azul); color: var(--cinza); font-size: .9375rem; }
-@property --n { syntax: '<integer>'; inherits: false; initial-value: 0; }
-.contador { font-size: 2.25rem; font-weight: 700; color: var(--marinho); line-height: 1.2; --n: var(--alvo); counter-reset: n var(--n); animation: contar 1.6s ease-out both; }
-.contador::after { content: counter(n); }
 
 #catalogo, #privacidade { padding-block: 3rem; }
 .anos { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--linha); margin-bottom: 1.25rem; }
@@ -82,18 +70,10 @@ h1 { font-size: clamp(2rem, 4vw, 2.9rem); margin: .5rem 0 1rem; }
 .preparo li { margin-bottom: .35rem; color: var(--cinza); font-size: .9375rem; }
 
 .faixa-clara { background: var(--fundo); border-block: 1px solid var(--linha); padding-block: 3rem; }
-.passos { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2rem; padding: 0; margin: 0; list-style: none; counter-reset: passo; }
-.passos li { counter-increment: passo; border-top: 3px solid var(--marinho); padding-top: .75rem; }
-.passos h3::before { content: counter(passo) '. '; }
 footer { background: var(--marinho); color: #e8edf5; padding-block: 2.5rem; font-size: .9375rem; overflow-wrap: anywhere; }
 footer h2 { color: #fff; border-color: #ffffff33; font-size: 1.25rem; }
 footer a { color: #a8d1ff; }
 
-@keyframes contar { from { --n: 0; } }
-@supports (animation-timeline: view()) {
-  #professor .passos li, #privacidade p { animation: surgir linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
-}
-@keyframes surgir { from { opacity: .2; transform: translateY(1rem); } }
 
 @media (max-width: 52rem) {
   .colunas { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 2rem; }
@@ -102,26 +82,21 @@ footer a { color: #a8d1ff; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  @view-transition { navigation: none; }
 }
 
 /* Aproveitamento do espaço: largura maior, menu em uma linha e abertura compacta. */
 .largura { max-width: 90rem; }
 nav ul { gap: 1.25rem; }
-.abertura { background: radial-gradient(circle at 75% 50%, #16315c 0, #0b2545 35%, #070d1f 100%); border: 0; }
+.abertura { background: #0b2545; border: 0; }
 .abertura h1, .abertura p { color: #ffffff; }
-.abertura .sobretitulo { color: #a8d1ff; }
 .abertura .botao.claro { background: transparent; color: #ffffff; border-color: #a8d1ff; }
 .colunas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; padding-block: 1rem; }
 .espaco { position: relative; padding: 0; background: none; }
 .espaco .sistema { max-width: 34rem; margin: 0 auto; }
-.espaco figcaption { position: absolute; right: 0; bottom: 0; }
-.numeros { padding-block: 1rem; }
 #catalogo, #privacidade { padding-block: 2rem; }
 .faixa-clara { padding-block: 2rem; }
 @media (max-width: 52rem) {
   .colunas { grid-template-columns: minmax(0, 1fr); padding-block: 1.5rem 0.5rem; }
-  .espaco figcaption { position: static; justify-content: center; }
 }
 
 /* Sistema Solar menor: a abertura fica baixa e sem vazio acima do texto. */

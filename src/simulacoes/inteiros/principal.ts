@@ -109,7 +109,7 @@ function mudarPartida(valor: number) {
 /* ---------- Fichas ---------- */
 const mesa = svg('svg', { viewBox: '0 0 640 260', class: 'cena', role: 'group', 'aria-label': 'Mesa de fichas' }) as SVGSVGElement;
 const resumoFichas = el('p', { class: 'leitura', 'aria-live': 'polite', tabindex: '-1' });
-const anular = botao('✨ Anular um par', () => {
+const anular = botao('Anular um par', () => {
   const { positivas, negativas } = estado.ler();
   if (positivas && negativas) estado.mudar({ positivas: positivas - 1, negativas: negativas - 1 });
 }, 'grande');

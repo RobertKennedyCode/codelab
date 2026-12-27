@@ -25,7 +25,7 @@ const MOSTRAR: Array<[string, string]> = [['numeros', 'Contagens'], ['calculo', 
 const abas: Aba<Id>[] = [
   { id: 'moeda', rotulo: 'Moeda', relogio: relogioDe, mostrar: MOSTRAR },
   { id: 'dado', rotulo: 'Um dado', relogio: relogioDe, mostrar: MOSTRAR },
-  { id: 'dados', rotulo: '🎲Dois dados', relogio: relogioDe, mostrar: [...MOSTRAR, ['espaco', 'Tabela dos pares']] },
+  { id: 'dados', rotulo: 'Dois dados', relogio: relogioDe, mostrar: [...MOSTRAR, ['espaco', 'Tabela dos pares']] },
   { id: 'desafio', rotulo: 'Desafio', relogio: relogioDe, mostrar: [['numeros', 'Contagens'], ['espaco', 'Tabela dos pares']] },
 ];
 
