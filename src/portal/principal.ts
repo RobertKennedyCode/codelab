@@ -25,13 +25,9 @@ const cabecalho = el(
   el(
     'div',
     { class: 'barra largura' },
-    el(
-      'div',
-      { class: 'marcas' },
-      logo('colegio-cpi.png', 'Colégio CPI', 'cpi'),
-      logo('the-code-academy.png', 'The Code Academy', 'tca'),
-      el('p', { class: 'nome' }, el('strong', {}, 'CodeLab'), el('span', {}, 'Matemática, Ciências, Física, Química e Biologia')),
-    ),
+    // O nome da plataforma em destaque; os logos, pequenos, no canto direito.
+    el('p', { class: 'nome' }, el('strong', {}, 'CodeLab'), el('span', {}, 'Matemática, Ciências, Física, Química e Biologia')),
+    el('div', { class: 'marcas' }, logo('colegio-cpi.png', 'Colégio CPI', 'cpi'), logo('the-code-academy.png', 'The Code Academy', 'tca')),
   ),
   el(
     'nav',

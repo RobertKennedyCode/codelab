@@ -115,3 +115,12 @@ nav a:focus-visible { outline: 3px solid #ffffff; outline-offset: -4px; }
   nav li, nav li:first-child { border: 0; border-right: 1px solid #ffffff33; border-bottom: 1px solid #ffffff33; }
   nav a { text-align: center; padding-inline: .5rem; }
 }
+
+/* Cabeçalho: CodeLab em destaque à esquerda, logos pequenos à direita. */
+.nome { border: 0; padding: 0; }
+.nome strong { font-size: clamp(2.25rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.nome span { font-size: 1rem; }
+.marcas { gap: 1rem; margin-left: auto; }
+.selo-marca.cpi img { height: 46px; }
+.selo-marca.tca img { height: 34px; }
+.selo-marca.tca { padding-left: 1rem; }
