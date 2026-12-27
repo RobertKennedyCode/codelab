@@ -123,3 +123,6 @@ nav ul { gap: 1.25rem; }
   .colunas { grid-template-columns: minmax(0, 1fr); padding-block: 1.5rem 0.5rem; }
   .espaco figcaption { position: static; justify-content: center; }
 }
+
+/* Sistema Solar menor: a abertura fica baixa e sem vazio acima do texto. */
+.abertura .espaco .sistema { max-width: 27rem; }
