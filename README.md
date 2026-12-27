@@ -1,6 +1,6 @@
 # CodeLab, by The Code Academy
 
-Simulações interativas para professores e alunos, alinhadas à BNCC.
+Simulações de Matemática, Ciências, Física, Química e Biologia para professores e alunos, alinhadas à BNCC.
 Projeto do Prof. Robert Kennedy.
 
 ## Como rodar
