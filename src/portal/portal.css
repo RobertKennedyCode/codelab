@@ -48,8 +48,8 @@ h1 { font-size: clamp(2rem, 4vw, 2.9rem); margin: .5rem 0 1rem; }
 .sistema .contra { animation: desorbitar linear infinite; }
 .sistema .lua { animation: orbitar 2.2s linear infinite; }
 .parado .sistema * { animation-play-state: paused !important; }
-@keyframes orbitar { to { transform: rotate(-360deg); } }
-@keyframes desorbitar { to { transform: rotate(360deg); } }
+@keyframes orbitar { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+@keyframes desorbitar { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes cintilar { 50% { opacity: .25; } }
 
 .numeros { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin-block: 0; padding-block: 1.5rem; }
@@ -103,4 +103,23 @@ footer a { color: #a8d1ff; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   @view-transition { navigation: none; }
+}
+
+/* Aproveitamento do espaço: largura maior, menu em uma linha e abertura compacta. */
+.largura { max-width: 90rem; }
+nav ul { gap: 1.25rem; }
+.abertura { background: radial-gradient(circle at 75% 50%, #16315c 0, #0b2545 35%, #070d1f 100%); border: 0; }
+.abertura h1, .abertura p { color: #ffffff; }
+.abertura .sobretitulo { color: #a8d1ff; }
+.abertura .botao.claro { background: transparent; color: #ffffff; border-color: #a8d1ff; }
+.colunas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; padding-block: 1rem; }
+.espaco { position: relative; padding: 0; background: none; }
+.espaco .sistema { max-width: 34rem; margin: 0 auto; }
+.espaco figcaption { position: absolute; right: 0; bottom: 0; }
+.numeros { padding-block: 1rem; }
+#catalogo, #privacidade { padding-block: 2rem; }
+.faixa-clara { padding-block: 2rem; }
+@media (max-width: 52rem) {
+  .colunas { grid-template-columns: minmax(0, 1fr); padding-block: 1.5rem 0.5rem; }
+  .espaco figcaption { position: static; justify-content: center; }
 }
