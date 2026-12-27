@@ -22,7 +22,6 @@ function logo(arquivo: string, nome: string, classe: string) {
 const cabecalho = el(
   'header',
   {},
-  el('p', { class: 'faixa' }, 'Colégio CPI · The Code Academy'),
   el(
     'div',
     { class: 'barra largura' },
@@ -33,15 +32,15 @@ const cabecalho = el(
       logo('the-code-academy.png', 'The Code Academy', 'tca'),
       el('p', { class: 'nome' }, el('strong', {}, 'CodeLab'), el('span', {}, 'Matemática, Ciências, Física, Química e Biologia')),
     ),
+  ),
+  el(
+    'nav',
+    { 'aria-label': 'Seções' },
     el(
-      'nav',
-      { 'aria-label': 'Seções' },
-      el(
-        'ul',
-        {},
-        ...[['#catalogo', 'Simulações'], ['#professor', 'Para o professor'], ['#privacidade', 'Privacidade'], ['#referencias', 'Referências']].map(
-          ([destino, texto]) => el('li', {}, el('a', { href: destino }, texto)),
-        ),
+      'ul',
+      { class: 'largura' },
+      ...[['#catalogo', 'Simulações'], ['#professor', 'Para o professor'], ['#privacidade', 'Privacidade'], ['#referencias', 'Referências']].map(
+        ([destino, texto]) => el('li', {}, el('a', { href: destino }, texto)),
       ),
     ),
   ),

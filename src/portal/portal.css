@@ -101,3 +101,17 @@ nav ul { gap: 1.25rem; }
 
 /* Sistema Solar menor: a abertura fica baixa e sem vazio acima do texto. */
 .abertura .espaco .sistema { max-width: 27rem; }
+
+/* Menu em barra, com divisórias entre as seções. */
+nav { background: #005a9c; }
+nav ul { gap: 0; }
+nav li { border-right: 1px solid #ffffff33; }
+nav li:first-child { border-left: 1px solid #ffffff33; }
+nav a { display: block; padding: .8rem 1.5rem; color: #ffffff; border: 0; font-weight: 600; font-size: 1rem; }
+nav a:hover { background: #0b2545; }
+nav a:focus-visible { outline: 3px solid #ffffff; outline-offset: -4px; }
+@media (max-width: 40rem) {
+  nav ul.largura { display: grid; grid-template-columns: 1fr 1fr; padding-inline: 0; }
+  nav li, nav li:first-child { border: 0; border-right: 1px solid #ffffff33; border-bottom: 1px solid #ffffff33; }
+  nav a { text-align: center; padding-inline: .5rem; }
+}
