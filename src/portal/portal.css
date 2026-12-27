@@ -37,7 +37,7 @@ h1 { font-size: clamp(2rem, 4vw, 2.9rem); margin: .5rem 0 1rem; }
 .botao.claro { background: #fff; color: var(--azul); }
 .espaco { margin: 0; padding: 1rem; background: radial-gradient(circle, #16315c 0, #070d1f 75%); border-radius: 6px; }
 .espaco .sistema { max-width: 34rem; margin: 0 auto; }
-.espaco figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; color: #c9d6ea; }
+.espaco figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
 .pausar { font: inherit; min-height: 2.75rem; padding: 0 1rem; border: 1px solid #7fa6e8; border-radius: 3px; background: transparent; color: #fff; cursor: pointer; }
 .sistema { display: block; width: 100%; height: auto; }
 .sistema .estrela { fill: #ffffff; opacity: .7; animation: cintilar 4s ease-in-out infinite; }
