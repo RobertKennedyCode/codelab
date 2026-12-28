@@ -38,7 +38,7 @@ const { palco, controles } = montarSimulacao(document.body, {
 });
 
 let guardada: { a: number; b: number; op: Operacao };
-const abas = escolha<Modo>('Atividade', 'abas', [['reta', 'Subir e mergulhar'], ['fichas', '⚪ Fichas'], ['desafio', 'Desafio']], (modo) => {
+const abas = escolha<Modo>('Atividade', 'abas', [['reta', 'Subir e mergulhar'], ['fichas', 'Fichas'], ['desafio', 'Desafio']], (modo) => {
   const antes = estado.ler();
   // Os desafios mexem na conta: ao sair, ela volta a ser a que a turma tinha montado.
   if (modo === 'desafio') guardada = { a: antes.a, b: antes.b, op: antes.op };

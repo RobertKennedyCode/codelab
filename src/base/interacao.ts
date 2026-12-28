@@ -27,6 +27,51 @@ function noDesenho(desenho: SVGSVGElement, evento: PointerEvent): Ponto {
  * Torna um grupo do SVG arrastável, com as setas do teclado como alternativa.
  * `aoArrastar` recebe o ponto do ponteiro; `aoMover` recebe passos (-1, 0 ou 1).
  */
+/** Um dedo acabou de pegar um objeto. */
+let tocando = false;
+const seguros = new WeakSet<SVGSVGElement>();
+
+/**
+ * Os navegadores ignoram "touch-action" em partes de um desenho SVG: sem isto, arrastar um objeto
+ * com o dedo rolaria a página e o arraste seria cancelado. O "touchstart" chega logo após o "pointerdown".
+ */
+function segurarRolagem(desenho: SVGSVGElement) {
+  if (seguros.has(desenho)) return;
+  seguros.add(desenho);
+  desenho.addEventListener('touchstart', (e) => {
+    if (tocando) e.preventDefault();
+    tocando = false;
+  }, { passive: false });
+}
+
+/** Folga, em pixels da tela, para pegar com o dedo um objeto pequeno. */
+const FOLGA = 16;
+const pegaveis = new WeakMap<SVGSVGElement, Array<{ alvo: SVGElement; pegar: (e: PointerEvent) => void }>>();
+
+/** O objeto arrastável mais próximo do dedo, se o toque caiu logo ao lado dele. */
+function vizinho(desenho: SVGSVGElement, origem: EventTarget | null, x: number, y: number) {
+  if ((origem as Element | null)?.closest?.('[tabindex], [role=button]')) return null;
+  let melhor = null;
+  let menor = FOLGA;
+  for (const item of pegaveis.get(desenho) ?? []) {
+    if (!item.alvo.isConnected) continue;
+    const r = item.alvo.getBoundingClientRect();
+    if (!r.width || Math.min(r.width, r.height) > 44) continue;
+    const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    if (d < menor) [melhor, menor] = [item, d];
+  }
+  return melhor;
+}
+
+function toquePerto(desenho: SVGSVGElement, alvo: SVGElement, pegar: (e: PointerEvent) => void) {
+  const lista = pegaveis.get(desenho);
+  if (lista) return void lista.push({ alvo, pegar });
+  pegaveis.set(desenho, [{ alvo, pegar }]);
+  desenho.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') vizinho(desenho, e.target, e.clientX, e.clientY)?.pegar(e);
+  });
+}
+
 export function arrastavel(
   desenho: SVGSVGElement,
   alvo: SVGElement,
@@ -38,12 +83,16 @@ export function arrastavel(
   alvo.setAttribute('aria-roledescription', 'objeto móvel: use as setas');
   alvo.setAttribute('aria-label', opcoes.rotulo);
 
-  alvo.addEventListener('pointerdown', (e) => {
+  const pegar = (e: PointerEvent) => {
     e.preventDefault();
     alvo.focus({ preventScroll: true });
     alvo.setPointerCapture(e.pointerId);
+    tocando = e.pointerType === 'touch';
     opcoes.aoPegar?.(noDesenho(desenho, e));
-  });
+  };
+  alvo.addEventListener('pointerdown', pegar);
+  segurarRolagem(desenho);
+  toquePerto(desenho, alvo, pegar);
   alvo.addEventListener('pointermove', (e) => {
     if (alvo.hasPointerCapture(e.pointerId)) opcoes.aoArrastar(noDesenho(desenho, e));
   });

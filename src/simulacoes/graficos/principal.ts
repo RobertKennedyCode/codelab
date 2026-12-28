@@ -139,7 +139,7 @@ const marcar = (rotulo: string) => {
     if (l.textContent === rotulo && !l.querySelector('input')!.checked) l.querySelector('input')!.click();
 };
 const poe = preverObservarExplicar('Registrar e observar', () => { definirValor(2, 16); marcar('Valores'); });
-const poeEixo = preverObservarExplicar('0️⃣ Começar do zero e observar', () => { eixo = 0; marcar('Valores'); palco.atualizar(); });
+const poeEixo = preverObservarExplicar('Começar do zero e observar', () => { eixo = 0; marcar('Valores'); palco.atualizar(); });
 function novas() {
   poe.definir({ pergunta: 'Se 16 estudantes passarem a ir de bicicleta, qual será a coluna mais alta?', opcoes: ['Bicicleta', 'Ônibus', 'A pé'], certa: 0, explicacao: 'A altura da coluna mostra a frequência: 16 é maior que 15 (ônibus) e que 12 (a pé).' });
   poeEixo.definir({ pergunta: 'A coluna da Marca Sol parece o dobro da coluna da Lua. Se o eixo começar em zero, as duas vão ficar…', opcoes: ['quase da mesma altura', 'ainda uma com o dobro da outra', 'com a Lua mais alta'], certa: 0, explicacao: '44% e 42% são muito próximos. Com o eixo começando em 40, só o pedaço acima de 40 aparecia: 4 contra 2.' });

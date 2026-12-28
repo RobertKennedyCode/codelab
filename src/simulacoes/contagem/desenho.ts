@@ -98,7 +98,7 @@ export function cenaChances(e: Experimento, evento: number, feitos: number[], mo
       s += `<path d="M${x} ${y}h${larg}" stroke="#14182b" stroke-width="4" stroke-dasharray="5 3"/>`;
     }
   });
-  s += tx(`${feitos.length} lançamentos`, 685, 98, 'p') + tx('colunas: o que saiu', 685, 478, 'pp');
+  s += tx(`${feitos.length} lançamentos`, 685, 98, 'p') + tx('colunas: o que saiu', 685, 512, 'pp');
   if (mostrar.has('probabilidade')) {
     const q = teorico.get(evento)!;
     const [a, b] = irredutivel(q, casos(e));

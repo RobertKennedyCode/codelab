@@ -143,6 +143,8 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
   puxador.por(xDoN(n), TRILHO.y, vista === 'figuras');
   puxador.rotular(`Figura número ${n}. Arraste ou use as setas.`);
   if (passos && execucao(passos).atual === 5) passos = 40;
+  selPadrao.definir(String(padrao));
+  selAlvo.definir(String(alvo));
   selFormula.definir(formula);
   ctrlN.definir(n);
   ctrlInicio.definir(regra.inicio);

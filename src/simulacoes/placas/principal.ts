@@ -133,7 +133,7 @@ function novaPrevisao() {
 
 const FOCO: Record<Limite, [number, number]> = { divergente: [500, 300], subducao: [590, 300], colisao: [500, 290], transformante: [500, 302] };
 const aviso = el('p', { class: 'observacao', role: 'status' });
-const tremer = botao('〰️ Provocar terremoto', () => {
+const tremer = botao('Provocar terremoto', () => {
   const [x, y] = FOCO[limite];
   ondas.replaceChildren(...[0, 1, 2].map((i) => svg('circle', { cx: x, cy: y, r: semMovimento() ? 40 + i * 35 : 30, class: 'sismica', style: `animation-delay:${i * 0.3}s` })));
   if (limite === 'subducao') {

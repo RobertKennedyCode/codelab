@@ -16,13 +16,13 @@ export function cenaVelocidade(va: number, vb: number, t: number, mostrar: Reado
     s += `<rect x="-2000" y="${y}" width="5000" height="66" fill="#495057"/><path d="M160 ${y + 33}H840" stroke="#fff" stroke-width="3" stroke-dasharray="22 16"/>`;
     s += `<g transform="translate(${xKm(Math.min(km, KM))} ${y + 40})">${carro(cor)}${tx(nome, -4, -2, 'p', '#fff')}</g>`;
     if (mostrar.has('distancias')) s += cartao(690, y + 4, 156, 34, cor) + tx(`${num(km, 0)} km`, 768, y + 28, 'p', cor);
-    if (mostrar.has('velocidades')) s += tx(`${v} km/h`, 165, y + 24, 'p halo', cor, 'start');
+    if (mostrar.has('velocidades')) s += tx(`${v} km/h`, 140, y + 36, 'p halo', cor, 'end');
   }
   for (let km = 0; km <= KM; km += 60) s += `<path d="M${xKm(km)} 316v14" stroke="#14182b" stroke-width="3"/>` + tx(km, xKm(km), 350, 'p halo');
   s += cartao(170, 362, 660, 224, '#495057');
   const gx = (h: number) => 260 + (h / 3) * 520;
   const gy = (km: number) => 548 - (km / KM) * 150;
-  s += `<path d="M260 392V548H790" fill="none" stroke="#14182b" stroke-width="3"/>` + tx('km', 232, 402, 'p') + tx('horas', 818, 553, 'p');
+  s += `<path d="M260 392V548H790" fill="none" stroke="#14182b" stroke-width="3"/>` + tx('km', 232, 402, 'p') + tx('horas', 762, 538, 'p');
   for (let h = 0; h <= 3; h++) s += tx(h, gx(h), 576, 'p') + (h ? `<path d="M${gx(h)} 398V548" stroke="#dee2e6" stroke-width="2"/>` : '');
   if (mostrar.has('grafico')) {
     s += `<path d="M260 548L${gx(t)} ${gy(va * t)}" stroke="#e03131" stroke-width="5"/><path d="M260 548L${gx(t)} ${gy(vb * t)}" stroke="#1971c2" stroke-width="5" stroke-dasharray="12 5"/>`;

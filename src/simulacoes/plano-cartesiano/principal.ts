@@ -132,7 +132,7 @@ const novaPrevisaoPonto = () => {
 };
 palco.painel('pontos').append(
   missao,
-  botao('⛏ Cavar aqui', () => {
+  botao('Cavar aqui', () => {
     e.achou = mesmoPonto(e.ponto, e.alvo);
     const [x, y] = e.ponto;
     retorno.textContent = e.achou ? '✔ Tesouro encontrado!' : x === e.alvo[1] && y === e.alvo[0] ? '✘ Você trocou a ordem: primeiro x, depois y.' : '✘ Nada aqui. Confira primeiro o x e depois o y.';

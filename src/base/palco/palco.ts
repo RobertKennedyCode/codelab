@@ -109,11 +109,15 @@ export function montarPalco<A extends string>(raiz: HTMLElement, opcoes: Opcoes<
   const caixas = el('div');
   const mostrar = el('details', { class: 'tela-mostrar' }, el('summary', {}, 'Mostrar'), caixas);
   mostrar.open = true;
+  let montado = false;
+  setTimeout(() => (montado = true), 300);
   // Numa lateral baixa não cabe tudo: abrir uma seção de baixo recolhe o "Mostrar".
   for (const rodape of rodapes.values())
     rodape.addEventListener('toggle', (e) => {
       const secaoAberta = e.target as HTMLDetailsElement;
       const lateral = rodape.parentElement!;
+      // Só quando a pessoa abre: seções que já nascem abertas não rolam o painel.
+      if (!montado) return;
       if (!secaoAberta.open || lateral.scrollHeight <= lateral.clientHeight) return;
       mostrar.open = false;
       secaoAberta.scrollIntoView({ block: 'nearest' });

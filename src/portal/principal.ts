@@ -61,7 +61,7 @@ const abertura = el(
 );
 
 /* ---------- Catálogo ---------- */
-function cartao(item: ItemCatalogo) {
+function cartao(item: ItemCatalogo, comAno: boolean) {
   return el(
     'li',
     { class: 'cartao' },
@@ -69,7 +69,7 @@ function cartao(item: ItemCatalogo) {
     el(
       'div',
       {},
-      el('p', { class: 'materia' }, materia(item)),
+      el('p', { class: 'materia' }, comAno ? `${materia(item)} · ${item.ano}º ano` : materia(item)),
       el('h3', {}, el('a', { href: `./${item.pagina}` }, item.titulo)),
       el('p', {}, item.resumo),
       el('p', { class: 'codigos' }, item.habilidades.join(' · ')),
@@ -91,24 +91,39 @@ const botoesAno = ANOS.map((n) => {
 const busca = el('input', { type: 'search', id: 'busca', placeholder: 'Título ou código, ex.: EF06CI11', autocomplete: 'off' });
 const materias = el('select', { id: 'materia' });
 const contagem = el('p', { class: 'contagem', role: 'status' });
+const verTodas = el('button', { type: 'button', class: 'ver-todas' });
+verTodas.addEventListener('click', () => {
+  escolhida = 'Todos';
+  desenhar();
+  busca.focus();
+});
 const lista = el('div');
 
 function desenhar() {
   const doAno = CATALOGO.filter((i) => i.ano === ano);
-  const nomes = [...new Set(doAno.map(materia))];
+  // A busca olha os quatro anos; sem busca, mostra o ano escolhido.
+  const buscando = busca.value.trim() !== '';
+  const base = buscando ? CATALOGO : doAno;
+  const nomes = [...new Set(base.map(materia))];
+  if (escolhida !== 'Todos' && !nomes.includes(escolhida)) escolhida = 'Todos';
   materias.replaceChildren(el('option', { value: 'Todos' }, 'Todas as matérias'), ...nomes.map((n) => el('option', { value: n }, n)));
   materias.value = escolhida;
   botoesAno.forEach((b, i) => b.setAttribute('aria-pressed', String(ANOS[i] === ano)));
 
-  // A busca olha os quatro anos; sem busca, mostra o ano escolhido.
-  const achados = filtrar(busca.value.trim() ? CATALOGO : doAno, escolhida, busca.value);
+  const achados = filtrar(base, escolhida, busca.value);
   const disponiveis = achados.filter((i) => i.pagina);
   const emPreparo = achados.filter((i) => !i.pagina);
-  contagem.textContent = busca.value.trim()
-    ? `${disponiveis.length} disponíveis na busca, em todos os anos`
-    : `${disponiveis.length} simulações disponíveis no ${ano}º ano`;
+  const quantas = disponiveis.length === 1 ? '1 simulação' : `${disponiveis.length} simulações`;
+  const onde = escolhida === 'Todos' ? '' : ` em ${escolhida}`;
+  contagem.textContent = !disponiveis.length
+    ? `Nenhuma simulação encontrada${onde}. Confira a grafia ou tente outro termo.`
+    : `${quantas}${onde}, ${buscando ? 'em todos os anos' : `no ${ano}º ano`}`;
+  // O filtro de matéria pode estar escondendo o que a pessoa procura.
+  const fora = escolhida === 'Todos' ? 0 : filtrar(base, 'Todos', busca.value).length - achados.length;
+  verTodas.hidden = !(buscando && fora > 0);
+  verTodas.textContent = fora === 1 ? 'Ver mais 1 em outra matéria' : `Ver mais ${fora} em outras matérias`;
   lista.replaceChildren(
-    el('ul', { class: 'cartoes' }, ...disponiveis.map(cartao)),
+    el('ul', { class: 'cartoes' }, ...disponiveis.map((i) => cartao(i, buscando))),
     ...(emPreparo.length
       ? [
           el(
@@ -134,6 +149,7 @@ const catalogo = el(
   abasAno,
   el('search', { class: 'filtros' }, el('label', { for: 'busca' }, 'Buscar', busca), el('label', { for: 'materia' }, 'Matéria', materias)),
   contagem,
+  verTodas,
   lista,
 );
 

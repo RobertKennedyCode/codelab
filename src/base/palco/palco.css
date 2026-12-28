@@ -73,3 +73,31 @@
   .cronometro button { min-height: 2.25rem; padding: 0 0.4rem; font-size: 0.8rem; }
   .tela-desenho text { font-size: 25px; }
 }
+
+/* Celular em pé: topo em duas linhas e abas com o nome no centro. */
+@media (max-width: 48rem) {
+  .tela-topo { row-gap: 0; padding: 0.15rem 0.5rem; }
+  .tela-topo h1 { flex: 1 1 60%; }
+  .tela-topo button { min-height: 2.25rem; padding: 0 0.6rem; font-size: 0.9rem; }
+  .tela-topo .logo { zoom: 0.5; }
+  .tela-abas .abas .opcao span { display: flex; align-items: center; justify-content: center; }
+}
+/* Celular deitado: quase toda a altura fica para a cena. */
+@media (min-width: 30rem) and (max-height: 30rem) and (orientation: landscape) {
+  .tela { height: 100dvh; min-height: 0; }
+  .tela-topo { flex-wrap: nowrap; padding: 0 0.5rem; border-bottom-width: 2px; }
+  .tela-topo h1 { flex: 1; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tela-topo button, .tela-voltar { min-height: 2rem; padding: 0 0.5rem; font-size: 0.85rem; }
+  .tela-topo .logo { zoom: 0.45; }
+  .tela-meio { grid-template-columns: minmax(0, 1fr) 17rem; grid-template-rows: minmax(0, 1fr); padding: 0.25rem; gap: 0.25rem; }
+  .tela-cena { flex: 1; height: auto; }
+  .tela-lado { overflow: auto; }
+  .tela-relogio { flex-wrap: nowrap; gap: 0.4rem; }
+  .tela-relogio button.redondo, .tela-relogio button.grandao { width: 2rem; height: 2rem; min-height: 2rem; font-size: 0.9rem; }
+  .tela-relogio fieldset { min-width: 0; }
+  .tela-relogio .opcao { min-height: 2rem; margin: 0 0.25rem 0 0; font-size: 0.85rem; }
+  .tela-relogio .opcao input { width: 1.1rem; height: 1.1rem; }
+  .tela-abas { position: static; padding: 0.1rem 0.25rem; }
+  .tela-abas .abas .opcao { min-height: 2rem; }
+  .tela-abas .abas .opcao span { padding: 0.15rem 0.75rem; font-size: 0.8rem; }
+}

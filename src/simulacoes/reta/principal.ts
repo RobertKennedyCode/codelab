@@ -33,7 +33,7 @@ const { palco, controles } = montarSimulacao(document.body, {
   },
 });
 
-const abas = escolha<Modo>('Atividade', 'abas', [['uma', 'Uma equação'], ['sistema', '✖️ Sistema'], ['desafio', 'Desafio']], (modo) => {
+const abas = escolha<Modo>('Atividade', 'abas', [['uma', 'Uma equação'], ['sistema', 'Sistema'], ['desafio', 'Desafio']], (modo) => {
   estado.mudar({ modo, duas: modo === 'sistema' ? true : modo === 'uma' ? false : estado.ler().duas });
   if (modo === 'desafio') trilha.abrir();
   else novaPrevisao();
@@ -213,6 +213,7 @@ function reiniciar() {
   const { modo } = estado.ler();
   estado.reiniciar();
   estado.mudar({ modo, duas: modo === 'sistema' });
+  esconder.checked = true;
   trilha.reiniciar();
   if (modo === 'desafio') trilha.abrir();
   novaPrevisao();

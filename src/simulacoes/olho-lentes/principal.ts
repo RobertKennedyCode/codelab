@@ -164,7 +164,7 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   distanciaDesafio.marcar(onde!);
   const f = focalizar(defeito, distancia, lente);
   const forte = lente < 0 && distancia >= LONGE && f.acomodacao >= 1;
-  const frase = f.onde !== 'na retina' ? '✘ A imagem está borrada.' : forte ? '⚠ Nítida, mas a lente está forte demais: o cristalino precisa compensar.' : f.acomodacao >= 4.5 ? '✔ Nítida, mas o cristalino faz muito esforço.' : '✔ A imagem está nítida.';
+  const frase = f.onde !== 'na retina' ? '✘ A imagem está borrada.' : forte ? 'Nítida, mas a lente está forte demais: o cristalino precisa compensar.' : f.acomodacao >= 4.5 ? '✔ Nítida, mas o cristalino faz muito esforço.' : '✔ A imagem está nítida.';
   for (const saida of [resultado, resultadoDesafio]) if (saida.textContent !== frase) saida.textContent = frase;
   const explica = `${OLHOS[defeito].nome}. ${OLHOS[defeito].formato}`;
   if (formato.textContent !== explica) formato.textContent = explica;

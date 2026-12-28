@@ -25,7 +25,7 @@ const nomes: [string, string] = ['nomes', 'Nomes e limites'];
 const abas: Aba<Id>[] = [
   { id: 'interior', rotulo: 'Por dentro', relogio: relogio3, mostrar: [nomes, ['regua', 'Espessuras'], ['lupa', 'Lupa na crosta']] },
   { id: 'atmosfera', rotulo: 'Atmosfera', relogio: relogio3, mostrar: [nomes, ['temperatura', 'Gráfico da temperatura'], ['ozonio', 'Camada de ozônio']] },
-  { id: 'ondas', rotulo: '〰️ Como sabemos?', relogio: relogio3, mostrar: [nomes, ['sombra', 'Zona de sombra']] },
+  { id: 'ondas', rotulo: 'Como sabemos?', relogio: relogio3, mostrar: [nomes, ['sombra', 'Zona de sombra']] },
   { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar: [nomes] },
 ];
 

@@ -26,7 +26,7 @@ let aba: Id = 'abrir';
 const abas: Aba<Id>[] = [
   { id: 'abrir', rotulo: 'Abrir', mostrar: [['medida', 'Medida'], ['tipo', 'Nome do ângulo'], ['nomes', 'Vértice e lados']] },
   { id: 'medir', rotulo: 'Transferidor', mostrar: [['resposta', 'Resposta']] },
-  { id: 'visao', rotulo: '⚽ Ângulo de visão', mostrar: [['medida', 'Medida'], ['distancia', 'Distância']] },
+  { id: 'visao', rotulo: 'Ângulo de visão', mostrar: [['medida', 'Medida'], ['distancia', 'Distância']] },
   { id: 'desafio', rotulo: 'Desafio' },
 ];
 

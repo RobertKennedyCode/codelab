@@ -37,7 +37,7 @@ const palco = montarPalco<Id>(document.body, {
   },
   abas: [
     { id: 'fossil', rotulo: 'Fóssil', relogio: relogio3, mostrar: nomes },
-    { id: 'camadas', rotulo: '⛏️ Camadas', mostrar: [['idades', 'Idades']] },
+    { id: 'camadas', rotulo: 'Camadas', mostrar: [['idades', 'Idades']] },
     { id: 'rochas', rotulo: 'Rochas', relogio: { duracao: 3600, porSegundo: 1, passo: 0.25 }, mostrar: nomes },
     { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar: [...nomes, ['idades', 'Idades']] },
   ] satisfies Aba<Id>[],

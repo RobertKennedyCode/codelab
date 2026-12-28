@@ -15,9 +15,9 @@ let aba: Id = 'livre';
 
 const comuns: Array<[string, string]> = [['quantidades', 'Quantidades'], ['partes', 'Razão entre as partes'], ['todo', 'Parte do todo']];
 const abas: Aba<Id>[] = [
-  { id: 'livre', rotulo: '✂️ Repartir', mostrar: comuns },
+  { id: 'livre', rotulo: 'Repartir', mostrar: comuns },
   { id: 'razao', rotulo: 'Na razão', mostrar: comuns },
-  { id: 'diferenca', rotulo: '➕ A mais', mostrar: comuns },
+  { id: 'diferenca', rotulo: 'A mais', mostrar: comuns },
   { id: 'desafio', rotulo: 'Desafio' },
 ];
 

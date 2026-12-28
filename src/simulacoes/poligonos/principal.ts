@@ -27,7 +27,7 @@ let aviso = '';
 let aba: Id = 'construir';
 
 const abas: Aba<Id>[] = [
-  { id: 'construir', rotulo: '✏️ Construir', mostrar: [['contagem', 'Lados e vértices'], ['nome', 'Classificação'], ['medidas', 'Medida dos lados'], ['angulos', 'Ângulos'], ['retos', 'Cantos retos'], ['paralelos', 'Lados paralelos']] },
+  { id: 'construir', rotulo: 'Construir', mostrar: [['contagem', 'Lados e vértices'], ['nome', 'Classificação'], ['medidas', 'Medida dos lados'], ['angulos', 'Ângulos'], ['retos', 'Cantos retos'], ['paralelos', 'Lados paralelos']] },
   { id: 'retas', rotulo: 'Paralelas', relogio: { duracao: 1, porSegundo: 0.4, passo: 0.25 }, mostrar: [['distancia', 'Distância de P a r']] },
   { id: 'desafio', rotulo: 'Desafio', mostrar: [['medidas', 'Medida dos lados'], ['angulos', 'Ângulos']] },
 ];
@@ -152,8 +152,8 @@ function mudarVertices(quanto: 1 | -1) {
 }
 palco.painel('construir').append(
   el('div', { class: 'numeros' },
-    botao('➖ Vértice', () => mudarVertices(-1), 'opcional'),
-    botao('➕ Vértice', () => mudarVertices(1), 'opcional'),
+    botao('− Vértice', () => mudarVertices(-1), 'opcional'),
+    botao('+ Vértice', () => mudarVertices(1), 'opcional'),
     botao('⬟ Deixar regular', () => { v = regularDe(v.length, 500, 300, 180); aviso = ''; palco.atualizar(); }, 'opcional')),
   el('div', { class: 'numeros', role: 'group', 'aria-label': 'Figuras de partida' },
     ...([['triangulo', 'Triângulo'], ['quadrado', 'Quadrado'], ['trapezio', 'Trapézio'], ['losango', 'Losango'], ['livre', 'Livre']] as const).map(([m, r]) => botao(r, () => trocarModelo(m), 'opcional'))),
@@ -197,8 +197,8 @@ const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'qual afirmação é verdadeira?', opcoes: ['Todo retângulo é quadrado', 'Todo quadrado é retângulo', 'Todo losango é quadrado'], certa: 1, explicacao: 'O quadrado tem os 4 cantos retos, então é um tipo especial de retângulo.', preparar: () => { v = MODELOS.quadrado(); palco.atualizar(); } },
 ]));
 palco.painel('desafio').append(trilha.caixa, el('div', { class: 'numeros' },
-  botao('➖ Vértice', () => mudarVertices(-1), 'opcional'),
-  botao('➕ Vértice', () => mudarVertices(1), 'opcional')),
+  botao('− Vértice', () => mudarVertices(-1), 'opcional'),
+  botao('+ Vértice', () => mudarVertices(1), 'opcional')),
   el('p', { class: 'explicacao' }, 'Arraste os vértices (ou Tab e setas).'));
 
 function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {

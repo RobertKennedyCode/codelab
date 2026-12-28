@@ -33,7 +33,7 @@ const palco = montarPalco<Id>(document.body, {
     atividade: 'Os grupos escolhem duas evidências e montam um argumento: o que se observa, o que se esperaria em uma Terra plana e o que se esperaria em uma Terra esférica. Ressalvas: a curvatura do desenho é exagerada; a atmosfera curva um pouco a luz e muda a distância em que o navio some; a Terra é levemente achatada nos polos; duas sombras sozinhas também poderiam ser explicadas por um Sol próximo, por isso os cientistas juntam várias evidências (inclusive fotos do espaço).',
   },
   abas: [
-    { id: 'navio', rotulo: '⛵ Navio', relogio: relogio3, mostrar: [['visao', 'Linha de visão'], ['medidas', 'Medidas']] },
+    { id: 'navio', rotulo: 'Navio', relogio: relogio3, mostrar: [['visao', 'Linha de visão'], ['medidas', 'Medidas']] },
     { id: 'eclipse', rotulo: 'Eclipse', relogio: relogio3, mostrar: [['nomes', 'Nomes'], ['contorno', 'Contorno da sombra']] },
     { id: 'sombras', rotulo: 'Sombras', mostrar: [['nomes', 'Nomes'], ['medidas', 'Medidas']] },
     { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar: [['nomes', 'Nomes'], ['medidas', 'Medidas']] },
@@ -62,7 +62,7 @@ estacaB.innerHTML = '<rect class="pega" x="-30" y="-100" width="60" height="140"
 mundo.append(desenhoMundo, barco, estacaB);
 function moverNavio(d: number) {
   navegando = false;
-  km = Math.min(KM_MAX, Math.max(2, d));
+  km = Math.round(Math.min(KM_MAX, Math.max(2, d)) * 10) / 10;
   relogio.voltar();
 }
 const rotularNavio = arrastavel(palco.cena, barco, { rotulo: 'Navio', aoArrastar: (p) => moverNavio(kmDoX(p.x)), aoMover: (dx, dy) => moverNavio(km + (dx - dy)) });
@@ -88,7 +88,7 @@ function zarpar() {
   relogio.voltar();
   if (navegando) relogio.tocar();
 }
-const botaoZarpar = el('button', { type: 'button' }, '⛵ Zarpar');
+const botaoZarpar = el('button', { type: 'button' }, 'Zarpar');
 botaoZarpar.addEventListener('click', zarpar);
 const ctrlKm = deslizante('Distância do navio', { min: 2, max: KM_MAX, passo: 0.5 }, (v) => `${String(v).replace('.', ',')} km`, moverNavio);
 const ctrlOlho = deslizante('Altura dos olhos', { min: 2, max: 60, passo: 1 }, (v) => `${v} m${v > 20 ? ' (farol)' : ''}`, (v) => {

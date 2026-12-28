@@ -24,8 +24,10 @@ function grafico(s: boolean[], n: number, sim: string, nao: string, mostrar: Rea
   if (h.length) {
     g += `<polyline points="${h.map((f, i) => `${X(i + 1).toFixed(1)},${Y(f).toFixed(1)}`).join(' ')}" fill="none" stroke="#c92a2a" stroke-width="3.5" stroke-linejoin="round"/><circle cx="${X(n)}" cy="${Y(h[n - 1])}" r="7" fill="#c92a2a"/>`;
   }
-  g += tx(`${sim}: ${k}`, 520, 506, '', '#14182b') + tx(`${nao}: ${n - k}`, 740, 506) + tx(`total: ${n}`, 634, 534, 'p');
-  if (mostrar.has('fracao')) g += placa(n ? `${k} ÷ ${n} = ${pct(k / n)}` : 'nenhuma tentativa', 634, 588, 300, '#c92a2a');
+  g += tx(`${sim}: ${k}`, 520, 506, '', '#14182b') + tx(`${nao}: ${n - k}`, 740, 506);
+  // A conta ocupa o lugar do total: abaixo do cartão ela saía da tela.
+  if (!mostrar.has('fracao')) g += tx(`total: ${n}`, 634, 534, 'p');
+  if (mostrar.has('fracao')) g += placa(n ? `${k} ÷ ${n} = ${pct(k / n)}` : 'nenhuma tentativa', 634, 545, 300, '#c92a2a');
   return g;
 }
 

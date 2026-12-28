@@ -22,8 +22,8 @@ const par = () => (aba === 'tirar' ? e.tirar : e.juntar);
 
 const opcoes: Array<[string, string]> = [['pedacos', 'Pedaços iguais'], ['total', 'Tira do resultado'], ['conta', 'Conta']];
 const abas: Aba<Id>[] = [
-  { id: 'juntar', rotulo: '➕ Juntar', mostrar: opcoes },
-  { id: 'tirar', rotulo: '➖ Tirar', mostrar: opcoes },
+  { id: 'juntar', rotulo: 'Juntar', mostrar: opcoes },
+  { id: 'tirar', rotulo: 'Tirar', mostrar: opcoes },
   { id: 'quantidade', rotulo: 'Quantidade', mostrar: [['cada', 'Bolinhas por bandeja'], ['total', 'Resultado']] },
   { id: 'desafio', rotulo: 'Desafio' },
 ];

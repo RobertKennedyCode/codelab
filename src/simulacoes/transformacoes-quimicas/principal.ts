@@ -101,7 +101,7 @@ function painelDaAba(tela: 'bancada' | 'calor') {
     novaPrevisao();
     palco.atualizar();
   });
-  const botaoJuntar = el('button', { type: 'button' }, tela === 'bancada' ? '➕ Juntar' : 'Levar ao fogo');
+  const botaoJuntar = el('button', { type: 'button' }, tela === 'bancada' ? 'Juntar' : 'Levar ao fogo');
   botaoJuntar.addEventListener('click', juntar);
   const nota = el('p', { class: 'medida', 'aria-live': 'polite' });
   const poe = preverObservarExplicar(tela === 'bancada' ? '▶ Juntar e observar' : '▶ Aquecer e observar', () => {
@@ -157,7 +157,7 @@ const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'Molhe a palha de aço e espere até o fim do tempo. Depois aperte Conferir.', explicacao: 'A cor mudou porque se formou ferrugem, um material novo.', conferir: feito, preparar: preparar('ferrugem') },
   { enunciado: 'Qual destas é uma transformação química?', opcoes: ['Derreter gelo', 'Assar um bolo', 'Misturar areia e água'], certa: 1, explicacao: 'No forno surgem materiais novos, com outra cor, textura e cheiro.', preparar: preparar('bolo') },
 ]));
-const botaoDesafio = el('button', { type: 'button' }, '➕ Fazer a experiência');
+const botaoDesafio = el('button', { type: 'button' }, 'Fazer a experiência');
 botaoDesafio.addEventListener('click', juntar);
 const notaDesafio = el('p', { class: 'medida', 'aria-live': 'polite' });
 palco.painel('desafio').append(trilha.caixa, botaoDesafio, notaDesafio);
