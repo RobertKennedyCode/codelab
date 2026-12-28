@@ -1,4 +1,5 @@
 /** Grandezas proporcionais (7º ano): direta, inversa e um caso que não é proporcional. */
+import { animador, suave } from '../../base/animar';
 import { svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
@@ -41,6 +42,7 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     relogio.pausar();
     if (aba === 'inversa') relogio.configurar(pintura());
@@ -51,6 +53,8 @@ const palco = montarPalco<Id>(document.body, {
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
+    limparVistos();
     v = { ...inicial };
     cenaDoDesafio = 'direta';
     relogio.pausar();
@@ -62,14 +66,24 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+const anima = animador(() => palco.atualizar());
+let kmAntes = 0;
+/** Pontos já descobertos em cada situação: o gráfico vai se formando. */
+const vistos = { direta: new Set<number>(), inversa: new Set<number>(), taxi: new Set<number>() };
+const limparVistos = () => Object.values(vistos).forEach((c) => c.clear());
 const fundo = svg('g');
 
 function mudar(novo: Partial<Record<Chave, number>>) {
+  const antes = { ...v };
+  anima.parar();
   for (const [k, n] of Object.entries(novo) as Array<[Chave, number]>) v[k] = limitar(n, ...LIMITES[k]);
+  if (v.preco !== antes.preco) vistos.direta.clear();
   relogio.pausar();
   if (abaAtual === 'inversa') relogio.configurar(pintura());
   relogio.voltar();
   palco.atualizar();
+  if (v.kg > antes.kg) anima.tocar(500);
+  if (v.km !== antes.km) { kmAntes = antes.km; anima.tocar(400 + Math.abs(v.km - antes.km) * 220); }
 }
 
 /* ---------- Alça sob o gráfico (ou sob a cena): muda a primeira grandeza ---------- */
@@ -158,10 +172,13 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   abaAtual = aba;
   const qual = qualCena();
   const ver = aba === 'desafio' ? new Set<string>() : mostrar;
-  pintar(fundo, qual === 'direta' ? cenaDireta(v.kg, v.preco, ver) : qual === 'inversa' ? cenaInversa(v.pintores, aba === 'desafio' ? 0 : tempo, ver) : cenaTaxi(v.km, ver));
+  const livre = aba !== 'desafio';
+  if (livre && qual === 'inversa' ? tempo >= horas(v.pintores) : livre && ver.has('total') && !anima.ativo) vistos[qual].add(qual === 'inversa' ? v.pintores : qual === 'direta' ? v.kg : v.km);
+  pintar(fundo, qual === 'direta' ? cenaDireta(v.kg, v.preco, ver, livre ? vistos.direta : undefined, anima.f) : qual === 'inversa' ? cenaInversa(v.pintores, aba === 'desafio' ? 0 : tempo, ver, livre ? vistos.inversa : undefined)
+    : cenaTaxi(v.km, ver, livre ? vistos.taxi : undefined, anima.ativo ? kmAntes + (v.km - kmAntes) * suave(anima.f) : v.km));
   const [k, max] = ALCA[qual];
   // Com o gráfico escondido, a alça fica embaixo da cena.
-  const comGrafico = ver.has('grafico');
+  const comGrafico = livre || ver.has('grafico');
   trilho.setAttribute('display', comGrafico ? 'none' : 'inline');
   puxador.setAttribute('transform', `translate(${comGrafico ? gx(v[k], max) : TRILHO.x + (v[k] / max) * TRILHO.l} ${comGrafico ? G.y + G.a : 300})`);
   rotular(`${{ kg: 'Massa em quilos', pintores: 'Número de pintores', km: 'Distância em quilômetros' }[k]}: ${v[k]}. Arraste ou use as setas.`);

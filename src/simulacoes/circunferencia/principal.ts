@@ -1,4 +1,5 @@
 /** Circunferência e pi (7º ano): compasso, roda que rola e medidas de objetos. */
+import { animador } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -7,7 +8,7 @@ import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palc
 import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
 import { distancia, limitarRaio, medir, METAS, naCircunferencia, num, OBJETOS } from './calculos';
-import { C, cenaCompasso, cenaMedir, cenaRolar, CM } from './desenho';
+import { C, cenaCompasso, cenaMedir, cenaRolar, cenaRosacea, CM } from './desenho';
 import './estilo.css';
 
 type Id = 'compasso' | 'rolar' | 'medir' | 'desafio';
@@ -19,7 +20,7 @@ let aba: Id = 'compasso';
 const abas: Aba<Id>[] = [
   { id: 'compasso', rotulo: 'Compasso', relogio: { duracao: 360, porSegundo: 90, passo: 30 }, mostrar: [['raio', 'Raio'], ['diametro', 'Diâmetro'], ['pontos', 'Pontos e distâncias'], ['comprimento', 'Comprimento']] },
   { id: 'rolar', rotulo: 'Rolar', relogio: { duracao: 1, porSegundo: 0.2, passo: 0.125 }, mostrar: [['diametros', 'Diâmetros no chão'], ['medida', 'Medida']] },
-  { id: 'medir', rotulo: 'Medir', relogio: { duracao: 1, porSegundo: 0.5, passo: 0.25 }, mostrar: [['razao', 'Razão C ÷ d'], ['media', 'Média das razões']] },
+  { id: 'medir', rotulo: 'Medir', relogio: { duracao: 1, porSegundo: 0.3, passo: 0.25 }, mostrar: [['razao', 'Razão C ÷ d'], ['media', 'Média das razões']] },
   { id: 'desafio', rotulo: 'Desafio', mostrar: [['raio', 'Raio'], ['diametro', 'Diâmetro']] },
 ];
 
@@ -40,12 +41,14 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    limparRosacea();
     aba = nova;
     e.ponto = false;
     if (nova === 'desafio') trilha.abrir();
     else novaPrevisao();
   },
   aoReiniciar: () => {
+    limparRosacea();
     e = inicial();
     novaPrevisao();
     trilha.reiniciar();
@@ -53,15 +56,21 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+const anima = animador(() => palco.atualizar());
+/** A rosácea fica na folha até a próxima mudança. */
+let rosacea = false;
+function limparRosacea() { rosacea = false; anima.parar(); }
 const fundo = svg('g');
 
 /** Toca a animação; quem pede menos movimento vê direto o resultado. */
 function animar() {
+  limparRosacea();
   relogio.voltar();
   if (semMovimento()) relogio.irPara(relogio.duracao);
   else relogio.tocar();
 }
 function mudarRaio(r: number) {
+  limparRosacea();
   e.r = limitarRaio(r);
   if (aba === 'compasso') relogio.voltar();
   palco.atualizar();
@@ -78,7 +87,7 @@ mundo.append(fundo, alca);
 
 /* ---------- Painéis ---------- */
 const ctrlR = deslizante('Raio (abertura do compasso)', { min: 1, max: 5, passo: 0.5 }, (v) => `${num(v)} cm`, mudarRaio);
-palco.painel('compasso').append(ctrlR.caixa, botao('Traçar', animar, 'observar'));
+palco.painel('compasso').append(ctrlR.caixa, botao('Traçar', animar, 'observar'), botao('Desenhar uma rosácea', () => { relogio.voltar(); rosacea = true; anima.tocar(11_000); }));
 
 const ctrlD = deslizante('Diâmetro da roda', { min: 1, max: 4, passo: 0.5 }, (v) => `${num(v)} cm`, (v) => { e.d = v; relogio.voltar(); palco.atualizar(); });
 palco.painel('rolar').append(ctrlD.caixa, botao('Rolar uma volta', animar, 'observar'));
@@ -129,11 +138,12 @@ palco.painel('desafio').append(ctrlDesafio.caixa);
 /* ---------- Desenho ---------- */
 function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   const compasso = atual === 'compasso' || atual === 'desafio';
-  if (atual === 'compasso') pintar(fundo, cenaCompasso(e.r, tempo, mostrar));
+  if (atual === 'compasso' && rosacea) pintar(fundo, cenaRosacea(anima.f));
+  else if (atual === 'compasso') pintar(fundo, cenaCompasso(e.r, tempo, mostrar));
   else if (atual === 'desafio') pintar(fundo, cenaCompasso(e.r, 360, new Set([...mostrar].filter((m) => m === 'raio' || m === 'diametro')), e.ponto ? { d: 4.5, graus: 140 } : undefined));
   else if (atual === 'rolar') pintar(fundo, cenaRolar(e.d, tempo, mostrar));
   else pintar(fundo, cenaMedir(e.objeto, e.linhas.some((l) => l.nome === OBJETOS[e.objeto].nome) && !relogio.tocando && tempo === 0 ? 1 : tempo, e.linhas, mostrar));
-  alca.setAttribute('display', compasso ? 'inline' : 'none');
+  alca.setAttribute('display', compasso && !(rosacea && atual === 'compasso') ? 'inline' : 'none');
   const lapis = naCircunferencia(C.x, C.y, e.r * CM, atual === 'compasso' ? tempo : 0);
   alca.setAttribute('transform', `translate(${lapis.x} ${lapis.y})`);
   rotular(`Ponta do lápis: raio de ${num(e.r)} cm. Arraste ou use as setas.`);

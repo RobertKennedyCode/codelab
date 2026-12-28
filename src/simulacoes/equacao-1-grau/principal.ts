@@ -1,4 +1,5 @@
 /** Equações do 1º grau (7º ano): balança com x nos dois lados e máquina de desfazer. */
+import { animador } from '../../base/animar';
 import { botao } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -45,6 +46,7 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     relogio.pausar();
     relogio.voltar();
@@ -53,6 +55,7 @@ const palco = montarPalco<Id>(document.body, {
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     cenaDoDesafio = 'balanca';
     maquina = { ...maquinaInicial };
     montar(equacaoInicial);
@@ -65,6 +68,15 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+/** Peças saindo dos pratos; `fila` guarda os próximos passos da resolução automática. */
+const anima = animador(() => palco.atualizar());
+let antes = equacaoInicial;
+let fila: Array<[Passo, string]> = [];
+function parar() { fila = []; anima.parar(); }
+function seguir() {
+  const proximo = fila.shift();
+  if (proximo) nos2(...proximo);
+}
 const fundo = svg('g');
 
 /* ---------- Balança ---------- */
@@ -72,6 +84,7 @@ const aviso = () => el('p', { class: 'nota', 'aria-live': 'polite' });
 const avisos = [aviso(), aviso()];
 const avisar = (t: string) => avisos.forEach((a) => (a.textContent = t));
 function montar(nova: Equacao) {
+  parar();
   equacao = partida = nova;
   historico = [];
   passos = [];
@@ -81,9 +94,10 @@ function montar(nova: Equacao) {
 function fazer(nova: Equacao, nome: string) {
   historico.push(equacao);
   passos.push(nome);
+  antes = equacao;
   equacao = nova;
   avisar(resolvida(nova) ? `A caixa ficou sozinha: ${escrever(nova)}.` : '');
-  palco.atualizar();
+  anima.tocar(fila.length ? 1100 : 800, seguir);
 }
 function nos2(p: Passo, nome: string) {
   const nova = nosDois(equacao, p);
@@ -141,20 +155,23 @@ const rotularFicha = arrastavel(cena, ficha, {
 mundo.append(fundo, ...soltas, ficha);
 
 const botoes = () => el('div', { class: 'numeros', role: 'group', 'aria-label': 'Operações nos dois pratos' },
-  botao('Tirar 1 peso dos dois', () => nos2('peso', '−1'), 'opcional'),
-  botao('Tirar 1 caixa dos dois', () => nos2('caixa', '−x'), 'opcional'),
-  botao('Dividir os dois por 2', () => nos2('dividir2', '÷2'), 'opcional'),
-  botao('Dividir os dois por 3', () => nos2('dividir3', '÷3'), 'opcional'),
-  botao('Dividir os dois por 4', () => nos2('dividir4', '÷4'), 'opcional'),
+  botao('Tirar 1 peso dos dois', () => { parar(); nos2('peso', '−1'); }, 'opcional'),
+  botao('Tirar 1 caixa dos dois', () => { parar(); nos2('caixa', '−x'); }, 'opcional'),
+  botao('Dividir os dois por 2', () => { parar(); nos2('dividir2', '÷2'); }, 'opcional'),
+  botao('Dividir os dois por 3', () => { parar(); nos2('dividir3', '÷3'); }, 'opcional'),
+  botao('Dividir os dois por 4', () => { parar(); nos2('dividir4', '÷4'); }, 'opcional'),
   botao('Desfazer', () => {
-    const antes = historico.pop();
-    if (antes) { equacao = antes; passos.pop(); avisar(''); palco.atualizar(); }
+    parar();
+    const anterior = historico.pop();
+    if (anterior) { equacao = anterior; passos.pop(); avisar(''); palco.atualizar(); }
   }, 'opcional'),
   botao('Começar de novo', () => montar(partida), 'opcional'));
 
 const poeBalanca = preverObservarExplicar('Resolver na balança', () => {
   montar(equacaoInicial);
-  for (const [p, nome] of [['caixa', '−x'], ['peso', '−1'], ['peso', '−1'], ['dividir2', '÷2']] as const) nos2(p, nome);
+  palco.marcar('equacao');
+  fila = [['caixa', '−x'], ['peso', '−1'], ['peso', '−1'], ['dividir2', '÷2']];
+  seguir();
 });
 function novaPrevisaoBalanca() {
   poeBalanca.definir({
@@ -225,7 +242,7 @@ palco.rodape('desafio').append(extraBalanca, extraMaquina);
 function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   const qual = aba === 'desafio' ? cenaDoDesafio : aba;
   const ver = aba === 'desafio' ? new Set(qual === 'maquina' ? ['equacao'] : []) : mostrar;
-  pintar(fundo, qual === 'balanca' ? cenaBalanca(equacao, ver, passos) : cenaMaquina(maquina, aba === 'desafio' ? 0 : tempo, ver));
+  pintar(fundo, qual === 'balanca' ? cenaBalanca(equacao, ver, passos, anima.ativo ? { antes, f: anima.f } : undefined) : cenaMaquina(maquina, aba === 'desafio' ? 0 : tempo, ver));
   soltas.forEach((g) => g.setAttribute('display', qual === 'balanca' ? 'inline' : 'none'));
   ficha.setAttribute('display', aba === 'maquina' ? 'inline' : 'none');
   ficha.setAttribute('transform', `translate(${xDaFicha(tempo)} 324)`);

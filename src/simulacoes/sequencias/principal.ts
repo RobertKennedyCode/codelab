@@ -1,4 +1,5 @@
 /** Padrões e expressões (7º ano): figuras que crescem, expressões equivalentes e regras. */
+import { animador } from '../../base/animar';
 import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
@@ -6,7 +7,7 @@ import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palc
 import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
 import { EXPRESSOES, REGRAS, type Padrao } from './calculos';
-import { cenaExpressoes, cenaFiguras, cenaRegra } from './desenho';
+import { cenaExpressoes, cenaFiguras, cenaRegra, TRILHO } from './desenho';
 import './estilo.css';
 
 type Id = 'figuras' | 'expressoes' | 'desafio';
@@ -58,6 +59,9 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+/** Peças novas caindo quando a figura cresce. */
+const anima = animador(() => palco.atualizar());
+let visto = 1;
 const fundo = svg('g');
 
 const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(v)));
@@ -159,9 +163,15 @@ palco.rodape('desafio').append(extraRegra);
 function desenhar({ aba, mostrar }: Quadro<Id>) {
   const n = figuraAtual();
   const d = cenaDoDesafio;
-  pintar(fundo, aba === 'figuras' ? cenaFiguras(padrao, n, mostrar) : aba === 'expressoes' ? cenaExpressoes(padrao, nExp, expressao, mostrar) : 'termos' in d ? cenaRegra(d.termos, passo, inicio) : cenaFiguras(d.padrao, d.n, new Set()));
+  const vendo = aba === 'expressoes' ? nExp : n;
+  if (vendo !== visto && aba !== 'desafio') {
+    if (vendo === visto + 1) queueMicrotask(() => anima.tocar(750));
+    else anima.parar();
+    visto = vendo;
+  }
+  pintar(fundo, aba === 'figuras' ? cenaFiguras(padrao, n, mostrar, anima.f, true) : aba === 'expressoes' ? cenaExpressoes(padrao, nExp, expressao, mostrar, anima.f) : 'termos' in d ? cenaRegra(d.termos, passo, inicio) : cenaFiguras(d.padrao, d.n, new Set()));
   puxador.setAttribute('display', aba === 'figuras' ? 'inline' : 'none');
-  puxador.setAttribute('transform', `translate(${200 + (n - 1) * 85} 370)`);
+  puxador.setAttribute('transform', `translate(${200 + (n - 1) * 85} ${TRILHO})`);
   rotular(`Número da figura: ${n}. Arraste ou use as setas.`);
   padraoFig.marcar(padrao);
   padraoExp.marcar(padrao);

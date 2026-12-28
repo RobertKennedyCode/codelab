@@ -96,7 +96,7 @@ const pegadas = svg('g');
 /** O mesmo número em outras situações: temperatura e dinheiro. */
 const outros = svg('g', { 'aria-hidden': 'true' });
 outros.innerHTML = `<rect x="690" y="18" width="232" height="564" rx="16" fill="#fff" opacity=".93" stroke="#14182b" stroke-width="3"/>
-  <g class="outros-textos" text-anchor="middle" fill="#14182b"><text x="806" y="50">o mesmo número</text><text class="graus" x="848" y="190" style="font-size:30px;font-weight:700"></text><text class="clima" x="846" y="226"></text><text x="806" y="424">saldo na conta</text><text class="saldo" x="806" y="470" style="font-size:30px;font-weight:700"></text><text class="aviso" x="806" y="504"></text></g>
+  <g class="outros-textos" text-anchor="middle" fill="#14182b"><text x="806" y="50">o mesmo número</text><text class="graus" x="848" y="190" style="font-size:30px;font-weight:700"></text><text class="clima" x="846" y="250"></text><text x="806" y="424">saldo na conta</text><text class="saldo" x="806" y="470" style="font-size:30px;font-weight:700"></text><text class="aviso" x="806" y="504"></text></g>
   <rect x="722" y="70" width="30" height="270" rx="15" fill="#e9ecef" stroke="#14182b" stroke-width="3"/><rect class="coluna" x="729" y="70" width="16" height="270" rx="8" fill="#e03131"/><circle cx="737" cy="350" r="24" fill="#e03131" stroke="#14182b" stroke-width="3"/><path d="M752 205h16" stroke="#14182b" stroke-width="3"/><text x="774" y="211" fill="#14182b">0</text>
   <path d="M706 392h200" stroke="#adb5bd" stroke-width="2"/><g class="moedas"></g>`;
 function mostrarOutros(n: number) {

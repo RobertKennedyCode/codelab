@@ -28,6 +28,7 @@ export function cenaCompasso(r: number, graus: number, mostrar: ReadonlySet<stri
     const p = naCircunferencia(C.x, C.y, ponto.d * CM, ponto.graus);
     s += `<circle cx="${p.x}" cy="${p.y}" r="11" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>` + tx('P', p.x + 24, p.y - 8, 'halo');
   }
+  if (mostrar.has('semCompasso')) return s;
   // Compasso: ponta seca no centro, lápis no ponto atual, dobradiça acima dos dois.
   const meio = { x: (C.x + fim.x) / 2, y: (C.y + fim.y) / 2 };
   const topo = { x: meio.x, y: meio.y - 150 };
@@ -42,6 +43,30 @@ export function cenaCompasso(r: number, graus: number, mostrar: ReadonlySet<stri
   return s;
 }
 
+/** Rosácea: sete circunferências de mesmo raio; `f` de 0 a 1 desenha uma por vez e depois pinta as pétalas. */
+export function cenaRosacea(f: number) {
+  const R = 2.5 * CM;
+  const centros = [{ x: C.x, y: C.y }, ...Array.from({ length: 6 }, (_, i) => naCircunferencia(C.x, C.y, R, i * 60))];
+  let s = cenaCompasso(2.5, 0, new Set(['semCompasso']));
+  const q = Math.min(7, (f / 0.8) * 7);
+  const cores = ['#ff8787', '#ffd43b', '#69db7c', '#4dabf7', '#b197fc', '#ffa94d'];
+  const petala = (i: number) => { const p = naCircunferencia(C.x, C.y, R, i * 60); return `M${C.x} ${C.y}A${R} ${R} 0 0 1 ${p.x} ${p.y}A${R} ${R} 0 0 1 ${C.x} ${C.y}z`; };
+  const pinta = Math.max(0, (f - 0.8) / 0.2) * 6;
+  for (let i = 0; i < 6; i++) if (pinta > i) s += `<path d="${petala(i)}" fill="${cores[i]}" opacity="${Math.min(1, pinta - i).toFixed(2)}"/>`;
+  centros.forEach((c, i) => {
+    const g = Math.min(1, Math.max(0, q - i)) * 360;
+    if (!g) return;
+    if (g >= 360) s += `<circle cx="${c.x}" cy="${c.y}" r="${R}" fill="none" stroke="#1864ab" stroke-width="4"/>`;
+    else {
+      const p = naCircunferencia(c.x, c.y, R, g);
+      const topo = { x: (c.x + p.x) / 2, y: (c.y + p.y) / 2 - 130 };
+      s += `<path d="M${c.x + R} ${c.y}A${R} ${R} 0 ${g > 180 ? 1 : 0} 0 ${p.x} ${p.y}" fill="none" stroke="#1864ab" stroke-width="4"/><path d="M${topo.x} ${topo.y - 28}V${topo.y}L${c.x} ${c.y}M${topo.x} ${topo.y}L${p.x} ${p.y}" fill="none" stroke="#495057" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${p.x}" cy="${p.y}" r="8" fill="#ffb000"/>`;
+    }
+    s += `<circle cx="${c.x}" cy="${c.y}" r="5" fill="#c92a2a"/>`;
+  });
+  return s + placa(f >= 1 ? 'mesma abertura, 6 voltas exatas' : `circunferência ${Math.min(7, Math.floor(q) + 1)} de 7`, 500, 62, 440, '#1864ab');
+}
+
 /** Roda de diâmetro `d` (cm) dá uma volta sobre a régua; `t` vai de 0 a 1. */
 export function cenaRolar(d: number, t: number, mostrar: ReadonlySet<string>) {
   const chao = 410;
@@ -51,7 +76,8 @@ export function cenaRolar(d: number, t: number, mostrar: ReadonlySet<string>) {
   const andou = total * t;
   const cx = x0 + andou * CM;
   const cy = chao - R;
-  let s = fundo('#d0ebff') + `<rect x="-2000" y="${chao}" width="5000" height="3000" fill="#e9c891"/><path d="M-2000 ${chao}H3000" stroke="#8a5a22" stroke-width="5"/>`;
+  const arvore = (x: number, e: number) => `<g transform="translate(${x} ${chao - 4}) scale(${e})"><path d="M0 0V-60" stroke="#7a4a21" stroke-width="14"/><circle cy="-86" r="42" fill="#69c07a"/><circle cx="-28" cy="-66" r="26" fill="#5cb36d"/><circle cx="28" cy="-66" r="26" fill="#5cb36d"/></g>`;
+  let s = fundo('#d0ebff') + `<path d="M-2000 ${chao}V350H-60q160-90 330-20t300-40 330 40 400-10V${chao}z" fill="#b2dfb8"/>${[60, 380, 610, 930].map((x, i) => arvore(x, 0.8 + (i % 2) * 0.25)).join('')}<path d="M640 120q-4-22 22-18 8-24 34-12 30-6 28 18 20 2 14 16h-98z" fill="#fff"/>` + `<rect x="-2000" y="${chao}" width="5000" height="3000" fill="#e9c891"/><path d="M-2000 ${chao}H3000" stroke="#8a5a22" stroke-width="5"/>`;
   for (let i = 0; i <= 14; i++) s += `<path d="M${x0 + i * CM} ${chao}v18" stroke="#6b4327" stroke-width="3"/>` + tx(i, x0 + i * CM, chao + 40, 'p');
   s += tx('cm', x0 + 14.5 * CM, chao + 40, 'p');
   s += `<path d="M${x0} ${chao}H${cx}" stroke="#c92a2a" stroke-width="9"/>`;
@@ -90,9 +116,17 @@ export function cenaMedir(objeto: number, t: number, linhas: Array<{ nome: strin
   if (objeto === 3) s += `<circle cx="${x}" cy="${y}" r="${R * 0.65}" fill="#fff" stroke="#74c0fc" stroke-width="5"/>`;
   if (objeto === 4) s += `<circle cx="${x}" cy="${y}" r="${R - 16}" fill="#fff3bf" stroke="#adb5bd" stroke-width="5"/>${Array.from({ length: 8 }, (_, i) => `<path d="M${x - R + 16} ${y}H${x + R - 16}" stroke="#868e96" stroke-width="2.5" transform="rotate(${i * 22.5} ${x} ${y})"/>`).join('')}<circle cx="${x}" cy="${y}" r="10" fill="#343a40"/>`;
   const volta = 2 * Math.PI * (R + 6);
-  if (t > 0) s += `<circle cx="${x}" cy="${y}" r="${R + 6}" fill="none" stroke="#c92a2a" stroke-width="5" stroke-dasharray="${volta * t} ${volta}" transform="rotate(-90 ${x} ${y})"/>`;
+  if (t > 0) s += `<circle cx="${x}" cy="${y}" r="${R + 6}" fill="none" stroke="#c92a2a" stroke-width="5" stroke-dasharray="${volta * Math.min(1, t * 2)} ${volta}" transform="rotate(-90 ${x} ${y})"/>`;
   s += `<path d="M${x - R} ${y + R + 34}H${x + R}M${x - R} ${y + R + 22}v24M${x + R} ${y + R + 22}v24" stroke="#146c2e" stroke-width="4"/>` + tx(`d = ${num(OBJETOS[objeto].d)} cm`, x, y + R + 66, '', '#146c2e');
   s += tx(OBJETOS[objeto].nome, x, 62, 'g');
+  if (t > 0.5) {
+    // O barbante esticado, comparado com o diâmetro: cabem três e um pedacinho.
+    const q = Math.min(1, (t - 0.5) * 2);
+    const D = 680 / Math.PI;
+    const ate = 160 + 680 * q;
+    for (let k = 0; k < 4; k++) { const x0 = 160 + k * D; const larg = Math.min(D, ate - x0, 840 - x0); if (larg > 0) s += `<rect x="${x0}" y="554" width="${larg}" height="34" fill="${k % 2 ? '#b2f2bb' : '#8ce99a'}" stroke="#146c2e" stroke-width="2.5"/>${larg > 60 ? tx('d', x0 + larg / 2, 579, 'p', '#146c2e') : ''}`; }
+    s += `<path d="M160 542H${ate}" stroke="#c92a2a" stroke-width="7" stroke-linecap="round"/>`;
+  }
   // Tabela.
   s += `<rect x="478" y="90" width="378" height="384" rx="14" fill="#fff" stroke="#8a5a22" stroke-width="4"/>` + tx('d (cm)', 586, 126, 'p') + tx('C (cm)', 690, 126, 'p') + tx('C ÷ d', 802, 126, 'p', '#6b21a8');
   s += '<path d="M490 138H844" stroke="#495057" stroke-width="2"/>';
@@ -101,6 +135,6 @@ export function cenaMedir(objeto: number, t: number, linhas: Array<{ nome: strin
     s += tx(l.nome.split(' ')[0], 486, yy, 'p', '#495057', 'start') + tx(num(l.d), 610, yy, 'p') + tx(num(l.c, 1), 700, yy, 'p') + tx(mostrar.has('razao') ? num(l.razao) : '?', 806, yy, 'p', '#6b21a8');
   });
   if (!linhas.length) s += tx('Meça um objeto', 667, 260, '', '#495057');
-  if (mostrar.has('media') && linhas.length) s += placa(`média de C ÷ d: ${num(media(linhas.map((l) => l.razao)))}`, 667, 530, 340, '#6b21a8');
+  if (mostrar.has('media') && linhas.length) s += placa(`média de C ÷ d: ${num(media(linhas.map((l) => l.razao)))}`, 667, 512, 340, '#6b21a8');
   return s;
 }

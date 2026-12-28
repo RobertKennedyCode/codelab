@@ -8,8 +8,9 @@ export const FIGURAS: Array<{ nome: string; pontos: P[] }> = [
   { nome: 'Triângulo', pontos: [[1, 1], [4, 1], [1, 3]] },
   { nome: 'Degrau', pontos: [[1, 1], [2, 1], [2, 2], [4, 2], [4, 3], [1, 3]] },
   { nome: 'Trapézio', pontos: [[1, 1], [4, 1], [2, 3], [1, 3]] },
+  { nome: 'Barco', pontos: [[1, 2], [2, 1], [3, 1], [4, 2], [3, 2], [2, 3], [2, 2]] },
 ];
-export const LETRAS = 'ABCDEF';
+export const LETRAS = 'ABCDEFG';
 
 const z = (n: number) => (Math.abs(n) < 1e-9 ? 0 : n);
 export const transladar = (ps: P[], dx: number, dy: number): P[] => ps.map(([x, y]) => [x + dx, y + dy]);
@@ -60,3 +61,14 @@ export const METAS = {
   ampliar: multiplicar(T, 2, 2),
   combinar: transladar(refletir(T, 'x'), -5, 0),
 };
+
+/** Frisos: como cada cópia do carimbo sai da anterior. */
+export type Friso = 'transladar' | 'espelhar' | 'girar' | 'deslizar';
+/** Orientação da cópia `i`: vira na horizontal e/ou na vertical. */
+export function copiaDoFriso(f: Friso, i: number): { h: 1 | -1; v: 1 | -1 } {
+  const impar = i % 2 === 1;
+  if (f === 'espelhar') return { h: impar ? -1 : 1, v: 1 };
+  if (f === 'girar') return { h: impar ? -1 : 1, v: impar ? -1 : 1 };
+  if (f === 'deslizar') return { h: 1, v: impar ? -1 : 1 };
+  return { h: 1, v: 1 };
+}
