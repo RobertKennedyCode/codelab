@@ -1,11 +1,12 @@
 /** Reta numérica (6º ano): naturais e decimais com zoom, saltos, comparação e desafios. */
+import { animador, suave } from '../../base/animar';
 import { botao } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
-import { pintar } from '../mat6/svg';
+import { cenarioVivo, pintar } from '../mat6/svg';
 import { decimal, encaixar, fracao, leitura, limitar, MAXIMO, saltos, valorNoX } from './calculos';
 import { cenaComparar, cenaExplorar, cenaSaltos, inicioDaReta, POLEIRO, RETAS, X0, X1 } from './desenho';
 
@@ -39,12 +40,15 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     if (aba === 'saltos') relogio.configurar(relogioSaltos());
     if (aba === 'comparar') novaPrevisao();
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
+    palco.marcar('zoom');
     ({ valor, alvo, a, b } = inicial);
     if (abaAtual === 'saltos') relogio.configurar(relogioSaltos());
     trilha.reiniciar();
@@ -54,7 +58,17 @@ const palco = montarPalco<Id>(document.body, {
 });
 const { cena, mundo, relogio } = palco;
 const fundo = svg('g');
-mundo.append(fundo);
+mundo.append(cenarioVivo(150), fundo);
+const anima = animador(() => palco.atualizar());
+let vinhaDe = valor;
+/** Muda o número com um pulo do sapo. */
+function pular(v: number) {
+  vinhaDe = valor;
+  valor = limitar(v);
+  if (valor !== vinhaDe) anima.tocar(520);
+  else palco.atualizar();
+}
+const correr = () => anima.tocar(2600);
 
 /* ---------- Arraste: uma alça permanente por régua ---------- */
 let inicioPego = 0;
@@ -81,6 +95,7 @@ const alcaComparar = (letra: 'A' | 'B') => {
   const definir = (v: number) => {
     if (letra === 'A') a = limitar(v);
     else b = limitar(v);
+    anima.parar();
     novaPrevisao();
     palco.atualizar();
   };
@@ -96,6 +111,7 @@ const sapoA = alcaComparar('A');
 const sapoB = alcaComparar('B');
 
 function mudar(v: number) {
+  anima.parar();
   valor = limitar(v);
   palco.atualizar();
 }
@@ -104,7 +120,7 @@ function mudar(v: number) {
 const ctrlValor = deslizante('Posição do sapo', { min: 0, max: MAXIMO }, () => 'arraste', (v) => mudar(v));
 const ajustes = (aoSomar: (d: number) => void) =>
   el('div', { class: 'numeros', role: 'group', 'aria-label': 'Ajuste fino' }, ...[-100, -10, -1, 1, 10, 100].map((d) => botao(`${d > 0 ? '+' : '−'}${decimal(Math.abs(d))}`, () => aoSomar(d), 'opcional')));
-palco.painel('explorar').append(ctrlValor.caixa, ajustes((d) => mudar(valor + d)));
+palco.painel('explorar').append(ctrlValor.caixa, ajustes((d) => pular(valor + d)));
 palco.rodape('explorar').append(
   el('p', { class: 'explicacao' }, 'Arraste o sapo em qualquer régua (ou use as setas). Cada régua amplia 10 vezes um pedaço da de cima.'),
 );
@@ -143,8 +159,9 @@ palco.painel('comparar').append(
   botao('Outro par', () => {
     [a, b] = PARES[++par % PARES.length];
     novaPrevisao();
-    palco.atualizar();
+    correr();
   }),
+  botao('Correr de novo', correr, 'opcional'),
 );
 palco.rodape('comparar').append(secao('Prever e observar', true, poe.caixa));
 
@@ -163,12 +180,12 @@ const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'qual destes números fica entre 2,4 e 2,5?', opcoes: ['2,39', '2,45', '2,54'], certa: 1, explicacao: 'Ampliando o trecho entre 2,4 e 2,5 aparecem 2,41, 2,42, … 2,49.' },
   { enunciado: 'qual lista está em ordem crescente?', opcoes: ['0,5 · 0,45 · 0,405', '0,405 · 0,45 · 0,5', '0,45 · 0,5 · 0,405'], certa: 1, explicacao: '0,405 < 0,450 < 0,500.' },
 ]));
-palco.painel('desafio').append(trilha.caixa, ajustes((d) => mudar(valor + d)));
+palco.painel('desafio').append(trilha.caixa, ajustes((d) => pular(valor + d)));
 
 /* ---------- Desenho ---------- */
 function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   const zoom = aba === 'explorar' || aba === 'desafio';
-  pintar(fundo, zoom ? cenaExplorar(valor, aba === 'desafio' ? new Set([...mostrar].filter((m) => m === 'leitura')) : mostrar) : aba === 'saltos' ? cenaSaltos(alvo, tempo, mostrar, semMovimento()) : cenaComparar(a, b, mostrar));
+  pintar(fundo, zoom ? cenaExplorar(valor, aba === 'desafio' ? new Set([...mostrar].filter((m) => m === 'leitura')) : mostrar, anima.ativo ? { de: vinhaDe, f: suave(anima.f) } : undefined) : aba === 'saltos' ? cenaSaltos(alvo, tempo, mostrar, semMovimento()) : cenaComparar(a, b, mostrar, anima.f));
   alcas.forEach(({ g, rotular }, i) => {
     g.setAttribute('display', zoom ? 'inline' : 'none');
     // Na aba Desafio o rótulo não entrega o número.
@@ -190,4 +207,5 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
 }
 
 novaPrevisao();
+palco.marcar('zoom');
 palco.iniciar();

@@ -378,6 +378,26 @@ for (const lado of lados) {
   }
   paineis.comparar.append(grupo);
 }
+/** Leva a fração B para cima da A, meio transparente, para comparar o tamanho das partes. */
+const sobrepor = botao('Pôr a B em cima da A', async () => {
+  const [a, b] = [linhas.a, linhas.b].map((l) => l.querySelector<SVGSVGElement>('.inteiros svg')!);
+  const [ra, rb] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
+  const copia = b.cloneNode(true) as SVGSVGElement;
+  copia.classList.add('voando', 'fantasma');
+  copia.querySelectorAll('.nova').forEach((n) => n.classList.remove('nova'));
+  Object.assign(copia.style, { left: `${rb.left}px`, top: `${rb.top}px`, width: `${rb.width}px`, height: `${rb.height}px` });
+  limparVoos();
+  (document.querySelector('.moldura') ?? document.body).append(copia);
+  const la = `translate(${ra.left - rb.left}px, ${ra.top - rb.top}px)`;
+  await copia.animate([{ transform: 'none' }, { transform: la, offset: 0.25 }, { transform: la, offset: 0.8 }, { transform: 'none' }], { duration: semMovimento() ? 2500 : 4200, easing: 'ease-in-out' }).finished.catch(() => {});
+  copia.remove();
+}, 'grande');
+/** Corta cada pedaço ao meio: a fração muda de nome, mas não de tamanho. */
+const cortarMais = botao('Cortar os pedaços da A ao meio', () => {
+  const { a } = estado.ler();
+  estado.mudar({ b: limitar({ num: a.num * 2, den: a.den * 2 }) });
+});
+paineis.comparar.append(el('div', { class: 'acoes' }, sobrepor, cortarMais));
 const formato = escolha<Alimento>('Alimento', 'forma', [['pizza', 'Pizza'], ['chocolate', 'Chocolate']], (forma) =>
   estado.mudar({ forma }),
 );
@@ -433,6 +453,8 @@ const palavras = { '<': 'é menor que', '=': 'é equivalente a', '>': 'é maior 
 
 function desenharComparacao(a: Fracao, b: Fracao) {
   const sinal = comparar(a, b);
+  const dobro = limitar({ num: a.num * 2, den: a.den * 2 });
+  cortarMais.disabled = dobro.num !== a.num * 2 || dobro.den !== a.den * 2;
   resultado.replaceChildren(el('p', { class: 'veredito' }, escrita(a), ` ${sinal} `, escrita(b), ` — A ${palavras[sinal]} B`));
   if (a.den !== b.den) {
     const [a2, b2] = denominadorComum(a, b);

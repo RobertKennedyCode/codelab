@@ -12,7 +12,7 @@ export const fracaoSvg = (n: number, d: number, x: number, y: number, classe = '
 };
 
 const nuvem = (x: number, y: number, s: number) =>
-  `<path transform="translate(${x} ${y}) scale(${s})" d="M0 30q-6-22 20-22 8-26 40-18 26-14 40 12 30-4 28 28z" fill="#fff" opacity=".9"/>`;
+  `<g class="nuvem"><path transform="translate(${x} ${y}) scale(${s})" d="M0 30q-6-22 20-22 8-26 40-18 26-14 40 12 30-4 28 28z" fill="#fff" opacity=".9"/></g>`;
 
 /** Céu com sol, nuvens e morros; o chão começa em `horizonte`. Cobre bem além de 1000 × 600. */
 export const paisagem = (horizonte: number) => `<defs><linearGradient id="m6-ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63b3ed"/><stop offset="1" stop-color="#e6f7ff"/></linearGradient></defs>
@@ -21,6 +21,15 @@ export const paisagem = (horizonte: number) => `<defs><linearGradient id="m6-ceu
   ${nuvem(40, 40, 1)}${nuvem(330, 14, 0.7)}${nuvem(690, 34, 0.9)}
   <path d="M-2000 ${horizonte}V${horizonte - 30}H-60Q90 ${horizonte - 110} 260 ${horizonte - 28}Q420 ${horizonte - 90} 600 ${horizonte - 26}Q800 ${horizonte - 105} 1060 ${horizonte - 30}H3000V${horizonte}z" fill="#8ccf7e"/>
   <rect x="-2000" y="${horizonte}" width="5000" height="3000" fill="#5cab5a"/>`;
+
+/** Grupo de fundo que não é redesenhado: dentro dele as nuvens andam e as flores balançam (mat6.css). */
+export function cenarioVivo(horizonte: number) {
+  const flores = Array.from({ length: 26 }, (_, i) => { const x = (i * 173) % 1240 - 120; const y = horizonte + 28 + ((i * 97) % (560 - horizonte)); const cor = ['#ff8787', '#ffd43b', '#f8f0fc', '#ffa94d'][i % 4]; return `<g transform="translate(${x} ${y})"><g class="flor" style="animation-delay:${-(i % 7) * 0.4}s"><path d="M0 0v-15" stroke="#2b7a33" stroke-width="3"/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(5 * Math.cos((a * Math.PI) / 180)).toFixed(1)}" cy="${(-18 + 5 * Math.sin((a * Math.PI) / 180)).toFixed(1)}" r="3.600" fill="${cor}"/>`).join('')}<circle cy="-18" r="3" fill="#f59f00"/></g></g>`; }).join('');
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'vivo');
+  g.innerHTML = paisagem(horizonte) + flores;
+  return g;
+}
 
 /** Põe o conteúdo SVG (texto) num grupo, sem reescrever se nada mudou. */
 export function pintar(g: SVGElement, html: string) {

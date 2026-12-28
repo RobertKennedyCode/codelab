@@ -14,3 +14,10 @@
   .tela-desenho text.g { font-size: 36px; }
   .tela-desenho text.gg { font-size: 52px; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .vivo .nuvem { animation: nuvem-passa 26s ease-in-out infinite alternate; }
+  .vivo .nuvem:nth-of-type(2) { animation-duration: 34s; animation-direction: alternate-reverse; }
+  .vivo .flor { animation: flor-balanca 2.8s ease-in-out infinite alternate; }
+}
+@keyframes nuvem-passa { to { transform: translateX(130px); } }
+@keyframes flor-balanca { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }

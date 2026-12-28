@@ -1,4 +1,6 @@
 /** Somar e subtrair frações e calcular a fração de uma quantidade (6º ano). */
+import { animador } from '../../base/animar';
+import { botao } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
@@ -31,7 +33,7 @@ const abas: Aba<Id>[] = [
 const palco = montarPalco<Id>(document.body, {
   pagina: 'operacoes-fracoes.html',
   titulo: 'Somar e subtrair frações',
-  descricao: 'Bancada com tiras de frações e bandejas de bolinhas de gude',
+  descricao: 'Bancada com barras de chocolate e bandejas de bolinhas de gude',
   roteiro: {
     objetivo: 'Somar e subtrair frações usando pedaços do mesmo tamanho e calcular a fração de uma quantidade.',
     perguntas: [
@@ -45,10 +47,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    anima.parar();
     aba = nova;
     if (nova === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     e = inicio();
     novasPrevisoes();
     trilha.reiniciar();
@@ -56,6 +60,13 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** Mostra a conta acontecendo com os pedaços; no fim, revela o resultado. */
+function passoAPasso() {
+  const qual = aba;
+  e.revelado[qual] = false;
+  anima.tocar(qual === 'quantidade' ? 3600 : 6600, () => { if (qual !== 'quantidade') e.revelado[qual] = true; });
+}
 
 /* ---------- Ajustar as frações ---------- */
 const prender = (v: number, max: number, min = 0) => Math.min(max, Math.max(min, Math.round(v)));
@@ -70,6 +81,7 @@ function mudar(qual: 'a' | 'b', n: number, d?: number) {
   if (aba === 'tirar' && !maiorOuIgual(p.a, p.b)) {
     p.b = { n: Math.floor((p.a.n * p.b.d) / p.a.d), d: p.b.d };
   }
+  anima.parar();
   e.revelado[aba] = false;
   palco.atualizar();
 }
@@ -88,6 +100,7 @@ const puxadores = (['a', 'b'] as const).map((qual) => {
 });
 const separar = alca('#6b21a8');
 function mudarGrupos(n: number) {
+  anima.parar();
   e.q = { n: prender(n, e.q.d), d: e.q.d };
   e.revelado.quantidade = false;
   palco.atualizar();
@@ -103,6 +116,9 @@ mundo.append(fundo, ...puxadores.map((p) => p.g), separar);
 /* ---------- Painéis ---------- */
 const denom = (rotulo: string, aoMudar: (d: number) => void) =>
   deslizante(rotulo, { min: 0, max: DENOMINADORES.length - 1 }, (i) => `${DENOMINADORES[i]} pedaços`, (i) => aoMudar(DENOMINADORES[i]));
+palco.painel('juntar').append(botao('Juntar passo a passo', passoAPasso));
+palco.painel('tirar').append(botao('Tirar passo a passo', passoAPasso));
+palco.painel('quantidade').append(botao('Repartir as bolinhas', passoAPasso));
 const controles = (['juntar', 'tirar'] as const).map((id) => {
   const lista = (['a', 'b'] as const).map((qual) => {
     const nome = qual === 'a' ? 'Primeira tira' : 'Segunda tira';
@@ -130,19 +146,17 @@ palco.painel('quantidade').append(qDenom.caixa, qNum.caixa, qCada.caixa);
 const poes = {
   juntar: preverObservarExplicar('▶ Juntar e observar', () => {
     e.juntar = { a: { n: 1, d: 2 }, b: { n: 1, d: 3 } };
-    e.revelado.juntar = true;
-    palco.atualizar();
+    passoAPasso();
   }),
   tirar: preverObservarExplicar('▶ Tirar e observar', () => {
     e.tirar = { a: { n: 3, d: 4 }, b: { n: 1, d: 8 } };
-    e.revelado.tirar = true;
-    palco.atualizar();
+    passoAPasso();
   }),
   quantidade: preverObservarExplicar('▶ Separar e observar', () => {
     e.q = { n: 2, d: 3 };
     e.total = 18;
+    passoAPasso();
     e.revelado.quantidade = true;
-    palco.atualizar();
   }),
 };
 function novasPrevisoes() {
@@ -179,11 +193,11 @@ function desenhar({ aba: atual, mostrar }: Quadro<Id>) {
   const bolinhas = atual === 'quantidade';
   const p = par();
   pintar(fundo, bolinhas
-    ? cenaBolinhas(e.q, e.total, mostrar, e.revelado.quantidade)
-    : cenaOperacao(p.a, p.b, atual === 'tirar', mostrar, e.revelado[atual]));
+    ? cenaBolinhas(e.q, e.total, mostrar, e.revelado.quantidade && !anima.ativo, anima.f)
+    : cenaOperacao(p.a, p.b, atual === 'tirar', mostrar, e.revelado[atual], anima.ativo ? anima.f * 3 : null));
   for (const { qual, g, rotular } of puxadores) {
     const f = p[qual];
-    g.setAttribute('display', bolinhas ? 'none' : 'inline');
+    g.setAttribute('display', bolinhas || anima.ativo ? 'none' : 'inline');
     g.setAttribute('transform', `translate(${TIRA.x + (f.n / f.d) * TIRA.inteiro} ${Y[qual] + TIRA.altura})`);
     rotular(`${qual === 'a' ? 'Primeira' : 'Segunda'} tira: ${f.n} de ${f.d} pedaços. Arraste ou use as setas.`);
   }

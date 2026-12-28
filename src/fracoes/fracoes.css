@@ -91,3 +91,31 @@ button.palpite[aria-pressed='true'] { background: var(--destaque); color: var(--
   .comparar .resultado { grid-column: 1 / -1; }
   .controles button.palpite { min-width: 4rem; font-size: 1.25rem; padding-inline: 0.5rem; }
 }
+
+/* Pizzaria: parede, faixa de azulejos e mesas de madeira. */
+.palco { background: linear-gradient(#fff7ea 0 62%, #f6dcb8 62%); }
+.mesa li { background: #fffdf8; border: 2px solid #e3b981; box-shadow: 0 6px 0 #c8915a; }
+.forno { box-shadow: 0 6px 0 #d9a29a; }
+.feliz { animation: destaca 0.6s ease; }
+@keyframes destaca { 50% { transform: translateY(-6px); } }
+.acoes { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
+.acoes button:disabled { opacity: 0.55; cursor: default; }
+.fantasma { opacity: 0.62; }
+.fantasma .borda, .fantasma .cacau { stroke: #1c3fd1; stroke-width: 1.6; }
+.comparar .linha { background: #fffdf8; border-radius: 1rem; padding: 0.5rem; }
+.comparar .resultado { background: #fffdf8; border-radius: 1rem; padding: 0.25rem 1rem; }
+/* Fumacinha que sobe da pizza quente. */
+@media (prefers-reduced-motion: no-preference) {
+  .forno { position: relative; }
+  .forno::before { content: ''; position: absolute; inset: 0 12% 45%; pointer-events: none; z-index: 1; background: radial-gradient(closest-side, #ffffffcc, #fff0) 10% 100% / 18% 60% no-repeat, radial-gradient(closest-side, #ffffffcc, #fff0) 50% 100% / 18% 60% no-repeat, radial-gradient(closest-side, #ffffffcc, #fff0) 90% 100% / 18% 60% no-repeat; animation: fumaca 3.4s ease-out infinite; }
+}
+@keyframes fumaca { from { opacity: 0; transform: translateY(18px) scaleY(0.7); } 35% { opacity: 0.8; } to { opacity: 0; transform: translateY(-22px) scaleY(1.35); } }
+@media (min-width: 48.01rem) {
+  .pratos .pizza { width: min(9rem, 21cqh); }
+  .avatar { width: min(5.5rem, 14cqh); }
+  .comparar .inteiros .pizza { width: min(13rem, 46%, 32cqh); }
+  .comparar .resultado p { margin-block: 0.25rem; }
+  .comparar .reta { max-width: min(36rem, 70cqh); }
+  .tabuleiro { padding: 0.6rem; }
+  .tabuleiro .pizza { width: min(24rem, 46cqh, 90%); }
+}

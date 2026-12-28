@@ -1,5 +1,5 @@
 /** Cenas da reta numérica: três réguas em zoom e um sapo saltador. */
-import { fracaoSvg, paisagem, tx } from '../mat6/svg';
+import { fracaoSvg, tx } from '../mat6/svg';
 import { casas, comparar, decimal, fracao, janela, leitura, primeiraCasaDiferente, saltos, xNaReta } from './calculos';
 
 export const X0 = 170;
@@ -73,10 +73,19 @@ function placaDoNumero(c: number, mostrar: ReadonlySet<string>) {
   return s;
 }
 
-export function cenaExplorar(c: number, mostrar: ReadonlySet<string>) {
+/** `pulo`: de onde o sapo vem e quanto já andou (0 a 1). */
+export function cenaExplorar(c: number, mostrar: ReadonlySet<string>, pulo?: { de: number; f: number }) {
   const inicios = tres(c);
-  const sapos = inicios.map((ini, i) => sapo(xNaReta(c, ini, ini + RETAS[i].tamanho, X0, X1), RETAS[i].y, '#37b24d', '#1b6b2c', i ? 0.8 : 1)).join('');
-  return paisagem(150) + reguas(inicios) + sapos + placaDoNumero(c, mostrar);
+  const sapos = inicios.map((ini, i) => {
+    const x = (v: number) => xNaReta(v, ini, ini + RETAS[i].tamanho, X0, X1);
+    if (!pulo) return sapo(x(c), RETAS[i].y, '#37b24d', '#1b6b2c', i ? 0.8 : 1);
+    // Se o trecho ampliado mudou, o sapo entra pela ponta mais próxima.
+    const de = Math.min(X1, Math.max(X0, x(pulo.de)));
+    const [xa, alto] = [de + (x(c) - de) * pulo.f, 4 * pulo.f * (1 - pulo.f) * Math.min(48, 12 + Math.abs(x(c) - de) * 0.5)];
+    const estica = 1 + alto / 260;
+    return `<ellipse cx="${xa}" cy="${RETAS[i].y + 3}" rx="${20 - alto / 5}" ry="4" fill="#000" opacity=".25"/><g transform="translate(${xa} ${RETAS[i].y - alto}) scale(${(1 / estica).toFixed(3)} ${estica.toFixed(3)})">${sapo(0, 0, '#37b24d', '#1b6b2c', i ? 0.8 : 1)}</g>`;
+  }).join('');
+  return reguas(inicios) + sapos + placaDoNumero(c, mostrar);
 }
 
 /** `t` conta saltos; a parte fracionária é o salto no ar. */
@@ -104,25 +113,28 @@ export function cenaSaltos(c: number, t: number, mostrar: ReadonlySet<string>, s
   const soma = mostrar.has('soma')
     ? `<rect x="180" y="16" width="640" height="56" rx="14" fill="#fff" stroke="#2b3fb8" stroke-width="3"/>${tx(`<tspan fill="#a84300">${n.unidades}</tspan> + <tspan fill="#5f3dc4">${decimal(n.decimos * 10, 1)}</tspan> + <tspan fill="#a61e4d">${decimal(n.centesimos, 2)}</tspan> = ${decimal(onde, 2)}`, 500, 55, 'g')}`
     : '';
-  return paisagem(150) + reguas(inicios) + alvo + arcos + sapo(x, y, '#37b24d', '#1b6b2c', 0.85) + soma;
+  return reguas(inicios) + alvo + arcos + sapo(x, y, '#37b24d', '#1b6b2c', 0.85) + soma;
 }
 
-export function cenaComparar(a: number, b: number, mostrar: ReadonlySet<string>) {
+/** `corrida` de 0 a 1: os dois saem do zero e param cada um no seu número. */
+export function cenaComparar(a: number, b: number, mostrar: ReadonlySet<string>, corrida = 1) {
   const mesma = janela(a, 100) === janela(b, 100);
   const ini = mesma ? janela(a, 100) : 0;
   const tam = mesma ? 100 : 1000;
   // O sapo B fica num poleiro, para os dois não se esconderem quando estão perto.
   const marca = (v: number, letra: string, cor: string, escuro: string, y: number, inicio: number, tamanho: number) => {
-    const x = xNaReta(v, inicio, inicio + tamanho, X0, X1);
-    const alto = letra === 'B' ? POLEIRO : 0;
+    const x = xNaReta(tamanho === 1000 ? v * corrida : v, inicio, inicio + tamanho, X0, X1);
+    const pulo = tamanho === 1000 && corrida < 1 ? Math.abs(Math.sin(corrida * Math.PI * Math.max(1, Math.round(v / 100)))) * 26 : 0;
+    const alto = (letra === 'B' ? POLEIRO : 0) + pulo;
     return (alto ? `<path d="M${x} ${y}v${-alto}" stroke="${escuro}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="5" fill="${escuro}"/>` : '') + sapo(x, y - alto, cor, escuro, 0.85, letra);
   };
-  let s = paisagem(150) + regua(0, 0) + marca(a, 'A', '#69db7c', '#1b6b2c', 175, 0, 1000) + marca(b, 'B', '#ffa94d', '#a84300', 175, 0, 1000);
-  if (mostrar.has('zoom'))
+  const fim = corrida === 1;
+  let s = regua(0, 0) + marca(a, 'A', '#69db7c', '#1b6b2c', 175, 0, 1000) + marca(b, 'B', '#ffa94d', '#a84300', 175, 0, 1000);
+  if (mostrar.has('zoom') && fim)
     s += mesma
       ? lupa(1, ini) + regua(1, ini) + marca(a, 'A', '#69db7c', '#1b6b2c', 355, ini, tam) + marca(b, 'B', '#ffa94d', '#a84300', 355, ini, tam)
       : tx('Partes inteiras diferentes: a régua de cima já decide.', 500, 330, 'p halo');
-  if (mostrar.has('casas')) {
+  if (mostrar.has('casas') && fim) {
     const dif = primeiraCasaDiferente(a, b);
     const colunas = [['unidades', 'Unid.'], ['decimos', 'Déc.'], ['centesimos', 'Cent.']] as const;
     s += `<rect x="290" y="428" width="420" height="160" rx="14" fill="#fff" stroke="#2b3fb8" stroke-width="3"/>`;
@@ -133,7 +145,7 @@ export function cenaComparar(a: number, b: number, mostrar: ReadonlySet<string>)
     });
     s += `<path d="M300 475h400" stroke="#767c99" stroke-width="2"/><circle cx="470" cy="518" r="4"/><circle cx="470" cy="568" r="4"/>` + tx('A', 330, 515, 'g', '#1b6b2c') + tx('B', 330, 565, 'g', '#a84300');
   }
-  const sinal = mostrar.has('sinal') ? comparar(a, b) : '?';
+  const sinal = mostrar.has('sinal') && fim ? comparar(a, b) : '?';
   s += `<rect x="290" y="14" width="420" height="72" rx="16" fill="#fff" stroke="#14182b" stroke-width="3"/>` + tx(decimal(a), 375, 66, 'gg', '#1b6b2c') + tx(sinal === '<' ? '&lt;' : sinal === '>' ? '&gt;' : sinal, 500, 66, 'gg') + tx(decimal(b), 625, 66, 'gg', '#a84300');
   return s;
 }
