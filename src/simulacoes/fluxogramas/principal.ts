@@ -1,4 +1,5 @@
 /** Fluxogramas (6º ano): decidir, comandar um robô e ler um mapa de relações. */
+import { animador } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -6,7 +7,7 @@ import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
-import { chegou, CIDADES, estrada, NOMES, type Comando, type Problema } from './calculos';
+import { chegou, CIDADES, comprimento, estrada, NOMES, type Comando, type Problema } from './calculos';
 import { cenaDecisao, cenaMapa, cenaRobo } from './desenho';
 import './estilo.css';
 
@@ -16,7 +17,7 @@ let e = inicial();
 let aba: Id = 'decidir';
 let cenaDesafio: 'robo' | 'mapa' | 'decidir' = 'robo';
 
-const relogioDecisao = { duracao: 5, porSegundo: 0.8, passo: 1 };
+const relogioDecisao = { duracao: 5, porSegundo: 0.6, passo: 1 };
 const relogioRobo = () => ({ duracao: e.comandos.length, porSegundo: 1.2, passo: 1 });
 const abas: Aba<Id>[] = [
   { id: 'decidir', rotulo: 'Decidir', relogio: relogioDecisao, mostrar: [['conta', 'A divisão']] },
@@ -42,11 +43,13 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    anima.parar();
     aba = nova;
     if (nova === 'robo') relogio.configurar(relogioRobo());
     if (nova === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     e = inicial();
     cenaDesafio = 'robo';
     if (aba === 'robo') relogio.configurar(relogioRobo());
@@ -58,9 +61,17 @@ const palco = montarPalco<Id>(document.body, {
 const { cena, mundo, relogio } = palco;
 const fundo = svg('g');
 mundo.append(fundo);
+const anima = animador(() => palco.atualizar());
+/** O carro percorre a rota; o contador soma os quilômetros. */
+function viajar() {
+  if (e.rota.length < 2) { aviso.textContent = 'Escolha pelo menos duas cidades ligadas por estrada.'; return; }
+  aviso.textContent = '';
+  anima.tocar(900 + comprimento(e.rota) * 45, () => palco.marcar('soma'));
+}
 
 /* ---------- Cidades tocáveis ---------- */
 function visitar(c: number) {
+  anima.parar();
   const ultima = e.rota[e.rota.length - 1];
   if (ultima === c) e.rota = e.rota.slice(0, -1);
   else if (ultima === undefined || estrada(ultima, c)) e.rota = [...e.rota, c];
@@ -105,23 +116,24 @@ const editores = [editorDePrograma(), editorDePrograma()];
 palco.painel('robo').append(editores[0].caixa);
 
 const aviso = el('p', { class: 'observacao', 'aria-live': 'polite' });
-palco.painel('mapa').append(el('p', { class: 'explicacao' }, 'Toque nas cidades, uma depois da outra, seguindo as estradas. Toque de novo na última para voltar.'), aviso, botao('Apagar rota', () => { e.rota = []; aviso.textContent = ''; palco.atualizar(); }, 'opcional'));
+palco.painel('mapa').append(el('p', { class: 'explicacao' }, 'Toque nas cidades, uma depois da outra, seguindo as estradas. Toque de novo na última para voltar.'), aviso, botao('Viajar pela rota', viajar), botao('Apagar rota', () => { anima.parar(); e.rota = []; aviso.textContent = ''; palco.atualizar(); }, 'opcional'));
 
 const poeDecisao = preverObservarExplicar('Executar e observar', () => {
   e.problema = 'par';
   e.n = 0;
-  relogio.irPara(4);
+  relogio.voltar();
+  if (semMovimento()) relogio.irPara(5);
+  else relogio.tocar();
 });
 const poeRobo = preverObservarExplicar('Executar e observar', () => {
   e.comandos = ['direita', 'direita', 'direita', 'direita'];
   relogio.configurar(relogioRobo());
-  relogio.irPara(4);
+  if (semMovimento()) relogio.irPara(4);
+  else relogio.tocar();
 });
 const poeMapa = preverObservarExplicar('Traçar e observar', () => {
   e.rota = [0, 1, 3, 5, 4];
-  palco.atualizar();
-  for (const l of document.querySelectorAll('.tela-mostrar label'))
-    if (l.textContent === 'Distância' && !l.querySelector('input')!.checked) l.querySelector('input')!.click();
+  viajar();
 });
 function novas() {
   poeDecisao.definir({ pergunta: 'Se n = 0, por qual saída do losango o fluxograma "É par?" passa?', opcoes: ['Sim: 0 é par', 'Não: 0 é ímpar', 'Nenhuma das duas'], certa: 0, explicacao: '0 ÷ 2 = 0 com resto 0. Pela regra do fluxograma, 0 é par.' });
@@ -134,6 +146,7 @@ palco.rodape('mapa').append(secao('Prever e observar', false, poeMapa.caixa));
 
 /* ---------- Desafios ---------- */
 const preparar = (cenaNova: typeof cenaDesafio, extra: () => void = () => {}) => () => {
+  anima.parar();
   cenaDesafio = cenaNova;
   e.comandos = [];
   e.rota = [];
@@ -153,7 +166,7 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   aba = atual;
   const qual = atual === 'desafio' ? cenaDesafio : atual;
   const ver = atual === 'desafio' ? new Set(qual === 'robo' ? ['rastro'] : []) : mostrar;
-  pintar(fundo, qual === 'decidir' ? cenaDecisao(e.problema, e.n, atual === 'desafio' ? 0 : tempo, ver) : qual === 'robo' ? cenaRobo(e.comandos, tempo, ver) : cenaMapa(e.rota, ver));
+  pintar(fundo, qual === 'decidir' ? cenaDecisao(e.problema, e.n, atual === 'desafio' ? 0 : tempo, ver) : qual === 'robo' ? cenaRobo(e.comandos, tempo, ver) : cenaMapa(e.rota, ver, anima.ativo ? anima.f : undefined));
   cidades.forEach((g) => g.setAttribute('display', qual === 'mapa' ? 'inline' : 'none'));
   problemas.marcar(e.problema);
   numero.definir(e.n);

@@ -1,4 +1,5 @@
 /** Probabilidade (6º ano): moeda, um dado e dois dados, teoria × frequência. */
+import { animador } from '../../base/animar';
 import { botao } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -46,6 +47,7 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     meta = null;
     // O palco retoma o relógio depois da troca: aqui os dados só rolam a pedido.
@@ -53,6 +55,7 @@ const palco = montarPalco<Id>(document.body, {
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     meta = null;
     semente = 2026;
     listas = gerar();
@@ -68,12 +71,20 @@ const palco = montarPalco<Id>(document.body, {
 const { cena, mundo, relogio } = palco;
 const fundo = svg('g');
 
+/** Muitos lançamentos de uma vez: as barras e a linha crescem à vista, em vez de saltar. */
+let [de, ate] = [0, 0];
+const anima = animador(() => { if (anima.ativo) relogio.irPara(Math.round(de + (ate - de) * anima.f)); });
 function saltar(n: number) {
   meta = null;
-  relogio.irPara(n);
+  anima.parar();
+  relogio.pausar();
+  [de, ate] = [Math.floor(relogio.tempo + 1e-6), Math.min(MAXIMO, n)];
+  if (ate - de < 5) return relogio.irPara(ate);
+  anima.tocar(ate - de < 50 ? 1600 : 2600, () => relogio.irPara(ate));
 }
 /** Lança uma vez, com o voo animado. */
 function lancar() {
+  anima.parar();
   const proximo = Math.floor(relogio.tempo + 1e-6) + 1;
   if (semMovimento()) return saltar(proximo);
   meta = proximo;
@@ -189,7 +200,7 @@ function desenhar({ aba, tempo, tocando, mostrar }: Quadro<Id>) {
     ...(mostrar.has('calculo') ? [cartao('teoria', 'Probabilidade: favoráveis ÷ possíveis', favoraveis, possiveis)] : []),
     ...(mostrar.has('frequencia') ? [cartao('frequencia', 'Frequência: saiu ÷ lançamentos', k, n)] : []),
   );
-  const texto = tocando ? '' : n ? `Em ${n} ${n === 1 ? 'lançamento' : 'lançamentos'}, “${evento.rotulo}” saiu ${k} ${k === 1 ? 'vez' : 'vezes'} (${percentual(k / n)}).` : `Nenhum lançamento ainda. São ${possiveis} resultados possíveis.`;
+  const texto = tocando || anima.ativo ? '' : n ? `Em ${n} ${n === 1 ? 'lançamento' : 'lançamentos'}, “${evento.rotulo}” saiu ${k} ${k === 1 ? 'vez' : 'vezes'} (${percentual(k / n)}).` : `Nenhum lançamento ainda. São ${possiveis} resultados possíveis.`;
   if (leituras[e].textContent !== texto) leituras[e].textContent = texto;
 }
 

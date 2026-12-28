@@ -52,7 +52,7 @@ function mesa({ e, lista, t, semGiro }: Situacao) {
     s += objeto(e, lance, MESA.x, MESA.y - alto * 110, pousando ? 0 : f * 540, pousando || e !== 'moeda' ? 1 : Math.max(0.12, Math.abs(Math.cos(f * Math.PI * 8))));
   } else s += `<ellipse cx="${MESA.x}" cy="268" rx="70" ry="12" fill="#0004"/>` + objeto(e, n ? lista[n - 1] : e === 'moeda' ? [0] : [1, 6], MESA.x, MESA.y);
   const ultimo = n ? (e === 'moeda' ? LADO[lista[n - 1][0]] : e === 'dado' ? `face ${lista[n - 1][0]}` : `${lista[n - 1][0]} + ${lista[n - 1][1]} = ${valor(lista[n - 1])}`) : 'arraste para lançar';
-  s += tx(`Lançamentos: ${n}`, MESA.x, 36, '', '#14182b') + tx(f > 0.02 ? '…' : ultimo, MESA.x, 66, 'p');
+  s += `<rect x="${MESA.x - 130}" y="8" width="260" height="70" rx="12" fill="#fff" stroke="#5f3dc4" stroke-width="3"/>` + tx(`Lançamentos: ${n}`, MESA.x, 36, '', '#14182b') + tx(f > 0.02 ? '…' : ultimo, MESA.x, 66, 'p');
   // Os últimos resultados, do mais antigo ao mais novo.
   for (let i = Math.max(0, n - 8), k = 0; i < n; i++, k++) {
     const x = 180 + k * 30;
@@ -121,7 +121,7 @@ function tabela({ evento }: Situacao) {
 }
 
 export function cena(sit: Situacao) {
-  const fundo = `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#e5dbff"/><path d="M-2000 300H3000V3000H-2000z" fill="#d3a875"/><path d="M-2000 300H3000" stroke="#8a5a22" stroke-width="6"/>`;
+  const fundo = `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#e5dbff"/><path d="M-2000 300H3000V3000H-2000z" fill="#d3a875"/><path d="M-2000 300H3000" stroke="#8a5a22" stroke-width="6"/><path d="M-300 -6Q-40 60 220 -6T740 -6T1260 -6" fill="none" stroke="#5f3dc4" stroke-width="3"/>${Array.from({ length: 32 }, (_, i) => { const x = -300 + i * 48; const y = 22 * Math.abs(Math.sin(((x + 300) / 520) * Math.PI)); return `<path d="M${x} ${y - 4}h30l-15 26z" fill="${['#ff8787', '#ffd43b', '#69db7c', '#74c0fc'][i % 4]}"/>`; }).join('')}`;
   const baixo = sit.e === 'dados' && sit.mostrar.has('espaco') ? tabela(sit) : grafico(sit);
   return fundo + mesa(sit) + barras(sit) + baixo;
 }

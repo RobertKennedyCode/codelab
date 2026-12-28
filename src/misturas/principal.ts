@@ -1,6 +1,6 @@
 /** Simulação de Misturas: classificar (EF06CI01) e separar (EF06CI03). */
 import { botao, escolha } from '../base/controles';
-import { el } from '../base/dom';
+import { el, svg } from '../base/dom';
 import { confete, semMovimento } from '../base/efeitos';
 import { criarEstado } from '../base/estado';
 import { acomodar } from '../base/layout';
@@ -73,7 +73,29 @@ const resposta = el('div', { class: 'resultado', 'aria-live': 'polite' });
 const lugarDaPergunta = el('div');
 const telaMisturar = el('div', {}, lugarDaPergunta, bancada, resposta);
 
-const misturar = botao('Misturar', () => estado.mudar(estado.ler().misturado ? { misturado: false, palpite: null } : { misturado: true }), 'grande');
+/** O segundo béquer sobe, inclina e despeja no primeiro; só então a mistura aparece. */
+async function despejar() {
+  const pote = bancada.querySelector<SVGGElement>('.pote-1');
+  if (!pote || semMovimento()) return estado.mudar({ misturado: true });
+  const chaveAntes = desenhado;
+  misturar.disabled = true;
+  const jorro = svg('path', { d: 'M99 96 Q84 104 80 168', class: 'jorro', stroke: MATERIAIS[estado.ler().b].cor });
+  pote.classList.add('despejando');
+  pote.parentElement!.prepend(jorro);
+  await pote.animate(
+    [
+      { transform: 'translate(0, 0) rotate(0deg)' },
+      { transform: 'translate(0, -95px) rotate(0deg)', offset: 0.3 },
+      { transform: 'translate(-60px, -42px) rotate(-68deg)', offset: 0.55 },
+      { transform: 'translate(-60px, -42px) rotate(-92deg)' },
+    ],
+    { duration: 1700, easing: 'ease-in-out', fill: 'forwards' },
+  ).finished.catch(() => {});
+  misturar.disabled = false;
+  // Se a turma trocou o material no meio do caminho, a mistura não acontece.
+  if (desenhado === chaveAntes) estado.mudar({ misturado: true });
+}
+const misturar = botao('Misturar', () => void (estado.ler().misturado ? estado.mudar({ misturado: false, palpite: null }) : despejar()), 'grande');
 const itens = (Object.keys(MATERIAIS) as Material[]).map((m): [Material, string] => [m, MATERIAIS[m].nome]);
 const escolhaA = escolha<Material>('1º material', 'material-a', itens, (a) => estado.mudar({ a, misturado: false, palpite: null }));
 const escolhaB = escolha<Material>('2º material', 'material-b', itens, (b) => estado.mudar({ b, misturado: false, palpite: null }));
@@ -100,7 +122,9 @@ const botoesMetodo = METODOS.map(([metodo, rotulo]) => {
   return [metodo, b] as const;
 });
 const proximo = botao('Próxima mistura', () => estado.mudar({ metodo: null, desafio: (estado.ler().desafio + 1) % DESAFIOS.length }), 'grande');
-const painelSeparar = el('div', {}, metodos, proximo);
+/** Roda de novo a animação da separação. */
+const deNovo = botao('Ver de novo', () => montagem.replaceChildren(...[...montagem.children].map((c) => c.cloneNode(true))));
+const painelSeparar = el('div', {}, metodos, proximo, deNovo);
 
 palco.append(telaMisturar, telaSeparar);
 controles.append(painelMisturar, painelSeparar);
@@ -136,6 +160,14 @@ estado.observar(({ modo, a, b, misturado, palpite, desafio, metodo }) => {
       resposta.append(el('p', { class: 'veredito' }, `Mistura ${nome}.`), el('p', {}, explicar(a, b)), el('p', { class: 'nota' }, 'A lupa é um modelo, fora de escala.'));
       if (palpite) resposta.prepend(el('p', { class: palpite === tipo ? 'acerto' : 'erro' }, palpite === tipo ? '✔ A previsão estava certa!' : '✘ A previsão foi diferente.'));
       if (palpite === tipo) confete();
+      // O sal continua lá: evaporar a água é a prova.
+      if (tipo === 'homogenea' && [a, b].includes('sal')) {
+        const prova = botao('O sal sumiu? Evaporar a água', () => {
+          bancada.replaceChildren(aparelho('evaporacao', [a, b], true));
+          resposta.replaceChildren(el('p', { class: 'acerto' }, 'A água vira vapor, e o sal reaparece no fundo: ele estava dissolvido.'));
+        });
+        resposta.append(prova);
+      }
     }
   }
 
@@ -152,6 +184,7 @@ estado.observar(({ modo, a, b, misturado, palpite, desafio, metodo }) => {
     botaoMetodo.disabled = acertou;
   });
   proximo.hidden = !acertou;
+  deNovo.hidden = !acertou || semMovimento();
   proximo.textContent = desafio === DESAFIOS.length - 1 ? 'Jogar de novo' : 'Próxima mistura';
 
   const chaveSep = `${desafio}-${metodo}`;

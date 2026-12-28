@@ -13,7 +13,7 @@
 .borda-vidro { fill: none; stroke: #2f5970; stroke-width: 4; stroke-linecap: round; }
 .reflexo { fill: none; stroke: #ffffff; stroke-width: 6; stroke-linecap: round; opacity: 0.75; }
 .graduacao { fill: none; stroke: #2f5970; stroke-width: 1.5; }
-.volume { fill: #2f5970; font-size: 9px; font-weight: 700; text-anchor: end; }
+.volume { fill: #2f5970; font-size: 12px; font-weight: 700; text-anchor: end; }
 .etiqueta { fill: #ffffff; stroke: #3b1d0e; stroke-width: 4px; paint-order: stroke; font-size: 17px; font-weight: 700; text-anchor: middle; }
 .superficie { opacity: 0.95; stroke: #ffffff; stroke-width: 1.5; filter: brightness(1.12); }
 .papel { fill: #fdf6e3; stroke: #b08d57; stroke-width: 1.5; }
@@ -76,4 +76,17 @@ button[aria-pressed='true'] { background: var(--destaque); color: var(--sobre-de
   .placar ~ .bancada { min-height: 52cqh; }
   .placar ~ .bancada .copo { width: min(24rem, 46cqh, 100%); }
   .palco .placar, .palco .placar + .veredito { margin: 0 0 0.4rem; }
+}
+
+/* Despejar um béquer no outro */
+.pote-1 { transform-origin: 162px 135px; }
+.jorro { fill: none; stroke-width: 11; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: jorrar 1.7s ease-in both; }
+.despejando .liquido, .despejando .grao { animation: esvaziar 1.7s both; }
+@keyframes esvaziar { 0%, 55% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes jorrar { 0%, 50% { stroke-dashoffset: 100; } 70%, 100% { stroke-dashoffset: 0; } }
+.palco .resultado button { margin-top: 0.4rem; }
+@media (min-width: 48.01rem) {
+  /* Antes do resultado, a bancada ocupa a tela toda. */
+  .bancada:has(+ .resultado:empty) { min-height: 88cqh; }
+  .bancada:has(+ .resultado:empty) .copo { width: min(34rem, 80cqh, 100%); }
 }

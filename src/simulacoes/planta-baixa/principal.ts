@@ -1,12 +1,14 @@
 /** Planta baixa (6º ano): arrumar um quarto, ler medidas e alternar com a vista aérea. */
+import { animador } from '../../base/animar';
 import { botao } from '../../base/controles';
 import { el, svg } from '../../base/dom';
+import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios, type Ponto } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
-import { areaDaSala, CATALOGO_MOVEIS, conflitos, encaixar, encostado, ocupa, type Movel, type Nome, type Sala } from './calculos';
-import { cenaPlanta, cenaVista, L, origem, simbolo } from './desenho';
+import { areaDaSala, caminhoAte, CATALOGO_MOVEIS, CELULA, conflitos, encaixar, encostado, ocupa, type Casa, type Movel, type Nome, type Sala } from './calculos';
+import { andarilho, cenaPlanta, cenaVista, L, origem, simbolo, trena } from './desenho';
 import './estilo.css';
 
 type Id = 'montar' | 'vista' | 'desafio';
@@ -47,10 +49,13 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    parar();
     aba = nova;
     if (nova === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
+    recado.textContent = '';
     sala = salaInicial();
     moveis = moveisIniciais();
     escolhido = 'cama';
@@ -62,10 +67,30 @@ const palco = montarPalco<Id>(document.body, {
 const { cena, mundo, relogio } = palco;
 const fundo = svg('g');
 mundo.append(fundo);
+const anima = animador(() => palco.atualizar());
+/** Trena esticando ou alguém andando pela planta. */
+let acao: 'medir' | 'andar' | null = null;
+let rota: Casa[] = [];
+function parar() { acao = null; rota = []; anima.parar(); }
+const recado = el('p', { class: 'observacao', role: 'status' });
+function medir() { parar(); acao = 'medir'; anima.tocar((sala.largura + sala.comprimento) * 260, () => { acao = null; palco.marcar('cotas'); }); }
+/** Testa se dá para chegar ao móvel escolhido sem esbarrar em nada. */
+function andar() {
+  parar();
+  const movel = CATALOGO_MOVEIS[escolhido].rotulo;
+  const achada = caminhoAte(escolhido, moveis, sala);
+  if (!achada) { recado.textContent = achar(escolhido).na ? `Não há passagem da porta até: ${movel}. Mude a arrumação.` : `${movel} não está no quarto.`; palco.atualizar(); return; }
+  rota = achada;
+  acao = 'andar';
+  recado.textContent = 'Andando…';
+  // A rota continua desenhada depois de chegar.
+  anima.tocar(500 + achada.length * 330, () => { recado.textContent = `Dá para passar: ${((achada.length - 1) * CELULA).toLocaleString('pt-BR')} m da porta até: ${movel}.`; });
+}
 
 /* ---------- Móveis arrastáveis ---------- */
 const achar = (n: Nome) => moveis.find((m) => m.nome === n)!;
 function mudar(nome: Nome, novo: Partial<Movel>) {
+  parar();
   moveis = moveis.map((m) => (m.nome === nome ? encaixar({ ...m, ...novo }, sala) : m));
   palco.atualizar();
 }
@@ -79,6 +104,7 @@ const pecas = moveis.map(({ nome }) => {
   const rotular = arrastavel(cena, g, {
     rotulo: CATALOGO_MOVEIS[nome].rotulo,
     aoPegar: (p) => {
+      parar();
       escolhido = nome;
       const o = origem(sala);
       const m = achar(nome);
@@ -99,12 +125,15 @@ const pecas = moveis.map(({ nome }) => {
   return { nome, g, desenhoPeca, borda, rotular };
 });
 
+const frente = svg('g', { 'pointer-events': 'none' });
+mundo.append(frente);
+
 /* ---------- Painel ---------- */
 const nomeEscolhido = el('p', { class: 'observacao', 'aria-live': 'polite' });
 const girar = () => mudar(escolhido, { girado: !achar(escolhido).girado });
 function controlesDaSala() {
-  const largura = deslizante('Largura do quarto', { min: 6, max: 12 }, (v) => `${v} quadradinhos`, (v) => { sala = { ...sala, largura: v }; moveis = moveis.map((m) => encaixar(m, sala)); palco.atualizar(); });
-  const comprimento = deslizante('Comprimento do quarto', { min: 6, max: 9 }, (v) => `${v} quadradinhos`, (v) => { sala = { ...sala, comprimento: v }; moveis = moveis.map((m) => encaixar(m, sala)); palco.atualizar(); });
+  const largura = deslizante('Largura do quarto', { min: 6, max: 12 }, (v) => `${v} quadradinhos`, (v) => { parar(); sala = { ...sala, largura: v }; moveis = moveis.map((m) => encaixar(m, sala)); palco.atualizar(); });
+  const comprimento = deslizante('Comprimento do quarto', { min: 6, max: 9 }, (v) => `${v} quadradinhos`, (v) => { parar(); sala = { ...sala, comprimento: v }; moveis = moveis.map((m) => encaixar(m, sala)); palco.atualizar(); });
   return { largura, comprimento };
 }
 const controles = controlesDaSala();
@@ -116,16 +145,16 @@ const caixas = moveisIniciais().map(({ nome }) => {
 palco.painel('montar').append(
   el('fieldset', { class: 'duas' }, el('legend', {}, 'Móveis no quarto'), ...caixas.map((c) => c.rotulo)),
   nomeEscolhido,
-  botao('⟳ Girar o móvel escolhido', girar, 'opcional'),
+  el('div', { class: 'numeros' }, botao('⟳ Girar', girar, 'opcional'), botao('Andar da porta até ele', andar)),
+  recado,
+  botao('Medir com a trena', medir),
   controles.largura.caixa, controles.comprimento.caixa,
 );
 const poe = preverObservarExplicar('Medir e observar', () => {
   sala = { ...sala, largura: 8 };
-  palco.atualizar();
-  for (const l of document.querySelectorAll('.tela-mostrar label'))
-    if (l.textContent === 'Medidas das paredes' && !l.querySelector('input')!.checked) l.querySelector('input')!.click();
+  medir();
 });
-const poeVista = preverObservarExplicar('Subir e observar', () => relogio.irPara(1));
+const poeVista = preverObservarExplicar('Subir e observar', () => { relogio.voltar(); if (semMovimento()) relogio.irPara(1); else relogio.tocar(); });
 function novas() {
   poe.definir({ pergunta: 'Cada quadradinho vale 0,5 m. Uma parede com 8 quadradinhos mede quanto?', opcoes: ['8 m', '4 m', '16 m'], certa: 1, explicacao: '8 × 0,5 m = 4 m. Dois quadradinhos formam 1 metro.' });
   poeVista.definir({ pergunta: 'Olhando o quarto exatamente de cima, o que NÃO dá para saber?', opcoes: ['A altura do guarda-roupa', 'A largura da cama', 'Onde fica a mesa'], certa: 0, explicacao: 'Na vista aérea vemos comprimentos e larguras, além das posições. As alturas somem: o guarda-roupa vira um retângulo.' });
@@ -135,7 +164,7 @@ palco.painel('vista').append(el('p', { class: 'explicacao' }, 'Toque ▶ para su
 palco.rodape('vista').append(secao('Prever e observar', false, poeVista.caixa));
 
 /* ---------- Desafios ---------- */
-const arrumar = () => { sala = salaInicial(); moveis = moveisIniciais(); palco.atualizar(); };
+const arrumar = () => { parar(); sala = salaInicial(); moveis = moveisIniciais(); palco.atualizar(); };
 const livre = () => { const c = conflitos(moveis, sala); return !c.batem && !c.naPorta; };
 const montar = (enunciado: string, certo: () => boolean, explicacao: string) => ({ enunciado, explicacao, conferir: certo, preparar: arrumar });
 const trilha = trilhaDeDesafios(misturar([
@@ -153,7 +182,8 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   aba = atual;
   const c = conflitos(moveis, sala);
   const avisos = atual === 'montar' ? [...(c.batem ? ['Atenção: há móveis um sobre o outro.'] : []), ...(c.naPorta ? ['Atenção: a porta está bloqueada.'] : [])] : [];
-  pintar(fundo, atual === 'vista' ? cenaVista(sala, moveis, tempo, mostrar) : cenaPlanta(sala, atual === 'desafio' ? new Set(mostrar.has('nomes') ? ['nomes'] : []) : mostrar, avisos));
+  pintar(fundo, atual === 'vista' ? cenaVista(sala, moveis, tempo, mostrar) : cenaPlanta(sala, atual === 'desafio' ? new Set(mostrar.has('nomes') ? ['nomes'] : []) : acao === 'medir' ? new Set([...mostrar].filter((m) => m !== 'cotas')) : mostrar, avisos));
+  pintar(frente, atual === 'vista' || !acao ? '' : acao === 'medir' ? trena(sala, anima.f) : andarilho(sala, rota, anima.f));
   const o = origem(sala);
   for (const { nome, g, desenhoPeca, borda, rotular } of pecas) {
     const m = achar(nome);

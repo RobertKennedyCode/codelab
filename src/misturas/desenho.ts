@@ -55,10 +55,9 @@ export function copo(a: Material, b: Material, misturado: boolean): SVGSVGElemen
     const frascos = [a, b].flatMap((m, i) => {
       const cx = 70 + i * 140;
       const liquido = MATERIAIS[m].liquido;
-      return [
-        becher({ cx, topo: 135, largura: 100, altura: 100, graduado: false, camadas: liquido ? [{ cor: MATERIAIS[m].cor, altura: 66 }] : [], dentro: liquido ? [] : monte(m, cx, 238, 84, 46, 90, i * 31) }),
-        texto(MATERIAIS[m].nome, cx, 270),
-      ];
+      return [svg('g', { class: `pote pote-${i}` },
+        becher({ cx, topo: 135, largura: 100, altura: 100, graduado: false, camadas: liquido ? [{ cor: MATERIAIS[m].cor, altura: 66 }] : [], dentro: liquido ? [] : monte(m, cx, 238, 84, 46, 90, i * 31, 'grao') }),
+      ), texto(MATERIAIS[m].nome, cx, 270)];
     });
     return cena(`${x.nome} e ${y.nome}, cada um no seu béquer`, 280, ...frascos);
   }

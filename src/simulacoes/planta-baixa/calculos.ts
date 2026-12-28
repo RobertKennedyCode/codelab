@@ -50,3 +50,29 @@ export const encostado = (m: Movel, sala: Sala) => {
   const { c, l } = ocupa(m);
   return m.x === 0 || m.y === 0 || m.x + c === sala.largura || m.y + l === sala.comprimento;
 };
+
+export type Casa = [x: number, y: number];
+/** Caminho mais curto, andando pelos quadradinhos livres, da porta até encostar no móvel; null se não der para passar. */
+export function caminhoAte(nome: Nome, moveis: Movel[], sala: Sala): Casa[] | null {
+  const solidos = moveis.filter((m) => m.na && m.nome !== 'tapete').map(area);
+  const livre = (x: number, y: number) => x >= 0 && y >= 0 && x < sala.largura && y < sala.comprimento && !solidos.some((s) => x >= s.x && x < s.x + s.c && y >= s.y && y < s.y + s.l);
+  const alvo = moveis.find((m) => m.nome === nome && m.na);
+  if (!alvo) return null;
+  const a = area(alvo);
+  const encosta = ([x, y]: Casa) => nome === 'tapete'
+    ? x >= a.x && x < a.x + a.c && y >= a.y && y < a.y + a.l
+    : (x >= a.x && x < a.x + a.c && (y === a.y - 1 || y === a.y + a.l)) || (y >= a.y && y < a.y + a.l && (x === a.x - 1 || x === a.x + a.c));
+  const p = porta(sala);
+  const fila: Casa[][] = [0, 1].map((i): Casa[] => [[p.x + i, sala.comprimento - 1]]).filter(([[x, y]]) => livre(x, y));
+  const vistos = new Set(fila.map(([c]) => c.join()));
+  while (fila.length) {
+    const rota = fila.shift()!;
+    const [x, y] = rota[rota.length - 1];
+    if (encosta([x, y])) return rota;
+    for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1]]) {
+      const c: Casa = [x + dx, y + dy];
+      if (livre(...c) && !vistos.has(c.join())) { vistos.add(c.join()); fila.push([...rota, c]); }
+    }
+  }
+  return null;
+}

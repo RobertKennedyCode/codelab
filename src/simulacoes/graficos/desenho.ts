@@ -38,7 +38,8 @@ export function pontos(d: Dados, formato: Formato, tabela: boolean) {
   );
 }
 
-export function cenaGrafico(d: Dados, formato: Formato, mostrar: ReadonlySet<string>) {
+/** `cresce` de 0 a 1 multiplica as colunas; `voto` é quem está votando agora. */
+export function cenaGrafico(d: Dados, formato: Formato, mostrar: ReadonlySet<string>, cresce = 1, voto?: { i: number; f: number; n: number; de: number }) {
   const tabela = mostrar.has('tabela');
   const q = quadro(tabela);
   const [w, h] = [q.x1 - q.x0, q.y1 - q.y0];
@@ -62,7 +63,7 @@ export function cenaGrafico(d: Dados, formato: Formato, mostrar: ReadonlySet<str
   d.series.forEach((serie, k) =>
     serie.valores.forEach((v, i) => {
       const ini = i * faixa + faixa * 0.17 + k * larg;
-      const tam = (v / topo) * (deitado ? w : h);
+      const tam = (v / topo) * (deitado ? w : h) * cresce;
       // A segunda série é listrada: a cor não é a única pista.
       const tinta = k ? 'url(#gra-listras)' : d.series.length > 1 ? CORES[0] : CORES[i % CORES.length];
       if (formato === 'linha') {
@@ -98,6 +99,13 @@ export function cenaGrafico(d: Dados, formato: Formato, mostrar: ReadonlySet<str
       celulas.forEach((c, i) => (s += tx(curto(c), i ? 166 + 150 + (i - 0.5) * (518 / (n + 1)) : 241, y, 'p')));
     });
   }
+  if (voto) {
+    // O estudante sobe até o alto da coluna em que votou.
+    const alvo = pontos(d, formato, tabela)[voto.i];
+    const [vx, vy] = [500 + (alvo.x - 500) * voto.f, 640 + (alvo.y - 24 - 640) * voto.f - 60 * 4 * voto.f * (1 - voto.f)];
+    const pele = ['#8d5a3b', '#f2c29b', '#e0ac69', '#6f4221', '#ffdbac'][voto.n % 5];
+    s += `<g transform="translate(${vx.toFixed(1)} ${vy.toFixed(1)})"><path d="M-20 34q0-24 20-24t20 24z" fill="${CORES[voto.i % CORES.length]}" stroke="#14182b" stroke-width="2.5"/><circle r="17" fill="${pele}" stroke="#14182b" stroke-width="2.5"/><path d="M-17-3q2-17 17-16t17 16q-8-8-17-7t-17 7z" fill="${['#111', '#3b2314', '#7a3b12'][voto.n % 3]}"/><circle cx="-6" cy="1" r="2"/><circle cx="6" cy="1" r="2"/><path d="M-6 8q6 5 12 0" fill="none" stroke="#14182b" stroke-width="2"/></g><rect x="330" y="26" width="340" height="50" rx="12" fill="#ffe066" stroke="#14182b" stroke-width="4"/>${tx(`voto ${voto.n} de ${voto.de}: ${curto(d.nomes[voto.i])}`, 500, 59)}`;
+  }
   if (mostrar.has('fonte')) s += tx(escapar(d.fonte), 500, 572, 'p', '#495057');
   return `<defs><pattern id="gra-listras" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#ffd8a8"/><rect width="6" height="12" fill="#e8590c"/></pattern></defs>${s}`;
 }
@@ -108,7 +116,9 @@ export function cenaEixo(inicio: number, mostrar: ReadonlySet<string>) {
   const [y0, y1, topo] = [110, 470, 45];
   const y = (v: number) => y1 - ((v - inicio) / (topo - inicio)) * (y1 - y0);
   let s = mural + tx('Aprovação em uma pesquisa (em %)', 500, 66);
-  for (let v = inicio; v <= topo; v += inicio >= 35 ? 1 : 5) s += `<path d="M250 ${y(v)}h550" stroke="#ced4da" stroke-width="2"/>${tx(v, 238, y(v) + 6, 'p', '#14182b', 'end')}`;
+  // Com o eixo em movimento, as marcas continuam em números redondos.
+  const passo = inicio >= 35 ? 1 : 5;
+  for (let v = Math.ceil(inicio / passo) * passo; v <= topo; v += passo) s += `<path d="M250 ${y(v)}h550" stroke="#ced4da" stroke-width="2"/>${tx(v, 238, y(v) + 6, 'p', '#14182b', 'end')}`;
   COMPARA.valores.forEach((v, i) => {
     const x = 340 + i * 260;
     s += `<rect x="${x}" y="${y(v)}" width="140" height="${y1 - y(v)}" fill="${i ? '#e8590c' : '#1971c2'}"/>${tx(COMPARA.nomes[i], x + 70, y1 + 32)}`;

@@ -23,6 +23,22 @@ export function forma(tipo: Forma, x: number, y: number, w: number, h: number, a
 const POSICOES = [[420, 42, 160, 44], [420, 114, 280, 46], [420, 194, 420, 54], [420, 294, 290, 92], [283, 424, 272, 54], [697, 424, 272, 54], [420, 540, 160, 46]];
 const ligar = (d: string, ativo: boolean) => `<path d="${d}" fill="none" stroke="${ativo ? '#c92a2a' : '#495057'}" stroke-width="${ativo ? 7 : 4}" marker-end="url(#flx-seta)"/>`;
 
+/** Por onde passam as setas entre duas formas, de centro a centro. */
+const TRILHAS: Record<string, Array<[number, number]>> = {
+  '0-1': [[420, 42], [420, 114]], '1-2': [[420, 114], [420, 194]], '2-3': [[420, 194], [420, 294]],
+  '3-4': [[420, 294], [283, 294], [283, 424]], '3-5': [[420, 294], [697, 294], [697, 424]],
+  '4-6': [[283, 424], [283, 540], [420, 540]], '5-6': [[697, 424], [697, 540], [420, 540]],
+};
+/** Ponto a uma fração `f` de um caminho com dobras. */
+function aoLongo(pts: Array<[number, number]>, f: number): [number, number] {
+  const t = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+  let d = f * t.reduce((a, b) => a + b, 0);
+  let i = 0;
+  while (i < t.length - 1 && d > t[i]) d -= t[i++];
+  const q = t[i] ? Math.min(1, d / t[i]) : 0;
+  return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * q, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * q];
+}
+
 export function cenaDecisao(problema: Problema, n: number, tempo: number, mostrar: ReadonlySet<string>) {
   const { nos, caminho, sim, conta } = algoritmo(problema, n);
   const passo = Math.floor(tempo + 1e-6);
@@ -36,6 +52,13 @@ export function cenaDecisao(problema: Problema, n: number, tempo: number, mostra
     const [x, y, w, h] = POSICOES[i];
     s += forma(no.forma, x, y, w, h, caminho[passo] === i) + tx(no.texto, x, y + 6, 'p');
   });
+  // A ficha com o número percorre as setas: para um pouco em cada forma.
+  if (tempo > 0) {
+    const f = Math.min(1, Math.max(0, (tempo - passo - 0.35) / 0.65));
+    const [x, y] = passo + 1 < caminho.length ? aoLongo(TRILHAS[`${caminho[passo]}-${caminho[passo + 1]}`], f) : POSICOES[6];
+    const lado = f > 0 && f < 1 ? 0 : POSICOES[caminho[Math.min(caminho.length - 1, passo + (f >= 1 ? 1 : 0))]][2] / 2 + 4;
+    s += `<g transform="translate(${(x - lado).toFixed(1)} ${y.toFixed(1)})"><circle r="24" fill="#ffd43b" stroke="#c92a2a" stroke-width="5"/>${tx(n, 0, 8)}</g>`;
+  }
   if (passo >= 1) s += `<rect x="640" y="20" width="200" height="44" rx="10" fill="#fff" stroke="#1864ab" stroke-width="3"/>${tx(`n = ${n}`, 740, 50)}`;
   if (mostrar.has('conta') && passo >= 2) s += `<rect x="640" y="164" width="214" height="60" rx="10" fill="#fff"/>${tx(conta, 747, 201, 'p')}`;
   if (passo >= 4) s += `<rect x="640" y="510" width="214" height="60" rx="12" fill="#14182b"/>${tx(sim ? (problema === 'par' ? `${n} é par` : `${n} é múltiplo de 3`) : problema === 'par' ? `${n} é ímpar` : `${n}: não é`, 747, 548, 'p', '#fff')}`;
@@ -54,7 +77,9 @@ export function cenaRobo(comandos: Comando[], tempo: number, mostrar: ReadonlySe
   const f = tempo - feitos;
   let giro = ((b.direcao - a.direcao + 5) % 4) - 1;
   if (feitos >= comandos.length) giro = 0;
-  const [rx, ry] = centro(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
+  // Trombada: avança um pouco, bate e volta.
+  const batida = b.bateu && !a.bateu && f > 0 ? Math.sin(Math.PI * Math.min(1, f * 1.4)) * 0.26 : 0;
+  const [rx, ry] = centro(a.x + (b.x - a.x) * f + [0, 1, 0, -1][a.direcao] * batida, a.y + (b.y - a.y) * f + [-1, 0, 1, 0][a.direcao] * batida);
   let s = fundo('#e6fcf5');
   for (let x = 0; x < MALHA.colunas; x++)
     for (let y = 0; y < MALHA.linhas; y++) s += `<rect x="${O.x + x * C}" y="${O.y + y * C}" width="${C}" height="${C}" fill="${(x + y) % 2 ? '#f1f3f5' : '#fff'}" stroke="#adb5bd" stroke-width="2"/>`;
@@ -66,6 +91,7 @@ export function cenaRobo(comandos: Comando[], tempo: number, mostrar: ReadonlySe
   s += `<path transform="translate(${ex} ${ey})" d="M0-28L8-9L28-8L12 5L18 25L0 13L-18 25L-12 5L-28-8L-8-9Z" fill="#ffd43b" stroke="#a06a00" stroke-width="3"/>`;
   if (mostrar.has('rastro')) s += `<path d="M${estados.slice(0, feitos + 1).map((e) => centro(e.x, e.y).join(' ')).join('L')}L${rx} ${ry}" fill="none" stroke="#e8590c" stroke-width="7" stroke-dasharray="12 8"/>`;
   s += `<g transform="translate(${rx} ${ry}) rotate(${(a.direcao + giro * f - 1) * 90})"><rect x="-24" y="-22" width="44" height="44" rx="10" fill="#4263eb" stroke="#14182b" stroke-width="3"/><path d="M20-14L32 0L20 14Z" fill="#ff922b" stroke="#14182b" stroke-width="3"/><circle cx="6" cy="-9" r="6" fill="#fff"/><circle cx="6" cy="9" r="6" fill="#fff"/><circle cx="8" cy="-9" r="2.5"/><circle cx="8" cy="9" r="2.5"/><rect x="-18" y="-30" width="30" height="8" rx="3"/><rect x="-18" y="22" width="30" height="8" rx="3"/></g>`;
+  if (batida > 0.12) s += Array.from({ length: 6 }, (_, i) => { const g = ((a.direcao - 1) * 90 + (i - 2.5) * 32) * (Math.PI / 180); return `<path d="M${rx + 40 * Math.cos(g)} ${ry + 40 * Math.sin(g)}l${16 * Math.cos(g)} ${16 * Math.sin(g)}" stroke="#f08c00" stroke-width="6" stroke-linecap="round"/>`; }).join('');
   if (mostrar.has('posicao')) s += `<rect x="160" y="500" width="396" height="44" rx="10" fill="#fff"/>${tx(`coluna ${a.x + 1}, linha ${6 - a.y}, olhando para ${['o norte', 'o leste', 'o sul', 'o oeste'][a.direcao]}`, 358, 529, 'p')}`;
   if (a.bateu) s += `<rect x="180" y="30" width="360" height="46" rx="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="3"/>${tx('Opa! Caminho bloqueado.', 360, 60, 'p', '#a61e1e')}`;
   else if (feitos === comandos.length && comandos.length && a.x === CHEGADA.x && a.y === CHEGADA.y) s += `<rect x="180" y="30" width="360" height="46" rx="10" fill="#d3f9d8"/>${tx('Chegou à estrela!', 360, 60, '', '#146c2e')}`;
@@ -82,8 +108,10 @@ export function cenaRobo(comandos: Comando[], tempo: number, mostrar: ReadonlySe
   return s;
 }
 
-export function cenaMapa(rota: number[], mostrar: ReadonlySet<string>) {
-  let s = fundo('#d8f5a2') + `<path d="M-2000 560C200 500 300 620 520 540S800 560 3000 500" fill="none" stroke="#74c0fc" stroke-width="34"/>`;
+/** `viagem` de 0 a 1: o carro percorre a rota escolhida. */
+export function cenaMapa(rota: number[], mostrar: ReadonlySet<string>, viagem?: number) {
+  const arvore = (x: number, y: number) => `<ellipse cx="${x}" cy="${y + 2}" rx="17" ry="5" fill="#14182b" opacity=".18"/><path d="M${x} ${y}v-18" stroke="#7a4a21" stroke-width="6"/><circle cx="${x}" cy="${y - 28}" r="17" fill="#37b24d" stroke="#1b6b2c" stroke-width="2.5"/>`;
+  let s = fundo('#d8f5a2') + `${[[250, 130], [215, 160], [520, 120], [560, 150], [280, 420], [530, 420], [690, 340], [900, 300], [70, 180], [100, 430], [930, 90], [480, 330]].map(([x, y]) => arvore(x, y)).join('')}<path d="M-2000 560C200 500 300 620 520 540S800 560 3000 500" fill="none" stroke="#74c0fc" stroke-width="34"/>`;
   for (const [a, b, km] of ESTRADAS) {
     const [p, q] = [CIDADES[a], CIDADES[b]];
     const usada = rota.some((c, i) => i && ((rota[i - 1] === a && c === b) || (rota[i - 1] === b && c === a)));
@@ -94,6 +122,18 @@ export function cenaMapa(rota: number[], mostrar: ReadonlySet<string>) {
   // Cidade já escolhida ganha um anel: o toque responde mesmo antes de formar uma estrada.
   for (const i of new Set(rota)) s += `<circle cx="${CIDADES[i].x}" cy="${CIDADES[i].y}" r="39" fill="none" stroke="#e8590c" stroke-width="9"/>`;
   if (mostrar.has('rota')) s += `<rect x="160" y="14" width="680" height="44" rx="10" fill="#fff"/>${tx(rota.length ? rota.map((c) => CIDADES[c].nome).join(' → ') : 'Toque nas cidades para traçar a rota', 500, 43, 'p')}`;
+  if (viagem !== undefined && rota.length > 1) {
+    const total = comprimento(rota);
+    // Anda pelos quilômetros, e não pelo tamanho do desenho.
+    let km = viagem * total;
+    let i = 0;
+    while (i < rota.length - 2 && km > comprimento(rota.slice(i, i + 2))) km -= comprimento(rota.slice(i, ++i + 1));
+    const [p, q] = [CIDADES[rota[i]], CIDADES[rota[i + 1]]];
+    const f = Math.min(1, km / comprimento(rota.slice(i, i + 2)));
+    const lado = q.x >= p.x ? 1 : -1;
+    s += `<g transform="translate(${(p.x + (q.x - p.x) * f).toFixed(1)} ${(p.y + (q.y - p.y) * f - 16).toFixed(1)}) scale(${lado} 1)"><path d="M-30 8v-14q0-4 5-5l8-12q2-3 6-3h18q4 0 6 3l9 12 6 2q4 1 4 6v11z" fill="#1c7ed6" stroke="#14182b" stroke-width="3" stroke-linejoin="round"/><path d="M-12-12l6-9h8v9zM6-21h8l6 9H6z" fill="#e7f5ff"/><circle cx="-16" cy="9" r="8" fill="#343a40" stroke="#fff" stroke-width="2"/><circle cx="16" cy="9" r="8" fill="#343a40" stroke="#fff" stroke-width="2"/></g><rect x="330" y="530" width="340" height="54" rx="12" fill="#14182b"/>${tx(`${Math.round(viagem * total)} km`, 500, 568, 'g', '#fff')}`;
+    return s;
+  }
   if (mostrar.has('soma')) s += `<rect x="300" y="540" width="400" height="44" rx="10" fill="#14182b"/>${tx(`Distância: ${comprimento(rota)} km`, 500, 570, '', '#fff')}`;
   return s;
 }
