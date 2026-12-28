@@ -13,3 +13,11 @@
 .alca:focus-visible { outline: none; }
 .alca:focus-visible .foco { stroke: #14182b; stroke-dasharray: 9 6; }
 .alca:hover .foco { stroke: #ffffff; }
+@media (prefers-reduced-motion: no-preference) {
+  .onda { animation: onda-vai 5s ease-in-out infinite alternate; }
+  .folhas { animation: folha-balanca 3.6s ease-in-out infinite alternate; }
+  .barquinho { animation: barco-boia 4.2s ease-in-out infinite alternate; }
+}
+@keyframes onda-vai { from { transform: translateX(-14px); } to { transform: translateX(22px); } }
+@keyframes folha-balanca { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+@keyframes barco-boia { from { transform: translate(-10px, 0); } to { transform: translate(14px, 9px); } }

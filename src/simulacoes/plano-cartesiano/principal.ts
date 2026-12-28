@@ -1,4 +1,5 @@
 /** Plano cartesiano (6º ano): marcar pontos, desenhar polígonos, ampliar, reduzir e desafios. */
+import { animador, suave } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { confete } from '../../base/efeitos';
@@ -6,7 +7,7 @@ import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { angulos, area, encaixar, escreverPar, lados, LETRAS, mesmoPonto, mesmosVertices, perimetro, semelhantes, transformar, X_MAXIMO, Y_MAXIMO, type Par } from './calculos';
-import { guias, naTela, noPlano, plano, poligono, raios, tesouro } from './desenho';
+import { buraco, caminhada, guias, naTela, noPlano, plano, poligono, raios, tesouro } from './desenho';
 import './estilo.css';
 
 type Id = 'pontos' | 'poligono' | 'ampliar' | 'desafio';
@@ -61,12 +62,15 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    parar();
     aba = nova;
     if (nova === 'desafio') trilha.abrir();
     if (nova === 'poligono') e.vertices = MODELOS[Number(e.lados)];
   },
   aoReiniciar: () => {
+    parar();
     e = inicio();
+    escala = escalaAntes = multiplicadores();
     novaPrevisaoPonto();
     novaPrevisaoFator();
     trilha.reiniciar();
@@ -74,6 +78,18 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** O que está em movimento: a caminhada até a bandeira, a escavação ou a figura mudando de tamanho. */
+let cenaViva: 'andar' | 'cavar' | 'crescer' | null = null;
+let cavado = false;
+let escala: [number, number] = [2, 2];
+let escalaAntes: [number, number] = [2, 2];
+function parar() { anima.parar(); cenaViva = null; cavado = false; }
+const fazer = (qual: NonNullable<typeof cenaViva>, ms: number) => { parar(); cenaViva = qual; anima.tocar(ms, () => { if (qual !== 'cavar') cenaViva = null; }); };
+const andar = () => fazer('andar', 700 + (e.ponto[0] + e.ponto[1]) * 260);
+/** Multiplicadores de x e de y, conforme o fator e as coordenadas escolhidas. */
+const multiplicadores = (): [number, number] => [e.modo === 'y' ? 1 : Number(e.fator), e.modo === 'x' ? 1 : Number(e.fator)];
+function redimensionar() { escalaAntes = escala; escala = multiplicadores(); fazer('crescer', 900); }
 
 /* ---------- Peças arrastáveis ---------- */
 const fundo = svg('g');
@@ -83,6 +99,7 @@ const desenhoMundo = svg('g');
 const bandeira = svg('g', { class: 'alca' });
 bandeira.innerHTML = '<circle r="30" class="foco"/><circle r="14" fill="#14182b" stroke="#fff" stroke-width="4"/><path d="M0 0V-52" stroke="#5c3d1e" stroke-width="6"/><path d="M2-52h36l-10 12l10 12H2z" fill="#e03131" stroke="#7a0b0b" stroke-width="2"/>';
 function moverPonto(p: Par) {
+  parar();
   e.ponto = encaixar(p);
   e.achou = mesmoPonto(e.ponto, e.alvo) && e.achou;
   palco.atualizar();
@@ -120,7 +137,7 @@ const missao = el('p', { class: 'veredito medida' });
 const retorno = el('p', { class: 'explicacao', role: 'status' });
 const ctrlX = deslizante('x (para a direita)', { min: 0, max: X_MAXIMO }, String, (v) => moverPonto([v, e.ponto[1]]));
 const ctrlY = deslizante('y (para cima)', { min: 0, max: Y_MAXIMO }, String, (v) => moverPonto([e.ponto[0], v]));
-const poePonto = preverObservarExplicar('▶ Levar a bandeira e observar', () => moverPonto([2, 6]));
+const poePonto = preverObservarExplicar('▶ Levar a bandeira e observar', () => { moverPonto([2, 6]); andar(); });
 const novaPrevisaoPonto = () => {
   retorno.textContent = '';
   poePonto.definir({
@@ -137,14 +154,17 @@ palco.painel('pontos').append(
     const [x, y] = e.ponto;
     retorno.textContent = e.achou ? '✔ Tesouro encontrado!' : x === e.alvo[1] && y === e.alvo[0] ? '✘ Você trocou a ordem: primeiro x, depois y.' : '✘ Nada aqui. Confira primeiro o x e depois o y.';
     if (e.achou) confete();
-    palco.atualizar();
+    fazer('cavar', 700);
+    cavado = true;
   }, 'observar'),
+  botao('Andar da origem até a bandeira', andar),
   retorno,
   botao('Novo tesouro', () => {
     const antes = e.alvo;
     do e.alvo = [1 + Math.floor(Math.random() * (X_MAXIMO - 2)), 1 + Math.floor(Math.random() * (Y_MAXIMO - 1))];
     while (mesmoPonto(e.alvo, antes) || mesmoPonto(e.alvo, e.ponto));
     e.achou = false;
+    parar();
     retorno.textContent = '';
     palco.atualizar();
   }),
@@ -177,11 +197,11 @@ const figuras = escolha<Figura>('Figura', 'grade figura', [['casa', 'Casa'], ['f
 });
 const fatores = escolha<Fator>('Multiplicar por', 'grade fator', [['0.5', '× ½ (reduzir)'], ['1', '× 1'], ['2', '× 2'], ['3', '× 3']], (v) => {
   e.fator = v;
-  palco.atualizar();
+  redimensionar();
 });
 const modos = escolha<Modo>('Quais coordenadas', 'grade modo', [['ambos', 'x e y'], ['x', 'Só x'], ['y', 'Só y']], (v) => {
   e.modo = v;
-  palco.atualizar();
+  redimensionar();
 });
 const regra = el('p', { class: 'medida', 'aria-live': 'polite' });
 const resumo = el('p', { class: 'explicacao', 'aria-live': 'polite' });
@@ -191,7 +211,7 @@ const comparacao = el('table', { class: 'tabela' }, el('caption', {}, 'Original 
 const poeFator = preverObservarExplicar('▶ Multiplicar só o x e observar', () => {
   e.modo = 'x';
   e.fator = '2';
-  palco.atualizar();
+  redimensionar();
 });
 const novaPrevisaoFator = () => poeFator.definir({
   pergunta: 'Se eu multiplicar por 2 só a coordenada x, a figura nova será uma ampliação da original?',
@@ -233,11 +253,15 @@ function desenhar({ aba: atual, mostrar }: Quadro<Id>) {
   const pares = mostrar.has('pares');
   let s = '';
   if (atual === 'pontos') {
-    s = tesouro(e.alvo, e.achou) + (mostrar.has('guias') ? guias(e.ponto) : '');
+    s = (cavado && !e.achou ? buraco(e.ponto) : '') + tesouro(e.alvo, e.achou, cenaViva === 'cavar' ? suave(anima.f) : 1) + (mostrar.has('guias') ? guias(e.ponto) : '');
+    if (cenaViva === 'andar') s += caminhada(e.ponto, anima.f);
   } else if (atual === 'ampliar') {
-    const medidas = mostrar.has('medidas');
+    const medidas = mostrar.has('medidas') && cenaViva !== 'crescer';
+    // No caminho entre um tamanho e outro, só o desenho muda; a tabela já traz o valor final.
+    const q = suave(anima.f);
+    const vista = cenaViva === 'crescer' ? transformar(figura, escalaAntes[0] + (kx - escalaAntes[0]) * q, escalaAntes[1] + (ky - escalaAntes[1]) * q) : imagem;
     s = (mostrar.has('raios') && e.modo === 'ambos' ? raios(figura, k) : '')
-      + poligono(imagem, { cor: '#c2255c', pares, medidas, linhaNome: true })
+      + poligono(vista, { cor: '#c2255c', pares: pares && cenaViva !== 'crescer', medidas, linhaNome: true })
       // Os valores da original vão para a tabela: no desenho eles se atropelariam.
       + poligono(figura, { cor: '#1c3fa8', linha: 'stroke-dasharray="12 6"', vertices: false });
   } else {

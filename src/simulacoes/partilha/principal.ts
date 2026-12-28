@@ -1,10 +1,11 @@
 /** Partilha em duas partes desiguais (6º ano). */
+import { animador } from '../../base/animar';
 import { botao } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
-import { pintar } from '../mat6/svg';
+import { cenarioVivo, pintar } from '../mat6/svg';
 import { porDiferenca, porRazao } from './calculos';
 import { cenaPartilha, FILA, NOMES } from './desenho';
 
@@ -38,10 +39,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    anima.parar();
     aba = nova;
     if (nova === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     e = inicio();
     novasPrevisoes();
     trilha.reiniciar();
@@ -57,7 +60,11 @@ const divisoria = svg('g', { class: 'alca' },
   svg('circle', { class: 'area', r: 34 }),
   svg('circle', { r: 20, fill: '#c92a2a', stroke: '#fff', 'stroke-width': 4 }),
   svg('path', { d: 'M-4-7l-7 7 7 7M4-7l7 7-7 7', fill: 'none', stroke: '#fff', 'stroke-width': 3 }));
+const anima = animador(() => palco.atualizar());
+/** Distribui os adesivos aos poucos, na ordem em que se faria na mesa. */
+const distribuir = () => anima.tocar(5200);
 function cortar(a: number) {
+  anima.parar();
   e.a = prender(a, 0, e.total);
   palco.atualizar();
 }
@@ -66,7 +73,7 @@ const rotular = arrastavel(cena, divisoria, {
   aoArrastar: (p) => cortar(((p.x - FILA.x0) / (FILA.x1 - FILA.x0)) * e.total),
   aoMover: (dx, dy) => cortar(e.a + dx - dy),
 });
-mundo.append(fundo, divisoria);
+mundo.append(cenarioVivo(250), fundo, divisoria);
 
 /* ---------- Painéis ---------- */
 const total = deslizante('Total de adesivos', { min: 4, max: 40 }, (v) => `${v}`, (v) => {
@@ -77,16 +84,17 @@ palco.painel('livre').append(total.caixa);
 palco.rodape('livre').append(el('p', { class: 'explicacao' }, 'Arraste a bolinha vermelha (ou use as setas) para mudar quem fica com quanto.'));
 
 const de = (rotulo: string, max: number, aoMudar: (v: number) => void, formatar = (v: number) => `${v}`) =>
-  deslizante(rotulo, { min: 1, max }, formatar, (v) => { aoMudar(v); palco.atualizar(); });
+  deslizante(rotulo, { min: 1, max }, formatar, (v) => { anima.parar(); aoMudar(v); palco.atualizar(); });
 const ra = de(`Partes de ${NOMES[0]}`, 5, (v) => (e.ra = v));
 const rb = de(`Partes de ${NOMES[1]}`, 5, (v) => (e.rb = v));
 const grupos = de('Quantos grupos iguais', 6, (v) => (e.grupos = v));
-palco.painel('razao').append(ra.caixa, rb.caixa, grupos.caixa);
+palco.painel('razao').append(botao('Repartir em rodadas', distribuir), ra.caixa, rb.caixa, grupos.caixa);
 
-const totalD = deslizante('Total de adesivos', { min: 4, max: 40 }, (v) => `${v}`, (v) => { e.totalD = v; palco.atualizar(); });
-const dif = deslizante(`${NOMES[0]} tem a mais`, { min: 0, max: 20 }, (v) => `${v}`, (v) => { e.dif = v; palco.atualizar(); });
+const totalD = deslizante('Total de adesivos', { min: 4, max: 40 }, (v) => `${v}`, (v) => { anima.parar(); e.totalD = v; palco.atualizar(); });
+const dif = deslizante(`${NOMES[0]} tem a mais`, { min: 0, max: 20 }, (v) => `${v}`, (v) => { anima.parar(); e.dif = v; palco.atualizar(); });
 const aviso = el('p', { class: 'observacao', role: 'status' });
-palco.painel('diferenca').append(totalD.caixa, dif.caixa, aviso);
+const repartirDif = botao('Repartir passo a passo', distribuir);
+palco.painel('diferenca').append(repartirDif, totalD.caixa, dif.caixa, aviso);
 
 const poes = {
   livre: preverObservarExplicar('▶ Repartir e observar', () => {
@@ -95,11 +103,11 @@ const poes = {
   }),
   razao: preverObservarExplicar('▶ Montar os grupos', () => {
     [e.ra, e.rb, e.grupos] = [2, 3, 6];
-    palco.atualizar();
+    distribuir();
   }),
   diferenca: preverObservarExplicar('▶ Repartir e observar', () => {
     [e.totalD, e.dif] = [26, 6];
-    palco.atualizar();
+    distribuir();
   }),
 };
 function novasPrevisoes() {
@@ -132,11 +140,12 @@ function desenhar({ aba: atual, mostrar }: Quadro<Id>) {
   aviso.textContent = '';
   if (atual === 'razao') {
     const t = e.grupos * (e.ra + e.rb);
-    vista = { total: t, a: porRazao(t, e.ra, e.rb)[0], mostrar, grupo: [e.ra, e.rb] };
+    vista = { total: t, a: porRazao(t, e.ra, e.rb)[0], mostrar, grupo: [e.ra, e.rb], f: anima.f };
   } else if (atual === 'diferenca') {
     const r = porDiferenca(e.totalD, e.dif);
     if (!r) aviso.textContent = e.dif > e.totalD ? 'A diferença é maior que o total.' : 'Assim sobraria 1 adesivo sem dono. Mude o total ou a diferença.';
-    vista = { total: e.totalD, a: r ? r[0] : Math.min(e.totalD, e.dif), mostrar: r ? mostrar : new Set() };
+    repartirDif.disabled = !r;
+    vista = { extra: e.dif, f: r ? anima.f : 1, total: e.totalD, a: r ? r[0] : Math.min(e.totalD, e.dif), mostrar: r ? mostrar : new Set() };
   }
   pintar(fundo, cenaPartilha(vista));
   divisoria.setAttribute('display', arrasta ? 'inline' : 'none');

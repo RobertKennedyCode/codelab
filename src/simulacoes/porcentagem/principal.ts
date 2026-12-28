@@ -1,4 +1,5 @@
 /** Porcentagem (6º ano): malha de 100, parte de uma quantidade, descontos e aumentos. */
+import { animador } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -7,7 +8,7 @@ import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palc
 import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
 import { celula, contar, limitar, preencher, type Tipo } from './calculos';
-import { BARRA, cenaLoja, cenaMalha, cenaPomar, G, posicaoDaCelula, PRODUTOS } from './desenho';
+import { BARRA, cenaLoja, cenaMalha, cenaPomar, G, posicaoDaCelula, PRODUTOS, VOO } from './desenho';
 import './estilo.css';
 
 type Id = 'malha' | 'quantidade' | 'loja' | 'desafio';
@@ -17,7 +18,7 @@ let malha = preencher(0);
 let cursor = { c: 0, l: 0 };
 let abaAtual: Id = 'malha';
 
-const colheita = () => ({ duracao: p || 1, porSegundo: 18, passo: 5 });
+const colheita = () => ({ duracao: p ? p + VOO : 1, porSegundo: 18, passo: 5 });
 const abas: Aba<Id>[] = [
   { id: 'malha', rotulo: 'Malha', mostrar: [['porcentagem', 'Porcentagem'], ['fracao', 'Fração'], ['decimal', 'Decimal'], ['colunas', 'Contar colunas']] },
   { id: 'quantidade', rotulo: 'Quantidade', relogio: colheita(), mostrar: [['cem', 'Valor de cada 10%'], ['estrategia', 'Estratégia'], ['valor', 'Resultado']] },
@@ -42,6 +43,7 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     if (aba === 'malha') { pintarTudo(0); novaPrevisaoMalha(); }
     if (aba === 'quantidade') relogio.configurar(colheita());
@@ -49,6 +51,7 @@ const palco = montarPalco<Id>(document.body, {
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     ({ total, p, produto, desconto, tipo } = inicial);
     malha = preencher(0);
     cursor = { c: 0, l: 0 };
@@ -63,7 +66,16 @@ const { cena, mundo, relogio } = palco;
 const fundo = svg('g');
 
 /* ---------- Pintar arrastando (ou setas + Enter) ---------- */
+const anima = animador(() => palco.atualizar());
+let tinhaAntes = 0;
+/** Pinta (ou apaga) até n com o rolo passando de azulejo em azulejo. */
+function rolar(n: number) {
+  tinhaAntes = contar(malha);
+  malha = preencher(limitar(n));
+  anima.tocar(Math.min(2200, 260 + Math.abs(contar(malha) - tinhaAntes) * 45));
+}
 function pintarTudo(n: number) {
+  anima.parar();
   malha = preencher(limitar(n));
   palco.atualizar();
 }
@@ -73,6 +85,7 @@ const naMalha = (ponto: { x: number; y: number }) => ({
   l: Math.min(9, Math.max(0, 9 - Math.floor((ponto.y - G.y) / G.lado))),
 });
 function pintarCelula(c: number, l: number, sim: boolean) {
+  anima.parar();
   cursor = { c, l };
   malha[celula(c, l)] = sim;
   palco.atualizar();
@@ -116,7 +129,7 @@ mundo.append(fundo, pincel, puxador);
 
 /* ---------- Painel: malha ---------- */
 const ctrlMalha = deslizante('Azulejos pintados', { min: 0, max: 100 }, (v) => `${v} de 100`, pintarTudo);
-const poeMalha = preverObservarExplicar('Pintar e observar', () => pintarTudo(25));
+const poeMalha = preverObservarExplicar('Pintar e observar', () => { malha = preencher(0); rolar(25); });
 function novaPrevisaoMalha() {
   poeMalha.definir({
     pergunta: 'Para pintar 1/4 da parede, quantos dos 100 azulejos são necessários?',
@@ -125,14 +138,14 @@ function novaPrevisaoMalha() {
     explicacao: '1/4 quer dizer dividir os 100 em 4 partes iguais: 100 ÷ 4 = 25. Por isso 1/4 = 25/100 = 25% = 0,25.',
   });
 }
-palco.painel('malha').append(ctrlMalha.caixa, el('div', { class: 'numeros' }, botao('Limpar', () => pintarTudo(0), 'opcional'), botao('+10', () => pintarTudo(contar(malha) + 10), 'opcional'), botao('+1', () => pintarTudo(contar(malha) + 1), 'opcional')));
+palco.painel('malha').append(ctrlMalha.caixa, el('div', { class: 'numeros' }, botao('Limpar', () => pintarTudo(0), 'opcional'), botao('+10', () => rolar(contar(malha) + 10), 'opcional'), botao('+1', () => rolar(contar(malha) + 1), 'opcional')));
 palco.rodape('malha').append(secao('Prever e observar', false, poeMalha.caixa), el('p', { class: 'explicacao' }, 'Arraste sobre a parede para pintar. Cada azulejo é 1 em 100, ou seja, 1%.'));
 
 /* ---------- Painel: quantidade ---------- */
 const ctrlTotal = deslizante('Total de laranjas (100%)', { min: 20, max: 500, passo: 20 }, (v) => `${v}`, (v) => { total = v; palco.atualizar(); });
 const ctrlP = deslizante('Porcentagem a colher', { min: 0, max: 100, passo: 5 }, (v) => `${v}%`, mudarP);
 palco.painel('quantidade').append(ctrlTotal.caixa, ctrlP.caixa);
-palco.rodape('quantidade').append(el('p', { class: 'explicacao' }, 'Toque ▶ para colher. Cada caixa guarda 10% do total e cada laranja desenhada vale 1%. Para achar 10%, divida o total por 10.'));
+palco.rodape('quantidade').append(el('p', { class: 'explicacao' }, 'Toque ▶ para colher. Marque Estratégia para ver a conta em cima da barra. Cada caixa guarda 10% do total e cada laranja desenhada vale 1%. Para achar 10%, divida o total por 10.'));
 
 /* ---------- Painel: loja ---------- */
 const produtos = escolha<string>('Produto', 'produto', PRODUTOS.map((x, i) => [String(i), x.nome]), (v) => { produto = Number(v); mudarLoja(); });
@@ -177,8 +190,10 @@ palco.painel('desafio').append(trilha.caixa);
 
 /* ---------- Desenho ---------- */
 function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
+  const n = Math.round(tinhaAntes + (contar(malha) - tinhaAntes) * anima.f);
+  const vista = anima.ativo ? preencher(n) : malha;
   const parede = aba === 'malha' || aba === 'desafio';
-  pintar(fundo, parede ? cenaMalha(malha, aba === 'desafio' ? new Set([...mostrar].filter((m) => m === 'porcentagem' || m === 'colunas')) : mostrar) : aba === 'quantidade' ? cenaPomar(total, p, tempo, mostrar) : cenaLoja(produto, desconto, tipo, Math.min(1, tempo), mostrar));
+  pintar(fundo, parede ? cenaMalha(vista, aba === 'desafio' ? new Set([...mostrar].filter((m) => m === 'porcentagem' || m === 'colunas')) : mostrar, anima.ativo ? Math.max(0, n - 1) : undefined) : aba === 'quantidade' ? cenaPomar(total, p, tempo, mostrar) : cenaLoja(produto, desconto, tipo, Math.min(1, tempo), mostrar));
   pincel.setAttribute('display', parede ? 'inline' : 'none');
   const onde = posicaoDaCelula(cursor.c, cursor.l);
   marcador.setAttribute('x', String(onde.x));

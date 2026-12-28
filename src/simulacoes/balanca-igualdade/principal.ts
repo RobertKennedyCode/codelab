@@ -1,4 +1,5 @@
 /** Balança da igualdade: operar nos dois lados e achar o valor desconhecido (6º ano). */
+import { animador } from '../../base/animar';
 import { botao } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { confete } from '../../base/efeitos';
@@ -47,6 +48,7 @@ const palco = montarPalco<Id>(document.body, {
     if (nova === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    palco.marcar('equacao');
     e = inicio();
     aviso.textContent = '';
     novasPrevisoes();
@@ -55,6 +57,12 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** O que está desenhado e o que havia antes, para mover só o que mudou. */
+let naTela = copia(atual());
+let antes = naTela;
+let abaNaTela: Id = aba;
+const iguais = (a: Balanca, b: Balanca) => a.x === b.x && (['esq', 'dir'] as const).every((l) => a[l].caixas === b[l].caixas && a[l].pesos === b[l].pesos);
 const fundo = svg('g');
 const aviso = el('p', { class: 'observacao', role: 'status' });
 
@@ -94,7 +102,7 @@ mundo.append(fundo, movel);
 
 const nomeado = (texto: string, nome: string, f: () => void) => {
   const b = botao(texto, f);
-  b.setAttribute('aria-label', nome);
+  b.setAttribute('aria-label', `${texto}: ${nome}`);
   return b;
 };
 palco.painel('descobrir').append(
@@ -185,12 +193,15 @@ palco.painel('desafio').append(trilha.caixa, botoesDesafio);
 function desenhar({ aba: nova, mostrar }: Quadro<Id>) {
   aba = nova;
   const b = atual();
+  if (abaNaTela !== nova) { anima.parar(); abaNaTela = nova; antes = naTela = copia(b); }
+  else if (!iguais(b, naTela)) { anima.parar(); antes = naTela; naTela = copia(b); queueMicrotask(() => anima.tocar(1300)); }
   const revelada = nova === 'resolver' && resolvida(b);
-  pintar(fundo, cenaBalanca(b, mostrar, equacao(b), nova === 'resolver' ? e.passos : [], revelada));
+  pintar(fundo, cenaBalanca(b, mostrar, equacao(b), nova === 'resolver' ? e.passos : [], revelada, antes, anima.f));
   movel.setAttribute('display', nova === 'descobrir' ? 'inline' : 'none');
   if (!arrastado) movel.setAttribute('transform', `translate(${CASA.x} ${CASA.y})`);
   rotular(`Peso de 1 kg: arraste até um prato ou use as setas para os lados. Agora: ${b.esq.pesos} kg à esquerda e ${b.dir.pesos} kg à direita; ${equilibrada(b) ? 'equilibrada' : 'desequilibrada'}.`);
 }
 
 novasPrevisoes();
+palco.marcar('equacao');
 palco.iniciar();

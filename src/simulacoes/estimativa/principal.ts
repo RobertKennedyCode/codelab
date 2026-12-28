@@ -1,12 +1,13 @@
 /** Estimativa de quantidades e arredondamento (6º ano). */
+import { animador } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
-import { pintar } from '../mat6/svg';
+import { cenarioVivo, pintar } from '../mat6/svg';
 import { avaliar, vizinhos } from './calculos';
-import { cenaFeira, cenaPote, cenaReta, FEIRA, RETA } from './desenho';
+import { cenaFeira, cenaPote, cenaReta, FEIRA, ladeira, RETA } from './desenho';
 
 type Id = 'pote' | 'reta' | 'feira' | 'desafio';
 type Ordem = '10' | '100' | '1000';
@@ -29,7 +30,7 @@ const palco = montarPalco<Id>(document.body, {
     objetivo: 'Estimar quantidades, arredondar para dezena, centena ou milhar e usar estimativas para conferir se um resultado faz sentido.',
     perguntas: [
       'Contar uma parte do pote ajuda a estimar o todo? Como?',
-      'O que fazer quando o número está bem no meio do caminho?',
+      'O que fazer quando o número está bem no meio do caminho? Na ladeira, ele está no ponto mais alto.',
       'Quando uma estimativa basta e quando é preciso o valor exato?',
       'Arredondando os preços para cima, o dinheiro separado sempre vai dar?',
     ],
@@ -38,10 +39,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    parar();
     aba = nova;
     if (nova === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     e = inicio();
     retorno.textContent = '';
     novasPrevisoes();
@@ -51,11 +54,18 @@ const palco = montarPalco<Id>(document.body, {
 });
 const { cena, mundo } = palco;
 const fundo = svg('g');
+const cenarios = { pote: cenarioVivo(500), reta: cenarioVivo(408), feira: cenarioVivo(430) };
+const anima = animador(() => palco.atualizar());
+/** A bolinha já foi solta na ladeira? */
+let solta = false;
+function parar() { solta = false; anima.parar(); }
+function soltarBola() { anima.parar(); solta = true; anima.tocar(1300); }
 const prender = (v: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(v)));
 
 /* ---------- Pote ---------- */
 const retorno = el('p', { class: 'explicacao', role: 'status' });
 const palpite = deslizante('Meu palpite', { min: 10, max: 400, passo: 10 }, (v) => `${v}`, (v) => {
+  anima.parar();
   e.palpite = v;
   e.conferido = false;
   retorno.textContent = '';
@@ -65,10 +75,11 @@ palco.painel('pote').append(
   palpite.caixa,
   botao('✔ Conferir palpite', () => {
     e.conferido = true;
-    retorno.textContent = `Há ${e.total} sementes. Seu palpite ficou ${avaliar(e.palpite, e.total)}.`;
-    palco.atualizar();
+    retorno.textContent = 'Contando de 10 em 10…';
+    anima.tocar(3200, () => { retorno.textContent = `Há ${e.total} sementes. Seu palpite ficou ${avaliar(e.palpite, e.total)}.`; });
   }, 'observar'),
   botao('Novo pote', () => {
+    anima.parar();
     e.semente += 1;
     e.total = 60 + Math.floor(Math.random() * 320);
     e.conferido = false;
@@ -81,6 +92,7 @@ palco.rodape('pote').append(el('p', { class: 'observacao' }, 'Dica: conte as sem
 
 /* ---------- Reta ---------- */
 function irPara(n: number) {
+  parar();
   e.n = prender(n, 0, 9999);
   palco.atualizar();
 }
@@ -98,19 +110,19 @@ const rotular = arrastavel(cena, marca, {
   },
   aoMover: (dx, dy) => irPara(e.n + dx - dy),
 });
-mundo.append(fundo, marca);
+mundo.append(...Object.values(cenarios), fundo, marca);
 const numero = deslizante('Número', { min: 0, max: 9999 }, (v) => `${v}`, irPara);
-const ordens = escolha<Ordem>('Arredondar para', 'ordem', [['10', 'Dezena'], ['100', 'Centena'], ['1000', 'Milhar']], (v) => { e.ordem = v; palco.atualizar(); });
+const ordens = escolha<Ordem>('Arredondar para', 'ordem', [['10', 'Dezena'], ['100', 'Centena'], ['1000', 'Milhar']], (v) => { parar(); e.ordem = v; palco.atualizar(); });
 const passos = (d: number) => botao(d > 0 ? `+${d}` : `−${-d}`, () => irPara(e.n + d));
-palco.painel('reta').append(ordens.grupo, numero.caixa, el('div', { class: 'numeros' }, passos(-1), passos(1), passos(-100), passos(100)));
+palco.painel('reta').append(botao('Soltar a bolinha', soltarBola), ordens.grupo, numero.caixa, el('div', { class: 'numeros' }, passos(-1), passos(1), passos(-100), passos(100)));
 
 /* ---------- Feira ---------- */
-const quantos = FEIRA.map((p, i) => deslizante(p.nome, { min: 0, max: 6 }, (v) => `${v}`, (v) => { e.qtd[i] = v; palco.atualizar(); }));
-palco.painel('feira').append(...quantos.map((q) => q.caixa));
+const quantos = FEIRA.map((p, i) => deslizante(p.nome, { min: 0, max: 6 }, (v) => `${v}`, (v) => { anima.parar(); e.qtd[i] = v; palco.atualizar(); }));
+palco.painel('feira').append(botao('Passar no caixa', () => anima.tocar(2400)), ...quantos.map((q) => q.caixa));
 
 const poes = {
-  reta: preverObservarExplicar('▶ Marcar e observar', () => { e.ordem = '100'; irPara(2650); }),
-  feira: preverObservarExplicar('▶ Somar e observar', () => { e.qtd = [3, 2, 0]; palco.atualizar(); }),
+  reta: preverObservarExplicar('▶ Marcar e observar', () => { e.ordem = '100'; irPara(2650); soltarBola(); }),
+  feira: preverObservarExplicar('▶ Somar e observar', () => { e.qtd = [3, 2, 0]; palco.marcar('estimativa'); anima.tocar(2400); }),
 };
 function novasPrevisoes() {
   poes.reta.definir({ pergunta: 'Arredondando 2.650 para a centena, o resultado é…', opcoes: ['2.600', '2.700', '3.000'], certa: 1, explicacao: '2.650 está bem no meio entre 2.600 e 2.700. Pela regra combinada, no meio arredonda-se para cima: 2.700.' });
@@ -120,7 +132,7 @@ palco.rodape('reta').append(secao('Prever e observar', false, poes.reta.caixa));
 palco.rodape('feira').append(secao('Prever e observar', false, poes.feira.caixa));
 
 /* ---------- Desafios ---------- */
-const marcar = (n: number, ordem: Ordem) => () => { e.n = n; e.ordem = ordem; palco.atualizar(); };
+const marcar = (n: number, ordem: Ordem) => () => { parar(); e.n = n; e.ordem = ordem; palco.atualizar(); };
 const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'coloque na reta um número que arredondado para a centena dê 500.', explicacao: 'Servem todos de 450 a 549.', conferir: () => e.n >= 450 && e.n < 550, preparar: marcar(420, '100') },
   { enunciado: 'arraste até o meio do caminho entre 70 e 80.', explicacao: '75 é o meio; pela regra combinada, arredonda para 80.', conferir: () => e.n === 75, preparar: marcar(72, '10') },
@@ -134,11 +146,15 @@ function desenhar({ aba: atual, mostrar }: Quadro<Id>) {
   aba = atual;
   const reta = atual === 'reta' || atual === 'desafio';
   const ordem = Number(e.ordem);
-  pintar(fundo, atual === 'pote' ? cenaPote(e.total, e.semente, e.palpite, mostrar, e.conferido)
-    : atual === 'feira' ? cenaFeira(e.qtd, mostrar)
-    : cenaReta(e.n, ordem, atual === 'desafio' ? new Set() : mostrar));
-  marca.setAttribute('display', reta ? 'inline' : 'none');
-  marca.setAttribute('transform', `translate(${RETA.x0 + ((e.n - vizinhos(e.n, ordem).antes) / ordem) * (RETA.x1 - RETA.x0)} ${RETA.y})`);
+  cenarios.pote.setAttribute('display', atual === 'pote' ? 'inline' : 'none');
+  cenarios.reta.setAttribute('display', reta ? 'inline' : 'none');
+  cenarios.feira.setAttribute('display', atual === 'feira' ? 'inline' : 'none');
+  pintar(fundo, atual === 'pote' ? cenaPote(e.total, e.semente, e.palpite, mostrar, e.conferido, anima.f)
+    : atual === 'feira' ? cenaFeira(e.qtd, mostrar, anima.f)
+    : cenaReta(e.n, ordem, atual === 'desafio' ? new Set() : mostrar, solta ? anima.f : null));
+  const onde = (e.n - vizinhos(e.n, ordem).antes) / ordem;
+  marca.setAttribute('display', reta && !solta ? 'inline' : 'none');
+  marca.setAttribute('transform', `translate(${RETA.x0 + onde * (RETA.x1 - RETA.x0)} ${ladeira(onde)})`);
   rotular(`Número na reta: ${e.n}. Arraste ou use as setas.`);
   palpite.definir(e.palpite);
   numero.definir(e.n);
