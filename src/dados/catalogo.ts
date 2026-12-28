@@ -105,4 +105,8 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'ph', pagina: 'ph.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'pH, diluição e neutralização', resumo: 'Medir o pH, diluir um ácido e acompanhar uma titulação.', habilidades: [] },
   { id: 'dna-proteina', pagina: 'dna-proteina.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Do DNA à proteína', resumo: 'Transcrever, traduzir e ver o efeito de uma mutação.', habilidades: [] },
   { id: 'ciclo-trigonometrico', pagina: 'ciclo-trigonometrico.html', ano: 'EM', componente: 'Matemática', titulo: 'Ciclo trigonométrico', resumo: 'Girar um ponto no ciclo e formar os gráficos de seno e cosseno.', habilidades: [] },
+  { id: 'plano-inclinado', pagina: 'plano-inclinado.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Leis de Newton no plano inclinado', resumo: 'Inclinar a rampa, ver as forças e prever quando o bloco escorrega.', habilidades: [] },
+  { id: 'estequiometria', pagina: 'estequiometria.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Estequiometria', resumo: 'Achar o reagente limitante com sanduíches, moléculas e massas.', habilidades: [] },
+  { id: 'populacoes', pagina: 'populacoes.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Populações: predador e presa', resumo: 'Acompanhar o crescimento e o ciclo entre preás e jaguatiricas.', habilidades: [] },
+  { id: 'exponencial', pagina: 'exponencial.html', ano: 'EM', componente: 'Matemática', titulo: 'Exponencial, logaritmo e juros', resumo: 'Comparar juros, inverter funções e calcular meia-vida.', habilidades: [] },
 ];
