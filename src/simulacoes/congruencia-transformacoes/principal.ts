@@ -1,4 +1,5 @@
 /** Congruência e transformações (8º ano). */
+import { animador, suave } from '../../base/animar';
 import { svg } from '../../base/dom';
 import { deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
@@ -36,11 +37,13 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
     else { alvo = null; }
   },
   aoReiniciar: () => {
+    parar();
     ({ dx, h, giro, prova, tipo } = inicial);
     passos = [];
     alvo = null;
@@ -50,6 +53,28 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** Última transformação feita por botão: a figura sai de `antes` e chega ao lugar. */
+let antes: P[] | null = null;
+let ultimo: Passo = 'girar';
+let giroAte = 0;
+function parar() { antes = null; giroAte = 0; anima.parar(); }
+/** Posição intermediária de um ponto na transformação p, com andamento f. */
+function noMeio([x, y]: P, p: Passo, f: number): P {
+  if (p === 'girar') { const a = (f * Math.PI) / 2; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; }
+  const [[nx, ny]] = aplicar([[x, y]], [p]);
+  return [x + (nx - x) * f, y + (ny - y) * f];
+}
+function animar(p: Passo) {
+  parar();
+  const de = imagem();
+  const eram = passos.length;
+  fazer(p);
+  if (passos.length === eram) return;
+  [antes, ultimo] = [de, p];
+  anima.tocar(['refletirX', 'refletirY', 'girar'].includes(p) ? 1300 : 400, () => { antes = null; });
+}
+function girarTriangulo() { parar(); giro = 180; giroAte = 180; anima.tocar(2200, () => { giroAte = 0; }); }
 const fundo = svg('g');
 const imagem = () => aplicar(FIGURA, passos);
 /** A figura precisa continuar dentro da malha. */
@@ -59,6 +84,7 @@ function fazer(...novos: Passo[]) {
   palco.atualizar();
 }
 function transladar(x: number, y: number) {
+  parar();
   fazer(...Array<Passo>(Math.abs(x)).fill(x > 0 ? 'direita' : 'esquerda'), ...Array<Passo>(Math.abs(y)).fill(y > 0 ? 'cima' : 'baixo'));
 }
 const puxaFigura = alca(cena, 'Figura', (p) => {
@@ -69,6 +95,7 @@ const puxaFigura = alca(cena, 'Figura', (p) => {
 }, (x, y) => transladar(x, -y));
 
 function mudarD(nx: number, ny: number) {
+  parar();
   h = limitar(Math.round(ny), 2, 5);
   dx = tipo === 'retangulo' ? 0 : limitar(Math.round(nx), -2, 4);
   if (tipo === 'losango') {
@@ -86,9 +113,9 @@ const puxaD = alca(cena, 'Vértice D', (p) => mudarD((p.x - 500) / U + 5, (300 -
 mundo.append(fundo, puxaFigura.g, puxaD.g);
 
 const botoes = [
-  fileira(['← 1', () => fazer('esquerda')], ['→ 1', () => fazer('direita')], ['↑ 1', () => fazer('cima')], ['↓ 1', () => fazer('baixo')]),
-  fileira(['Refletir no eixo x', () => fazer('refletirX')], ['Refletir no eixo y', () => fazer('refletirY')], ['Girar 90°', () => fazer('girar')]),
-  fileira(['Desfazer', () => { passos = passos.slice(0, -1); palco.atualizar(); }], ['Limpar', () => { passos = []; palco.atualizar(); }]),
+  fileira(['← 1', () => animar('esquerda')], ['→ 1', () => animar('direita')], ['↑ 1', () => animar('cima')], ['↓ 1', () => animar('baixo')]),
+  fileira(['Refletir no eixo x', () => animar('refletirX')], ['Refletir no eixo y', () => animar('refletirY')], ['Girar 90°', () => animar('girar')]),
+  fileira(['Desfazer', () => { parar(); passos = passos.slice(0, -1); palco.atualizar(); }], ['Limpar', () => { parar(); passos = []; palco.atualizar(); }]),
 ];
 const historico = document.createElement('p');
 historico.className = 'historico';
@@ -96,14 +123,16 @@ historico.setAttribute('aria-live', 'polite');
 palco.painel('transformar').append(...botoes, historico);
 
 const selQuad = lista<Quad>('Quadrilátero', [['paralelogramo', 'Paralelogramo'], ['retangulo', 'Retângulo'], ['losango', 'Losango']], (v) => {
+  parar();
   tipo = v;
   [dx, h] = v === 'retangulo' ? [0, 4] : v === 'losango' ? [3, 4] : [2, 4];
   giro = 0;
   prova = 0;
   palco.atualizar();
 });
-const ctrlGiro = deslizante('Girar o triângulo ABC em torno de M', { min: 0, max: 180, passo: 5 }, (v) => `${v}°`, (v) => { giro = v; palco.atualizar(); });
+const ctrlGiro = deslizante('Girar o triângulo ABC em torno de M', { min: 0, max: 180, passo: 5 }, (v) => `${v}°`, (v) => { parar(); giro = v; palco.atualizar(); });
 palco.painel('congruencia').append(selQuad.caixa, ctrlGiro.caixa, fileira(
+  ['▶ Encaixar um triângulo no outro', girarTriangulo],
   ['Próximo passo', () => { prova = Math.min(PROVA.length, prova + 1); palco.atualizar(); }],
   ['Recomeçar', () => { prova = 0; palco.atualizar(); }],
 ));
@@ -114,16 +143,13 @@ const previsoes = [
     opcoes: ['Uma translação', 'Um giro de 180° em torno de O', 'Um giro de 90° em torno de O'],
     certa: 1,
     explicacao: 'As duas reflexões trocam (x; y) por (−x; −y), o mesmo que meia volta em torno da origem.',
-  }, () => { passos = ['refletirX', 'refletirY']; palco.atualizar(); }),
+  }, () => { parar(); passos = ['refletirX']; animar('refletirY'); }),
   previsao({
     pergunta: 'Girando o triângulo ABC 180° em torno do meio de AC, onde o vértice B vai parar?',
     opcoes: ['Sobre A', 'Sobre C', 'Sobre D'],
     certa: 2,
     explicacao: 'M é o meio de AC: o giro troca A com C e leva B exatamente sobre D. Os triângulos são congruentes.',
-  }, () => {
-    giro = 180;
-    palco.atualizar();
-  }),
+  }, girarTriangulo),
 ];
 palco.rodape('transformar').append(previsoes[0].caixa, nota('Arraste a figura pelo ponto amarelo para transladar.'));
 palco.rodape('congruencia').append(previsoes[1].caixa, nota('Arraste D para mudar a forma.'));
@@ -132,7 +158,7 @@ const meta = (enunciado: string, receita: Passo[], explicacao: string) => ({
   enunciado: `leve a figura azul até a figura verde: ${enunciado}`,
   explicacao,
   conferir: () => coincide(imagem(), alvo!),
-  preparar: () => { alvo = aplicar(FIGURA, receita); passos = []; palco.atualizar(); },
+  preparar: () => { parar(); alvo = aplicar(FIGURA, receita); passos = []; palco.atualizar(); },
 });
 const trilha = trilhaDeDesafios([
   meta('use só translações.', ['esquerda', 'esquerda', 'esquerda', 'esquerda', 'esquerda', 'esquerda', 'baixo', 'baixo'], 'Uma translação de 6 unidades para a esquerda e 2 para baixo.'),
@@ -149,9 +175,11 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
   const destino = palco.painel(aba === 'desafio' ? 'desafio' : 'transformar');
   if (historico.parentElement !== destino) destino.append(...botoes, historico);
   const v = quadrilatero(dx, h);
-  pintar(fundo, congr ? cenaCongruencia(v, tipo, giro, prova, mostrar) : cenaTransformar(FIGURA, imagem(), aba === 'desafio' ? alvo : null, aba === 'desafio' ? new Set() : mostrar));
-  const f = tela(imagem()[0]);
-  puxaFigura.por(f[0], f[1], !congr);
+  const f = suave(anima.f);
+  const agora = antes ? antes.map((p) => noMeio(p, ultimo, f)) : imagem();
+  pintar(fundo, congr ? cenaCongruencia(v, tipo, giroAte ? giroAte * f : giro, prova, mostrar) : cenaTransformar(FIGURA, agora, aba === 'desafio' ? alvo : null, aba === 'desafio' ? new Set() : mostrar, antes ? { antes, passo: ultimo } : undefined));
+  const q = tela(imagem()[0]);
+  puxaFigura.por(q[0], q[1], !congr && !antes);
   puxaFigura.rotular(`Figura com o vértice marcado em (${imagem()[0].join('; ')}). Arraste ou use as setas.`);
   const d = tela(v[3]);
   puxaD.por(d[0], d[1], congr);

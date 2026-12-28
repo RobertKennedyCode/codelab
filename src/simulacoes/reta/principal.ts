@@ -1,5 +1,6 @@
 /** Equação e reta no plano (8º ano): pontos arrastáveis, soluções e sistemas de duas equações. */
-import { escolha } from '../../base/controles';
+import { animador } from '../../base/animar';
+import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { criarEstado } from '../../base/estado';
 import { arrastavel, escrito, preverObservarExplicar, trilhaDeDesafios, type Ponto } from '../../base/interacao';
@@ -43,8 +44,8 @@ barraAbas.append(abas.grupo);
 /* ---------- Plano cartesiano ---------- */
 const X = (x: number) => 300 + x * 34;
 const Y = (y: number) => 300 - y * 34;
-const plano = svg('svg', { viewBox: '0 0 600 600', class: 'cena plano', role: 'group', 'aria-label': 'Plano cartesiano de −8 a 8' }) as SVGSVGElement;
-plano.append(svg('rect', { width: 600, height: 600, fill: '#fff' }));
+const plano = svg('svg', { viewBox: '0 0 940 600', class: 'cena plano', role: 'group', 'aria-label': 'Plano cartesiano de −8 a 8' }) as SVGSVGElement;
+plano.append(svg('rect', { width: 940, height: 600, fill: '#fff' }));
 for (let i = -8; i <= 8; i++) {
   plano.append(
     svg('line', { x1: X(i), x2: X(i), y1: Y(8.4), y2: Y(-8.4), stroke: '#d6deef' }),
@@ -167,6 +168,71 @@ controles.append(
   el('p', {}, el('strong', { class: 'roxo' }, 'P: '), 'ponto de teste, para ver se é solução.'),
 );
 
+/* ---------- Tabela de soluções e passeio pela reta ---------- */
+const tabela = svg('g', { 'aria-hidden': 'true' });
+const andante = svg('g', { 'pointer-events': 'none' });
+andante.innerHTML = '<circle r="20" fill="#ffd43b" opacity=".5"/><circle r="11" fill="#ffd43b" stroke="#14182b" stroke-width="4"/><text class="onde" text-anchor="middle" font-size="19" font-weight="700" fill="#14182b" stroke="#fff" stroke-width="5" paint-order="stroke"></text>';
+plano.append(tabela, andante);
+// No celular a tabela sai para o plano ocupar a largura toda.
+const estreita = matchMedia('(max-width: 48rem)');
+const ajustarLargura = () => {
+  plano.setAttribute('viewBox', estreita.matches ? '0 0 600 600' : '0 0 940 600');
+  tabela.setAttribute('display', estreita.matches ? 'none' : 'inline');
+};
+estreita.addEventListener('change', ajustarLargura);
+ajustarLargura();
+let podeAndar = false;
+const anima = animador(() => passear());
+const passeio = botao('▶ Percorrer a reta azul', () => { if (podeAndar) anima.tocar(9000); });
+controles.prepend(passeio);
+
+/** Pontos da reta que aparecem no plano, de uma ponta à outra. */
+function trechoVisivel(r: Reta): [Ponto, Ponto] | null {
+  if (r.b === 0) return Math.abs(r.c / r.a) <= 8 ? [{ x: r.c / r.a, y: -8 }, { x: r.c / r.a, y: 8 }] : null;
+  const dentro = Array.from({ length: 161 }, (_, i) => -8 + i / 10).filter((x) => Math.abs((r.c - r.a * x) / r.b) <= 8);
+  return dentro.length ? [dentro[0], dentro[dentro.length - 1]].map((x) => ({ x, y: (r.c - r.a * x) / r.b })) as [Ponto, Ponto] : null;
+}
+/** Até nove pares inteiros da reta, em ordem. */
+function pares(r: Reta): Ponto[] {
+  const todos = Array.from({ length: 17 }, (_, i) => i - 8)
+    .map((v) => (r.b === 0 ? { x: r.c / r.a, y: v } : { x: v, y: (r.c - r.a * v) / r.b + 0 }))
+    .filter((p) => Number.isInteger(p.y) && Number.isInteger(p.x) && Math.abs(p.y) <= 8);
+  const salto = Math.ceil(todos.length / 9);
+  return todos.filter((_, i) => i % salto === 0);
+}
+function passear() {
+  const { duas } = estado.ler();
+  const r = retaAB();
+  const s = retaCD();
+  const texto = (t: string, x: number, y: number, cor = '#14182b', peso = 400) => `<text x="${x}" y="${y}" text-anchor="middle" fill="${cor}" font-weight="${peso}" font-size="20">${t}</text>`;
+  let html = `<rect x="618" y="14" width="308" height="572" rx="16" fill="#f4f6ff" stroke="#c5cee8" stroke-width="2"/>${texto('pares da reta azul', 772, 50, '#2b3fb8', 700)}`;
+  const trecho = podeAndar ? trechoVisivel(r) : null;
+  andante.setAttribute('display', trecho && anima.ativo ? 'inline' : 'none');
+  if (!podeAndar) html += texto('faça a previsão', 772, 270) + texto('para ver a tabela', 772, 300);
+  else {
+    const onde = trecho && anima.ativo ? { x: trecho[0].x + (trecho[1].x - trecho[0].x) * anima.f, y: trecho[0].y + (trecho[1].y - trecho[0].y) * anima.f } : null;
+    html += `<path d="M640 98h264M772 68v${40 + pares(r).length * 38}" stroke="#8a94b8" stroke-width="2"/>${texto('x', 706, 88, '#14182b', 700)}${texto('y', 838, 88, '#14182b', 700)}`;
+    pares(r).forEach((p, i) => {
+      if (onde && (r.b === 0 ? p.y > onde.y + 0.05 : p.x > onde.x + 0.05)) return;
+      const vale = duas && pertence(s, p);
+      html += `${vale ? `<rect x="640" y="${104 + i * 38}" width="264" height="34" rx="8" fill="#ffe066"/>` : ''}${texto(numero(p.x), 706, 128 + i * 38)}${texto(numero(p.y), 838, 128 + i * 38)}`;
+    });
+    if (onde) {
+      andante.setAttribute('transform', `translate(${X(onde.x)} ${Y(onde.y)})`);
+      const perto = Math.abs(s.a * onde.x + s.b * onde.y - s.c) < 0.25;
+      const par = `(${onde.x.toFixed(1).replace('.', ',').replace('-', '−')}; ${onde.y.toFixed(1).replace('.', ',').replace('-', '−')})`;
+      const rotulo = andante.querySelector('.onde')!;
+      rotulo.textContent = par;
+      // O rótulo fica do lado de dentro do plano.
+      rotulo.setAttribute('x', String(onde.x > 5 ? -46 : onde.x < -5 ? 46 : 0));
+      rotulo.setAttribute('y', onde.y > 6 ? '48' : '-30');
+      html += texto(par, 772, 506, '#14182b', 700)
+        + texto(duas ? (perto ? '✔ vale nas duas!' : 'só vale na azul') : '✔ é solução', 772, 544, duas && !perto ? '#a33407' : '#146c2e', 700);
+    } else html += texto(duas ? 'amarelo: vale nas duas' : 'todos são soluções', 772, 526, '#3d4566');
+  }
+  tabela.innerHTML = html;
+}
+
 acomodar(palco, controles, poe.caixa, trilha.caixa);
 
 estado.observar(({ modo, duas, pontos }) => {
@@ -175,6 +241,10 @@ estado.observar(({ modo, duas, pontos }) => {
   const prevendo = modo !== 'desafio' && esconder.checked;
   const oculta = prevendo && !mostrar;
   poe.caixa.hidden = !prevendo;
+  podeAndar = !oculta;
+  passeio.disabled = oculta;
+  anima.parar();
+  passear();
   opcaoEsconder.hidden = modo === 'desafio';
   trilha.caixa.hidden = modo !== 'desafio';
   const r = retaAB();

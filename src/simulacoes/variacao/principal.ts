@@ -1,4 +1,5 @@
 /** Variação de grandezas (8º ano). */
+import { animador, suave } from '../../base/animar';
 import { svg } from '../../base/dom';
 import { deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
@@ -37,10 +38,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     ({ qual, x, dobrado, cena: cenaDoDesafio } = inicial);
     registros = [];
     previsoes.forEach((p) => p.reiniciar());
@@ -49,11 +52,17 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** Percorrendo todos os valores de x, marcando os pontos. */
+let andando = false;
+function parar() { andando = false; anima.parar(); }
+function percorrer() { parar(); registros = []; andando = true; anima.tocar(6000, () => { andando = false; }); }
 const fundo = svg('g');
 
 /** Em "Dobrar x", o dobro também precisa existir na situação. */
 const maximo = () => (abaAtual === 'dobrar' ? R().max / 2 : R().max);
 function mudarX(v: number) {
+  parar();
   x = limitar(arredondar(v, R().passo), R().min, maximo());
   dobrado = false;
   palco.atualizar();
@@ -62,6 +71,7 @@ const puxador = alca(cena, 'Valor de x', (p) => mudarX(xDoPonto(R(), p.x)), (dx,
 mundo.append(fundo, puxador.g);
 
 function escolher(i: number) {
+  parar();
   qual = i;
   registros = [];
   x = RELACOES[i].min * 2;
@@ -70,9 +80,9 @@ function escolher(i: number) {
 }
 const seletor = lista('Situação', RELACOES.map((r, i) => [String(i), r.nome] as [string, string]), (v) => escolher(Number(v)));
 const ctrlX = deslizante('Valor de x', { min: 1, max: 120 }, (v) => `${v}`, mudarX);
-const registrar = fileira(['Registrar ponto', () => { if (!registros.includes(x)) registros.push(x); palco.atualizar(); }], ['Apagar pontos', () => { registros = []; palco.atualizar(); }]);
-const dobrar = fileira(['Dobrar x', () => { dobrado = true; palco.atualizar(); }], ['Desfazer', () => { dobrado = false; palco.atualizar(); }]);
-palco.painel('explorar').append(seletor.caixa, ctrlX.caixa, registrar);
+const registrar = fileira(['Registrar ponto', () => { parar(); if (!registros.includes(x)) registros.push(x); palco.atualizar(); }], ['Apagar pontos', () => { parar(); registros = []; palco.atualizar(); }]);
+const dobrar = fileira(['Dobrar x', () => { dobrado = true; anima.tocar(1600); }], ['Desfazer', () => { parar(); dobrado = false; palco.atualizar(); }]);
+palco.painel('explorar').append(seletor.caixa, ctrlX.caixa, registrar, fileira(['▶ Percorrer todos os valores', percorrer]));
 palco.painel('dobrar').append(dobrar);
 
 const previsoes = [
@@ -87,7 +97,7 @@ const previsoes = [
     opcoes: ['Sim, sempre', 'Não: o preço fica menos que o dobro', 'Não: o preço fica mais que o dobro'],
     certa: 1,
     explicacao: 'A parte fixa não dobra. De 2 km (R$ 12) para 4 km (R$ 18) o preço cresce 1,5 vez: não é proporcional.',
-  }, () => { escolher(2); seletor.definir('2'); x = 2; dobrado = true; palco.atualizar(); }),
+  }, () => { escolher(2); seletor.definir('2'); x = 2; dobrado = true; anima.tocar(1600); }),
 ];
 palco.rodape('explorar').append(previsoes[0].caixa, nota('Arraste o ponto no eixo, registre alguns pares e compare as colunas.'));
 palco.rodape('dobrar').append(previsoes[1].caixa);
@@ -111,9 +121,16 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
     if (aba === 'desafio') destino.append(seletor.caixa, ctrlX.caixa);
     else destino.prepend(seletor.caixa, ctrlX.caixa);
   }
+  if (andando) {
+    const r = R();
+    const casas = Math.round((r.max - r.min) / r.passo);
+    const i = Math.min(casas, Math.floor(anima.f * (casas + 1)));
+    x = r.min + i * r.passo;
+    registros = Array.from({ length: i + 1 }, (_, k) => r.min + k * r.passo);
+  }
   x = Math.min(x, maximo());
   const visiveis = aba === 'desafio' ? new Set<string>() : mostrar;
-  pintar(fundo, vista === 'explorar' ? cenaExplorar(R(), x, registros, visiveis) : cenaDobrar(R(), x, dobrado, visiveis));
+  pintar(fundo, vista === 'explorar' ? cenaExplorar(R(), x, registros, visiveis) : cenaDobrar(R(), x, dobrado, visiveis, suave(anima.f)));
   puxador.por(px(R(), x), G.y0, vista === 'explorar');
   puxador.rotular(`${R().x}: ${x}. Arraste ou use as setas.`);
   const entrada = ctrlX.caixa.querySelector('input')!;

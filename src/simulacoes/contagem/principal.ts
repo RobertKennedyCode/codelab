@@ -1,10 +1,11 @@
 /** Contagem e probabilidade (8º ano). */
-import { escolha } from '../../base/controles';
+import { animador } from '../../base/animar';
+import { botao, escolha } from '../../base/controles';
 import { svg } from '../../base/dom';
 import { deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
 import { alca, fileira, limitar, nota, pintar, previsao } from '../mat8/ui';
-import { lancar, somas, total, type Experimento } from './calculos';
+import { FACES, lancar, somas, total, type Experimento } from './calculos';
 import { cenaArvore, cenaChances, FOLHAS, yFolha } from './desenho';
 
 type Id = 'arvore' | 'chances' | 'desafio';
@@ -36,10 +37,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     ({ camisetas, calcas, tenis, folha, exp, evento, cena: cenaDoDesafio } = inicial);
     feitos = [];
     previsoes.forEach((p) => p.reiniciar());
@@ -48,9 +51,16 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** Vestindo todas as combinações, um lançamento rolando ou muitos entrando aos poucos. */
+let acao: 'vestir' | 'rolar' | 'muitos' | null = null;
+let dupla: [number, number] = [1, 6];
+let desde = 0;
+function parar() { acao = null; anima.parar(); }
 const fundo = svg('g');
 const opcoes = () => (tenis > 1 ? [camisetas, calcas, tenis] : [camisetas, calcas]);
 function mudarFolha(i: number) {
+  if (acao === 'vestir') parar();
   folha = limitar(Math.round(i), 0, total(opcoes()) - 1);
   palco.atualizar();
 }
@@ -62,11 +72,13 @@ const roupas = (rotulo: string, max: number, por: (v: number) => void) =>
 const ctrlCam = roupas('Camisetas', 4, (v) => (camisetas = v));
 const ctrlCal = roupas('Calças', 3, (v) => (calcas = v));
 const ctrlTen = roupas('Pares de tênis (1 = sempre o mesmo)', 2, (v) => (tenis = v));
-palco.painel('arvore').append(ctrlCam.caixa, ctrlCal.caixa, ctrlTen.caixa);
+const botaoVestir = botao('▶ Vestir todas as combinações', () => { parar(); acao = 'vestir'; anima.tocar(total(opcoes()) * 750, () => { folha = total(opcoes()) - 1; acao = null; }); });
+palco.painel('arvore').append(ctrlCam.caixa, ctrlCal.caixa, ctrlTen.caixa, botaoVestir);
 
 const exps = escolha<Experimento>('Experimento', 'experimento', [['dados', 'Dois dados'], ['moedas', 'Duas moedas']], (v) => mudarExp(v));
 const ctrlEvento = deslizante('Evento: soma igual a', { min: 0, max: 12 }, (v) => `${v}`, (v) => mudarEvento(v));
 function mudarExp(v: Experimento) {
+  parar();
   exp = v;
   feitos = [];
   evento = v === 'dados' ? 7 : 1;
@@ -78,10 +90,20 @@ function mudarEvento(v: number) {
   palco.atualizar();
 }
 function jogar(n: number) {
-  feitos = [...feitos, ...lancar(exp, n)];
-  palco.atualizar();
+  parar();
+  desde = feitos.length;
+  if (n === 1) {
+    dupla = [0, 1].map(() => FACES[exp][Math.floor(Math.random() * FACES[exp].length)]) as [number, number];
+    feitos = [...feitos, dupla[0] + dupla[1]];
+    acao = 'rolar';
+    anima.tocar(1000);
+  } else {
+    feitos = [...feitos, ...lancar(exp, n)];
+    acao = 'muitos';
+    anima.tocar(n > 100 ? 2600 : 1500, () => { acao = null; });
+  }
 }
-const botoes = fileira(['Lançar 1', () => jogar(1)], ['Lançar 10', () => jogar(10)], ['Lançar 1000', () => jogar(1000)], ['Apagar', () => { feitos = []; palco.atualizar(); }]);
+const botoes = fileira(['Lançar 1', () => jogar(1)], ['Lançar 10', () => jogar(10)], ['Lançar 1000', () => jogar(1000)], ['Apagar', () => { parar(); feitos = []; palco.atualizar(); }]);
 palco.painel('chances').append(exps.grupo, ctrlEvento.caixa, botoes);
 
 const previsoes = [
@@ -126,7 +148,9 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
   }
   const visiveis = aba === 'desafio' ? new Set<string>() : mostrar;
   folha = Math.min(folha, total(opcoes()) - 1);
-  pintar(fundo, qual === 'arvore' ? cenaArvore(opcoes(), folha, visiveis) : cenaChances(exp, evento, feitos, visiveis));
+  if (acao === 'vestir') folha = Math.min(total(opcoes()) - 1, Math.floor(anima.f * total(opcoes())));
+  const vistos = acao === 'muitos' ? feitos.slice(0, desde + Math.round((feitos.length - desde) * anima.f)) : acao === 'rolar' && anima.ativo ? feitos.slice(0, desde) : feitos;
+  pintar(fundo, qual === 'arvore' ? cenaArvore(opcoes(), folha, visiveis, acao === 'vestir') : cenaChances(exp, evento, vistos, visiveis, acao === 'rolar' ? { dupla, f: anima.f } : undefined));
   marcador.por(FOLHAS.x, yFolha(folha, total(opcoes())), qual === 'arvore');
   marcador.rotular(`Combinação ${folha + 1}. Arraste ou use as setas.`);
   ctrlCam.definir(camisetas);

@@ -1,4 +1,5 @@
 /** Pesquisa e estatística (8º ano). */
+import { animador, suave } from '../../base/animar';
 import { escolha } from '../../base/controles';
 import { svg } from '../../base/dom';
 import { deslizante, trilhaDeDesafios } from '../../base/interacao';
@@ -42,10 +43,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     ({ metodo, n, largura, novo, pesquisa, grafico, cena: cenaDoDesafio } = inicial);
     amostra = [];
     medias = [];
@@ -55,8 +58,15 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** Sorteio em andamento, histograma sendo montado ou gráfico crescendo. */
+let acao: 'sorteio' | 'histograma' | 'grafico' | null = null;
+let antesDoSorteio = 0;
+function parar() { acao = null; anima.parar(); }
+function fazer(qual: NonNullable<typeof acao>, ms: number) { parar(); acao = qual; anima.tocar(ms, () => { acao = null; }); }
 const fundo = svg('g');
 function mudarNovo(v: number) {
+  parar();
   novo = limitar(Math.round(v), EIXO.min, NOVO_MAX);
   palco.atualizar();
 }
@@ -69,9 +79,11 @@ function sortear(vezes = 1) {
     medias.push(media(amostra.map((k) => pop[k].altura)));
   }
   medias = medias.slice(-60);
-  palco.atualizar();
+  antesDoSorteio = medias.length - vezes;
+  fazer('sorteio', vezes > 1 ? 2200 : 1800);
 }
 function limpar() {
+  parar();
   amostra = [];
   medias = [];
   palco.atualizar();
@@ -80,12 +92,12 @@ const metodos = escolha<Metodo>('Método', 'metodo', [['casual', 'Casual simples
 const ctrlN = deslizante('Tamanho da amostra', { min: 8, max: 40 }, (v) => `${v}`, (v) => { n = v; limpar(); });
 palco.painel('amostra').append(metodos.grupo, ctrlN.caixa, fileira(['Sortear amostra', () => sortear()], ['Sortear 10 vezes', () => sortear(10)], ['Apagar', limpar]));
 
-const ctrlLargura = lista<string>('Largura das classes', [['5', '5 cm'], ['10', '10 cm'], ['20', '20 cm']], (v) => { largura = Number(v); palco.atualizar(); });
+const ctrlLargura = lista<string>('Largura das classes', [['5', '5 cm'], ['10', '10 cm'], ['20', '20 cm']], (v) => { largura = Number(v); fazer('histograma', 1200); });
 const ctrlNovo = deslizante('Altura do estudante novo', { min: EIXO.min, max: NOVO_MAX }, (v) => `${v} cm`, mudarNovo);
-palco.painel('classes').append(ctrlLargura.caixa, ctrlNovo.caixa);
+palco.painel('classes').append(ctrlLargura.caixa, ctrlNovo.caixa, fileira(['▶ Montar o histograma', () => fazer('histograma', 5000)]));
 
-const selPesquisa = lista('Pesquisa', PESQUISAS.map((p, i) => [String(i), p.nome] as [string, string]), (v) => { pesquisa = Number(v); palco.atualizar(); });
-const tipos = escolha<Grafico>('Gráfico', 'grafico', [['colunas', 'Colunas'], ['setores', 'Setores'], ['linha', 'Linha']], (v) => { grafico = v; palco.atualizar(); });
+const selPesquisa = lista('Pesquisa', PESQUISAS.map((p, i) => [String(i), p.nome] as [string, string]), (v) => { pesquisa = Number(v); fazer('grafico', 900); });
+const tipos = escolha<Grafico>('Gráfico', 'grafico', [['colunas', 'Colunas'], ['setores', 'Setores'], ['linha', 'Linha']], (v) => { grafico = v; fazer('grafico', 900); });
 const porque = nota('');
 palco.painel('graficos').append(selPesquisa.caixa, tipos.grupo);
 
@@ -107,7 +119,7 @@ const previsoes = [
     opcoes: ['Linha', 'Colunas', 'Setores'],
     certa: 2,
     explicacao: 'Setores mostram partes de um todo; somar temperaturas não faz sentido.',
-  }, () => { pesquisa = 1; grafico = 'setores'; palco.atualizar(); }),
+  }, () => { pesquisa = 1; grafico = 'setores'; fazer('grafico', 900); }),
 ];
 palco.rodape('amostra').append(previsoes[0].caixa);
 palco.rodape('classes').append(previsoes[1].caixa, nota('A classe 150⊢160 inclui 150 e não inclui 160.'));
@@ -140,8 +152,8 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
     }
   }
   const visiveis = aba === 'desafio' ? new Set<string>() : mostrar;
-  pintar(fundo, vista === 'amostra' ? cenaAmostra(pop, amostra, metodo, medias, visiveis) : vista === 'classes' ? cenaClasses(dadosBase, novo, largura, visiveis) : cenaGraficos(pesquisa, grafico, visiveis));
-  puxador.por(xAltura(novo), EIXO.y + 6, vista === 'classes');
+  pintar(fundo, vista === 'amostra' ? cenaAmostra(pop, amostra, metodo, medias, visiveis, acao === 'sorteio' ? { f: anima.f, antes: antesDoSorteio } : undefined) : vista === 'classes' ? cenaClasses(dadosBase, novo, largura, visiveis, acao === 'histograma' ? anima.f : 1) : cenaGraficos(pesquisa, grafico, visiveis, acao === 'grafico' ? suave(anima.f) : 1));
+  puxador.por(xAltura(novo), EIXO.y + 6, vista === 'classes' && acao !== 'histograma');
   puxador.rotular(`Estudante novo com ${novo} centímetros. Arraste ou use as setas.`);
   porque.textContent = PESQUISAS[pesquisa].porque;
   porque.hidden = !visiveis.has('avaliacao');

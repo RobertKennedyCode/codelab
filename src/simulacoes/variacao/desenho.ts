@@ -24,9 +24,9 @@ function cenario(r: Relacao, x: number) {
 }
 
 export function cenaExplorar(r: Relacao, x: number, registros: number[], mostrar: ReadonlySet<string>) {
-  let s = fundo('#f8f9fa') + cenario(r, x);
+  let s = fundo('#f8f9fa') + `<rect x="150" y="8" width="718" height="${r.id === 'taxi' || r.id === 'viagem' ? 92 : 114}" rx="14" fill="#d8efff"/><path d="M150 108h718v2q0 12-14 12H164q-14 0-14-12z" fill="#8ccf7e"/><g fill="#fff" opacity=".9"><ellipse cx="700" cy="34" rx="34" ry="12"/><ellipse cx="724" cy="27" rx="20" ry="12"/><ellipse cx="330" cy="26" rx="26" ry="9"/></g>` + cenario(r, x);
   s += `<path d="M${G.x0} ${G.y1 - 10}V${G.y0}H${G.x1 + 10}" fill="none" stroke="#14182b" stroke-width="4"/>`;
-  s += tx(r.y, G.x0 - 20, G.y1 - 18, 'p', '#14182b', 'start') + tx(r.x, (G.x0 + G.x1) / 2, G.y0 + 80, 'p');
+  s += tx(r.y, G.x0 + 12, G.y1 - 2, 'p halo', '#14182b', 'start') + tx(r.x, (G.x0 + G.x1) / 2, G.y0 + 80, 'p');
   for (let v = r.min; v <= r.max; v += r.passo) s += `<path d="M${px(r, v)} ${G.y0}v8" stroke="#14182b" stroke-width="2"/>` + (r.max > 100 && v % 40 ? '' : tx(v, px(r, v), G.y0 + 28, 'pp'));
   const teto = topo(r);
   for (let i = 1; i <= 4; i++) {
@@ -58,7 +58,7 @@ export function cenaExplorar(r: Relacao, x: number, registros: number[], mostrar
   return s;
 }
 
-export function cenaDobrar(r: Relacao, x: number, dobrado: boolean, mostrar: ReadonlySet<string>) {
+export function cenaDobrar(r: Relacao, x: number, dobrado: boolean, mostrar: ReadonlySet<string>, f = 1) {
   let s = fundo('#fff4e6') + tx(r.nome, 500, 60, 'g');
   const x2 = 2 * x;
   const coluna = (cx: number, valor: number, maior: number, cor: string, rotulo: string, legenda: string) => {
@@ -68,9 +68,9 @@ export function cenaDobrar(r: Relacao, x: number, dobrado: boolean, mostrar: Rea
   const y = r.f(x);
   const y2 = r.f(x2);
   const maiorY = Math.max(y, y2);
-  s += coluna(250, x, x2, '#74c0fc', num(x), 'antes') + coluna(360, x2, x2, '#1c7ed6', num(x2), 'x dobrado') + tx(r.x, 305, 520, '');
-  s += coluna(620, y, maiorY, '#ffc078', num(y, 2), 'antes') + coluna(730, dobrado ? y2 : 0, maiorY, '#f08c00', dobrado ? num(y2, 2) : '?', 'depois') + tx(r.y, 675, 520, '');
+  s += coluna(250, x, x2, '#74c0fc', num(x), 'antes') + coluna(360, dobrado ? x + x * f : x2, x2, dobrado ? '#1c7ed6' : '#d0ebff', num(dobrado && f < 1 ? Math.round(x + x * f) : x2), 'x dobrado') + tx(r.x, 305, 520, '');
+  s += coluna(620, y, maiorY, '#ffc078', num(y, 2), 'antes') + coluna(730, dobrado ? y + (y2 - y) * f : 0, maiorY, '#f08c00', dobrado ? (f < 1 ? '' : num(y2, 2)) : '?', 'depois') + (dobrado ? `<path d="M665 ${450 - (y / maiorY) * 300}H790" stroke="#14182b" stroke-width="3" stroke-dasharray="7 5"/>` : '') + tx(r.y, 675, 520, '');
   s += `<path d="M180 450h240M550 450h250" stroke="#14182b" stroke-width="4"/>`;
-  if (dobrado && mostrar.has('fator')) s += tx(`x foi multiplicado por 2; y foi multiplicado por ${num(y2 / y, 2)}`, 500, 570, '', '#5f3dc4');
+  if (dobrado && f >= 1 && mostrar.has('fator')) s += tx(`x foi multiplicado por 2; y foi multiplicado por ${num(y2 / y, 2)}`, 500, 570, '', '#5f3dc4');
   return s;
 }

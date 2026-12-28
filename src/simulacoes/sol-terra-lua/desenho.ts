@@ -1,11 +1,13 @@
 /** Desenhos originais: órbita da Lua, aparência da Lua, eclipses e estações. Fora de escala. */
 import {
-  anguloNaOrbita, dataDoDia, declinacao, desenhoDaFase, distancia, eclipse, estacao, iluminada, INCLINACAO_EIXO,
+  anguloNaOrbita, dataDoDia, declinacao, desenhoDaFase, distancia, duracaoDoDia, eclipse, estacao, iluminada, INCLINACAO_EIXO,
   latitudeDaLua, nasce, nomeDaFase, sePoe, type Alinhamento, type Hemisferio,
 } from './calculos';
 
 const texto = (t: string, x: number, y: number, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" ${extra}>${t}</text>`;
-const fundo = `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#0f1430"/>${Array.from({ length: 70 }, (_, i) => `<circle cx="${(i * 173) % 1100 - 50}" cy="${(i * 97) % 640 - 20}" r="${1 + (i % 3) * 0.6}" fill="#dfe6ff" opacity=".7"/>`).join('')}`;
+/** Céu estrelado: camada fixa, para as estrelas poderem cintilar. */
+export const ceu = `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#0f1430"/>${Array.from({ length: 110 }, (_, i) => `<circle cx="${(i * 173) % 1100 - 50}" cy="${(i * 97 + (i % 7) * 31) % 640 - 20}" r="${1 + (i % 3) * 0.6}" fill="${['#dfe6ff', '#fff3c4', '#cfe3ff'][i % 3]}" class="estrela e${i % 4}"/>`).join('')}`;
+const fundo = '';
 const hora = (h: number) => `${Math.floor(h)}h`;
 
 /* ---------- Fases ---------- */
@@ -29,8 +31,11 @@ export function cenaFases(angulo: number, hemisferio: Hemisferio, mostrar: Reado
     <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#6b73a8" stroke-width="3" stroke-dasharray="6 9"/>
     <g transform="translate(${x} ${y})"><circle r="46" fill="#1c3f80"/><path d="M0-46a46 46 0 0 0 0 92z" fill="#4dabf7"/><path d="M-30-10q10-20 24-8t-6 22-18-14z" fill="#51cf66"/></g>
     ${texto('Terra', x, y + 74, 'class="claro"')}
-    ${texto('vista de cima (fora de escala)', x, 585, 'class="claro menor"')}
-    ${texto('Lua vista da Terra', 740, 100, 'class="claro"')}${disco(angulo, 740, 240, 100, hemisferio)}
+    ${mostrar.has('mes') ? '' : texto('vista de cima (fora de escala)', x, 585, 'class="claro menor"')}
+    ${mostrar.has('mes') ? Array.from({ length: 8 }, (_, i) => { const aqui = Math.round(angulo / 45) % 8 === i; return `${aqui ? `<circle cx="${220 + i * 80}" cy="564" r="24" fill="none" stroke="#ffd43b" stroke-width="4"/>` : ''}${disco(i * 45, 220 + i * 80, 564, 17, hemisferio)}`; }).join('') : ''}
+    <clipPath id="janela-ceu"><rect x="622" y="118" width="238" height="238" rx="18"/></clipPath><rect x="622" y="118" width="238" height="238" rx="18" fill="#1a2150" stroke="#6b73a8" stroke-width="3"/>
+    <g clip-path="url(#janela-ceu)"><path d="M600 360V338q40-16 70-6t70-8 60 6 80-6V360z" fill="#0a0e22"/><path d="M640 342v-30h26v30M642 312l11-13 11 13" fill="#0a0e22"/><rect x="648" y="319" width="9" height="9" fill="#ffd43b"/></g>
+    ${texto('Lua vista da Terra', 740, 100, 'class="claro"')}${disco(angulo, 740, 226, 92, hemisferio)}
     ${texto(`hemisfério ${hemisferio}`, 740, 372, 'class="claro menor"')}
     ${mostrar.has('nome') ? texto(nomeDaFase(angulo), 740, 410, 'class="claro"') : ''}
     ${mostrar.has('iluminado') ? texto(`${Math.round(iluminada(angulo) * 100)}% do disco iluminado`, 740, 442, 'class="claro menor"') : ''}
@@ -42,6 +47,18 @@ export function cenaFases(angulo: number, hemisferio: Hemisferio, mostrar: Reado
 export const luaDeCima = '<circle r="34" class="pega"/><circle r="22" fill="#3a406a"/><path d="M0-22a22 22 0 0 0 0 44z" fill="#f4efd8"/>';
 
 /* ---------- Eclipses ---------- */
+/** O que se vê no céu, no melhor lugar da Terra para olhar. 130 unidades = 1 grau. */
+function vistaDaTerra(nova: boolean, beta: number, tipo: string) {
+  const [x, y] = [790, 118];
+  const sinal = beta < 0 ? 1 : -1;
+  // Quem está perto do polo vê a Lua até cerca de 1° deslocada: só a sobra impede o alinhamento.
+  const desvio = nova ? sinal * Math.max(0, Math.abs(beta) - 0.95) * 130 : -beta * 130;
+  const conteudo = nova
+    ? `<rect x="700" y="28" width="180" height="180" fill="${tipo === 'solar' && Math.abs(desvio) < 6 ? '#16204a' : '#5aa9e6'}"/>${tipo === 'solar' && Math.abs(desvio) < 6 ? `<circle cx="${x}" cy="${y}" r="58" fill="#fff" opacity=".35"/>` : ''}<circle cx="${x}" cy="${y}" r="36" fill="#ffd43b"/><circle cx="${x + desvio * 0.5}" cy="${y + desvio}" r="36.500" fill="${tipo === 'solar' ? '#0b1026' : 'none'}" stroke="#fff" stroke-width="${tipo === 'solar' ? 0 : 2}" stroke-dasharray="5 5"/>`
+    : `<rect x="700" y="28" width="180" height="180" fill="#16204a"/><circle cx="${x}" cy="${y}" r="36" fill="#f4efd8"/><clipPath id="disco-lua"><circle cx="${x}" cy="${y}" r="36"/></clipPath><circle cx="${x}" cy="${y - desvio}" r="92" fill="#8f2f14" opacity=".82" clip-path="url(#disco-lua)"/><circle cx="${x}" cy="${y - desvio}" r="92" fill="none" stroke="#c0552f" stroke-width="2" stroke-dasharray="6 6"/>`;
+  return `<clipPath id="janela-eclipse"><rect x="710" y="38" width="150" height="158" rx="16"/></clipPath><g clip-path="url(#janela-eclipse)">${conteudo}</g><rect x="710" y="38" width="150" height="158" rx="16" fill="none" stroke="#fff" stroke-width="3"/>${texto('como se vê', 785, 24, 'class="claro menor"')}`;
+}
+
 export function cenaEclipse(alinhamento: Alinhamento, doNo: number, mostrar: ReadonlySet<string>): string {
   const nova = alinhamento === 'nova';
   const beta = latitudeDaLua(nova ? doNo : doNo + 180);
@@ -53,6 +70,7 @@ export function cenaEclipse(alinhamento: Alinhamento, doNo: number, mostrar: Rea
   const sombraLua = `<path d="M${xl} ${yl - 24}L${terra.x} ${yl - 55}V${yl + 55}L${xl} ${yl + 24}z" fill="#000" opacity=".3"/><path d="M${xl} ${yl - 24}L${terra.x - 8} ${yl}L${xl} ${yl + 24}z" fill="#000" opacity=".75"/>`;
   const lua = `<circle cx="${xl}" cy="${yl}" r="24" fill="${tipo === 'lunar' ? '#c0552f' : '#d8d5c4'}"/><path d="M${xl} ${yl - 24}a24 24 0 0 1 0 48z" fill="#000" opacity="${tipo === 'lunar' ? 0 : 0.6}"/>`;
   return `${fundo}<circle cx="200" cy="300" r="80" fill="#ffd43b"/>${texto('Sol', 200, 416, 'class="claro"')}
+    ${mostrar.has('ceu') ? vistaDaTerra(nova, beta, tipo) : ''}
     <path d="M200 220L${terra.x} ${terra.y - terra.r}M200 380L${terra.x} ${terra.y + terra.r}" stroke="#ffe066" stroke-width="2" opacity=".35"/>
     <path d="M150 300H880" stroke="#8ea2ff" stroke-width="2" stroke-dasharray="10 8"/>
     ${mostrar.has('plano') ? texto('plano da órbita da Terra', 390, 285, 'class="claro menor"') : ''}
@@ -98,6 +116,13 @@ function globo(dia: number, inclinacao: number, latitude: number, nome: string, 
     ${texto(`● ${nome}`, 740, 292, 'class="claro menor"')}${mostrar.has('nomes') ? texto('Equador e trópicos', 740, 318, 'class="claro menor"') : ''}`;
 }
 
+/** As 24 horas do dia: parte clara e parte escura na cidade escolhida. */
+function barraDoDia(dia: number, latitude: number, inclinacao: number, cidade: string) {
+  const luz = duracaoDoDia(latitude, dia, inclinacao);
+  const x = (h: number) => 560 + (h / 24) * 300;
+  return `<rect x="560" y="498" width="300" height="34" rx="8" fill="#2b3158" stroke="#fff" stroke-width="2"/><rect x="${x(12 - luz / 2)}" y="500" width="${(luz / 24) * 300}" height="30" fill="#ffd43b"/>${texto(`${cidade}: ${luz.toFixed(1).replace('.', ',')} h de luz`, 710, 486, 'class="claro menor"')}${[0, 6, 12, 18, 24].map((h) => texto(`${h}h`, x(h) + (h === 0 ? 8 : h === 24 ? -10 : 0), 556, 'class="claro menor"')).join('')}`;
+}
+
 export interface Estado { dia: number; semInclinacao: boolean; latitude: number; cidade: string }
 export function cenaEstacoes({ dia, semInclinacao, latitude, cidade }: Estado, mostrar: ReadonlySet<string>): string {
   const { x, y, rx, ry } = ORBITA_TERRA;
@@ -111,5 +136,6 @@ export function cenaEstacoes({ dia, semInclinacao, latitude, cidade }: Estado, m
     ${texto(dataDoDia(dia), 420, 44, 'class="claro"')}
     ${mostrar.has('estacao') ? texto(semInclinacao ? 'sem inclinação, não há estações' : `sul: ${estacao(dia, 'sul')} · norte: ${estacao(dia, 'norte')}`, 420, 78, 'class="claro menor"') : ''}
     ${mostrar.has('distancia') ? texto(`distância ao Sol: ${distancia(dia).toFixed(1).replace('.', ',')} milhões de km`, 420, 112, 'class="claro menor"') : ''}
-    ${texto('órbita vista em perspectiva; tamanhos fora de escala', 500, 575, 'class="claro menor"')}`;
+    ${mostrar.has('dia') ? barraDoDia(dia, latitude, inclinacao, cidade) : ''}
+    ${texto('órbita vista em perspectiva; tamanhos fora de escala', 500, 588, 'class="claro menor"')}`;
 }

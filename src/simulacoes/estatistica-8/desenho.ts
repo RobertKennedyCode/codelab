@@ -5,13 +5,19 @@ const COR: Record<number, string> = { 6: '#1c7ed6', 7: '#f08c00', 8: '#2f9e44', 
 export const NOME: Record<Metodo, string> = { casual: 'casual simples', sistematica: 'sistemática', estratificada: 'estratificada' };
 const textoModa = (v: number[]) => { const m = moda(v); return m.length ? m.slice(0, 3).join(' e ') : 'não há'; };
 
-export function cenaAmostra(pop: Aluno[], amostra: number[], metodo: Metodo, medias: number[], mostrar: ReadonlySet<string>) {
+export function cenaAmostra(pop: Aluno[], amostra: number[], metodo: Metodo, medias: number[], mostrar: ReadonlySet<string>, sorteio?: { f: number; antes: number }) {
   let s = fundo('#f1f3f5') + tx('Escola: 200 estudantes (o número é o ano)', 500, 30, 'p');
-  const marcados = new Set(amostra);
+  // Um estudante por vez; no sorteio de várias amostras, elas se sucedem.
+  const varias = sorteio ? medias.length - sorteio.antes > 1 : false;
+  const saiu = sorteio && !varias ? Math.ceil(sorteio.f * amostra.length) : amostra.length;
+  const marcados = new Set(varias && sorteio!.f < 1 ? amostra.map((k) => (k * 7 + Math.floor(sorteio!.f * 10) * 53) % pop.length) : amostra.slice(0, saiu));
+  const agora = sorteio && !varias ? amostra[saiu - 1] : -1;
+  if (sorteio) medias = medias.slice(0, varias ? sorteio.antes + Math.round((medias.length - sorteio.antes) * sorteio.f) : sorteio.f < 1 ? sorteio.antes : medias.length);
   pop.forEach((a, i) => {
     const x = 186 + (i % 20) * 33;
     const y = 58 + Math.floor(i / 20) * 33;
     const sim = marcados.has(i);
+    if (i === agora) s += `<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="#14182b" stroke-width="5"/>`;
     s += `<circle cx="${x}" cy="${y}" r="14" fill="${sim ? COR[a.ano] : '#fff'}" stroke="${COR[a.ano]}" stroke-width="3"/>${tx(a.ano, x, y + 5, 'pp', sim ? '#fff' : '#14182b')}`;
   });
   s += cartao(170, 385, 660, 195);
@@ -47,12 +53,15 @@ export const EIXO = { x0: 200, x1: 660, y: 450, min: 130, max: 200 };
 export const NOVO_MAX = 190;
 export const xAltura = (v: number) => EIXO.x0 + ((v - EIXO.min) / (EIXO.max - EIXO.min)) * (EIXO.x1 - EIXO.x0);
 
-export function cenaClasses(dados: number[], novo: number, largura: number, mostrar: ReadonlySet<string>) {
+export function cenaClasses(dados: number[], novo: number, largura: number, mostrar: ReadonlySet<string>, f = 1) {
   const todos = [...dados, novo];
   const cs = classes(todos, largura);
   const max = Math.max(...cs.map((c) => c.f));
   let s = fundo('#fff9db') + tx(`Alturas de ${todos.length} estudantes, em classes de ${largura} cm`, 440, 40, 'p');
-  for (const c of cs) {
+  // Montagem: os estudantes entram um a um nas classes.
+  const entraram = todos.slice(0, Math.round(todos.length * f));
+  for (const classe of cs) {
+    const c = { ...classe, f: entraram.filter((v) => v >= classe.de && v < classe.ate).length };
     const x = xAltura(c.de);
     const w = xAltura(c.ate) - x;
     const h = (c.f / max) * 210;
@@ -61,10 +70,11 @@ export function cenaClasses(dados: number[], novo: number, largura: number, most
   s += `<path d="M${EIXO.x0 - 10} ${EIXO.y - 130}H${EIXO.x1 + 10}M${EIXO.x0 - 10} ${EIXO.y}H${EIXO.x1 + 10}" stroke="#14182b" stroke-width="3"/>`;
   for (let v = EIXO.min; v <= EIXO.max; v += 10) s += `<path d="M${xAltura(v)} ${EIXO.y - 130}v8M${xAltura(v)} ${EIXO.y}v8" stroke="#14182b" stroke-width="2"/>` + tx(v, xAltura(v), EIXO.y - 102, 'pp') + tx(v, xAltura(v), EIXO.y + 30, 'pp');
   const pilhas = new Map<number, number>();
-  todos.forEach((v, i) => {
+  entraram.forEach((v, i) => {
     const n = pilhas.get(v) ?? 0;
     pilhas.set(v, n + 1);
-    s += `<circle cx="${xAltura(v)}" cy="${EIXO.y - 10 - n * 11}" r="5.5" fill="${i === todos.length - 1 ? '#e8590c' : '#364fc7'}"/>`;
+    s += `<circle cx="${xAltura(v)}" cy="${EIXO.y - 10 - n * 11}" r="${f < 1 && i === entraram.length - 1 ? 9 : 5.5}" fill="${i === todos.length - 1 || (f < 1 && i === entraram.length - 1) ? '#e8590c' : '#364fc7'}"/>`;
+    if (f < 1 && i === entraram.length - 1) s += `<path d="M${xAltura(v)} ${EIXO.y - 24 - n * 11}V${EIXO.y - 122}" stroke="#e8590c" stroke-width="3" stroke-dasharray="6 5"/>`;
   });
   s += tx('arraste o estudante laranja', 430, EIXO.y + 49, 'pp', '#a84300');
   const marca = (v: number, cor: string, traco: string) => `<path d="M${xAltura(v)} ${EIXO.y - 66}v78" stroke="${cor}" stroke-width="4" stroke-dasharray="${traco}"/>`;
@@ -84,7 +94,7 @@ export function cenaClasses(dados: number[], novo: number, largura: number, most
 
 const CORES = ['#1c7ed6', '#f08c00', '#2f9e44', '#ae3ec9', '#e03131'];
 
-export function cenaGraficos(qual: number, tipo: Grafico, mostrar: ReadonlySet<string>) {
+export function cenaGraficos(qual: number, tipo: Grafico, mostrar: ReadonlySet<string>, f = 1) {
   const d = PESQUISAS[qual];
   const total = d.valores.reduce((a, b) => a + b, 0);
   const max = Math.max(...d.valores);
@@ -93,7 +103,7 @@ export function cenaGraficos(qual: number, tipo: Grafico, mostrar: ReadonlySet<s
   if (tipo === 'setores') {
     let a = -Math.PI / 2;
     d.valores.forEach((v, i) => {
-      const b = a + (v / total) * 2 * Math.PI;
+      const b = a + (v / total) * 2 * Math.PI * Math.max(0.01, f);
       s += `<path d="M390 275L${390 + 170 * Math.cos(a)} ${275 + 170 * Math.sin(a)}A170 170 0 ${b - a > Math.PI ? 1 : 0} 1 ${390 + 170 * Math.cos(b)} ${275 + 170 * Math.sin(b)}z" fill="${CORES[i]}" stroke="#fff" stroke-width="3"/>`;
       s += tx(i + 1, 390 + 115 * Math.cos((a + b) / 2), 281 + 115 * Math.sin((a + b) / 2), '', '#fff');
       s += `<rect x="610" y="${170 + i * 46}" width="26" height="26" fill="${CORES[i]}"/>` + tx(`${i + 1}. ${d.rotulos[i]}: ${num((v / total) * 100, 0)}%`, 646, 190 + i * 46, 'p', '#14182b', 'start');
@@ -101,7 +111,7 @@ export function cenaGraficos(qual: number, tipo: Grafico, mostrar: ReadonlySet<s
     });
   } else {
     const x = (i: number) => 230 + (i + 0.5) * (580 / n);
-    const y = (v: number) => 410 - (v / max) * 270;
+    const y = (v: number) => 410 - (v / max) * 270 * f;
     s += `<path d="M230 110V410H820" fill="none" stroke="#14182b" stroke-width="4"/>` + tx(d.unidade, 230, 100, 'p');
     if (tipo === 'linha') s += `<path d="M${d.valores.map((v, i) => `${x(i)} ${y(v)}`).join('L')}" fill="none" stroke="#5f3dc4" stroke-width="5"/>`;
     d.valores.forEach((v, i) => {

@@ -1,4 +1,5 @@
 /** Circuitos (8º ano): série, paralelo, chave, lâmpadas e materiais condutores. */
+import { animador } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { confete } from '../../base/efeitos';
@@ -39,6 +40,7 @@ const { palco, controles, abas: barraAbas } = montarSimulacao(document.body, {
 });
 
 const abas = escolha<Modo>('Atividade', 'abas', [['livre', 'Montagem livre'], ['montar', 'Série e paralelo'], ['testar', 'Conduz ou isola?'], ['desafio', 'Desafio']], (modo) => {
+  pararTeste();
   estado.mudar({ modo });
   if (modo === 'desafio') trilha.abrir();
   else if (modo === 'montar') novaPrevisao();
@@ -62,7 +64,7 @@ const chave = svg('g', { role: 'button', tabindex: 0, class: 'chave' });
 chave.innerHTML = `<rect x="200" y="30" width="120" height="90" rx="12" fill="#f8f9fa" stroke="#495057" stroke-width="2"/><circle cx="225" cy="90" r="9" fill="#495057"/><circle cx="295" cy="90" r="9" fill="#495057"/><path class="haste" d="M225 90h70" stroke="#c2410c" stroke-width="10" stroke-linecap="round"/>`;
 const chaveTexto = escrito('', 260, 140, { 'font-size': 17, fill: '#14182b' });
 chave.append(chaveTexto);
-const alternar = () => estado.mudar({ fechado: !estado.ler().fechado });
+const alternar = () => { pararTeste(); estado.mudar({ fechado: !estado.ler().fechado }); };
 const teclar = (acao: () => void) => (e: Event) => {
   const k = (e as KeyboardEvent).key;
   if (k === 'Enter' || k === ' ') { e.preventDefault(); acao(); }
@@ -93,6 +95,7 @@ function lampada(x: number, y: number, potencia: number, presente: boolean, nome
     (presente
       ? `<rect x="${x - 15}" y="${y - 22}" width="30" height="16" fill="#adb5bd" stroke="#495057"/><path d="M${x - 14} ${y - 22}c0-12-20-16-20-34a34 34 0 1 1 68 0c0 18-20 22-20 34z" fill="${potencia > 0 ? '#fff3a3' : '#eef6ff'}" fill-opacity="${potencia > 0 ? 0.55 + forca * 0.45 : 0.85}" stroke="#495057" stroke-width="3"/><path d="M${x - 8} ${y - 22}l-6-30 7 8 7-10 7 10 7-8-6 30" fill="none" stroke="${potencia > 0 ? '#e8590c' : '#868e96'}" stroke-width="3"/>`
       : `<circle cx="${x}" cy="${y - 45}" r="32" fill="none" stroke="#495057" stroke-width="3" stroke-dasharray="7 7"/>`);
+  if (aoClicar && potencia > 0) g.append(escrito(`${decimal(potencia)} W`, x, y + 60, { 'font-size': 16, fill: '#7a2e00' }));
   g.append(escrito(nome, x, y + 34, { 'font-size': 16, fill: '#14182b' }));
   if (aoClicar) {
     g.addEventListener('click', aoClicar);
@@ -119,7 +122,18 @@ const desenhoObjeto: Record<string, string> = {
 const POSICAO = (i: number) => [180 + (i % 4) * 160, i < 4 ? 402 : 462];
 const vao = svg('g');
 vao.innerHTML = '<rect x="330" y="300" width="140" height="60" rx="12" fill="#fff" fill-opacity=".6" stroke="#495057" stroke-width="3" stroke-dasharray="8 6"/><circle cx="335" cy="330" r="10" fill="#adb5bd" stroke="#495057" stroke-width="2"/><circle cx="465" cy="330" r="10" fill="#adb5bd" stroke="#495057" stroke-width="2"/>';
-const escolherObjeto = (id: string) => estado.mudar({ objeto: estado.ler().objeto === id ? '' : id, fechado: true });
+/** Objetos já testados com a chave fechada: ganham um selo de resultado. */
+let testados = new Set<string>();
+let emSerie = false;
+const teste = animador(() => {
+  if (!emSerie) return;
+  const { id } = OBJETOS[Math.min(OBJETOS.length - 1, Math.floor(teste.f * OBJETOS.length))];
+  if (estado.ler().objeto !== id) estado.mudar({ objeto: id, fechado: true });
+});
+const testarTodos = () => { teste.parar(); testados = new Set(); emSerie = true; teste.tocar(OBJETOS.length * 1400, () => { emSerie = false; testados = new Set(OBJETOS.map((o) => o.id)); estado.mudar({}); }); };
+const botaoTodos = botao('▶ Testar todos os objetos', testarTodos, 'opcional');
+const pararTeste = () => { emSerie = false; teste.parar(); };
+const escolherObjeto = (id: string) => { pararTeste(); estado.mudar({ objeto: estado.ler().objeto === id ? '' : id, fechado: true }); };
 // No celular os cartões do desenho ficariam pequenos demais para tocar: entram botões comuns.
 const botoesObjeto = OBJETOS.map((o) => botao(o.nome, () => escolherObjeto(o.id), 'opcional'));
 const listaObjetos = el('div', { class: 'lista-objetos', role: 'group', 'aria-label': 'Objetos para testar' }, ...botoesObjeto);
@@ -127,6 +141,7 @@ const objetos = OBJETOS.map((o, i) => {
   const g = svg('g', { class: 'objeto' });
   const [x, y] = POSICAO(i);
   g.innerHTML = `<rect x="-70" y="-28" width="140" height="56" rx="12" fill="#fff" class="ficha"/><g transform="translate(0 -7) scale(.75)">${desenhoObjeto[o.id]}</g>`;
+  g.append(svg('g', { class: 'selo', display: 'none' }));
   g.append(escrito(o.nome, 0, 22, { 'font-size': 13, fill: '#14182b' }));
   const casa = () => g.setAttribute('transform', estado.ler().objeto === o.id ? 'translate(400 330)' : `translate(${x} ${y})`);
   let inicio = { x: 0, y: 0 };
@@ -140,6 +155,7 @@ const objetos = OBJETOS.map((o, i) => {
   const trocar = () => escolherObjeto(o.id);
   g.addEventListener('pointerup', (e) => {
     if (!moveu(e as PointerEvent)) return trocar();
+    pararTeste();
     const p = new DOMPoint((e as PointerEvent).clientX, (e as PointerEvent).clientY).matrixTransform(bancada.getScreenCTM()!.inverse());
     if (Math.hypot(p.x - 400, p.y - 330) < 90) estado.mudar({ objeto: o.id, fechado: true });
     else if (estado.ler().objeto === o.id) estado.mudar({ objeto: '' });
@@ -210,7 +226,7 @@ const trilha = trilhaDeDesafios([
 
 const telaPronta = el('div', {}, leitura, bancada, nota, listaObjetos);
 palco.append(livre.tela, telaPronta);
-controles.append(livre.painel, investigar, botaoChave, ctrlTensao.caixa, painelMontar, casa);
+controles.append(livre.painel, investigar, botaoChave, botaoTodos, ctrlTensao.caixa, painelMontar, casa);
 acomodar(palco, controles, poe.caixa, trilha.caixa);
 
 let luz = false;
@@ -225,6 +241,8 @@ estado.observar((e) => {
   livre.tela.hidden = livre.painel.hidden = !naBancada;
   livre.prontos.hidden = investigar.hidden = modo !== 'livre';
   telaPronta.hidden = botaoChave.hidden = ctrlTensao.caixa.hidden = naBancada;
+  botaoTodos.hidden = !testando;
+  if (testando && fechado && objeto) testados.add(objeto);
   painelMontar.hidden = modo !== 'montar';
   // Com uma lâmpada só não há "as outras" para prever.
   poe.caixa.hidden = modo !== 'montar' || lampadas.length < 2;
@@ -244,6 +262,11 @@ estado.observar((e) => {
   objetos.forEach((o, i) => {
     o.casa();
     o.g.classList.toggle('no-vao', OBJETOS[i].id === objeto);
+    const selo = o.g.querySelector('.selo')!;
+    const { id, conduz } = OBJETOS[i];
+    botoesObjeto[i].textContent = `${testados.has(id) ? (conduz ? '✔ ' : '✘ ') : ''}${OBJETOS[i].nome}`;
+    selo.setAttribute('display', testados.has(id) && id !== objeto ? 'inline' : 'none');
+    selo.innerHTML = `<circle cx="58" cy="-18" r="14" fill="${conduz ? '#2b8a3e' : '#c92a2a'}" stroke="#fff" stroke-width="3"/><path d="${conduz ? 'M51-18l5 6 9-12' : 'M52-24l12 12m0-12l-12 12'}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
     botoesObjeto[i].setAttribute('aria-pressed', String(OBJETOS[i].id === objeto));
   });
   listaObjetos.classList.toggle('ativa', testando);
@@ -288,7 +311,7 @@ estado.observar((e) => {
       fio('M225 90H100V175', total);
       xs.forEach((x, i) => lampada(x, 270, r.potencias[i], lampadas[i], `Lâmpada ${i + 1}`, () => tirar(i)));
     }
-    nota.textContent = 'Os pontos azuis mostram o movimento dos elétrons (modelo, fora de escala). Lâmpadas iguais de 10 Ω.';
+    nota.textContent = 'Os pontos azuis mostram o movimento dos elétrons (modelo, fora de escala). Lâmpadas iguais de 10 Ω. Quanto mais watts (W), mais forte o brilho.';
   }
   amperimetro.setAttribute('transform', `translate(-50 ${testando ? -105 : ligacao === 'serie' ? -55 : 5})`);
   correnteTexto.textContent = `${decimal(total)} A`;
@@ -300,6 +323,8 @@ estado.observar((e) => {
 
 function reiniciar() {
   const { modo } = estado.ler();
+  pararTeste();
+  testados = new Set();
   estado.reiniciar();
   estado.mudar({ modo });
   trilha.reiniciar();

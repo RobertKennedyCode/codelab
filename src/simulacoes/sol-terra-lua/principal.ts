@@ -9,7 +9,7 @@ import {
   alturaDoMeioDia, CIDADES, dataDoDia, diaNoAngulo, duracaoDoDia, eclipse, idade, nomeDaFase, volta, MES_SINODICO,
   type Alinhamento, type Cidade, type Hemisferio,
 } from './calculos';
-import { anguloDaTerra, anguloDoPonto, cenaEclipse, cenaEstacoes, cenaFases, luaDeCima, posicaoDaLua, posicaoDaTerra } from './desenho';
+import { anguloDaTerra, anguloDoPonto, ceu, cenaEclipse, cenaEstacoes, cenaFases, luaDeCima, posicaoDaLua, posicaoDaTerra } from './desenho';
 import './estilo.css';
 
 type Id = 'fases' | 'eclipses' | 'estacoes' | 'desafio';
@@ -23,7 +23,7 @@ let desafioVista: Vista = 'fases';
 const relogioFases = { duracao: MES_SINODICO * 3, porSegundo: 2.5, passo: 1 };
 const relogioEclipses = { duracao: 24, porSegundo: 0.7, passo: 1 };
 const relogioAno = { duracao: 365 * 5, porSegundo: 20, passo: 10 };
-const opcoesFases: Array<[string, string]> = [['nome', 'Nome da fase'], ['iluminado', 'Parte iluminada'], ['horarios', 'Horários'], ['principais', 'Posições principais']];
+const opcoesFases: Array<[string, string]> = [['nome', 'Nome da fase'], ['iluminado', 'Parte iluminada'], ['horarios', 'Horários'], ['principais', 'Posições principais'], ['mes', 'O mês inteiro']];
 
 const palco = montarPalco<Id>(document.body, {
   pagina: 'sol-terra-lua.html',
@@ -41,7 +41,7 @@ const palco = montarPalco<Id>(document.body, {
   },
   abas: [
     { id: 'fases', rotulo: 'Fases', relogio: relogioFases, mostrar: opcoesFases },
-    { id: 'eclipses', rotulo: 'Eclipses', relogio: relogioEclipses, mostrar: [['resultado', 'Resultado'], ['sombras', 'Sombras'], ['plano', 'Nome do plano']] },
+    { id: 'eclipses', rotulo: 'Eclipses', relogio: relogioEclipses, mostrar: [['resultado', 'Resultado'], ['sombras', 'Sombras'], ['plano', 'Nome do plano'], ['ceu', 'Visto da Terra']] },
     { id: 'estacoes', rotulo: 'Estações', relogio: relogioAno, mostrar: [['nomes', 'Datas e linhas'], ['estacao', 'Estações'], ['distancia', 'Distância ao Sol'], ['dia', 'Duração do dia']] },
     { id: 'desafio', rotulo: 'Desafio' },
   ],
@@ -69,7 +69,9 @@ const fundo = svg('g');
 const lua = svg('g');
 lua.innerHTML = luaDeCima;
 const terra = svg('g', {}, svg('circle', { r: 46, class: 'pega' }));
-mundo.append(fundo, lua, terra);
+const estrelas = svg('g');
+estrelas.innerHTML = ceu;
+mundo.append(estrelas, fundo, lua, terra);
 
 const porAngulo = (a: number) => {
   anguloBase = volta(a);

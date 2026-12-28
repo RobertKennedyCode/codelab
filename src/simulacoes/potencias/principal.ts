@@ -1,20 +1,23 @@
 /** Potências, raízes e notação científica (8º ano). */
+import { animador } from '../../base/animar';
 import { escolha } from '../../base/controles';
 import { svg } from '../../base/dom';
 import { deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
 import { alca, lista, limitar, nota, pintar, previsao } from '../mat8/ui';
 import { comVirgula, OBJETOS, porExtenso } from './calculos';
-import { casas, cenaEscada, cenaNotacao, cenaRaiz, QUADRADO } from './desenho';
+import { casas, cenaEscada, cenaEscala, cenaNotacao, cenaRaiz, ESCALA, QUADRADO } from './desenho';
 
-type Id = 'notacao' | 'potencias' | 'raizes' | 'desafio';
+type Id = 'notacao' | 'escala' | 'potencias' | 'raizes' | 'desafio';
+type Cena = Exclude<Id, 'desafio' | 'escala'>;
 type Forma = 'quadrado' | 'cubo';
-const inicial = { objeto: 0, virgula: porExtenso(OBJETOS[0]).virgula, base: 2, n: 1, lado: 3, forma: 'quadrado' as Forma, cena: 'notacao' as Exclude<Id, 'desafio'> };
+const inicial = { objeto: 0, virgula: porExtenso(OBJETOS[0]).virgula, base: 2, n: 1, lado: 3, forma: 'quadrado' as Forma, cena: 'notacao' as Cena };
 let { objeto, virgula, base, n, lado, forma, cena: cenaDoDesafio } = inicial;
 let abaAtual: Id = 'notacao';
 
 const abas: Aba<Id>[] = [
   { id: 'notacao', rotulo: 'Notação', mostrar: [['potencia', 'Expoente de 10'], ['regra', 'Conferir a forma']] },
+  { id: 'escala', rotulo: 'Viagem', relogio: { duracao: ESCALA.ate - ESCALA.de, porSegundo: 0.9, passo: 1 } },
   { id: 'potencias', rotulo: 'Potências', mostrar: [['fatores', 'Fatores'], ['valores', 'Valores']] },
   { id: 'raizes', rotulo: 'Raízes', mostrar: [['lado', 'Medida do lado'], ['raiz', 'Raiz como potência']] },
   { id: 'desafio', rotulo: 'Desafio' },
@@ -37,10 +40,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     ({ objeto, virgula, base, n, lado, forma, cena: cenaDoDesafio } = inicial);
     previsoes.forEach((p) => p.reiniciar());
     trilha.reiniciar();
@@ -48,6 +53,9 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** Degrau de onde a pessoa saiu. */
+let nAntes = 1;
 const fundo = svg('g');
 
 const digitos = () => porExtenso(OBJETOS[objeto]).digitos;
@@ -74,7 +82,8 @@ mundo.append(fundo, puxaVirgula.g, puxaLado.g);
 const seletor = lista('Medida', OBJETOS.map((o, i) => [String(i), o.nome] as [string, string]), (v) => escolherObjeto(Number(v)));
 palco.painel('notacao').append(seletor.caixa);
 const ctrlBase = deslizante('Base', { min: 2, max: 10 }, (v) => `${v}`, (v) => { base = v; palco.atualizar(); });
-const ctrlN = deslizante('Expoente', { min: -3, max: 5 }, (v) => `${v}`, (v) => { n = v; palco.atualizar(); });
+const ctrlN = deslizante('Expoente', { min: -3, max: 5 }, (v) => `${v}`, (v) => { const de = n; n = v; nAntes = de; anima.tocar(350 + 300 * Math.abs(n - de)); });
+palco.painel('escala').append(nota('Toque ▶: a cada passo, o que vemos fica 10 vezes maior. Do vírus à órbita da Terra são 18 potências de 10.'));
 palco.painel('potencias').append(ctrlBase.caixa, ctrlN.caixa);
 const formas = escolha<Forma>('Figura', 'forma', [['quadrado', 'Quadrado'], ['cubo', 'Cubo']], (v) => { forma = v; mudarLado(lado); });
 const ctrlLado = deslizante('Lado', { min: 1, max: 10 }, (v) => `${v}`, mudarLado);
@@ -92,7 +101,7 @@ const previsoes = [
     opcoes: ['−8', '1/8', '−6'],
     certa: 1,
     explicacao: 'Cada degrau para baixo divide por 2: 2⁰ = 1, 2⁻¹ = 1/2, 2⁻² = 1/4, 2⁻³ = 1/8. O resultado continua positivo.',
-  }, () => { base = 2; n = -3; palco.atualizar(); }),
+  }, () => { base = 2; nAntes = 0; n = -3; anima.tocar(2200); }),
   previsao({
     pergunta: 'Um quadrado tem 64 quadradinhos. Quanto é 64 elevado a 1/2?',
     opcoes: ['32', '8', '4'],
@@ -104,7 +113,7 @@ palco.rodape('notacao').append(previsoes[0].caixa, nota('O valor não muda quand
 palco.rodape('potencias').append(previsoes[1].caixa);
 palco.rodape('raizes').append(previsoes[2].caixa, nota('Arraste o ponto amarelo para mudar o lado.'));
 
-const usar = (c: Exclude<Id, 'desafio'>) => () => {
+const usar = (c: Cena) => () => {
   cenaDoDesafio = c;
   objeto = 2;
   virgula = porExtenso(OBJETOS[2]).virgula;
@@ -131,7 +140,7 @@ palco.painel('desafio').append(trilha.caixa);
 /** No desafio, os controles da cena usada aparecem abaixo da pergunta. */
 const controles = { notacao: [seletor.caixa], potencias: [ctrlBase.caixa, ctrlN.caixa], raizes: [formas.grupo, ctrlLado.caixa] };
 
-function desenhar({ aba, mostrar }: Quadro<Id>) {
+function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   const qual = aba === 'desafio' ? cenaDoDesafio : aba;
   // Os mesmos controles servem à aba de origem e ao desafio.
   for (const [id, itens] of Object.entries(controles)) {
@@ -141,7 +150,7 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
     else for (const item of itens) item.hidden = false;
   }
   const visiveis = aba === 'desafio' ? new Set<string>() : mostrar;
-  pintar(fundo, qual === 'notacao' ? cenaNotacao(OBJETOS[objeto], virgula, visiveis) : qual === 'potencias' ? cenaEscada(base, n, visiveis) : cenaRaiz(lado, forma, visiveis));
+  pintar(fundo, qual === 'escala' ? cenaEscala(ESCALA.de + tempo) : qual === 'notacao' ? cenaNotacao(OBJETOS[objeto], virgula, visiveis) : qual === 'potencias' ? cenaEscada(base, n, visiveis, nAntes, anima.f) : cenaRaiz(lado, forma, visiveis));
   const c = casas(digitos().length);
   puxaVirgula.por(c.x0 + virgula * c.larg, c.y + 52, qual === 'notacao');
   puxaVirgula.rotular(`Vírgula depois do algarismo ${virgula}. Arraste ou use as setas.`);

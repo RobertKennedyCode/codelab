@@ -16,6 +16,8 @@ let abaAtual: Id = 'casa';
 let casa: Casa = casaInicial();
 let escolhido = 'chuveiro';
 let usina: Usina = 'hidreletrica';
+/** Quanto da fonte (água, vento, Sol, calor) está disponível, de 0 a 1. */
+let forca = 1;
 /** Cada item: coluna escolhida ou ainda na prateleira. */
 let onde: Record<string, Transformacao | null> = {};
 let ordem: string[] = [];
@@ -54,6 +56,7 @@ const palco = montarPalco<Id>(document.body, {
     casa = casaInicial();
     escolhido = 'chuveiro';
     usina = 'hidreletrica';
+    forca = 1;
     baguncar();
     novasPrevisoes();
     trilha.reiniciar();
@@ -163,6 +166,14 @@ const conta = el('p', { class: 'medida', 'aria-live': 'polite' });
 palco.painel('casa').append(quem.grupo, ficha, horas.caixa, economico, conta,
   el('p', { class: 'explicacao' }, 'Energia (kWh) = potência (kW) × horas por dia × dias. 1 kW = 1000 W. Toque ▶ para passar um mês.'));
 
+const linhasDeGasto = APARELHOS.map((x) => {
+  const barra = el('i', {});
+  const valor = el('b', {});
+  return { barra, valor, linha: el('p', { class: 'gasto' }, el('span', {}, x.nome), valor, el('span', { class: 'trilho' }, barra)) };
+});
+const barras = el('div', { class: 'gastos' }, el('p', { class: 'medida' }, 'Quem gastou mais até agora?'), ...linhasDeGasto.map((x) => x.linha));
+conta.after(barras);
+
 const poeCasa = preverObservarExplicar('▶ Passar o mês', () => {
   casa = casaInicial();
   relogio.voltar();
@@ -195,9 +206,12 @@ const tipo = escolha<Usina>('Usina', 'usina', (Object.keys(USINAS) as Usina[]).m
   palco.atualizar();
 });
 const textoUsina = el('div', { 'aria-live': 'polite' });
-palco.painel('usinas').append(tipo.grupo, textoUsina);
+const NOMES_FORCA: Record<Usina, string> = { hidreletrica: 'Água passando', termeletrica: 'Combustível queimado', eolica: 'Força do vento', solar: 'Luz do Sol', nuclear: 'Calor do reator' };
+const ctrlForca = deslizante('Força da fonte', { min: 0, max: 100, passo: 5 }, (v) => `${v}%`, (v) => { forca = v / 100; palco.atualizar(); });
+palco.painel('usinas').append(tipo.grupo, ctrlForca.caixa, textoUsina);
 const poeUsina = preverObservarExplicar('▶ Ver a eólica', () => {
   usina = 'eolica';
+  forca = 1;
   relogio.voltar();
   if (!semMovimento()) relogio.tocar();
   palco.atualizar();
@@ -248,7 +262,7 @@ function desenhar({ aba, tempo, mostrar, tocando }: Quadro<Id>) {
   alvos.setAttribute('display', naCasa ? 'inline' : 'none');
   cartoes.setAttribute('display', aba === 'classificar' ? 'inline' : 'none');
   fundo.innerHTML = naCasa ? cenaCasa(casa, tempo, escolhido, mostrar)
-    : aba === 'usinas' ? cenaUsina(usina, tempo, mostrar)
+    : aba === 'usinas' ? cenaUsina(usina, tempo, mostrar, forca)
       : cenaCaixas();
 
   const a = APARELHOS.find((x) => x.id === escolhido)!;
@@ -284,6 +298,17 @@ function desenhar({ aba, tempo, mostrar, tocando }: Quadro<Id>) {
     : []));
 
   tipo.marcar(usina);
+  ctrlForca.caixa.querySelector('label')!.textContent = NOMES_FORCA[usina];
+  ctrlForca.definir(Math.round(forca * 100));
+  // Barras: quanto cada aparelho já gastou até o dia mostrado.
+  const gastos = APARELHOS.map((x) => consumoDe(x, casa, tempo));
+  const maior = Math.max(...gastos);
+  barras.hidden = !maior;
+  APARELHOS.forEach((x, i) => {
+    linhasDeGasto[i].barra.style.width = `${maior ? Math.max(1, (gastos[i] / Math.max(...APARELHOS.map((y) => consumoDe(y, casa)))) * 100) : 0}%`;
+    linhasDeGasto[i].valor.textContent = `${numero(gastos[i], 1)} kWh`;
+    linhasDeGasto[i].linha.classList.toggle('escolhida', x.id === escolhido);
+  });
   const u = USINAS[usina];
   if (textoUsina.dataset.usina !== usina) {
     textoUsina.dataset.usina = usina;

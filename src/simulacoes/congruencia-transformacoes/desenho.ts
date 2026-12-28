@@ -1,5 +1,5 @@
 import { cartao, fundo, num, tx } from '../mat8/ui';
-import { angulo, girarEm, lado, type P } from './calculos';
+import { angulo, girarEm, lado, type P, type Passo } from './calculos';
 
 export const U = 40;
 export const tela = ([x, y]: P): P => [500 + x * U, 300 - y * U];
@@ -13,14 +13,28 @@ function malha(eixos: boolean) {
   return s;
 }
 
-export function cenaTransformar(original: P[], imagem: P[], alvo: P[] | null, mostrar: ReadonlySet<string>) {
+export function cenaTransformar(original: P[], imagem: P[], alvo: P[] | null, mostrar: ReadonlySet<string>, movimento?: { antes: P[]; passo: Passo }) {
   let s = malha(true);
   if (alvo) s += `<polygon points="${pontos(alvo)}" fill="#b2f2bb" fill-opacity=".6" stroke="#2b8a3e" stroke-width="4" stroke-dasharray="10 6"/>`;
   s += `<polygon points="${pontos(original)}" fill="none" stroke="#868e96" stroke-width="3" stroke-dasharray="4 4"/>`;
   s += `<polygon points="${pontos(imagem)}" fill="#748ffc" fill-opacity=".85" stroke="#364fc7" stroke-width="4"/>`;
+  if (movimento) {
+    // Posição de partida e o caminho de cada vértice até o lugar atual.
+    const { antes, passo } = movimento;
+    s += `<polygon points="${pontos(antes)}" fill="#ffd43b" fill-opacity=".25" stroke="#a87900" stroke-width="3" stroke-dasharray="6 5"/>`;
+    antes.forEach((p, i) => {
+      const [x, y] = tela(p);
+      const [u, v] = tela(imagem[i]);
+      const r = Math.hypot(...p) * U;
+      s += `<path d="M${x} ${y}${passo === 'girar' ? `A${r} ${r} 0 0 0 ${u} ${v}` : `L${u} ${v}`}" fill="none" stroke="#e8590c" stroke-width="3" stroke-dasharray="4 6"/>`;
+    });
+    if (passo === 'refletirX') s += '<path d="M-100 300H1100" stroke="#e8590c" stroke-width="7" opacity=".7"/>';
+    if (passo === 'refletirY') s += '<path d="M500-100V700" stroke="#e8590c" stroke-width="7" opacity=".7"/>';
+    if (passo === 'girar') s += '<circle cx="500" cy="300" r="11" fill="#e8590c"/>';
+  }
   const marca = tela(imagem[0]);
   s += `<circle cx="${marca[0]}" cy="${marca[1]}" r="6" fill="#ffd43b" stroke="#14182b" stroke-width="2"/>`;
-  if (mostrar.has('coordenadas'))
+  if (!movimento && mostrar.has('coordenadas'))
     imagem.forEach((p) => {
       const [x, y] = tela(p);
       s += tx(`(${p[0]}; ${p[1]})`, x, y - 8, 'pp halo');
@@ -51,6 +65,15 @@ export function cenaCongruencia(v: [P, P, P, P], tipo: Quad, giro: number, passo
   s += `<polygon points="${pontos(v)}" fill="#fff" stroke="#14182b" stroke-width="4"/>`;
   s += `<polygon points="${pontos([a, c, d])}" fill="#ffd8a8"/>`;
   s += `<polygon points="${pontos([a, b, c].map((p) => girarEm(p, m, giro)))}" fill="#74c0fc" fill-opacity=".75" stroke="#1864ab" stroke-width="4"/>`;
+  // Marcas dos ângulos iguais usados em cada passo da demonstração.
+  const marcaAngulo = (o: P, p: P, q: P, cor: string) => {
+    const [ox, oy] = tela(o);
+    const pe = ([x, y]: P) => { const [u, w] = tela([x, y]); const k = 38 / Math.hypot(u - ox, w - oy); return [ox + (u - ox) * k, oy + (w - oy) * k]; };
+    const [i, j] = [pe(p), pe(q)];
+    return `<path d="M${ox} ${oy}L${i.join(' ')}A38 38 0 0 ${(i[0] - ox) * (j[1] - oy) - (i[1] - oy) * (j[0] - ox) > 0 ? 1 : 0} ${j.join(' ')}z" fill="${cor}" fill-opacity=".75" stroke="#14182b" stroke-width="2"/>`;
+  };
+  if (giro === 0 && passo >= 1) s += marcaAngulo(a, b, c, '#ff8787') + marcaAngulo(c, d, a, '#ff8787');
+  if (giro === 0 && passo >= 2) s += marcaAngulo(c, b, a, '#69db7c') + marcaAngulo(a, d, c, '#69db7c');
   s += `<path d="M${tela(a).join(' ')}L${tela(c).join(' ')}" stroke="#14182b" stroke-width="3" stroke-dasharray="8 5"/>`;
   if (passo >= 4) s += `<path d="M${tela(b).join(' ')}L${tela(d).join(' ')}" stroke="#c2255c" stroke-width="3" stroke-dasharray="3 5"/>`;
   const [mx, my] = tela(m);

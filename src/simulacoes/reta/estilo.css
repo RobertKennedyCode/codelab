@@ -1,6 +1,7 @@
-.plano { border: 1px solid var(--borda); --proporcao: 1; }
-.moldura .palco .plano { --proporcao: 1; }
+.plano { border: 1px solid var(--borda); --proporcao: 1.567; }
+.moldura .palco .plano { --proporcao: 1.567; }
 @media (max-width: 48rem) {
+  .plano, .moldura .palco .plano { --proporcao: 1; }
   .moldura .cena text { font-size: 23px; }
   .plano .marca circle:nth-child(2) { r: 19px; }
 }

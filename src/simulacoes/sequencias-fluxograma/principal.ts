@@ -1,4 +1,5 @@
 /** Sequências e fluxogramas (8º ano). */
+import { animador } from '../../base/animar';
 import { svg } from '../../base/dom';
 import { deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
@@ -37,10 +38,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     ({ padrao, n, formula, testou, alvo, passos, cena: cenaDoDesafio } = inicial);
     regra = regraInicial();
     previsoes.forEach((p) => p.reiniciar());
@@ -49,8 +52,16 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** A figura crescendo, a ficha descendo o fluxograma ou a regra sendo executada bloco a bloco. */
+let acao: 'crescer' | 'testar' | 'executar' | null = null;
+function parar() { acao = null; anima.parar(); }
+/** Quantos passos até chegar ao fim. */
+const PASSOS = Array.from({ length: 60 }, (_, i) => i).find((i) => execucao(i).atual === 5)!;
+function executarTudo() { parar(); passos = 0; acao = 'executar'; anima.tocar(9000, () => { acao = null; passos = 40; }); }
 const fundo = svg('g');
 function mudarN(v: number) {
+  if (acao !== 'testar') parar();
   n = limitar(Math.round(v), 1, 8);
   palco.atualizar();
 }
@@ -58,21 +69,24 @@ const puxador = alca(cena, 'Número da figura', (p) => mudarN(1 + ((p.x - TRILHO
 mundo.append(fundo, puxador.g);
 
 function escolherPadrao(i: number) {
+  parar();
   [padrao, formula, testou] = [i, '', false];
   palco.atualizar();
 }
 const selPadrao = lista('Sequência de figuras', PADROES.map((p, i) => [String(i), p.nome] as [string, string]), (v) => escolherPadrao(Number(v)));
-const selFormula = lista('Bloco de cálculo do fluxograma', [['', 'escolha…'], ...FORMULAS.map((f) => [f.id, `T ← ${f.texto}`] as [string, string])], (v) => { formula = v; testou = false; palco.atualizar(); });
-const testar = fileira(['Testar o fluxograma', () => { testou = Boolean(formula); palco.atualizar(); }]);
+const selFormula = lista('Bloco de cálculo do fluxograma', [['', 'escolha…'], ...FORMULAS.map((f) => [f.id, `T ← ${f.texto}`] as [string, string])], (v) => { parar(); formula = v; testou = false; palco.atualizar(); });
+const testar = fileira(['Testar o fluxograma', () => { parar(); testou = Boolean(formula); if (testou) { acao = 'testar'; anima.tocar(3000, () => { acao = null; }); } else palco.atualizar(); }]);
 const ctrlN = deslizante('Figura número (n)', { min: 1, max: 8 }, (v) => `${v}`, mudarN);
-palco.painel('figuras').append(selPadrao.caixa, selFormula.caixa, testar, ctrlN.caixa);
+palco.painel('figuras').append(selPadrao.caixa, fileira(['▶ Ver crescer', () => { parar(); acao = 'crescer'; anima.tocar(5600, () => { n = 8; acao = null; }); }]), selFormula.caixa, testar, ctrlN.caixa);
 
 function mudarRegra(mudanca: Partial<Regra>) {
+  parar();
   regra = { ...regra, ...mudanca };
   passos = 0;
   palco.atualizar();
 }
 function escolherAlvo(i: number) {
+  parar();
   alvo = i;
   regra = regraInicial();
   passos = 0;
@@ -86,9 +100,9 @@ const ctrlK1 = deslizante('Número da primeira', { min: 1, max: 10 }, (v) => `${
 const sel2 = lista<Operacao>('Segunda operação', [['nada', 'nenhuma'], ...operacoes], (v) => mudarRegra({ op2: v }));
 const ctrlK2 = deslizante('Número da segunda', { min: 1, max: 10 }, (v) => `${v}`, (v) => mudarRegra({ k2: v }));
 const executar = fileira(
-  ['Um passo', () => { passos++; palco.atualizar(); }],
-  ['Executar tudo', () => { passos = 40; palco.atualizar(); }],
-  ['Voltar ao início', () => { passos = 0; palco.atualizar(); }],
+  ['Um passo', () => { parar(); passos++; palco.atualizar(); }],
+  ['Executar tudo', executarTudo],
+  ['Voltar ao início', () => { parar(); passos = 0; palco.atualizar(); }],
 );
 palco.painel('recursiva').append(selAlvo.caixa, executar, ctrlInicio.caixa, sel1.caixa, ctrlK1.caixa, sel2.caixa, ctrlK2.caixa);
 
@@ -104,9 +118,9 @@ const previsoes = [
     opcoes: ['9', '15', '16'],
     certa: 1,
     explicacao: '1 → 3 → 7 → 15. Cada termo usa o anterior: a sequência é recursiva.',
-  }, () => { escolherAlvo(2); selAlvo.definir('2'); regra = { ...ALVOS[2] }; passos = 40; palco.atualizar(); }),
+  }, () => { escolherAlvo(2); selAlvo.definir('2'); regra = { ...ALVOS[2] }; executarTudo(); }),
 ];
-palco.rodape('figuras').append(previsoes[0].caixa, nota('Escolha o bloco de cálculo e teste: ele precisa acertar todas as figuras.'));
+palco.rodape('figuras').append(previsoes[0].caixa, nota('Escolha o bloco de cálculo e teste: ele precisa acertar todas as figuras. Os quadradinhos mais escuros são os que entraram na figura atual.'));
 palco.rodape('recursiva').append(previsoes[1].caixa);
 
 const figura = (i: number) => () => { cenaDoDesafio = 'figuras'; escolherPadrao(i); selPadrao.definir(String(i)); selFormula.definir(''); mudarN(5); };
@@ -139,7 +153,9 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
   }
   if (regra.op2 === 'nada') ctrlK2.caixa.hidden = true;
   const visiveis = aba === 'desafio' ? new Set<string>() : mostrar;
-  pintar(fundo, vista === 'figuras' ? cenaFiguras(padrao, n, formula, testou, visiveis) : cenaRecursiva(alvo, regra, passos, visiveis));
+  if (acao === 'crescer') n = 1 + Math.min(7, Math.floor(anima.f * 8));
+  if (acao === 'executar') passos = Math.round(anima.f * PASSOS);
+  pintar(fundo, vista === 'figuras' ? cenaFiguras(padrao, n, formula, testou, visiveis, acao === 'testar' ? anima.f : 1) : cenaRecursiva(alvo, regra, passos, visiveis));
   puxador.por(xDoN(n), TRILHO.y, vista === 'figuras');
   puxador.rotular(`Figura número ${n}. Arraste ou use as setas.`);
   if (passos && execucao(passos).atual === 5) passos = 40;

@@ -1,4 +1,5 @@
 /** Áreas, volumes e capacidade (8º ano). */
+import { animador, suave } from '../../base/animar';
 import { svg } from '../../base/dom';
 import { deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
@@ -35,10 +36,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     ({ figura, base, altura, menor, c, l, a, agua, cena: cenaDoDesafio } = inicial);
     previsoes.forEach((p) => p.reiniciar());
     trilha.reiniciar();
@@ -46,15 +49,24 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** Água entrando ou saindo, ou as peças da figura se rearrumando. */
+let acao: 'agua' | 'pecas' | null = null;
+let aguaDe = 0;
+function parar() { acao = null; anima.parar(); }
+function despejar(v: number) { parar(); const de = agua; encher(v); if (agua === de) return; aguaDe = de; acao = 'agua'; anima.tocar(600 + 1700 * Math.abs(agua - de) / litros(c, l, a), () => { acao = null; }); }
+function rearrumar() { parar(); acao = 'pecas'; palco.marcar('decompor'); anima.tocar(3000, () => { acao = null; }); }
 const fundo = svg('g');
 
 function mudarMedidas(nb: number, na = altura) {
+  parar();
   base = figura === 'circulo' ? limitar(Math.round(nb), 1, 5) : limitar(Math.round(nb), 2, 10);
   altura = limitar(Math.round(na), 1, 9);
   menor = Math.min(menor, base - 1);
   palco.atualizar();
 }
 function mudarTanque(nc: number, nl: number, na: number) {
+  parar();
   [c, l, a] = [nc, nl, na];
   agua = Math.min(agua, litros(c, l, a));
   palco.atualizar();
@@ -67,7 +79,7 @@ const puxaFigura = alca(cena, 'Medidas', (p) => {
   if (figura === 'circulo') mudarMedidas((p.x - (T.x + 6 * T.u)) / T.u);
   else mudarMedidas((p.x - T.x) / T.u, (T.y - p.y) / T.u);
 }, (dx, dy) => mudarMedidas(base + dx, altura - dy));
-const puxaAgua = alca(cena, 'Nível da água', (p) => encher(Math.round((V.y - p.y) / V.u * 2) / 2 * c * l), (dx, dy) => encher(agua + (dx - dy) * c), '#1c7ed6');
+const puxaAgua = alca(cena, 'Nível da água', (p) => { parar(); encher(Math.round((V.y - p.y) / V.u * 2) / 2 * c * l); }, (dx, dy) => { parar(); encher(agua + (dx - dy) * c); }, '#1c7ed6');
 mundo.append(fundo, puxaFigura.g, puxaAgua.g);
 
 const selFigura = lista<Figura>('Figura', [['retangulo', 'Retângulo'], ['paralelogramo', 'Paralelogramo'], ['triangulo', 'Triângulo'], ['trapezio', 'Trapézio'], ['losango', 'Losango'], ['circulo', 'Círculo']], (v) => {
@@ -76,13 +88,13 @@ const selFigura = lista<Figura>('Figura', [['retangulo', 'Retângulo'], ['parale
 });
 const ctrlBase = deslizante('Base', { min: 1, max: 10 }, (v) => `${v} m`, (v) => mudarMedidas(v));
 const ctrlAltura = deslizante('Altura', { min: 1, max: 9 }, (v) => `${v} m`, (v) => mudarMedidas(base, v));
-const ctrlMenor = deslizante('Base menor', { min: 1, max: 9 }, (v) => `${v} m`, (v) => { menor = Math.min(v, base - 1); palco.atualizar(); });
-palco.painel('figuras').append(selFigura.caixa, ctrlBase.caixa, ctrlAltura.caixa, ctrlMenor.caixa);
+const ctrlMenor = deslizante('Base menor', { min: 1, max: 9 }, (v) => `${v} m`, (v) => { parar(); menor = Math.min(v, base - 1); palco.atualizar(); });
+palco.painel('figuras').append(selFigura.caixa, fileira(['▶ De onde vem a fórmula', rearrumar]), ctrlBase.caixa, ctrlAltura.caixa, ctrlMenor.caixa);
 
 const ctrlC = deslizante('Comprimento', { min: 1, max: 8 }, (v) => `${v} dm`, (v) => mudarTanque(v, l, a));
 const ctrlL = deslizante('Largura', { min: 1, max: 6 }, (v) => `${v} dm`, (v) => mudarTanque(c, v, a));
 const ctrlA = deslizante('Altura do recipiente', { min: 1, max: 7 }, (v) => `${v} dm`, (v) => mudarTanque(c, l, v));
-const torneira = fileira(['+1 L', () => encher(agua + 1)], ['+10 L', () => encher(agua + 10)], ['Encher', () => encher(Infinity)], ['Esvaziar', () => encher(0)]);
+const torneira = fileira(['+1 L', () => despejar(agua + 1)], ['+10 L', () => despejar(agua + 10)], ['Encher', () => despejar(Infinity)], ['Esvaziar', () => despejar(0)]);
 palco.painel('recipiente').append(ctrlC.caixa, ctrlL.caixa, ctrlA.caixa, torneira);
 
 const previsoes = [
@@ -91,13 +103,13 @@ const previsoes = [
     opcoes: ['24 m²', '12 m²', '10 m²'],
     certa: 1,
     explicacao: 'Dois triângulos iguais montam um paralelogramo de área 6 × 4 = 24; cada um vale a metade, 12 m².',
-  }, () => { figura = 'triangulo'; mudarMedidas(6, 4); }),
+  }, () => { figura = 'triangulo'; mudarMedidas(6, 4); rearrumar(); }),
   previsao({
     pergunta: 'Um aquário mede 5 dm × 3 dm × 4 dm. Quantos litros cabem nele?',
     opcoes: ['12 L', '60 L', '600 L'],
     certa: 1,
     explicacao: '5 × 3 × 4 = 60 dm³, e cada dm³ é 1 litro.',
-  }, () => { mudarTanque(5, 3, 4); encher(60); }),
+  }, () => { agua = 0; mudarTanque(5, 3, 4); despejar(60); }),
 ];
 palco.rodape('figuras').append(previsoes[0].caixa, nota('Arraste o ponto amarelo para mudar as medidas.'));
 palco.rodape('recipiente').append(previsoes[1].caixa, nota('Arraste o ponto azul para encher.'));
@@ -128,11 +140,12 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
   if (figura === 'circulo') ctrlAltura.caixa.hidden = true;
   if (figura !== 'trapezio') ctrlMenor.caixa.hidden = true;
   const visiveis = aba === 'desafio' ? new Set<string>() : mostrar;
-  pintar(fundo, vista === 'figuras' ? cenaFigura(figura, { base, altura, menor }, visiveis) : cenaRecipiente(c, l, a, agua, visiveis));
+  const aguaAgora = acao === 'agua' ? aguaDe + (agua - aguaDe) * anima.f : agua;
+  pintar(fundo, vista === 'figuras' ? cenaFigura(figura, { base, altura, menor }, visiveis, acao === 'pecas' ? suave(anima.f) : 1) : cenaRecipiente(c, l, a, aguaAgora, visiveis, acao === 'agua' ? Math.sign(agua - aguaDe) : 0));
   if (figura === 'circulo') puxaFigura.por(T.x + (6 + base) * T.u, T.y - 5 * T.u, vista === 'figuras');
   else puxaFigura.por(T.x + base * T.u, T.y - altura * T.u, vista === 'figuras');
   puxaFigura.rotular(figura === 'circulo' ? `Raio ${base} m. Use as setas.` : `Base ${base} m, altura ${altura} m. Arraste ou use as setas.`);
-  puxaAgua.por(V.x, V.y - (agua / (c * l)) * V.u, vista === 'recipiente');
+  puxaAgua.por(V.x, V.y - (aguaAgora / (c * l)) * V.u, vista === 'recipiente');
   puxaAgua.rotular(`${agua} litros de água. Arraste ou use as setas.`);
   const rotulos = figura === 'circulo' ? ['Raio', ''] : figura === 'losango' ? ['Diagonal horizontal', 'Diagonal vertical'] : figura === 'trapezio' ? ['Base maior', 'Altura'] : ['Base', 'Altura'];
   ctrlBase.caixa.querySelector('label')!.textContent = rotulos[0];

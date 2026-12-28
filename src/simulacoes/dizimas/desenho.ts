@@ -7,12 +7,12 @@ export function cenaDivisao(n: number, d: number, passos: number, mostrar: Reado
   const usados = Math.min(passos, x.restos.length);
   const fim = passos >= x.restos.length;
   let s = fundo('#f8f0fc') + cartao(150, 30, 700, 150);
-  s += tx(n, 225, 90, 'g') + `<path d="M195 105h60" stroke="#14182b" stroke-width="4"/>` + tx(d, 225, 140, 'g') + tx('=', 290, 115, 'g');
+  s += tx(n, 225, 90, 'g') + `<path d="M195 105h60" stroke="#14182b" stroke-width="4"/>` + tx(d, 225, 140, 'g') + tx('=', 280, 115, 'g');
   const digitos = digitosDe(x, casas);
-  s += tx(!passos && x.restos.length ? '?' : `${x.inteiro}${x.restos.length ? ',' : ''}`, 340, 122, 'gg', '#14182b', 'end');
+  s += tx(!passos && x.restos.length ? '?' : `${x.inteiro}${x.restos.length ? ',' : ''}`, 356, 122, 'gg', '#14182b', 'end');
   [...digitos].forEach((c, i) => {
     const repete = mostrar.has('periodo') && fim && i >= x.ante.length;
-    const px = 362 + i * 34;
+    const px = 378 + i * 34;
     if (repete) s += `<rect x="${px - 15}" y="76" width="30" height="62" rx="6" fill="#ffe066"/>`;
     s += tx(c, px, 122, 'gg');
   });
@@ -26,7 +26,7 @@ export function cenaDivisao(n: number, d: number, passos: number, mostrar: Reado
     const a = -Math.PI / 2 + (i / Math.max(k, 1)) * 2 * Math.PI;
     return [cx + raio * 1.6 * Math.cos(a), cy + raio * Math.sin(a)];
   };
-  s += tx('Restos da divisão', cx, 215, 'p');
+  s += tx('Restos da divisão', 260, 225, 'p');
   for (let i = 1; i < usados; i++) {
     const [a, b] = em(i - 1);
     const [c, e] = em(i);
@@ -42,12 +42,20 @@ export function cenaDivisao(n: number, d: number, passos: number, mostrar: Reado
     const [a, b] = em(i);
     s += `<circle cx="${a}" cy="${b}" r="24" fill="#fff" stroke="#7048e8" stroke-width="4"/>` + tx(x.restos[i], a, b + 7);
   }
+  // O resto da vez: depois da volta, ele percorre o período de novo.
+  if (usados) {
+    const vez = passos <= k ? passos - 1 : x.periodo ? x.ante.length + ((passos - 1 - x.ante.length) % x.periodo.length) : k - 1;
+    const [a, b] = em(vez);
+    s += `<circle cx="${a}" cy="${b}" r="31" fill="#ffd43b" stroke="#e8590c" stroke-width="5"/>` + tx(x.restos[vez], a, b + 7) + (passos > k && x.periodo ? '' : tx(`${x.restos[vez]}0 ÷ ${d} = ${Math.floor((x.restos[vez] * 10) / d)}`, cx, cy + (x.periodo && fim ? 40 : 6), '', '#5f3dc4'));
+  }
   if (!passos) s += tx('Toque em "Próximo algarismo" para dividir', cx, cy, '');
   if (fim && mostrar.has('decimal')) s += tx(`${n}/${d} = ${escrever(x)}`, 500, 585, 'g', '#5f3dc4');
   return s;
 }
 
-export function cenaGeratriz(x: Decimal, passo: number, mostrar: ReadonlySet<string>) {
+export function cenaGeratriz(x: Decimal, passo: number, mostrar: ReadonlySet<string>, f = 1) {
+  /** A linha do passo atual desliza para o lugar. */
+  const chega = (k: number, desenho: string) => (k === passo && f < 1 ? `<g transform="translate(${(60 * (1 - f)).toFixed(1)} 0)" opacity="${f.toFixed(2)}">${desenho}</g>` : desenho);
   const g = geratriz(x);
   let s = fundo('#fff9db');
   const linha = (rotulo: string, casas: number, y: number) => {
@@ -60,8 +68,10 @@ export function cenaGeratriz(x: Decimal, passo: number, mostrar: ReadonlySet<str
   s += cartao(150, 50, 700, 500);
   s += linha('x', 0, 120);
   const nome = (f: number) => (f === 1 ? 'x' : `${num(f)}x`);
-  if (passo >= 1) s += linha(nome(g.pequeno), x.ante.length, 195) + tx('vírgula antes do período', 735, 190, 'p', '#495057');
-  if (passo >= 2) s += linha(nome(g.grande), x.ante.length + x.periodo.length, 270) + tx('vírgula um período adiante', 735, 265, 'p', '#495057');
+  if (passo >= 1) s += chega(1, linha(nome(g.pequeno), x.ante.length, 195) + tx('antes do período', 742, 190, 'p', '#495057'));
+  if (passo >= 2) s += chega(2, linha(nome(g.grande), x.ante.length + x.periodo.length, 270) + tx('um período adiante', 748, 265, 'p', '#495057'));
+  // As caudas iguais são riscadas quando uma linha é subtraída da outra.
+  if (passo >= 3) { const corte = passo === 3 ? f : 1; s += `<path d="M476 188h${(140 * corte).toFixed(0)}M476 263h${(140 * corte).toFixed(0)}" stroke="#e03131" stroke-width="5"/>`; }
   if (passo >= 3) s += `<path d="M230 305H770" stroke="#14182b" stroke-width="3"/>` + tx(`${num(g.fator)}x = ${num(g.diferenca)}`, 500, 360, 'g') + tx('as caudas iguais se cancelam na subtração', 500, 395, 'p', '#495057');
   if (passo >= 4) {
     const [a, b] = g.fracao;

@@ -15,11 +15,12 @@ const calca = (x: number, y: number, cor: string, s = 1) =>
 const sapato = (x: number, y: number, cor: string, s = 1) =>
   `<path transform="translate(${x} ${y}) scale(${s})" d="M-16-10h12q4 10 20 12v8h-32z" fill="${cor}" stroke="#14182b" stroke-width="2"/>`;
 
-export function cenaArvore(opcoes: number[], folha: number, mostrar: ReadonlySet<string>) {
+export function cenaArvore(opcoes: number[], folha: number, mostrar: ReadonlySet<string>, contando = false) {
   const n = total(opcoes);
   const niveis = [180, 290, 400, 500].slice(0, opcoes.length + 1);
   const escolha = caminho(opcoes, folha);
   let s = fundo('#f1f3f5');
+  if (contando) s += cartao(150, 14, 250, 48, '#e8590c') + tx(`combinação ${folha + 1} de ${n}`, 275, 46, 'p', '#a84300');
   let linhas = '';
   let nos = '';
   let blocos = 1;
@@ -63,7 +64,7 @@ function face(e: Experimento, v: number, x: number, y: number) {
   return `<rect x="${x - 16}" y="${y - 16}" width="32" height="32" rx="7" fill="#fff" stroke="#14182b" stroke-width="2"/>${PONTOS[v].map((p) => `<circle cx="${x - 9 + (p % 3) * 9}" cy="${y - 9 + Math.floor(p / 3) * 9}" r="3.4" fill="#14182b"/>`).join('')}`;
 }
 
-export function cenaChances(e: Experimento, evento: number, feitos: number[], mostrar: ReadonlySet<string>) {
+export function cenaChances(e: Experimento, evento: number, feitos: number[], mostrar: ReadonlySet<string>, rolando?: { dupla: [number, number]; f: number }) {
   const faces = FACES[e];
   const c = e === 'moedas' ? 110 : 46;
   const x0 = 190;
@@ -79,7 +80,20 @@ export function cenaChances(e: Experimento, evento: number, feitos: number[], mo
       s += `<rect x="${x + 2}" y="${y + 2}" width="${c - 4}" height="${c - 4}" rx="6" fill="${marcado ? '#ffa94d' : '#fff'}" stroke="${marcado ? '#a84300' : '#96f2d7'}" stroke-width="${marcado ? 4 : 2}"/>` + tx(soma, x + c / 2, y + c / 2 + 7, '');
     });
   });
-  s += tx(e === 'moedas' ? 'C = cara (1), K = coroa (0); número de caras' : 'Soma dos dois dados', x0 + (faces.length * c) / 2, y0 + faces.length * c + 34, 'p');
+  if (rolando) {
+    const { dupla, f } = rolando;
+    const parou = f >= 1;
+    [0, 1].forEach((k) => {
+      const v = parou ? dupla[k] : faces[(Math.floor(f * 12) * (k + 2) + k) % faces.length];
+      const pulo = parou ? 0 : Math.abs(Math.sin(f * 3 * Math.PI)) * 60 * (1 - f);
+      s += `<g transform="translate(${290 + k * 80} ${416 - pulo}) rotate(${parou ? 0 : (f * 720 * (k ? -1 : 1)).toFixed(0)}) scale(1.3)">${face(e, v, 0, 0)}</g>`;
+    });
+    if (parou) {
+      const [i, j] = [faces.indexOf(dupla[0]), faces.indexOf(dupla[1])];
+      s += `<rect x="${x0 + j * c}" y="${y0 + i * c}" width="${c}" height="${c}" rx="8" fill="none" stroke="#7048e8" stroke-width="6"/>`;
+    }
+  }
+  s += tx(e === 'moedas' ? 'C = cara (1), K = coroa (0); número de caras' : 'Soma dos dois dados', x0 + (faces.length * c) / 2, y0 + faces.length * c + (e === 'moedas' ? 34 : 24), 'p');
   // Colunas: frequência observada de cada soma; marcas: probabilidade teórica.
   const teorico = somas(e);
   const chaves = [...teorico.keys()];

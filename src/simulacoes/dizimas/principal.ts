@@ -1,4 +1,5 @@
 /** Porcentagens e dízimas periódicas (8º ano). */
+import { animador, suave } from '../../base/animar';
 import { svg } from '../../base/dom';
 import { deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
@@ -44,10 +45,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     ({ n, d, passos, dizima, passo, reais, taxa, cena: cenaDoDesafio } = inicial);
     previsoes.forEach((p) => p.reiniciar());
     trilha.reiniciar();
@@ -55,8 +58,13 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+let [passosAntes, taxaAntes] = [0, 0];
+/** Divide algarismo por algarismo até o número pedido. */
+function dividirAte(p: number) { passosAntes = Math.min(passos, p); passos = p; taxaAntes = taxa; anima.tocar(Math.max(1, passos - passosAntes) * 450); }
 const fundo = svg('g');
 function mudarTaxa(t: number) {
+  anima.parar();
   taxa = limitar(arredondar(t, 0.5), -50, 50);
   palco.atualizar();
 }
@@ -64,14 +72,15 @@ const puxador = alca(cena, 'Taxa', (p) => mudarTaxa(((p.x - RETA.x0) / (RETA.x1 
 mundo.append(fundo, puxador.g);
 
 function fracao(a: number, b: number) {
+  anima.parar();
   [n, d, passos] = [a, b, 0];
   palco.atualizar();
 }
 const ctrlN = deslizante('Numerador', { min: 1, max: 20 }, (v) => `${v}`, (v) => fracao(v, d));
 const ctrlD = deslizante('Denominador', { min: 2, max: 13 }, (v) => `${v}`, (v) => fracao(n, v));
 const botoesDivisao = fileira(
-  ['Próximo algarismo', () => { passos = Math.min(passos + 1, 12); palco.atualizar(); }],
-  ['Até repetir', () => { passos = Math.max(passos, Math.min(12, expandir(n, d).restos.length + 2)); palco.atualizar(); }],
+  ['Próximo algarismo', () => dividirAte(Math.min(passos + 1, 12))],
+  ['Até repetir', () => dividirAte(Math.max(passos, Math.min(12, expandir(n, d).restos.length + 2)))],
   ['Recomeçar', () => fracao(n, d)],
 );
 palco.painel('divisao').append(ctrlN.caixa, ctrlD.caixa, botoesDivisao);
@@ -81,11 +90,11 @@ function escolherDizima(i: number) {
   palco.atualizar();
 }
 const seletor = lista('Dízima', DIZIMAS.map(([t], i) => [String(i), t] as [string, string]), (v) => escolherDizima(Number(v)));
-palco.painel('geratriz').append(seletor.caixa, fileira(['Próximo passo', () => { passo = Math.min(4, passo + 1); palco.atualizar(); }], ['Voltar um passo', () => { passo = Math.max(0, passo - 1); palco.atualizar(); }]));
+palco.painel('geratriz').append(seletor.caixa, fileira(['Próximo passo', () => { passo = Math.min(4, passo + 1); anima.tocar(700); }], ['Voltar um passo', () => { passo = Math.max(0, passo - 1); palco.atualizar(); }]));
 
 const ctrlReais = deslizante('Valor inicial', { min: 20, max: 1000, passo: 10 }, (v) => `R$ ${v},00`, (v) => { reais = v; palco.atualizar(); });
 const ctrlTaxa = deslizante('Taxa (negativa = desconto)', { min: -50, max: 50, passo: 0.5 }, (v) => `${v.toLocaleString('pt-BR')}%`, mudarTaxa);
-palco.painel('porcento').append(ctrlReais.caixa, ctrlTaxa.caixa);
+palco.painel('porcento').append(ctrlReais.caixa, ctrlTaxa.caixa, fileira(...[-50, -12, 2.5, 10, 50].map((t): [string, () => void] => [`${t > 0 ? '+' : '−'}${Math.abs(t).toLocaleString('pt-BR')}%`, () => { const de = taxa; mudarTaxa(t); taxaAntes = de; anima.tocar(900); }])));
 
 const previsoes = [
   previsao({
@@ -93,7 +102,7 @@ const previsoes = [
     opcoes: ['Termina em 2 casas', 'Repete o bloco 45', 'Repete só o 4'],
     certa: 1,
     explicacao: 'Os restos são 5 e 6, e depois o 5 volta. Por isso os algarismos 4 e 5 se repetem: 0,454545…',
-  }, () => { fracao(5, 11); passos = 8; palco.atualizar(); }),
+  }, () => { fracao(5, 11); dividirAte(8); }),
   previsao({
     pergunta: 'Qual fração gera 0,1666…?',
     opcoes: ['16/100', '1/6', '16/99'],
@@ -139,8 +148,10 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
     }
   }
   const visiveis = aba === 'desafio' ? new Set<string>() : mostrar;
-  pintar(fundo, qual === 'divisao' ? cenaDivisao(n, d, passos, visiveis) : qual === 'geratriz' ? cenaGeratriz(DIZIMAS[dizima][1], passo, visiveis) : cenaPorcento(reais * 100, taxa, visiveis));
-  puxador.por(xDaTaxa(taxa), RETA.y, qual === 'porcento');
+  const passosAgora = anima.ativo ? Math.round(passosAntes + (passos - passosAntes) * anima.f) : passos;
+  const taxaAgora = anima.ativo && qual === 'porcento' ? arredondar(taxaAntes + (taxa - taxaAntes) * suave(anima.f), 0.5) : taxa;
+  pintar(fundo, qual === 'divisao' ? cenaDivisao(n, d, passosAgora, visiveis) : qual === 'geratriz' ? cenaGeratriz(DIZIMAS[dizima][1], passo, visiveis, anima.f) : cenaPorcento(reais * 100, taxaAgora, visiveis));
+  puxador.por(xDaTaxa(taxaAgora), RETA.y, qual === 'porcento');
   puxador.rotular(`Taxa de ${taxa.toLocaleString('pt-BR')}%. Arraste ou use as setas.`);
   ctrlN.definir(n);
   ctrlD.definir(d);

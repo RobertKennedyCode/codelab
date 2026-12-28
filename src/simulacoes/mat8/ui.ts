@@ -11,7 +11,8 @@ export { pintar, tx } from '../mat6/svg';
 /** Número com vírgula decimal e separador de milhar. */
 export const num = (v: number, casas = 4) => v.toLocaleString('pt-BR', { maximumFractionDigits: casas });
 
-export const fundo = (cor: string) => `<rect x="-2000" y="-2000" width="5000" height="5000" fill="${cor}"/>`;
+/** Fundo liso com uma trama discreta de pontos, como papel de caderno. */
+export const fundo = (cor: string) => `<defs><pattern id="mat8-trama" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2.200" fill="#7f8cbf" opacity=".28"/></pattern></defs><rect x="-2000" y="-2000" width="5000" height="5000" fill="${cor}"/><rect x="-2000" y="-2000" width="5000" height="5000" fill="url(#mat8-trama)"/>`;
 
 /** Cartão branco de fundo para um trecho do desenho. */
 export const cartao = (x: number, y: number, w: number, h: number, borda = '#adb5bd') =>

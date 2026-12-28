@@ -1,4 +1,5 @@
 /** Valor de expressões e ax² = b (8º ano). */
+import { animador, suave } from '../../base/animar';
 import { svg } from '../../base/dom';
 import { deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
@@ -36,10 +37,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     ({ qual, x, y, a, b, lado, cena: cenaDoDesafio } = inicial);
     registros = [];
     previsoes.forEach((p) => p.reiniciar());
@@ -48,8 +51,31 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** A ficha passando pela máquina ou o lado crescendo até a meta; `fila` são os próximos valores de x. */
+let acao: 'maquina' | 'lado' | null = null;
+let fila: number[] = [];
+let ladoAte = 0;
+function parar() { acao = null; fila = []; anima.parar(); }
+function processar() {
+  acao = 'maquina';
+  anima.tocar(1900, () => {
+    registros.push([x, y, EXPRESSOES[qual].valor(x, y)]);
+    acao = null;
+    const proximo = fila.shift();
+    if (proximo !== undefined) { x = proximo; processar(); }
+  });
+}
+function procurar() {
+  parar();
+  acao = 'lado';
+  ladoAte = limitar(arredondar(Math.sqrt(b / a), 0.5), 0, BLOCOS.max);
+  lado = 0;
+  anima.tocar(3200, () => { lado = ladoAte; acao = null; });
+}
 const fundo = svg('g');
 function mudarLado(v: number) {
+  parar();
   lado = limitar(arredondar(v, 0.5), 0, BLOCOS.max);
   palco.atualizar();
 }
@@ -57,20 +83,21 @@ const puxador = alca(cena, 'Lado x', (p) => mudarLado((p.x - BLOCOS.x) / unidade
 mundo.append(fundo, puxador.g);
 
 function escolherExpressao(i: number) {
+  parar();
   qual = i;
   registros = [];
   palco.atualizar();
 }
 const seletor = lista('Expressão', EXPRESSOES.map((e, i) => [String(i), e.texto] as [string, string]), (v) => escolherExpressao(Number(v)));
-const ctrlX = deslizante('Valor de x', { min: -6, max: 8 }, (v) => `${v}`, (v) => { x = v; palco.atualizar(); });
-const ctrlY = deslizante('Valor de y', { min: -6, max: 8 }, (v) => `${v}`, (v) => { y = v; palco.atualizar(); });
-const botoes = fileira(['Registrar', () => { registros.push([x, y, EXPRESSOES[qual].valor(x, y)]); palco.atualizar(); }], ['Apagar tabela', () => { registros = []; palco.atualizar(); }]);
+const ctrlX = deslizante('Valor de x', { min: -6, max: 8 }, (v) => `${v}`, (v) => { parar(); x = v; palco.atualizar(); });
+const ctrlY = deslizante('Valor de y', { min: -6, max: 8 }, (v) => `${v}`, (v) => { parar(); y = v; palco.atualizar(); });
+const botoes = fileira(['Pôr na máquina', () => { parar(); processar(); }], ['Testar de −3 a 3', () => { parar(); registros = []; x = -3; fila = [-2, -1, 0, 1, 2, 3]; processar(); }], ['Apagar tabela', () => { parar(); registros = []; palco.atualizar(); }]);
 palco.painel('maquina').append(seletor.caixa, ctrlX.caixa, ctrlY.caixa, botoes);
 
-const ctrlA = deslizante('a (quantos quadrados)', { min: 1, max: 5 }, (v) => `${v}`, (v) => { a = v; palco.atualizar(); });
-const ctrlB = deslizante('b (área total)', { min: 1, max: 200 }, (v) => `${v}`, (v) => { b = v; palco.atualizar(); });
+const ctrlA = deslizante('a (quantos quadrados)', { min: 1, max: 5 }, (v) => `${v}`, (v) => { parar(); a = v; palco.atualizar(); });
+const ctrlB = deslizante('b (área total)', { min: 1, max: 200 }, (v) => `${v}`, (v) => { parar(); b = v; palco.atualizar(); });
 const ctrlLado = deslizante('Testar x (lado)', { min: 0, max: 10, passo: 0.5 }, (v) => v.toLocaleString('pt-BR'), mudarLado);
-palco.painel('equacao').append(ctrlA.caixa, ctrlB.caixa, ctrlLado.caixa);
+palco.painel('equacao').append(ctrlA.caixa, ctrlB.caixa, ctrlLado.caixa, fileira(['▶ Aumentar x até a meta', procurar]));
 
 const previsoes = [
   previsao({
@@ -84,13 +111,13 @@ const previsoes = [
     opcoes: ['25', '5', '12,5'],
     certa: 1,
     explicacao: '3x² = 75, então x² = 25 e x = 5 (a solução −5 não serve como comprimento).',
-  }, () => { a = 3; b = 75; mudarLado(5); }),
+  }, () => { a = 3; b = 75; procurar(); }),
 ];
 palco.rodape('maquina').append(previsoes[0].caixa);
 palco.rodape('equacao').append(previsoes[1].caixa, nota('Arraste o ponto amarelo até a área montada ficar igual à meta.'));
 
-const naMaquina = (i: number) => () => { cenaDoDesafio = 'maquina'; qual = i; x = 0; y = 0; registros = []; seletor.definir(String(i)); palco.atualizar(); };
-const naEquacao = (na: number, nb: number) => () => { cenaDoDesafio = 'equacao'; a = na; b = nb; lado = 1; palco.atualizar(); };
+const naMaquina = (i: number) => () => { parar(); cenaDoDesafio = 'maquina'; qual = i; x = 0; y = 0; registros = []; seletor.definir(String(i)); palco.atualizar(); };
+const naEquacao = (na: number, nb: number) => () => { parar(); cenaDoDesafio = 'equacao'; a = na; b = nb; lado = 1; palco.atualizar(); };
 const trilha = trilhaDeDesafios([
   { enunciado: 'escolha x para que 2x + 3 valha −5.', explicacao: '2 · (−4) + 3 = −5.', conferir: () => qual === 0 && EXPRESSOES[0].valor(x, y) === -5, preparar: naMaquina(0) },
   { enunciado: 'ache o lado que resolve 2x² = 72.', explicacao: 'x² = 36, então o lado é 6.', conferir: () => a === 2 && b === 72 && lado === 6, preparar: naEquacao(2, 72) },
@@ -115,8 +142,9 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
   }
   if (!EXPRESSOES[qual].usaY) ctrlY.caixa.hidden = true;
   const visiveis = aba === 'desafio' ? new Set<string>() : mostrar;
-  pintar(fundo, vista === 'maquina' ? cenaMaquina(EXPRESSOES[qual], x, y, registros, visiveis) : cenaQuadrados(a, b, lado, visiveis));
-  puxador.por(BLOCOS.x + lado * unidade(a), BLOCOS.y, vista === 'equacao');
+  const ladoAgora = acao === 'lado' ? ladoAte * suave(anima.f) : lado;
+  pintar(fundo, vista === 'maquina' ? cenaMaquina(EXPRESSOES[qual], x, y, registros, visiveis, acao === 'maquina' ? anima.f : undefined) : cenaQuadrados(a, b, ladoAgora, visiveis));
+  puxador.por(BLOCOS.x + ladoAgora * unidade(a), BLOCOS.y, vista === 'equacao');
   puxador.rotular(`Lado x igual a ${lado}. Arraste ou use as setas.`);
   seletor.definir(String(qual));
   ctrlX.definir(x);

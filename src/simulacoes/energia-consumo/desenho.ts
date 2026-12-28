@@ -35,7 +35,11 @@ export function cenaCasa(casa: Casa, dia: number, escolhido: string, mostrar: Re
   }).join('');
   const chave = (i: number) => (Math.floor(gasto * 10) / 10).toFixed(1).padStart(6, '0')[i];
   return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#dff0ff"/>
+    <circle cx="800" cy="76" r="36" fill="#ffd43b"/><circle cx="800" cy="76" r="50" fill="#ffd43b" opacity=".3"/>
+    ${[[120, 70, 1], [610, 52, 0.7]].map(([x, y, e], i) => `<g fill="#fff" transform="translate(${x + 26 * Math.sin(dia * 0.35 + i * 2)} ${y}) scale(${e})"><circle r="22"/><circle cx="26" cy="-10" r="27"/><circle cx="56" r="20"/></g>`).join('')}
+    <path d="M-2000 545V500Q-100 440 160 505T700 490T1400 500V545z" fill="#a9cf8b"/>
     <rect x="-2000" y="545" width="5000" height="2000" fill="#8ab66a"/>
+    <rect x="744" y="505" width="14" height="45" fill="#7a5236"/><circle cx="751" cy="484" r="36" fill="#4d9a44"/><circle cx="736" cy="474" r="14" fill="#7cc06b"/>${[180, 230, 640, 800, 840].map((x, i) => `<path d="M${x} 580v-18" stroke="#3d7a36" stroke-width="4"/><circle cx="${x}" cy="560" r="7" fill="${['#e64980', '#fab005', '#e64980', '#ffffff', '#fab005'][i]}"/>`).join('')}
     <path d="M150 130L420 25 690 130z" fill="#c2553a"/>
     <rect x="160" y="128" width="520" height="420" fill="#fbeedc" stroke="#7a5236" stroke-width="6"/>
     <path d="M160 338h520M328 338v210M505 338v210M325 128v210M500 128v210" stroke="#7a5236" stroke-width="5"/>
@@ -57,11 +61,22 @@ export function cenaCasa(casa: Casa, dia: number, escolhido: string, mostrar: Re
 export const colunaX = (i: number) => 233 + i * 178;
 export const CORES: Record<Transformacao, string> = { termica: '#ffe3d3', luminosa: '#fff3bf', sonora: '#e5dbff', mecanica: '#d3f9d8' };
 
+/** Figura de cada tipo de energia, no fundo da caixa. */
+function emblema(c: Transformacao, x: number, y: number) {
+  const arte: Record<Transformacao, string> = {
+    termica: '<g class="tremula"><path d="M0 34q-34-14-20-46 8 10 14 2-4-20 16-36-2 20 14 32 14 34-24 48z" fill="#ff922b"/><path d="M0 32q-16-8-8-24 4 6 8-2 14 14 0 26z" fill="#ffe066"/></g>',
+    luminosa: `<g class="gira">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M0-26v-12" transform="rotate(${a})" stroke="#f59f00" stroke-width="6" stroke-linecap="round"/>`).join('')}</g><circle r="19" fill="#ffd43b"/>`,
+    sonora: '<path d="M-32-10h12l16-14v48l-16-14h-12z" fill="#7048e8"/><g fill="none" stroke="#7048e8" stroke-width="5" stroke-linecap="round" class="soa"><path d="M8-12q9 12 0 24"/><path d="M20-22q17 22 0 44"/></g>',
+    mecanica: `<g class="gira">${[0, 45, 90, 135].map((a) => `<rect x="-34" y="-7" width="68" height="14" rx="3" transform="rotate(${a})" fill="#37a24b"/>`).join('')}<circle r="24" fill="#37a24b"/><circle r="9" fill="#d3f9d8"/></g>`,
+  };
+  return `<g transform="translate(${x} ${y})" opacity=".75">${arte[c]}</g>`;
+}
+
 export function cenaCaixas(): string {
   return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#eef2ff"/>
     ${texto('Arraste cada equipamento para a transformação principal', 500, 36)}
     ${CAIXAS.map((c, i) => `<rect x="${colunaX(i) - 84}" y="250" width="168" height="320" rx="16" fill="${CORES[c]}" stroke="#4a5070" stroke-width="3"/>
-      ${texto(TRANSFORMACOES[c].split(' (')[0], colunaX(i), 282)}${texto('elétrica →', colunaX(i), 540, 'class="comodo"')}`).join('')}`;
+      ${emblema(c, colunaX(i), 470)}${texto(TRANSFORMACOES[c].split(' (')[0], colunaX(i), 282)}${texto('elétrica →', colunaX(i), 540, 'class="comodo"')}`).join('')}`;
 }
 
 /* ---------- Usinas ---------- */
@@ -89,18 +104,21 @@ function usina(u: Usina, t: number): string {
   return `${casa(195, 300, 150, 160)}${chama}<path d="M200 300V150h40v150" fill="#868e96"/>${[0, 1, 2].map((i) => { const s = (t * 0.35 + i / 3) % 1; return `<circle cx="${220 + s * 40}" cy="${140 - s * 90}" r="${12 + s * 20}" fill="#868e96" opacity="${0.8 * (1 - s)}"/>`; }).join('')}${texto('caldeira', 270, 490)}${comum}`;
 }
 
-export function cenaUsina(u: Usina, t: number, mostrar: ReadonlySet<string>): string {
+export function cenaUsina(u: Usina, tempo: number, mostrar: ReadonlySet<string>, forca = 1): string {
+  // Fonte mais fraca: tudo gira e corre mais devagar.
+  const t = tempo * forca;
   const torre = (x: number) => `<path d="M${x - 22} 400L${x - 6} 200h12l16 200M${x - 30} 220h60M${x - 17} 340l30-70M${x + 17} 340l-30-70" fill="none" stroke="#495057" stroke-width="4"/>`;
   const caminho = mostrar.has('caminho');
   const energia = mostrar.has('energias');
   const primeira: Record<Usina, string> = { hidreletrica: 'energia potencial da água → movimento', termeletrica: 'energia química → calor → movimento', eolica: 'movimento do vento → movimento das pás', solar: 'luz do Sol', nuclear: 'energia nuclear → calor → movimento' };
-  return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#cfe8fa"/><rect x="-2000" y="500" width="5000" height="2000" fill="#8ab66a"/>
+  return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#cfe8fa"/>${[[330, 74, 0.8], [830, 96, 0.9]].map(([x, y, e], i) => `<g fill="#fff" opacity=".9" transform="translate(${x + 20 * Math.sin(tempo * 0.25 + i * 2)} ${y}) scale(${e})"><circle r="20"/><circle cx="24" cy="-10" r="25"/><circle cx="52" r="18"/></g>`).join('')}<path d="M-2000 500V420Q-100 330 200 410T640 400T1000 390T2000 420V500z" fill="#b2d6a0"/><rect x="-2000" y="500" width="5000" height="2000" fill="#8ab66a"/>
     ${texto(`${USINAS[u].nome}: ${USINAS[u].renovavel ? 'fonte renovável' : 'fonte não renovável'}`, 500, 36)}
     ${usina(u, t)}
     <path d="M545 ${u === 'solar' ? 420 : 395}Q575 215 610 215Q650 260 700 215Q740 260 770 220Q790 330 790 410" fill="none" stroke="#22283f" stroke-width="4"/>
     ${fluxo(`M545 ${u === 'solar' ? 420 : 395}Q575 215 610 215Q650 260 700 215Q740 260 770 220Q790 330 790 410`, '#f59f00', t, 5)}
     ${torre(610)}${torre(700)}
-    <path d="M780 430l40-34 40 34v70h-80z" fill="#fbeedc" stroke="#7a5236" stroke-width="4"/><rect x="808" y="455" width="24" height="45" fill="#7a5236"/>
+    <path d="M780 430l40-34 40 34v70h-80z" fill="#fbeedc" stroke="#7a5236" stroke-width="4"/><rect x="808" y="455" width="24" height="45" fill="#7a5236"/>${[790, 838].map((x) => `<rect x="${x - 4}" y="440" width="16" height="16" fill="#4a5070"/><rect x="${x - 4}" y="440" width="16" height="16" fill="#ffd43b" opacity="${forca}"/>`).join('')}
+    <rect x="380" y="50" width="240" height="22" rx="11" fill="#fff" stroke="#22283f" stroke-width="3"/><rect x="384" y="54" width="${232 * forca}" height="14" rx="7" fill="#f59f00"/>${texto(`eletricidade gerada: ${Math.round(forca * 100)}% do máximo`, 500, 96, 'class="comodo"')}
     ${caminho ? `${texto('transformador sobe a tensão', 570, 170, 'class="comodo"')}<rect x="548" y="200" width="24" height="24" fill="#845ef7"/>${texto('torres de transmissão', 665, 440, 'class="comodo"')}${texto('transformador', 778, 140, 'class="comodo"')}${texto('baixa a tensão', 778, 162, 'class="comodo"')}<rect x="756" y="208" width="28" height="28" fill="#845ef7"/>${texto('casa e escola', 800, 535, 'class="comodo"')}` : ''}
     ${energia ? `<rect x="150" y="548" width="700" height="44" rx="10" fill="#fff" stroke="#22283f" stroke-width="2"/>${texto(`${primeira[u]} → ${usaTurbina(u) ? 'energia elétrica (no gerador)' : 'energia elétrica (nos painéis)'}`, 500, 577, 'class="comodo"')}` : ''}`;
 }

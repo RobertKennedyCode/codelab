@@ -1,4 +1,5 @@
 /** Construções geométricas (8º ano). */
+import { animador } from '../../base/animar';
 import { svg } from '../../base/dom';
 import { deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
@@ -44,10 +45,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     E = inicial();
     cenaDoDesafio = 'mediatriz';
     previsoes.forEach((p) => p.reiniciar());
@@ -56,11 +59,27 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+type Etapa = 'passoM' | 'passoB' | 'passoA' | 'passoP';
+/** Para a construção inteira dar certo, o compasso abre o bastante para os arcos se cruzarem. */
+function abrirCompasso() {
+  const precisa = (metade: number) => Math.min(8, Math.ceil(metade / CM * 2 + 1.5) / 2);
+  E.rm = Math.max(E.rm, precisa(dist(E.a, E.b) / 2));
+  E.rb = Math.max(E.rb, precisa(200 * Math.sin((E.graus * Math.PI) / 360)));
+}
+/** Traça o próximo passo com o compasso à vista; com `tudo`, segue até terminar. */
+function tracar(chave: Etapa, maximo: () => number, tudo = false) {
+  anima.parar();
+  if (E[chave] >= maximo()) { if (!tudo) return; E[chave] = 0; }
+  E[chave]++;
+  anima.tocar(chave === 'passoP' ? 700 : 1300, () => { if (tudo && E[chave] < maximo()) tracar(chave, maximo, true); });
+}
 const fundo = svg('g');
 const dentro = (p: P): P => ({ x: limitar(p.x, 150, 850), y: limitar(p.y, 20, 580) });
 
 type Chave = 'a' | 'b' | 'p' | 'q' | 'poco';
 function mover(k: Chave, p: P) {
+  anima.parar();
   E[k] = dentro(p);
   palco.atualizar();
 }
@@ -68,16 +87,17 @@ const ponto = (k: Chave, rotulo: string) =>
   alca(cena, rotulo, (p) => mover(k, p), (dx, dy) => mover(k, { x: E[k].x + dx * 10, y: E[k].y + dy * 10 }), '#ffffff00');
 const alcas = { a: ponto('a', 'Ponto A'), b: ponto('b', 'Ponto B'), p: ponto('p', 'Ponto P'), q: ponto('q', 'Ponto P'), poco: ponto('poco', 'Poço') };
 function mudarGraus(g: number) {
+  anima.parar();
   E.graus = limitar(Math.round(g / 5) * 5, 30, 110);
   palco.atualizar();
 }
 const ladoMovel = alca(cena, 'Lado do ângulo', (p) => mudarGraus((Math.atan2(O.y - p.y, p.x - O.x) * 180) / Math.PI), (dx, dy) => mudarGraus(E.graus - (dx + dy) * 5));
 mundo.append(fundo, ...Object.values(alcas).map((h) => h.g), ladoMovel.g);
 
-const passos = (chave: 'passoM' | 'passoB' | 'passoA' | 'passoP', maximo: () => number, rotulo: string) =>
-  fileira([rotulo, () => { E[chave] = Math.min(maximo(), E[chave] + 1); palco.atualizar(); }], ['Apagar', () => { E[chave] = 0; palco.atualizar(); }]);
+const passos = (chave: Etapa, maximo: () => number, rotulo: string) =>
+  fileira([rotulo, () => tracar(chave, maximo)], ['▶ Construir tudo', () => { abrirCompasso(); tracar(chave, maximo, true); }], ['Apagar', () => { anima.parar(); E[chave] = 0; palco.atualizar(); }]);
 const compasso = (rotulo: string, por: (v: number) => void) =>
-  deslizante(rotulo, { min: 1, max: 8, passo: 0.5 }, (v) => `${v.toLocaleString('pt-BR')} cm`, (v) => { por(v); palco.atualizar(); });
+  deslizante(rotulo, { min: 1, max: 8, passo: 0.5 }, (v) => `${v.toLocaleString('pt-BR')} cm`, (v) => { anima.parar(); por(v); palco.atualizar(); });
 
 const botoesM = passos('passoM', () => 3, 'Próximo traço');
 const ctrlRM = compasso('Abertura do compasso', (v) => (E.rm = v));
@@ -85,10 +105,10 @@ palco.painel('mediatriz').append(botoesM, ctrlRM.caixa);
 const botoesB = passos('passoB', () => 3, 'Próximo traço');
 const ctrlRB = compasso('Abertura do compasso em M e N', (v) => (E.rb = v));
 palco.painel('bissetriz').append(botoesB, ctrlRB.caixa);
-const selAngulo = lista('Ângulo a construir', Object.keys(ANGULOS).map((k) => [k, `${k}°`] as [string, string]), (v) => { E.angulo = v; E.passoA = 0; palco.atualizar(); });
+const selAngulo = lista('Ângulo a construir', Object.keys(ANGULOS).map((k) => [k, `${k}°`] as [string, string]), (v) => { anima.parar(); E.angulo = v; E.passoA = 0; palco.atualizar(); });
 palco.painel('angulos').append(selAngulo.caixa, passos('passoA', () => 3, 'Próximo passo'));
-const ctrlLados = deslizante('Número de lados', { min: 3, max: 12 }, (v) => `${v}`, (v) => { E.lados = v; E.passoP = 0; palco.atualizar(); });
-const ctrlRaio = deslizante('Raio', { min: 2, max: 6, passo: 0.5 }, (v) => `${v.toLocaleString('pt-BR')} cm`, (v) => { E.raio = v; palco.atualizar(); });
+const ctrlLados = deslizante('Número de lados', { min: 3, max: 12 }, (v) => `${v}`, (v) => { anima.parar(); E.lados = v; E.passoP = 0; palco.atualizar(); });
+const ctrlRaio = deslizante('Raio', { min: 2, max: 6, passo: 0.5 }, (v) => `${v.toLocaleString('pt-BR')} cm`, (v) => { anima.parar(); E.raio = v; palco.atualizar(); });
 palco.painel('poligonos').append(passos('passoP', () => E.lados + 1, 'Próximo passo'), ctrlLados.caixa, ctrlRaio.caixa);
 
 const previsoes = [
@@ -121,6 +141,7 @@ palco.rodape('poligonos').append(previsoes[2].caixa);
 
 function preparar(c: Cena) {
   return () => {
+    anima.parar();
     cenaDoDesafio = c;
     E = inicial();
     palco.atualizar();
@@ -173,10 +194,10 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
   const visiveis = aba === 'desafio' ? new Set<string>() : mostrar;
   const r = (v: number) => v * CM;
   pintar(fundo,
-    vista === 'mediatriz' ? cenaMediatriz(E.a, E.b, E.p, r(E.rm), E.passoM, visiveis)
-    : vista === 'bissetriz' ? cenaBissetriz(E.graus, E.q, r(E.rb), E.passoB, visiveis)
-    : vista === 'angulos' ? cenaAngulos(E.angulo, E.passoA, visiveis)
-    : vista === 'poligonos' ? cenaPoligono(E.lados, E.raio, E.passoP, visiveis)
+    vista === 'mediatriz' ? cenaMediatriz(E.a, E.b, E.p, r(E.rm), E.passoM, visiveis, anima.f)
+    : vista === 'bissetriz' ? cenaBissetriz(E.graus, E.q, r(E.rb), E.passoB, visiveis, anima.f)
+    : vista === 'angulos' ? cenaAngulos(E.angulo, E.passoA, visiveis, anima.f)
+    : vista === 'poligonos' ? cenaPoligono(E.lados, E.raio, E.passoP, visiveis, anima.f)
     : cenaPoco(E.poco, visiveis));
   const ativos: Record<Chave, boolean> = { a: vista === 'mediatriz', b: vista === 'mediatriz', p: vista === 'mediatriz', q: vista === 'bissetriz', poco: vista === 'poco' };
   for (const [k, h] of Object.entries(alcas) as Array<[Chave, (typeof alcas)['a']]>) {

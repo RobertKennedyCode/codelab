@@ -39,7 +39,7 @@ const palco = montarPalco<Id>(document.body, {
     atividade: 'Montem um pluviômetro com garrafa e régua e anotem por duas semanas chuva, temperatura, nebulosidade e vento, comparando com a previsão do INMET. Tempo é o que acontece em horas ou dias; clima é o padrão de muitos anos (em geral 30). Os modelos são simplificados e os valores são ilustrativos: relevo, oceanos e vegetação mudam muito o resultado real.',
   },
   abas: [
-    { id: 'ventos', rotulo: 'Ventos', relogio: vento, mostrar: [['ventos', 'Ventos'], ['celulas', 'Células de ar'], ['correntes', 'Correntes do mar'], ['sol', 'Raios do Sol'], ['latitudes', 'Latitudes']] },
+    { id: 'ventos', rotulo: 'Ventos', relogio: vento, mostrar: [['ventos', 'Ventos'], ['nuvens', 'Nuvens'], ['celulas', 'Células de ar'], ['correntes', 'Correntes do mar'], ['sol', 'Raios do Sol'], ['latitudes', 'Latitudes']] },
     { id: 'previsao', rotulo: 'Previsão', relogio: horas, mostrar: [['valores', 'Medidas'], ['grafico', 'Gráfico']] },
     { id: 'planeta', rotulo: 'Planeta', relogio: seculo, mostrar: [['comparar', 'Comparar sem ações']] },
     { id: 'cidade', rotulo: 'Cidade', relogio: temporal, mostrar: [['medidas', 'Medidas']] },
