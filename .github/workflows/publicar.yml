@@ -1,0 +1,46 @@
+# Testa, gera o site e publica no GitHub Pages a cada mudança no branch principal.
+# Só publica depois que o Pages for ligado em Settings > Pages > Source: GitHub Actions.
+name: Publicar o site
+
+on:
+  push:
+    branches: [main, claude/serene-hawking-w4xrho]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # Gera o site em dist/ e a versão para baixar em dist/offline/.
+      - run: npm run offline
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publicar:
+    needs: gerar
+    if: github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - id: site
+        uses: actions/deploy-pages@v5

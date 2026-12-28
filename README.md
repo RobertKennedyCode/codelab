@@ -55,3 +55,9 @@ As telas seguem boas práticas alinhadas à ABNT NBR 17225 e à WCAG 2.1 AA: idi
 ## Privacidade
 
 O CodeLab não tem login e não coleta dados de alunos.
+
+## Publicar na internet
+
+O arquivo `.github/workflows/publicar.yml` testa, gera e publica o site no GitHub Pages a cada mudança.
+Para ligar, uma única vez: **Settings > Pages > Source: GitHub Actions**; depois, em **Actions > Publicar o site**, use **Run workflow**.
+No plano gratuito do GitHub, o repositório precisa ser público.
