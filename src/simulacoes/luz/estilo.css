@@ -1,17 +1,15 @@
-.foco-luz { mix-blend-mode: screen; pointer-events: none; }
-.raio { stroke-dasharray: 18 8; animation: viajar 0.9s linear infinite; }
+/* Luzes se somam (screen); a sombra retira uma cor (multiply). */
+.isolado { isolation: isolate; }
+.soma { mix-blend-mode: screen; }
+.retira { mix-blend-mode: multiply; }
+.pega { fill: #ffffff; fill-opacity: 0.001; stroke: none; }
+.na-mesa { cursor: pointer; }
+.na-mesa:focus { outline: none; }
+.na-mesa:focus-visible { outline: 4px solid #ffd43b; outline-offset: -2px; }
 .canal-0 input { accent-color: #c92a2a; }
 .canal-1 input { accent-color: #2b8a3e; }
 .canal-2 input { accent-color: #1c4fd8; }
-fieldset.objeto-luz { display: grid; grid-template-columns: 1fr 1fr; padding: 0.25rem 0.5rem; }
-.objeto-luz .opcao { display: flex; margin: 0; min-height: 2.5rem; font-size: 0.95rem; line-height: 1.2; }
-.controles .pronta { margin: 0; font-weight: 600; }
-.controles .palpites button { min-height: 2.75rem; padding: 0 0.7rem; }
-@keyframes viajar { to { stroke-dashoffset: -26; } }
-@media (max-width: 48rem) {
-  .moldura .cena text { font-size: 28px; }
-  /* Alvos de toque com pelo menos 24 px. */
-  .lanterna circle:first-child { r: 36px; }
-  .lanterna circle:nth-child(2) { r: 22px; }
-}
-.palco .cena { --proporcao: 1.78; }
+.pronta { margin: 0 0 0.25rem; font-weight: 600; }
+.luzes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }
+.luzes button { min-height: 2.75rem; padding: 0 0.2rem; font-size: 0.95rem; }
+.tela-painel .campo { margin: 0; }

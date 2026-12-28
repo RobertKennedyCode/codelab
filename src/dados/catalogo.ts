@@ -91,7 +91,7 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'vistas-volumes', pagina: 'vistas-volumes.html', ano: 9, componente: 'Matemática', titulo: 'Vistas e volumes', resumo: 'Girar sólidos, ver as vistas e calcular o volume.', habilidades: ['EF09MA17', 'EF09MA19'] },
   { id: 'estatistica-9', pagina: 'estatistica-9.html', ano: 9, componente: 'Matemática', titulo: 'Gráficos e probabilidade', resumo: 'Flagrar gráficos enganosos e analisar eventos dependentes.', habilidades: ['EF09MA20', 'EF09MA21', 'EF09MA22', 'EF09MA23'] },
   // 9º ano: Ciências
-  { id: 'luz-cores', disciplina: 'Física', ano: 9, componente: 'Ciências', titulo: 'Luz e cores', resumo: 'Misturar luzes vermelha, verde e azul e iluminar objetos.', habilidades: ['EF09CI04'], pagina: 'luz-cores.html' },
+  { id: 'luz-cores', disciplina: 'Física', ano: 9, componente: 'Ciências', titulo: 'Luz e cores', resumo: 'Misturar luzes, usar filtros e descobrir a cor de objetos, sombras e telas.', habilidades: ['EF09CI04'], pagina: 'luz-cores.html' },
   { id: 'estados-fisicos', pagina: 'estados-fisicos.html', disciplina: 'Química', ano: 9, componente: 'Ciências', titulo: 'Estados físicos', resumo: 'Aquecer e resfriar e ver o movimento das partículas.', habilidades: ['EF09CI01'] },
   { id: 'reacoes-massas', pagina: 'reacoes-massas.html', disciplina: 'Química', ano: 9, componente: 'Ciências', titulo: 'Massas nas reações', resumo: 'Comparar as massas de reagentes e produtos.', habilidades: ['EF09CI02'] },
   { id: 'atomos', pagina: 'atomos.html', disciplina: 'Química', ano: 9, componente: 'Ciências', titulo: 'Átomos e moléculas', resumo: 'Montar átomos e moléculas, ler a tabela periódica e comparar modelos.', habilidades: ['EF09CI03'] },

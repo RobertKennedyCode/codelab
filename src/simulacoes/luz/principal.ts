@@ -1,208 +1,332 @@
-/** Luz e cores (9º ano): mistura aditiva de luzes e cor dos objetos sob cada iluminação. */
-import { botao, escolha } from '../../base/controles';
+/** Luz e cores (9º ano): misturar luzes, sombras coloridas, filtros, cor dos objetos e pixels da tela. */
+import { botao } from '../../base/controles';
 import { el, svg } from '../../base/dom';
-import { criarEstado } from '../../base/estado';
-import { arrastavel, deslizante, escrito, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
-import { acomodar } from '../../base/layout';
-import { montarSimulacao } from '../../base/simulacao';
-import { css, nomeDaCor, objeto, OBJETOS, refletir, somar, type IdObjeto, type RGB } from './calculos';
+import { semMovimento } from '../../base/efeitos';
+import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
+import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
+import { misturar as embaralharOpcoes } from '../desafios';
+import { limitar, lista, previsao } from '../mat8/ui';
+import { atravessar, COLUNAS, FILTROS, LINHAS, nomeDaCor, objeto, OBJETOS, paisagem, refletir, SOL, type IdFiltro, type IdObjeto, type RGB } from './calculos';
+import { ALCA, alcaDoFoco, ampliacao, bancoOptico, boneco, casaDoFiltro, celular, centroDoPixel, CHAO, ENCAIXES, feira, filtros as cenaDosFiltros, LUGAR, lugarNoFeixe, lupa, misturar, NOMES_LUZ, objetoNaMesa, pixelEm, placaDeFiltro, raiosDoObjeto, sombras, teatro, type Ponto } from './desenho';
 import './estilo.css';
 
-type Modo = 'misturar' | 'objetos' | 'desafio';
-interface Ponto { x: number; y: number }
+type Cena = 'misturar' | 'sombras' | 'filtros' | 'objetos' | 'tela';
+type Tela = Cena | 'desafio';
 
-const estado = criarEstado({
-  modo: 'misturar' as Modo,
-  r: 100,
-  g: 100,
-  b: 100,
-  focos: [{ x: 320, y: 190 }, { x: 480, y: 190 }, { x: 400, y: 310 }] as Ponto[],
+const FOCOS: Ponto[] = [{ x: 410, y: 225 }, { x: 590, y: 225 }, { x: 500, y: 365 }];
+const inicial = () => ({
+  luz: [1, 1, 1] as RGB,
+  focos: FOCOS.map((f) => ({ ...f })),
+  boneco: { x: 450, d: 1 },
+  postos: [null, null] as [IdFiltro, IdFiltro],
   objeto: 'maca' as IdObjeto,
+  pixel: { c: 14, l: 13 },
+  /** Pixels que a turma pintou, por "coluna,linha". */
+  pintados: new Map<string, RGB>(),
 });
+let e = inicial();
+let aba: Tela = 'misturar';
+let noDesafio = false;
+/** Cena usada no desafio atual. */
+let bancada: Cena = 'misturar';
 
-const { palco, controles, abas: barraAbas } = montarSimulacao(document.body, {
+const relogio = { duracao: 1e7, porSegundo: 1, passo: 0.2 };
+const nomes: [string, string] = ['nomes', 'Nomes das cores'];
+const palco = montarPalco<Tela>(document.body, {
   pagina: 'luz-cores.html',
   titulo: 'Luz e cores',
-  aoReiniciar: reiniciar,
+  descricao: 'Teatro com refletores, sombras, filtros, objetos iluminados e tela de celular ampliada',
   roteiro: {
     objetivo: 'Mostrar que as cores de luz se formam a partir de vermelho, verde e azul e que a cor de um objeto depende da luz que o ilumina.',
     perguntas: [
-      'Que cor aparece onde as três luzes se sobrepõem?',
-      'Por que misturar luzes dá um resultado diferente de misturar tintas?',
-      'Que cor terá uma maçã vermelha numa sala iluminada só com luz verde?',
-      'Por que uma roupa preta esquenta mais ao sol?',
+      'Que cor aparece onde as três luzes se encontram?',
+      'Por que a sombra de um boneco pode ser colorida?',
+      'Um filtro vermelho pinta a luz de vermelho ou retira as outras cores?',
+      'De que cor ficam as partes da bandeira do Brasil sob luz vermelha?',
+      'Como a tela do celular mostra amarelo se só tem luzes vermelha, verde e azul?',
     ],
-    atividade: 'Com lanternas e papel celofane (se houver), a turma repete as previsões feitas na simulação e compara os resultados.',
+    atividade: 'Com três lanternas cobertas com celofane vermelho, verde e azul, a turma repete no escuro as misturas e as sombras coloridas e compara com a simulação. Depois, cada grupo olha objetos coloridos através do celofane e registra a cor vista em cada caso. Com uma gota d’água sobre a tela do celular (tela resistente à água e bem pouca água), dá para enxergar os pontos vermelhos, verdes e azuis. O modelo é idealizado: cada cor passa ou volta por inteiro, ou é toda absorvida. Celofane e tintas reais deixam passar um pouco das outras cores, por isso o preto costuma aparecer escuro, e não preto. Filtros um atrás do outro retiram cores, e com tintas acontece algo parecido: por isso misturar tintas dá um resultado diferente de misturar luzes.',
+  },
+  abas: [
+    { id: 'misturar', rotulo: 'Misturar', mostrar: [nomes] },
+    { id: 'sombras', rotulo: 'Sombras', mostrar: [nomes] },
+    { id: 'filtros', rotulo: 'Filtros', relogio, mostrar: [nomes, ['quanto', 'Quanto passa']] },
+    { id: 'objetos', rotulo: 'Objetos', relogio, mostrar: [nomes] },
+    { id: 'tela', rotulo: 'Tela', mostrar: [nomes, ['valores', 'Força de cada luz']] },
+    { id: 'desafio', rotulo: 'Desafio', relogio, mostrar: [nomes, ['quanto', 'Quanto passa'], ['valores', 'Força de cada luz']] },
+  ] satisfies Aba<Tela>[],
+  aoDesenhar: desenhar,
+  aoTrocarAba: (nova) => {
+    // Os desafios apagam as luzes: ao sair deles, voltam acesas.
+    if (noDesafio && nova !== 'desafio') e.luz = [1, 1, 1];
+    noDesafio = nova === 'desafio';
+    aba = nova;
+    if (nova === 'desafio') trilha.abrir();
+    // Nas cenas com raios, a luz já aparece andando.
+    if (['filtros', 'objetos', 'desafio'].includes(nova) && !semMovimento()) palco.relogio.tocar();
+  },
+  aoReiniciar: () => {
+    e = inicial();
+    bancada = 'misturar';
+    novaPrevisao();
+    previsoes.forEach((p) => p.reiniciar());
+    trilha.reiniciar();
+    if (aba === 'desafio') trilha.abrir();
   },
 });
+const { mundo, cena } = palco;
+const mudar = (parte: Partial<typeof e>) => { Object.assign(e, parte); palco.atualizar(); };
 
-const abas = escolha<Modo>('Atividade', 'abas', [['misturar', 'Misturar luzes'], ['objetos', 'Cor dos objetos'], ['desafio', 'Desafio']], (modo) => {
-  // Os desafios apagam as luzes: ao sair deles, voltam acesas.
-  const acender = estado.ler().modo === 'desafio' ? { r: 100, g: 100, b: 100 } : {};
-  estado.mudar({ modo, ...acender });
-  if (modo === 'desafio') trilha.abrir();
-  else if (modo === 'objetos') novaPrevisao();
+/* ---------- Peças permanentes ---------- */
+const fixo = svg('g');
+const movel = svg('g');
+const camada = () => svg('g');
+const grupos: Record<Cena, SVGElement> = { misturar: camada(), sombras: camada(), filtros: camada(), objetos: camada(), tela: camada() };
+mundo.append(fixo, movel, ...Object.values(grupos));
+
+const alcas = FOCOS.map((_, i) => {
+  const g = svg('g');
+  g.innerHTML = alcaDoFoco(i);
+  grupos.misturar.append(g);
+  const mover = (x: number, y: number) => mudar({ focos: e.focos.map((f, j) => (j === i ? { x: limitar(x, 180, 820), y: limitar(y, 120, 470) } : f)) });
+  const rotular = arrastavel(cena, g, {
+    rotulo: `Foco de luz ${NOMES_LUZ[i]}`,
+    aoArrastar: (p) => mover(p.x - ALCA[i].x, p.y - ALCA[i].y),
+    aoMover: (dx, dy) => mover(e.focos[i].x + dx * 15, e.focos[i].y + dy * 15),
+  });
+  return { g, rotular };
 });
-barraAbas.append(abas.grupo);
 
-const NOMES = ['vermelha', 'verde', 'azul'];
-const intensidades = (): [number, number, number] => {
-  const { r, g, b } = estado.ler();
-  return [r / 100, g / 100, b / 100];
-};
-const pura = (i: number, v: number): RGB => [i === 0 ? v : 0, i === 1 ? v : 0, i === 2 ? v : 0];
+const vulto = svg('g');
+vulto.innerHTML = boneco;
+grupos.sombras.append(vulto);
+const moverBoneco = (x: number) => mudar({ boneco: { ...e.boneco, x: limitar(Math.round(x), 260, 740) } });
+let folgaDoBoneco = 0;
+arrastavel(cena, vulto, {
+  rotulo: 'Boneco. Setas para os lados movem.',
+  aoPegar: (p) => (folgaDoBoneco = e.boneco.x - p.x),
+  aoArrastar: (p) => moverBoneco(p.x + folgaDoBoneco),
+  aoMover: (dx) => moverBoneco(e.boneco.x + dx * 15),
+});
 
-/* ---------- Três focos que se somam ---------- */
-const escuro = svg('svg', { viewBox: '0 0 800 450', class: 'cena', role: 'group', 'aria-label': 'Sala escura com três focos de luz' }) as SVGSVGElement;
-escuro.append(svg('rect', { width: 800, height: 450, fill: '#000' }));
-const circulos = [0, 1, 2].map((i) => svg('circle', { r: 125, class: 'foco-luz', 'data-i': i }));
-const lanternas = [0, 1, 2].map((i) => {
-  const g = svg('g', { class: 'lanterna' });
-  g.innerHTML = `<circle r="24" fill="#343a40" stroke="#fff" stroke-width="3"/><circle r="13" fill="${css(pura(i, 1))}"/>`;
-  g.append(escrito(['R', 'G', 'B'][i], 0, 5, { 'font-size': 15, fill: i === 1 ? '#000' : '#fff' }));
+const ondeEsta = (id: string) => e.postos.indexOf(id);
+function encaixar(id: string, posto: number) {
+  const postos: [IdFiltro, IdFiltro] = [e.postos[0] === id ? null : e.postos[0], e.postos[1] === id ? null : e.postos[1]];
+  if (posto >= 0) postos[posto] = id;
+  mudar({ postos });
+}
+const alternarFiltro = (id: string) => encaixar(id, ondeEsta(id) >= 0 ? -1 : e.postos[0] === null ? 0 : 1);
+const pecasDeFiltro = FILTROS.map((f, i) => {
+  const g = svg('g');
+  grupos.filtros.append(g);
+  let mao: Ponto | null = null;
+  let origem: Ponto = { x: 0, y: 0 };
+  const rotular = arrastavel(cena, g, {
+    rotulo: `Filtro ${f.nome}`,
+    aoPegar: (p) => { origem = p; mao = null; },
+    aoArrastar(p) {
+      if (!mao && Math.hypot(p.x - origem.x, p.y - origem.y) < 10) return;
+      mao = p;
+      g.setAttribute('transform', `translate(${p.x} ${p.y})`);
+    },
+    // Setas: estante, primeiro encaixe, segundo encaixe.
+    aoMover: (dx, dy) => encaixar(f.id, limitar(ondeEsta(f.id) + (dx - dy), -1, 1)),
+  });
+  g.addEventListener('pointerup', () => {
+    if (!mao) return alternarFiltro(f.id);
+    const p = mao;
+    mao = null;
+    encaixar(f.id, p.y < 440 ? ENCAIXES.findIndex((x) => Math.abs(x - p.x) < 100) : -1);
+  });
+  g.addEventListener('pointercancel', () => { mao = null; palco.atualizar(); });
+  g.addEventListener('click', (ev) => { if ((ev as MouseEvent).detail === 0) alternarFiltro(f.id); });
+  g.addEventListener('keydown', (ev) => {
+    const { key } = ev as KeyboardEvent;
+    if (key === 'Enter' || key === ' ') { ev.preventDefault(); alternarFiltro(f.id); }
+  });
+  let visto = '';
+  return {
+    atualizar() {
+      if (mao) return;
+      const posto = ondeEsta(f.id);
+      const { x, y } = posto >= 0 ? lugarNoFeixe(posto) : casaDoFiltro(i);
+      g.setAttribute('transform', `translate(${x} ${y})`);
+      if (visto === String(posto)) return;
+      visto = String(posto);
+      g.innerHTML = placaDeFiltro(i, posto >= 0);
+      rotular(`Filtro ${f.nome}: ${posto >= 0 ? `no ${posto + 1}º encaixe. Enter tira` : 'na estante. Enter põe no feixe'}.`);
+    },
+  };
+});
+
+function escolherObjeto(id: IdObjeto) {
+  e.objeto = id;
+  e.luz = [1, 1, 1];
+  novaPrevisao();
+  palco.atualizar();
+}
+const pecasDaFeira = OBJETOS.map((o, i) => {
+  const g = svg('g', { class: 'na-mesa', role: 'button', tabindex: 0, 'aria-label': o.nome, transform: `translate(${LUGAR(i).x} ${LUGAR(i).y})` });
+  g.addEventListener('click', () => escolherObjeto(o.id));
+  g.addEventListener('keydown', (ev) => {
+    const { key } = ev as KeyboardEvent;
+    if (key === 'Enter' || key === ' ') { ev.preventDefault(); escolherObjeto(o.id); }
+  });
+  grupos.objetos.append(g);
   return g;
 });
-escuro.append(...circulos, ...lanternas);
-const FORA = [[-75, -50], [75, -50], [0, 85]];
-const rotular = lanternas.map((g, i) =>
-  arrastavel(escuro, g, {
-    rotulo: `Foco de luz ${NOMES[i]}`,
-    // A lanterna fica fora do centro: o arraste compensa essa distância.
-    aoArrastar: (p) => moverFoco(i, p.x - FORA[i][0], p.y - FORA[i][1]),
-    aoMover: (dx, dy) => { const f = estado.ler().focos[i]; moverFoco(i, f.x + dx * 15, f.y + dy * 15); },
-  }),
-);
-function moverFoco(i: number, x: number, y: number) {
-  const ponto = { x: Math.min(760, Math.max(40, x)), y: Math.min(420, Math.max(30, y)) };
-  estado.mudar({ focos: estado.ler().focos.map((f, j) => (j === i ? ponto : f)) });
+
+const corDoPixel = (c: number, l: number) => e.pintados.get(`${c},${l}`) ?? paisagem(c, l);
+const irAoPixel = (c: number, l: number) => mudar({ pixel: { c: limitar(c, 0, COLUNAS - 1), l: limitar(l, 0, LINHAS - 1) } });
+const lente = svg('g');
+lente.innerHTML = lupa;
+grupos.tela.append(lente);
+const rotularLente = arrastavel(cena, lente, {
+  rotulo: 'Lupa',
+  aoArrastar: (p) => { const { c, l } = pixelEm(p); irAoPixel(c, l); },
+  aoMover: (dx, dy) => irAoPixel(e.pixel.c + dx, e.pixel.l + dy),
+});
+
+/* ---------- Controles ---------- */
+const porCento = (v: number) => `${v}%`;
+/** Três deslizantes de cor, para as lâmpadas ou para o pixel. */
+function tresLuzes(rotular: (nome: string) => string, ler: () => RGB, escrever: (cor: RGB) => void) {
+  const canais = NOMES_LUZ.map((n, i) => {
+    const d = deslizante(rotular(n), { min: 0, max: 100, passo: 10 }, porCento, (v) => escrever(ler().map((x, j) => (j === i ? v / 100 : x)) as RGB));
+    d.caixa.classList.add(`canal-${i}`);
+    return d;
+  });
+  return { nos: canais.map((d) => d.caixa), atualizar: () => ler().forEach((v, i) => canais[i].definir(Math.round(v * 100))) };
 }
+const lampadas = () => tresLuzes((n) => `Luz ${n}`, () => e.luz, (luz) => mudar({ luz }));
+const LUZES: Array<[string, RGB]> = [['Branca', [1, 1, 1]], ['Vermelha', [1, 0, 0]], ['Verde', [0, 1, 0]], ['Azul', [0, 0, 1]]];
+const atalhos = () => el('div', { class: 'luzes' }, ...LUZES.map(([nome, luz]) => botao(nome, () => mudar({ luz: [...luz] }), 'opcional')));
 
-/* ---------- Objeto sob a luz ---------- */
-const palcoObjeto = svg('svg', { viewBox: '0 0 800 450', class: 'cena', role: 'img' }) as SVGSVGElement;
+const cMisturar = lampadas();
+const juntar = botao('Juntar os focos', () => mudar({ focos: FOCOS.map((f) => ({ ...f })) }), 'opcional');
+palco.painel('misturar').append(...cMisturar.nos, juntar);
 
-/** Desenho do objeto pintado com a cor que chega aos olhos. */
-function formas(id: string, cor: string): string {
-  const borda = 'stroke="#ffffffaa" stroke-width="3" stroke-linejoin="round"';
-  return {
-    maca: `<path d="M0-40C40-75 95-40 80 20 68 75 28 90 0 70-28 90-68 75-80 20-95-40-40-75 0-40z" fill="${cor}" ${borda}/><path d="M0-42q-4-30 14-42" fill="none" stroke="#aaa" stroke-width="7" stroke-linecap="round"/>`,
-    banana: `<path d="M-95-30C-60 55 45 65 100-35l-14-14C50 20-45 15-78-45z" fill="${cor}" ${borda}/>`,
-    folha: `<path d="M-95 30C-60-80 50-80 100-40 75 55-30 90-95 30z" fill="${cor}" ${borda}/><path d="M-105 40Q0 0 85-32" fill="none" stroke="#ffffff88" stroke-width="4"/>`,
-    bola: `<circle r="80" fill="${cor}" ${borda}/><path d="M-72-35Q0 10 72-35M-72 35Q0-10 72 35" fill="none" stroke="#ffffff66" stroke-width="5"/>`,
-    papel: `<path d="M-65-85h100l30 30v140H-65z" fill="${cor}" ${borda}/><path d="M35-85v30h30" fill="none" stroke="#ffffffaa" stroke-width="3"/>`,
-    camisa: `<path d="M-45-75l-55 30 22 45 26-12v92h104V-12l26 12 22-45-55-30q-45 38-90 0z" fill="${cor}" ${borda}/>`,
-  }[id]!;
+const cSombras = lampadas();
+const perto = deslizante('Distância do boneco à parede', { min: 0.2, max: 1.6, passo: 0.2 }, (v) => `${v.toFixed(1).replace('.', ',')} m`, (d) => mudar({ boneco: { ...e.boneco, d } }));
+palco.painel('sombras').append(perto.caixa, ...cSombras.nos);
+
+function controlesDeFiltro() {
+  const itens: Array<[string, string]> = [['', 'nenhum'], ...FILTROS.map((f) => [f.id, f.nome] as [string, string])];
+  const listas = [0, 1].map((s) => lista(`${s + 1}º filtro`, itens, (id) => (id ? encaixar(id, s) : mudar({ postos: e.postos.map((p, j) => (j === s ? null : p)) as [IdFiltro, IdFiltro] }))));
+  return { nos: listas.map((l) => l.caixa), atualizar: () => listas.forEach((l, s) => l.definir(e.postos[s] ?? '')) };
 }
+const cFiltros = controlesDeFiltro();
+const corDaLampada = el('div', {}, el('p', { class: 'pronta' }, 'Cor da lâmpada:'), atalhos());
+palco.painel('filtros').append(...cFiltros.nos, corDaLampada);
 
-function desenharObjeto(id: IdObjeto, luz: RGB) {
-  const o = objeto(id);
-  const visto = refletir(luz, o.refletancia);
-  const raios = (x1: number, y1: number, x2: number, y2: number, v: RGB) =>
-    [0, 1, 2]
-      .filter((i) => v[i] > 0)
-      .map((i) => `<path d="M${x1 + (i - 1) * 16} ${y1}L${x2 + (i - 1) * 16} ${y2}" stroke="${css(pura(i, 1))}" stroke-opacity="${0.3 + v[i] * 0.7}" stroke-width="7" class="raio"/>`)
-      .join('');
-  palcoObjeto.innerHTML = `<rect width="800" height="450" fill="#111318"/><rect y="370" width="800" height="80" fill="#2b2f38"/>
-    ${raios(175, 115, 330, 210, luz)}${raios(475, 220, 640, 120, visto)}
-    <path d="M70 40l90 5 45 70-75 45-45-75z" fill="#495057" stroke="#adb5bd" stroke-width="3"/><ellipse cx="170" cy="137" rx="17" ry="42" transform="rotate(-48 170 137)" fill="${css(luz)}" stroke="#adb5bd" stroke-width="3"/>
-    <g transform="translate(400 270)">${formas(id, css(visto))}</g>
-    <path d="M630 95q50-50 110 0-60 50-110 0z" fill="#fff"/><circle cx="675" cy="95" r="20" fill="#5f3dc4"/><circle cx="675" cy="95" r="9" fill="#000"/>
-    <rect x="640" y="160" width="90" height="56" rx="12" fill="${css(visto)}" stroke="#fff" stroke-width="3"/>`;
-  palcoObjeto.append(
-    escrito('lâmpada', 110, 195, { 'font-size': 17, fill: '#fff' }),
-    escrito('seus olhos', 685, 70, { 'font-size': 17, fill: '#fff' }),
-    escrito('cor que você vê', 660, 240, { 'font-size': 15, fill: '#fff' }),
-    escrito(o.nome, 400, 420, { 'font-size': 20, fill: '#fff' }),
-  );
-  palcoObjeto.setAttribute('aria-label', `${o.nome} sob luz ${nomeDaCor(luz)}. Cor vista: ${nomeDaCor(visto)}.`);
-}
+const cObjetos = lampadas();
+palco.painel('objetos').append(atalhos(), ...cObjetos.nos);
 
-/* ---------- Ciclo e desafios ---------- */
-const CORES_LUZ: Array<[string, RGB]> = [['Branca', [1, 1, 1]], ['Vermelha', [1, 0, 0]], ['Verde', [0, 1, 0]], ['Azul', [0, 0, 1]]];
-const usarLuz = ([r, g, b]: RGB) => estado.mudar({ r: r * 100, g: g * 100, b: b * 100 });
+const pintar = (cor: RGB) => { e.pintados.set(`${e.pixel.c},${e.pixel.l}`, cor); palco.atualizar(); };
+const doPixel = () => tresLuzes((n) => `Pixel: luz ${n}`, () => corDoPixel(e.pixel.c, e.pixel.l), pintar);
+const cTela = doPixel();
+const limparTela = botao('Apagar o que pintei', () => { e.pintados.clear(); palco.atualizar(); }, 'opcional');
+palco.painel('tela').append(...cTela.nos, limparTela);
+
+/* ---------- Prever e observar ---------- */
+const previsoes = [
+  previsao({ pergunta: 'No escuro, uma luz vermelha e uma verde iluminam o mesmo lugar da tela. Que cor aparece?', opcoes: ['marrom', 'amarela', 'azul'], certa: 1, explicacao: 'Luzes se somam: vermelho com verde dá amarelo. Marrom seria o resultado aproximado de misturar tintas.' },
+    () => { e.luz = [1, 1, 0]; e.focos = FOCOS.map((f) => ({ ...f })); palco.marcar('nomes'); }),
+  previsao({ pergunta: 'A parede recebe as três luzes. Que cor tem a sombra onde falta só a luz vermelha?', opcoes: ['preta', 'vermelha', 'ciano'], certa: 2, explicacao: 'Ali ainda chegam a luz verde e a azul, e juntas elas dão ciano. Só onde as três são barradas a sombra fica preta.' },
+    () => { e.luz = [1, 1, 1]; e.boneco = { x: 500, d: 1 }; palco.marcar('nomes'); }),
+  previsao({ pergunta: 'A luz branca passa por um filtro amarelo e depois por um ciano. Que luz sai?', opcoes: ['verde', 'branca', 'nenhuma'], certa: 0, explicacao: 'O amarelo retira o azul e o ciano retira o vermelho. Sobra o verde. Filtros não pintam a luz: eles retiram cores.' },
+    () => { e.luz = [1, 1, 1]; e.postos = ['amarelo', 'ciano']; palco.marcar('nomes'); palco.marcar('quanto'); if (!semMovimento()) palco.relogio.tocar(); }),
+  previsao({ pergunta: 'O Sol aparece amarelo na tela. Que luzes estão acesas em cada pixel dele?', opcoes: ['só uma luz amarela', 'vermelha e verde', 'as três'], certa: 1, explicacao: 'A tela só tem luzes vermelhas, verdes e azuis. Elas são tão pequenas e juntas que o olho soma: vermelho com verde dá amarelo.' },
+    () => { e.pintados.clear(); e.pixel = { ...SOL }; palco.marcar('nomes'); palco.marcar('valores'); }, 'Ampliar o Sol'),
+];
+(['misturar', 'sombras', 'filtros', 'tela'] as const).forEach((id, i) => palco.rodape(id).append(previsoes[i].caixa));
+
+/** Na aba Objetos a pergunta acompanha o objeto escolhido. */
 let luzPrevista: RGB = [0, 1, 0];
-const poe = preverObservarExplicar('Acender essa luz', () => usarLuz(luzPrevista));
+const poe = preverObservarExplicar('Acender essa luz', () => mudar({ luz: luzPrevista }));
+palco.rodape('objetos').append(secao('Prever e observar', false, poe.caixa));
 function novaPrevisao() {
-  const o = objeto(estado.ler().objeto);
+  const o = objeto(e.objeto);
   // Cada objeto tem uma luz escolhida para surpreender.
-  const [nome, luz] = CORES_LUZ[{ maca: 2, banana: 1, folha: 3, bola: 1, papel: 1, camisa: 0 }[o.id as 'maca']];
-  luzPrevista = luz;
+  const [nome, luz] = LUZES[({ maca: 2, banana: 1, folha: 3, bola: 1, papel: 1, camisa: 0 } as Record<string, number>)[o.id]];
+  luzPrevista = [...luz];
   const certa = nomeDaCor(refletir(luz, o.refletancia));
-  const opcoes = [...new Set([certa, nomeDaCor(refletir([1, 1, 1], o.refletancia)), 'branca', 'preta', 'vermelha'])].slice(0, 3).sort();
+  const opcoes = [...new Set([certa, nomeDaCor(o.refletancia), 'branca', 'preta', 'vermelha'])].slice(0, 3);
   poe.definir({
     pergunta: `${o.nome} sob luz ${nome.toLowerCase()}: que cor vamos ver?`,
-    opcoes: opcoes.map((c) => c[0].toUpperCase() + c.slice(1)),
-    certa: opcoes.indexOf(certa),
-    explicacao: `O objeto só pode devolver aos olhos as cores que chegam até ele e que ele reflete. Resultado: ${certa}.`,
+    opcoes,
+    certa: 0,
+    explicacao: `O objeto só devolve aos olhos as cores que chegam até ele e que ele reflete. Resultado: ${certa}.`,
   });
 }
 
-const perto = (r: number, g: number, b: number) => () => {
-  const e = estado.ler();
-  return Math.abs(e.r - r) <= 10 && Math.abs(e.g - g) <= 10 && Math.abs(e.b - b) <= 10;
-};
-const apagar = () => estado.mudar({ r: 0, g: 0, b: 0 });
-const trilha = trilhaDeDesafios([
-  { enunciado: 'Ajuste as luzes para formar amarelo.', explicacao: 'Vermelho + verde = amarelo.', conferir: perto(100, 100, 0), preparar: apagar },
-  { enunciado: 'Agora forme magenta.', explicacao: 'Vermelho + azul = magenta.', conferir: perto(100, 0, 100), preparar: apagar },
-  { enunciado: 'Forme luz branca.', explicacao: 'As três primárias da luz juntas, na mesma intensidade, dão branco.', conferir: perto(100, 100, 100), preparar: apagar },
-  { enunciado: 'Uma maçã vermelha sob luz azul parece:', opcoes: ['Vermelha', 'Azul', 'Preta'], certa: 2, explicacao: 'A maçã absorve o azul e não há vermelho para refletir.' },
-  { enunciado: 'Um papel branco sob luz verde parece:', opcoes: ['Branco', 'Verde', 'Preto'], certa: 1, explicacao: 'O papel reflete o que chega: aqui, só verde.' },
-]);
+/* ---------- Desafios ---------- */
+const em = (qual: Cena, preparar: () => void) => () => { bancada = qual; preparar(); palco.atualizar(); };
+const apagado = em('misturar', () => { e.luz = [0, 0, 0]; e.focos = FOCOS.map((f) => ({ ...f })); });
+const semFiltro = em('filtros', () => { e.luz = [1, 1, 1]; e.postos = [null, null]; });
+const quase = (alvo: RGB, cor: RGB) => alvo.every((v, i) => Math.abs(v - cor[i]) <= 0.11);
+const trilha = trilhaDeDesafios(embaralharOpcoes([
+  { enunciado: 'Ajuste as luzes para formar amarelo.', explicacao: 'Vermelho + verde = amarelo.', conferir: () => quase([1, 1, 0], e.luz), preparar: apagado },
+  { enunciado: 'Agora forme laranja.', explicacao: 'Vermelho forte com verde mais fraco dá laranja. Mudar a força das luzes cria milhões de cores.', conferir: () => nomeDaCor(e.luz) === 'laranja', preparar: apagado },
+  { enunciado: 'Deixe passar só luz verde, sem usar o filtro verde.', explicacao: 'Amarelo retira o azul e ciano retira o vermelho.', conferir: () => !e.postos.includes('verde') && atravessar(e.luz, e.postos).join() === '0,1,0', preparar: semFiltro },
+  { enunciado: 'Ponha dois filtros que não deixem passar nenhuma luz.', explicacao: 'Por exemplo, vermelho e azul: um retira o que o outro deixaria passar.', conferir: () => e.postos.every(Boolean) && atravessar(e.luz, e.postos).every((v) => v === 0), preparar: semFiltro },
+  { enunciado: 'Uma maçã vermelha sob luz azul parece…', opcoes: ['vermelha', 'azul', 'preta'], certa: 2, explicacao: 'A maçã absorve o azul e não há vermelho para refletir.', preparar: em('objetos', () => { e.objeto = 'maca'; e.luz = [1, 1, 1]; }) },
+  { enunciado: 'Sob luz vermelha, o verde da bandeira do Brasil parece…', opcoes: ['verde', 'preto', 'amarelo'], certa: 1, explicacao: 'O verde não reflete a luz vermelha. O amarelo e o branco refletem: os dois ficam vermelhos.', preparar: em('objetos', () => { e.objeto = 'folha'; e.luz = [1, 1, 1]; }) },
+  { enunciado: 'Três luzes, vermelha, verde e azul, iluminam uma parede. A sombra em que falta só a azul é…', opcoes: ['amarela', 'azul', 'preta'], certa: 0, explicacao: 'Restam vermelho e verde, que somados dão amarelo.', preparar: em('sombras', () => { e.luz = [1, 1, 1]; }) },
+  { enunciado: 'Pinte de ciano o pixel que está na lupa.', explicacao: 'Ciano é verde com azul, sem vermelho.', conferir: () => quase([0, 1, 1], corDoPixel(e.pixel.c, e.pixel.l)), preparar: em('tela', () => { e.pintados.clear(); e.pixel = { ...SOL }; }) },
+]));
+const dLuz = lampadas();
+const dFiltros = controlesDeFiltro();
+const dPixel = doPixel();
+palco.painel('desafio').append(trilha.caixa, ...dLuz.nos, ...dFiltros.nos, ...dPixel.nos);
 
-/* ---------- Controles ---------- */
-const leitura = el('p', { class: 'leitura', 'aria-live': 'polite' });
-const nota = el('p', { class: 'observacao' });
-const ctrls = (['r', 'g', 'b'] as const).map((canal, i) =>
-  deslizante(`Luz ${NOMES[i]}`, { min: 0, max: 100, passo: 10 }, (v) => `${v}%`, (v) => estado.mudar({ [canal]: v })),
-);
-ctrls.forEach((c, i) => c.caixa.classList.add(`canal-${i}`));
-const atalhos = el('div', { class: 'palpites' }, ...CORES_LUZ.map(([nome, luz]) => botao(nome, () => usarLuz(luz), 'opcional')));
-const escolhaObjeto = escolha<IdObjeto>('Objeto', 'objeto-luz', OBJETOS.map((o) => [o.id, o.nome]), (id) => {
-  estado.mudar({ objeto: id, r: 100, g: 100, b: 100 });
-  novaPrevisao();
-});
-const painelObjetos = el('div', {}, el('p', { class: 'pronta' }, 'Luz pronta:'), atalhos, escolhaObjeto.grupo);
-palco.append(el('div', {}, leitura, escuro, palcoObjeto, nota), poe.caixa, trilha.caixa);
-controles.append(...ctrls.map((c) => c.caixa), painelObjetos);
-acomodar(palco, controles, poe.caixa, trilha.caixa);
+/* ---------- Desenho ---------- */
+/** Partes que só mudam com o estado: refeitas quando a assinatura muda. */
+let pronto = '';
+function desenhar({ aba: telaAtual, tempo, mostrar }: Quadro<Tela>) {
+  aba = telaAtual;
+  const qual: Cena = aba === 'desafio' ? bancada : aba;
+  const ver = { nomes: mostrar.has('nomes'), quanto: mostrar.has('quanto'), valores: mostrar.has('valores') };
+  for (const [id, g] of Object.entries(grupos)) g.setAttribute('display', id === qual ? 'inline' : 'none');
 
-estado.observar((e) => {
-  abas.marcar(e.modo);
-  escolhaObjeto.marcar(e.objeto);
-  const valores = [e.r, e.g, e.b];
-  ctrls.forEach((c, i) => c.definir(valores[i]));
-  const objetos = e.modo === 'objetos';
-  escuro.style.display = objetos ? 'none' : '';
-  palcoObjeto.style.display = objetos ? '' : 'none';
-  painelObjetos.hidden = !objetos;
-  poe.caixa.hidden = !objetos;
-  trilha.caixa.hidden = e.modo !== 'desafio';
-  const luz = intensidades();
-  if (objetos) {
-    desenharObjeto(e.objeto, luz);
-    leitura.textContent = `Luz ${nomeDaCor(luz)} → cor vista: ${nomeDaCor(refletir(luz, objeto(e.objeto).refletancia))}`;
-    nota.textContent = 'Modelo idealizado: cada cor de luz é totalmente refletida ou totalmente absorvida.';
-  } else {
-    e.focos.forEach((f, i) => {
-      circulos[i].setAttribute('cx', String(f.x));
-      circulos[i].setAttribute('cy', String(f.y));
-      circulos[i].setAttribute('fill', css(pura(i, luz[i])));
-      // A lanterna fica no alto do foco, sem cobrir a região em que as cores se cruzam.
-      const fora = FORA[i];
-      lanternas[i].setAttribute('transform', `translate(${f.x + fora[0]} ${f.y + fora[1]})`);
-      rotular[i](`Foco de luz ${NOMES[i]}, intensidade ${valores[i]}%. Use as setas para mover.`);
+  const assinatura = [qual, qual === 'objetos' ? `${e.luz}|${e.objeto}` : qual === 'tela' ? [...e.pintados].join() : ''].join('|');
+  if (assinatura !== pronto) {
+    pronto = assinatura;
+    fixo.innerHTML = { misturar: teatro, sombras: () => '', filtros: bancoOptico, objetos: () => feira(e.luz), tela: () => celular(corDoPixel) }[qual]();
+    if (qual === 'objetos') pecasDaFeira.forEach((g, i) => {
+      g.innerHTML = objetoNaMesa(i, e.luz, OBJETOS[i].id === e.objeto);
+      g.setAttribute('aria-pressed', String(OBJETOS[i].id === e.objeto));
+      g.setAttribute('aria-label', `${OBJETOS[i].nome}: agora parece ${nomeDaCor(refletir(e.luz, OBJETOS[i].refletancia))}`);
     });
-    leitura.textContent = `As três luzes juntas: ${nomeDaCor(somar(pura(0, luz[0]), pura(1, luz[1]), pura(2, luz[2])))}`;
-    nota.textContent = 'Arraste os focos para sobrepor as luzes. Onde elas se encontram, as cores se somam.';
   }
-});
 
-function reiniciar() {
-  const { modo } = estado.ler();
-  estado.reiniciar();
-  estado.mudar({ modo });
-  trilha.reiniciar();
-  if (modo === 'desafio') trilha.abrir();
-  novaPrevisao();
+  if (qual === 'misturar') {
+    movel.innerHTML = misturar(e.luz, e.focos, ver.nomes);
+    alcas.forEach(({ g, rotular }, i) => {
+      g.setAttribute('transform', `translate(${e.focos[i].x + ALCA[i].x} ${e.focos[i].y + ALCA[i].y})`);
+      rotular(`Foco de luz ${NOMES_LUZ[i]}, força ${Math.round(e.luz[i] * 100)}%. Setas movem.`);
+    });
+  } else if (qual === 'sombras') {
+    movel.innerHTML = sombras(e.luz, e.boneco.x, e.boneco.d, ver.nomes);
+    vulto.setAttribute('transform', `translate(${e.boneco.x} ${CHAO})`);
+  } else if (qual === 'filtros') {
+    movel.innerHTML = cenaDosFiltros(e.luz, e.postos, tempo, ver);
+    pecasDeFiltro.forEach((p) => p.atualizar());
+  } else if (qual === 'objetos') movel.innerHTML = raiosDoObjeto(e.luz, e.objeto, tempo, ver.nomes);
+  else {
+    movel.innerHTML = ampliacao(corDoPixel, e.pixel, ver);
+    const p = centroDoPixel(e.pixel.c, e.pixel.l);
+    lente.setAttribute('transform', `translate(${p.x} ${p.y})`);
+    rotularLente(`Lupa na coluna ${e.pixel.c + 1}, linha ${e.pixel.l + 1}: pixel de cor ${nomeDaCor(corDoPixel(e.pixel.c, e.pixel.l))}. Setas movem.`);
+  }
+
+  [cMisturar, cSombras, cFiltros, cObjetos, cTela, dLuz, dFiltros, dPixel].forEach((c) => c.atualizar());
+  perto.definir(e.boneco.d);
+  limparTela.disabled = !e.pintados.size;
+  dLuz.nos.forEach((n) => (n.hidden = !['misturar', 'sombras', 'objetos'].includes(bancada)));
+  dFiltros.nos.forEach((n) => (n.hidden = bancada !== 'filtros'));
+  dPixel.nos.forEach((n) => (n.hidden = bancada !== 'tela'));
 }
+
 novaPrevisao();
+palco.iniciar();
