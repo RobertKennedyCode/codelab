@@ -113,4 +113,8 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'cinetica', pagina: 'cinetica.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Velocidade das reações', resumo: 'Testar temperatura, superfície, concentração e catalisador.', habilidades: [] },
   { id: 'divisao-celular', pagina: 'divisao-celular.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Mitose e meiose', resumo: 'Acompanhar os cromossomos fase a fase e comparar as divisões.', habilidades: [] },
   { id: 'funcao-quadratica', pagina: 'funcao-quadratica.html', ano: 'EM', componente: 'Matemática', titulo: 'Função quadrática', resumo: 'Mexer nos coeficientes, no vértice e achar a área máxima.', habilidades: [] },
+  { id: 'resistores', pagina: 'resistores.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Resistores e potência', resumo: 'Medir tensão e corrente, associar resistores e ajustar o chuveiro.', habilidades: [] },
+  { id: 'pilhas', pagina: 'pilhas.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Pilhas e eletrólise', resumo: 'Combinar metais, medir a tensão e cobrir uma colher com metal.', habilidades: [] },
+  { id: 'genetica-populacoes', pagina: 'genetica-populacoes.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Genética de populações', resumo: 'Calcular genótipos e ver a deriva e a seleção mudarem os alelos.', habilidades: [] },
+  { id: 'distribuicao-normal', pagina: 'distribuicao-normal.html', ano: 'EM', componente: 'Matemática', titulo: 'Distribuição normal', resumo: 'Soltar bolinhas, medir áreas da curva e comparar notas.', habilidades: [] },
 ];
