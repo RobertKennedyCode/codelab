@@ -36,10 +36,10 @@ const palco = montarPalco<Id>(document.body, {
       'Uma bactéria tem órgãos? Como ela faz tudo o que precisa?',
       'Escolha outro órgão do corpo. De que sistema ele faz parte?',
     ],
-    atividade: 'Os grupos montam um modelo de célula com massinha ou gelatina, identificando cada parte, e depois explicam qual parte é animal, vegetal ou das duas. O desenho não está em escala, as cores são inventadas e foram mostradas só algumas estruturas: células reais são tridimensionais e muito variadas (a maioria só é vista ao microscópio).',
+    atividade: 'Os grupos montam um modelo de célula com massinha ou gelatina, identificando cada parte, e depois explicam qual parte é animal, vegetal ou das duas. O desenho não está em escala (os tamanhos reais mostrados são aproximados), as cores são inventadas e foram mostradas só algumas estruturas: células reais são tridimensionais e muito variadas (a maioria só é vista ao microscópio).',
   },
   abas: [
-    { id: 'zoom', rotulo: 'Zoom', relogio: relogio3, mostrar: nomes },
+    { id: 'zoom', rotulo: 'Zoom', relogio: relogio3, mostrar: [...nomes, ['tamanho', 'Tamanho real']] },
     { id: 'dentro', rotulo: 'Na célula', relogio: relogio3, mostrar: nomes },
     { id: 'montar', rotulo: 'Montar níveis' },
     { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar: nomes },

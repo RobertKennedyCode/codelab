@@ -6,7 +6,7 @@ import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { energiaEm, estado, marcos, mudanca, nomeDoEstado, porId, SUBSTANCIAS, type Substancia } from './calculos';
-import { fogoOuGelo, grafico, particulas, recipiente, termometro, txt } from './desenho';
+import { aVista, fogoOuGelo, grafico, laboratorio, particulas, recipiente, termometro, tripe, txt } from './desenho';
 import './estilo.css';
 
 type Tela = 'particulas' | 'curva' | 'desafio';
@@ -37,7 +37,7 @@ const palco = montarPalco<Tela>(document.body, {
       'As partículas aumentam de tamanho ou mudam de substância quando o gelo derrete?',
       'Por que o ferro precisa de temperaturas tão mais altas que a água para derreter?',
     ],
-    atividade: 'Em grupos, prevejam o formato do gráfico de temperatura no aquecimento do gelo, desenhem no caderno e comparem com a aba Curva. Repitam com outra substância. O desenho é um modelo: partículas não estão em escala, o tempo é acelerado, a pressão é de 1 atm e os calores específicos são aproximados. A água também evapora abaixo de 100 °C, o que este modelo de recipiente não mostra.',
+    atividade: 'Em grupos, prevejam o formato do gráfico de temperatura no aquecimento do gelo, desenhem no caderno e comparem com a aba Curva. Repitam com outra substância. O desenho é um modelo: partículas não estão em escala, o termômetro da cena não tem graduação, o gás só fica visível no modelo de partículas, o tempo é acelerado, a pressão é de 1 atm e os calores específicos são aproximados. A água também evapora abaixo de 100 °C, o que este modelo de recipiente não mostra.',
   },
   abas: [
     { id: 'particulas', rotulo: 'Partículas', relogio: { duracao: 1e7, porSegundo: 1, passo: 0.5 }, mostrar: mostrarPart },
@@ -154,7 +154,6 @@ function desenhar({ aba: qual, tempo, mostrar }: Quadro<Tela>) {
   const dt = tempo - ultimo;
   ultimo = tempo;
   botaoCalor.setAttribute('display', qual === 'curva' ? 'none' : 'inline');
-  const pintura = '<rect x="-2000" y="-2000" width="5000" height="5000" fill="#e7f0fb"/>';
   if (qual === 'curva') {
     const s = porId(subCurva);
     const { total } = marcos(s);
@@ -163,7 +162,7 @@ function desenhar({ aba: qual, tempo, mostrar }: Quadro<Tela>) {
     const e = sentido > 0 ? total * f : total * (1 - f);
     const est = estado(s, e);
     const caixa = { x: 150, y: 150, l: 230, a: 290 };
-    fundo.innerHTML = pintura + recipiente(caixa) + particulas(s, est, tempo, caixa) + grafico(s, de, e, mostrar.has('nomes'), { x: 430, y: 110, l: 410, a: 360 })
+    fundo.innerHTML = laboratorio(541) + tripe(265, 446, 541, 115) + recipiente(caixa) + particulas(s, est, tempo, caixa) + grafico(s, de, e, mostrar.has('nomes'), { x: 430, y: 110, l: 410, a: 360 })
       + fogoOuGelo(tempo > 0 && tempo < CURVA ? sentido : 0, tempo, 265, 455)
       + (mostrar.has('temperatura') ? txt(`${Math.round(est.temperatura)} °C`, 265, 115) : '');
     menuCurva.marcar(subCurva);
@@ -180,9 +179,9 @@ function desenhar({ aba: qual, tempo, mostrar }: Quadro<Tela>) {
   }
   const est = estado(s, energia);
   const caixa = { x: 280, y: 85, l: 360, a: 370 };
-  fundo.innerHTML = pintura + recipiente(caixa) + particulas(s, est, fase, caixa) + fogoOuGelo(potencia, tempo, 460, 463)
-    + `<path d="M760 230v200" stroke="#14182b" stroke-width="6" stroke-linecap="round"/>` + txt('aquece', 760, 212) + txt('resfria', 760, 462)
-    + (mostrar.has('temperatura') ? termometro(s, est.temperatura, 205, 120, 280) + txt(`${Math.round(est.temperatura)} °C`, 205, 90) : '')
+  fundo.innerHTML = laboratorio(549) + tripe(460, 461, 549, 170) + recipiente(caixa) + particulas(s, est, fase, caixa) + aVista(s, est, 690, 12) + fogoOuGelo(potencia, tempo, 460, 463)
+    + `<path d="M760 230v200" stroke="#14182b" stroke-width="6" stroke-linecap="round"/>` + txt('aquece', 760, 203) + txt('resfria', 760, 462)
+    + termometro(s, est.temperatura, 205, 120, 280) + (mostrar.has('temperatura') ? txt(`${Math.round(est.temperatura)} °C`, 205, 90) : '')
     + (mostrar.has('estado') ? txt(nomeDoEstado(est), 460, 55, 'style="font-size:28px"') : '');
   botaoCalor.setAttribute('transform', `translate(760 ${330 - potencia * 45})`);
   rotular(`Controle da chapa: ${NOMES_POTENCIA[potencia + 2]}. Setas para cima aquecem, para baixo resfriam.`);

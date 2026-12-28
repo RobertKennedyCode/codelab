@@ -1,24 +1,24 @@
 /** Níveis de organização e partes da célula (modelo simplificado). */
 export type Vida = 'pessoa' | 'planta' | 'bacteria';
-export interface Nivel { id: string; nivel: string; nome: string; texto: string }
+export interface Nivel { id: string; nivel: string; nome: string; tamanho: string; texto: string }
 
 export const CAMINHOS: Record<Vida, Nivel[]> = {
   pessoa: [
-    { id: 'organismo', nivel: 'Organismo', nome: 'Pessoa', texto: 'O ser vivo inteiro: todos os sistemas funcionam juntos.' },
-    { id: 'sistema', nivel: 'Sistema', nome: 'Sistema digestório', texto: 'Vários órgãos que cooperam para digerir os alimentos.' },
-    { id: 'orgao', nivel: 'Órgão', nome: 'Estômago', texto: 'Um órgão formado por tecidos diferentes.' },
-    { id: 'tecido', nivel: 'Tecido', nome: 'Tecido muscular', texto: 'Células parecidas que trabalham juntas; aqui, para espremer a comida.' },
-    { id: 'celula', nivel: 'Célula', nome: 'Célula muscular lisa', texto: 'A unidade viva que forma o tecido. Ela se contrai.' },
+    { id: 'organismo', nivel: 'Organismo', nome: 'Pessoa', tamanho: '1,6 m de altura', texto: 'O ser vivo inteiro: todos os sistemas funcionam juntos.' },
+    { id: 'sistema', nivel: 'Sistema', nome: 'Sistema digestório', tamanho: '8 m de tubo, dobrado na barriga', texto: 'Vários órgãos que cooperam para digerir os alimentos.' },
+    { id: 'orgao', nivel: 'Órgão', nome: 'Estômago', tamanho: '25 cm', texto: 'Um órgão formado por tecidos diferentes.' },
+    { id: 'tecido', nivel: 'Tecido', nome: 'Tecido muscular', tamanho: 'camada de poucos milímetros', texto: 'Células parecidas que trabalham juntas; aqui, para espremer a comida.' },
+    { id: 'celula', nivel: 'Célula', nome: 'Célula muscular lisa', tamanho: '0,1 mm de comprimento', texto: 'A unidade viva que forma o tecido. Ela se contrai.' },
   ],
   planta: [
-    { id: 'organismo', nivel: 'Organismo', nome: 'Planta', texto: 'O ser vivo inteiro, com raiz, caule e folhas.' },
-    { id: 'sistema', nivel: 'Sistema', nome: 'Parte aérea (caule e folhas)', texto: 'Órgãos que cooperam para captar luz e levar seiva.' },
-    { id: 'orgao', nivel: 'Órgão', nome: 'Folha', texto: 'Um órgão formado por vários tecidos.' },
-    { id: 'tecido', nivel: 'Tecido', nome: 'Parênquima da folha', texto: 'Células parecidas que fazem fotossíntese.' },
-    { id: 'celula', nivel: 'Célula', nome: 'Célula vegetal', texto: 'A unidade viva que forma o tecido.' },
+    { id: 'organismo', nivel: 'Organismo', nome: 'Planta', tamanho: '30 cm de altura', texto: 'O ser vivo inteiro, com raiz, caule e folhas.' },
+    { id: 'sistema', nivel: 'Sistema', nome: 'Parte aérea (caule e folhas)', tamanho: '30 cm', texto: 'Órgãos que cooperam para captar luz e levar seiva.' },
+    { id: 'orgao', nivel: 'Órgão', nome: 'Folha', tamanho: '8 cm', texto: 'Um órgão formado por vários tecidos.' },
+    { id: 'tecido', nivel: 'Tecido', nome: 'Parênquima da folha', tamanho: '0,2 mm de espessura', texto: 'Células parecidas que fazem fotossíntese.' },
+    { id: 'celula', nivel: 'Célula', nome: 'Célula vegetal', tamanho: '0,05 mm', texto: 'A unidade viva que forma o tecido.' },
   ],
   bacteria: [
-    { id: 'celula', nivel: 'Organismo = célula', nome: 'Bactéria', texto: 'Uma só célula é o organismo inteiro: não há tecidos nem órgãos.' },
+    { id: 'celula', nivel: 'Organismo = célula', nome: 'Bactéria', tamanho: '0,002 mm', texto: 'Uma só célula é o organismo inteiro: não há tecidos nem órgãos.' },
   ],
 };
 

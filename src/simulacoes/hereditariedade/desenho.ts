@@ -4,6 +4,15 @@ import { alelos, escrever, fenotipo, letraDo, proporcoes, quadro, type Caracteri
 export const txt = (t: string, x: number, y: number, extra = '') =>
   `<text x="${x}" y="${y}" text-anchor="middle" fill="#14182b" stroke="#fff" stroke-width="5" paint-order="stroke" ${extra}>${t}</text>`;
 
+/** Pé de ervilha no vaso, só para compor a estufa. */
+const pe = (x: number, base: number, k: number) => `<g transform="translate(${x} ${base}) scale(${k})"><path d="M-34-54h68l-9 54h-50z" fill="#c2622d" stroke="#14182b" stroke-width="3"/><path d="M0-54Q-14-120 4-170T0-270" fill="none" stroke="#2b8a3e" stroke-width="7"/>${[[-90, -1], [-130, 1], [-175, -1], [-215, 1], [-250, -1]].map(([y, d]) => `<ellipse cx="${d * 30}" cy="${y}" rx="28" ry="14" transform="rotate(${d * -25} ${d * 30} ${y})" fill="#51a866" stroke="#2b8a3e" stroke-width="2"/>`).join('')}<path d="M8-150q44 6 50 44-40-2-50-44z" fill="#8fce3f" stroke="#2b8a3e" stroke-width="3"/><circle cx="26" cy="-132" r="4.500" fill="#5c940d"/><circle cx="37" cy="-122" r="4.500" fill="#5c940d"/></g>`;
+/** Estufa para as ervilhas; galpão com feno para as cobaias. */
+export function lugar(c: Caracteristica) {
+  const todo = (cor: string) => `<rect x="-2000" y="-2000" width="5000" height="5000" fill="${cor}"/>`;
+  if (c.organismo === 'cobaia') return `${todo('#f6e7cf')}<path d="${Array.from({ length: 30 }, (_, i) => `M${-700 + i * 80}-1000V2000`).join('')}" stroke="#e8d3b0" stroke-width="4"/><rect x="-2000" y="556" width="5000" height="2000" fill="#e3b04b"/><path d="${Array.from({ length: 70 }, (_, i) => `M${-600 + i * 32} ${566 + (i % 3) * 12}l${18 - (i % 5) * 7}-14`).join('')}" stroke="#b8862b" stroke-width="4"/>`;
+  return `${todo('#e4f5ec')}<path d="${Array.from({ length: 20 }, (_, i) => `M${-700 + i * 130}-1000V556`).join('')}M-2000 40H3000M-2000 300H3000" stroke="#c3e3d2" stroke-width="7"/><rect x="-2000" y="556" width="5000" height="2000" fill="#b77f48"/><rect x="-2000" y="556" width="5000" height="9" fill="#d9a066"/>${pe(70, 558, 1.1)}${pe(930, 558, 1.25)}`;
+}
+
 /** Semente, flor ou cobaia com o fenótipo, centrada em (x, y). */
 export function ser(c: Caracteristica, g: Genotipo, x: number, y: number, k = 1) {
   const d = g > 0;
@@ -80,11 +89,16 @@ export function amostra(c: Caracteristica, lista: Genotipo[], esperado: number, 
 
 /** As três gerações do experimento de Mendel. */
 export function geracoes(c: Caracteristica, etapa: number, ver: ReadonlySet<string>) {
+  const tabua = (y: number) => `<rect x="262" y="${y + 40}" width="400" height="10" rx="3" fill="#9a6534"/>`;
+  /** Antes da hora, a geração é só uma pergunta. */
+  const espera = (y: number, nome: string) => txt(nome, 200, y + 8, 'style="font-size:30px"') + tabua(y) + [0, 1, 2, 3].map((i) => `<circle cx="${320 + i * 95}" cy="${y}" r="29" fill="#fff" fill-opacity=".7" stroke="#868e96" stroke-width="3" stroke-dasharray="8 6"/>${txt('?', 320 + i * 95, y + 8)}`).join('');
   const linha = (y: number, nome: string, seres: Genotipo[], x: number, passo: number) =>
-    txt(nome, 200, y + 8, 'style="font-size:30px"') + seres.map((g, i) => ser(c, g, x + i * passo, y) + (ver.has('genotipos') ? txt(escrever(c, g), x + i * passo, y + 62) : '')).join('');
-  let g = linha(90, 'P', [2, 0], 370, 180) + txt('×', 460, 102, 'style="font-size:40px"') + txt('linhagens puras', 790, 98, 'style="font-size:17px"');
-  if (etapa >= 1) g += linha(270, 'F1', [1, 1, 1, 1], 320, 95) + '<path d="M462 160v45m-10-12l10 12 10-12" fill="none" stroke="#14182b" stroke-width="4"/>';
-  if (etapa >= 2) g += linha(470, 'F2', [2, 1, 1, 0], 320, 95) + '<path d="M462 345v45m-10-12l10 12 10-12" fill="none" stroke="#14182b" stroke-width="4"/>' + txt('F1 × F1', 560, 375);
+    tabua(y) + txt(nome, 200, y + 8, 'style="font-size:30px"') + seres.map((g, i) => ser(c, g, x + i * passo, y) + (ver.has('genotipos') ? txt(escrever(c, g), x + i * passo, y + 72) : '')).join('');
+  let g = linha(90, 'P', [2, 0], 370, 180) + txt('×', 460, 102, 'style="font-size:40px"') + txt('linhagens puras', 762, 98, 'style="font-size:20px"');
+  if (etapa < 1) g += espera(270, 'F1');
+  if (etapa < 2) g += espera(470, 'F2');
+  if (etapa >= 1) g += linha(270, 'F1', [1, 1, 1, 1], 320, 95) + '<path d="M462 172v36m-10-12l10 12 10-12" fill="none" stroke="#14182b" stroke-width="4"/>';
+  if (etapa >= 2) g += linha(470, 'F2', [2, 1, 1, 0], 320, 95) + '<path d="M462 354v36m-10-12l10 12 10-12" fill="none" stroke="#14182b" stroke-width="4"/>' + txt('F1 × F1', 560, 375);
   if (ver.has('proporcoes') && etapa >= 1) g += txt(`100% ${c.dominante}`, 745, 278) + (etapa >= 2 ? txt(`${c.dominante} : ${fenotipo(c, 0)} = 3 : 1`, 462, 575) : '');
   return g;
 }

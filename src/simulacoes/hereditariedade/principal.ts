@@ -6,7 +6,7 @@ import { arrastavel, preverObservarExplicar, trilhaDeDesafios } from '../../base
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { caracteristica, CARACTERISTICAS, escrever, proporcoes, sortear, type Caracteristica, type Genotipo } from './calculos';
-import { amostra, cruzamento, geracoes, txt } from './desenho';
+import { amostra, cruzamento, geracoes, lugar, txt } from './desenho';
 import './estilo.css';
 
 type Tela = 'mendel' | 'cruzar' | 'muitos' | 'desafio';
@@ -159,9 +159,9 @@ function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
   aba = tela;
   const c = caracteristica(traco);
   const cruza = tela === 'cruzar' || tela === 'desafio';
-  // Tocar o tempo também realiza o cruzamento.
-  if (cruza && r.tocando) cruzado = true;
-  let g = '<rect x="-2000" y="-2000" width="5000" height="5000" fill="#ebfbee"/>';
+  // Tocar o tempo ou avançar um passo também realiza o cruzamento.
+  if (cruza && (r.tocando || tempo > 0)) cruzado = true;
+  let g = lugar(c);
   if (tela === 'mendel') {
     const etapa = Math.floor(tempo);
     g += geracoes(c, etapa, mostrar);

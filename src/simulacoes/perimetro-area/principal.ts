@@ -105,13 +105,13 @@ const fatores = escolha<Fator>('O que fazer com o lado', 'grade fator', [['2', '
 const ctrlBase = deslizante('Lado antes', { min: 1, max: 10 }, (v) => `${v} m`, (v) => {
   const metade = e.fator === '0.5';
   e.base = metade ? Math.max(2, v - (v % 2)) : Math.min(4, v);
-  novaPrevisao();
   palco.atualizar();
 });
 const conta = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 const poe = preverObservarExplicar('▶ Observar', () => {
   marcar('Cópias do menor');
   marcar('Perímetro e área');
+  palco.atualizar();
 });
 /** Liga uma caixa do painel "Mostrar", se ainda estiver desligada. */
 function marcar(rotulo: string) {
@@ -153,7 +153,7 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   aba = atual;
   if (atual === 'graficos') e.lado = limitarLado(1 + Math.floor(tempo + 1e-6));
   desenhoMundo.innerHTML = atual === 'graficos' ? cenaGraficos(e.lado, mostrar)
-    : atual === 'comparar' ? cenaComparar(e.base, Number(e.fator), mostrar)
+    : atual === 'comparar' ? cenaComparar(e.base, Number(e.fator), mostrar, poe.observado)
     : cenaJardim(e.lado, mostrar);
 
   const temCanto = atual === 'quadrado' || atual === 'desafio';

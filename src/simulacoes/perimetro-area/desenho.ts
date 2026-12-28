@@ -87,7 +87,7 @@ export function cenaGraficos(lado: number, mostrar: ReadonlySet<string>) {
 }
 
 /* ---------- Ampliar e reduzir ---------- */
-export function cenaComparar(lado: number, fator: number, mostrar: ReadonlySet<string>) {
+export function cenaComparar(lado: number, fator: number, mostrar: ReadonlySet<string>, revelado: boolean) {
   const novo = lado * fator;
   // A mesma unidade para os dois quadrados, a maior que couber na tela.
   const u = Math.min(70, 340 / Math.max(lado, novo), 560 / (lado + novo));
@@ -109,5 +109,7 @@ export function cenaComparar(lado: number, fator: number, mostrar: ReadonlySet<s
   const bloco = (x: number, l: number, nome: string) =>
     `${jardim(x, base, l, u)}${texto(nome, x + (l * u) / 2, base + 40, 'font-size:24px')}${texto(`lado ${l} m`, x + (l * u) / 2, base + 70)}
      ${mostrar.has('medidas') ? texto(`P = ${perimetro(l)} m · A = ${area(l)} m²`, x + Math.max((l * u) / 2, 95), base - l * u - 24) : ''}`;
+  // Antes da previsão, o resultado fica escondido: o desenho entregaria a resposta.
+  if (!revelado) return `${gramado}${bloco(x1, lado, 'antes')}<rect x="590" y="${base - 230}" width="230" height="230" rx="14" fill="#8a5a2b" fill-opacity=".55" stroke="#fff" stroke-width="5" stroke-dasharray="16 12"/>${texto('?', 705, base - 85, 'font-size:90px')}${texto('depois', 705, base + 40, 'font-size:24px')}${texto('faça a previsão', 705, base + 70)}`;
   return `${gramado}${bloco(x1, lado, 'antes')}${bloco(x2, novo, 'depois')}${copias}`;
 }

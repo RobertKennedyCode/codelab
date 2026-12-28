@@ -2,7 +2,10 @@
 import { cartao, fundo, num, tx } from '../mat9/comum';
 import { candidato, CASOS, medidas, REFERENCIA, semelhantes, sombraDe, vertices, type Caso, type P } from './calculos';
 
-const mesa = `${fundo('#d0bfa0')}<rect x="145" y="14" width="710" height="572" rx="10" fill="#fdfcf7" stroke="#8a6d3b" stroke-width="5"/><path d="${Array.from({ length: 23 }, (_, i) => `M${165 + i * 30} 18V582`).join('')}${Array.from({ length: 18 }, (_, i) => `M148 ${40 + i * 30}H852`).join('')}" stroke="#e7eefb" stroke-width="1.2"/>`;
+const mesa = `${fundo('#d0bfa0')}<rect x="145" y="14" width="710" height="572" rx="10" fill="#fdfcf7" stroke="#8a6d3b" stroke-width="5"/><path d="${Array.from({ length: 23 }, (_, i) => `M${165 + i * 30} 18V582`).join('')}${Array.from({ length: 18 }, (_, i) => `M148 ${40 + i * 30}H852`).join('')}" stroke="#e7eefb" stroke-width="1.2"/>
+  <g stroke="#14182b" stroke-width="2.5"><rect x="26" y="40" width="52" height="470" rx="4" fill="#ffe8a3"/><path d="${Array.from({ length: 23 }, (_, i) => `M78 ${50 + i * 20}h${i % 5 ? -12 : -22}`).join('')}"/><path d="M900 90h26v300l-13 44-13-44z" fill="#f59f00"/><path d="M906 412l7 22 7-22z" fill="#14182b"/><rect x="900" y="72" width="26" height="22" rx="5" fill="#f783ac"/><rect x="880" y="470" width="84" height="46" rx="8" fill="#fff"/><path d="M880 470h30v46h-22q-8 0-8-8z" fill="#4dabf7"/></g>`;
+/** Original e cópia na mesma escala: × 1 tem de parecer igual. */
+const ESCALA = 21;
 
 interface Estilo { cor: string; nomes: string[]; lados?: boolean; angulos?: boolean; rotulo?: (i: number, v: number) => string }
 /** Triângulo com arcos nos ângulos: 1, 2 ou 3 traços marcam os vértices correspondentes. */
@@ -43,11 +46,11 @@ export function cenaAmpliar(k: number, giro: number, mostrar: ReadonlySet<string
   const original = vertices(REFERENCIA.ab, REFERENCIA.ac);
   const copia = original.map(([x, y]) => [x * k, y * k] as P) as [P, P, P];
   const e = { lados: mostrar.has('lados'), angulos: mostrar.has('angulos') };
-  let s = mesa + triangulo(original, ([x, y]) => [195 + x * 30, 300 - y * 30], { cor: '#1864ab', nomes: ['A', 'B', 'C'], ...e });
+  let s = mesa + triangulo(original, ([x, y]) => [178 + x * ESCALA, 310 - y * ESCALA], { cor: '#1864ab', nomes: ['A', 'B', 'C'], ...e });
   // A cópia gira em torno do próprio centro: a posição não muda a semelhança.
   const c = [(copia[0][0] + copia[1][0] + copia[2][0]) / 3, (copia[0][1] + copia[1][1] + copia[2][1]) / 3];
   const r = (giro * Math.PI) / 180;
-  s += triangulo(copia, ([x, y]) => [655 + ((x - c[0]) * Math.cos(r) - (y - c[1]) * Math.sin(r)) * 24, 260 - ((x - c[0]) * Math.sin(r) + (y - c[1]) * Math.cos(r)) * 24], { cor: '#c2255c', nomes: ['A′', 'B′', 'C′'], ...e });
+  s += triangulo(copia, ([x, y]) => [605 + ((x - c[0]) * Math.cos(r) - (y - c[1]) * Math.sin(r)) * ESCALA, 236 - ((x - c[0]) * Math.sin(r) + (y - c[1]) * Math.cos(r)) * ESCALA], { cor: '#c2255c', nomes: ['A′', 'B′', 'C′'], ...e });
   if (mostrar.has('razoes')) s += cartao(180, 466, 640, 48, '#5f3dc4') + tx(`A′B′ ÷ AB = B′C′ ÷ BC = A′C′ ÷ AC = ${num(k)}`, 500, 498, 'p', '#5f3dc4');
   if (mostrar.has('areas')) s += cartao(180, 524, 640, 48, '#a84300') + tx(`perímetro × ${num(k)}  ·  área × ${num(k * k, 4)}`, 500, 556, 'p', '#a84300');
   return s;
@@ -78,7 +81,10 @@ export const ARVORE = { x: 260, altura: 6 };
 export const PESSOA = { x: 640, altura: 1.6 };
 
 export function cenaSombra(sol: number, mostrar: ReadonlySet<string>) {
-  let s = `${fundo('#d0ebff')}<rect x="-2000" y="${CHAO}" width="5000" height="3000" fill="#5cab5a"/>`;
+  const nuvem = (x: number, y: number) => `<g fill="#fff"><ellipse cx="${x}" cy="${y}" rx="52" ry="16"/><circle cx="${x - 15}" cy="${y - 13}" r="19"/><circle cx="${x + 14}" cy="${y - 16}" r="24"/></g>`;
+  // Pátio da escola ao fundo.
+  const escola = `<g opacity=".75"><rect x="700" y="${CHAO - 118}" width="420" height="118" fill="#ffe8cc" stroke="#b08968" stroke-width="3"/><path d="M684 ${CHAO - 118}h452l-26-30H710z" fill="#c2622d"/>${[728, 800, 872, 944, 1016].map((x) => `<rect x="${x}" y="${CHAO - 88}" width="44" height="40" fill="#a5d8ff" stroke="#b08968" stroke-width="3"/>`).join('')}</g>`;
+  let s = `${fundo('#d0ebff')}${nuvem(90, 90)}${nuvem(560, 60)}${nuvem(930, 130)}<path d="M-700 ${CHAO}Q-200 ${CHAO - 120} 150 ${CHAO - 50}T900 ${CHAO - 70}T1800 ${CHAO}z" fill="#a9dba9"/>${escola}<rect x="-2000" y="${CHAO}" width="5000" height="3000" fill="#5cab5a"/>`;
   const objeto = (x: number, altura: number, corpo: string, cor: string) => {
     const sombra = sombraDe(altura, sol);
     const fim = x + sombra * METRO;

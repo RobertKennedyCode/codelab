@@ -1,8 +1,28 @@
 /** Recipiente com partículas e gráfico da curva de aquecimento, em SVG (texto). */
+import { bancadaDeMadeira, frasco, letra, livros, parede, placa, tubos } from '../laboratorio';
 import { estado, marcos, type Estado, type Substancia } from './calculos';
 
 export const txt = (t: string, x: number, y: number, extra = '') =>
   `<text x="${x}" y="${y}" text-anchor="middle" fill="#14182b" stroke="#fff" stroke-width="5" paint-order="stroke" ${extra}>${t}</text>`;
+
+/** Laboratório com a bancada na altura `y`. */
+export const laboratorio = (y: number) => parede() + bancadaDeMadeira(y) + tubos(20, y + 2) + frasco(930, y + 2, '#69db7c', 26) + livros(1010, y + 2);
+
+/** Tripé que segura o recipiente sobre a chapa. */
+export const tripe = (cx: number, topo: number, chao: number, meia: number) =>
+  `<path d="M${cx - meia} ${topo + 5}L${cx - meia - 18} ${chao}M${cx + meia} ${topo + 5}L${cx + meia + 18} ${chao}" stroke="#343a40" stroke-width="9" stroke-linecap="round"/><rect x="${cx - meia - 12}" y="${topo}" width="${2 * meia + 24}" height="9" rx="4" fill="#343a40"/>`;
+
+const CORES: Record<Substancia['id'], [solido: string, liquido: string]> = { agua: ['#e7f5ff', '#4dabf7'], etanol: ['#f1f3f5', '#c5d9ee'], ferro: ['#868e96', '#ff922b'], nitrogenio: ['#ffffff', '#b8d4f0'] };
+/** A mesma amostra como a vemos, sem as partículas: bloco, líquido e nada visível quando é gás. */
+export function aVista(s: Substancia, e: Estado, x: number, y: number) {
+  const [solido, liquido] = CORES[s.id];
+  const nivel = 62 * e.liquido;
+  const lado = 50 * Math.sqrt(e.solido);
+  const base = y + 146;
+  return `${placa(x, y, 150, 164)}${letra('o que se vê', x + 75, y + 26, 19)}
+    <rect x="${x + 36}" y="${(base - nivel).toFixed(1)}" width="78" height="${nivel.toFixed(1)}" fill="${liquido}"/><rect x="${(x + 75 - lado / 2).toFixed(1)}" y="${(base - lado).toFixed(1)}" width="${lado.toFixed(1)}" height="${lado.toFixed(1)}" rx="5" fill="${solido}" stroke="#495057" stroke-width="${lado ? 2.5 : 0}"/>
+    <path d="M${x + 34} ${y + 52}V${base}h82V${y + 52}" fill="none" stroke="#5c7c99" stroke-width="5" stroke-linejoin="round"/><path d="M${x + 28} ${y + 48}h94" stroke="#5c7c99" stroke-width="7" stroke-linecap="round"/>${e.gas === 1 ? letra('gás', x + 75, y + 96, 19, '#364fc7') + letra('invisível', x + 75, y + 118, 19, '#364fc7') : ''}`;
+}
 
 export interface Caixa { x: number; y: number; l: number; a: number }
 

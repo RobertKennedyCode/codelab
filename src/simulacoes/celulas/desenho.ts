@@ -1,4 +1,5 @@
 /** Os níveis e as células em SVG (texto). Cada cena é centrada em (500, 300). */
+import { bancadaDeMadeira, livros, parede, placa } from '../laboratorio';
 import { CAMINHOS, limitar, PARTES, TEM, type Parte, type Vida } from './calculos';
 
 export const texto = (t: string, x: number, y: number, extra = '') =>
@@ -28,18 +29,31 @@ const tecidoFolha = () => Array.from({ length: 15 }, (_, i) => {
   return `<rect x="${x - 43}" y="${y - 55}" width="86" height="110" rx="14" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="6"/><ellipse cx="${x}" cy="${y}" rx="20" ry="32" fill="#a5d8ff"/>${[[-27, -34], [26, -28], [-28, 8], [27, 20], [-14, 38], [14, -42]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="9" fill="#2f9e44"/>`).join('')}`;
 }).join('');
 
+const todo = (cor: string) => `<rect x="-2000" y="-2000" width="5000" height="5000" fill="${cor}"/>`;
+/** Campo de visão do microscópio: claro no meio, escuro em volta. */
+const campo = (raio: number) => `${todo('#14182b')}<circle cx="500" cy="300" r="${raio}" fill="#f8f9fa" stroke="#495057" stroke-width="10"/>`;
+const nuvem = (x: number, y: number) => `<g fill="#fff"><ellipse cx="${x}" cy="${y}" rx="56" ry="18"/><circle cx="${x - 16}" cy="${y - 14}" r="21"/><circle cx="${x + 15}" cy="${y - 18}" r="26"/></g>`;
+/** O tecido encolhe para caber no campo do microscópio. */
+const noCampo = (desenho: string) => `<g transform="translate(500 300) scale(.8) translate(-535 -300)">${desenho}</g>`;
+/** Onde cada nível é visto: ao ar livre, num quadro de aula ou ao microscópio. */
+function ambiente(vida: Vida, i: number) {
+  if (vida === 'bacteria' || i >= 3) return campo(345);
+  if (i) return `${todo(vida === 'planta' ? '#e6fcf5' : '#fff4e6')}<rect x="150" y="14" width="700" height="572" rx="16" fill="#fff" stroke="#adb5bd" stroke-width="4"/>`;
+  return `${todo('#cfe8fa')}${nuvem(230, 110)}${nuvem(770, 80)}${nuvem(960, 190)}<path d="M-800 545Q-200 330 200 470T760 440T1800 545z" fill="#8fce8f"/><rect x="-2000" y="528" width="5000" height="2000" fill="#69b36c"/>`;
+}
+
 function nivel(vida: Vida, i: number, t: number) {
   if (vida === 'pessoa') {
     if (i === 0) return corpo;
     if (i === 1) return `<g opacity=".25">${corpo}</g><path d="M500 140v90" stroke="#e64980" stroke-width="12"/>${estomago(505, 245, 0.34)}<ellipse cx="470" cy="245" rx="38" ry="22" fill="#a0522d"/><path d="M465 290h72v70h-72z" fill="none" stroke="#e8590c" stroke-width="16" stroke-linejoin="round"/><path d="M478 308q50-10 40 10t-30 14q-14 8 40 14" fill="none" stroke="#f783ac" stroke-width="12" stroke-linecap="round"/>`;
     if (i === 2) return estomago(500, 300, 1.7);
-    if (i === 3) return fusos(t);
+    if (i === 3) return noCampo(fusos(t));
     return celula('pessoa', new Set(), t);
   }
   if (i === 0) return `<path d="M330 500h340l-40 60H370z" fill="#e8590c" stroke="#14182b" stroke-width="3"/><path d="M500 500V190" stroke="#2b8a3e" stroke-width="16"/><g transform="rotate(62 500 330)">${folha(500, 230, 0.55)}</g><g transform="rotate(-62 500 380)">${folha(500, 280, 0.55)}</g>${folha(500, 150, 0.55)}<path d="M500 505l-60 40M500 505v45M500 505l60 40" stroke="#8d6e47" stroke-width="6"/>`;
   if (i === 1) return `<path d="M500 560V150" stroke="#2b8a3e" stroke-width="30"/><g transform="rotate(62 500 340)">${folha(500, 215, 0.75)}</g><g transform="rotate(-62 500 420)">${folha(500, 295, 0.75)}</g>${folha(500, 145, 0.7)}`;
   if (i === 2) return folha(500, 300, 1.6);
-  if (i === 3) return tecidoFolha();
+  if (i === 3) return noCampo(tecidoFolha());
   return celula('planta', new Set(), t);
 }
 
@@ -77,11 +91,11 @@ export function cenaZoom(vida: Vida, z: number, t: number, mostrar: ReadonlySet<
   const i = Math.floor(zoom);
   const f = zoom - i;
   const camada = (k: number, escala: number, op: number) =>
-    k < CAMINHOS[vida].length && op > 0 ? `<g opacity="${op.toFixed(2)}" transform="translate(500 300) scale(${escala.toFixed(3)}) translate(-500 -300)">${vida === 'bacteria' ? celula('bacteria', new Set(), t) : nivel(vida, k, t)}</g>` : '';
+    k < CAMINHOS[vida].length && op > 0 ? `<g opacity="${op.toFixed(2)}" transform="translate(500 300) scale(${escala.toFixed(3)}) translate(-500 -300)">${ambiente(vida, k)}${vida === 'bacteria' ? celula('bacteria', new Set(), t) : nivel(vida, k, t)}</g>` : '';
   const atual = CAMINHOS[vida][Math.round(zoom)];
   const fundo = vida === 'planta' ? '#e6fcf5' : vida === 'bacteria' ? '#e7f5ff' : '#fff4e6';
   return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="${fundo}"/>${camada(i, 1 + f * 1.6, 1 - f)}${camada(i + 1, 0.35 + 0.65 * f, f)}
-    ${mostrar.has('nomes') ? texto(`${atual.nivel}: ${atual.nome}`, 500, 42) : ''}${texto('fora de escala', 500, 585)}`;
+    ${mostrar.has('nomes') ? texto(`${atual.nivel}: ${atual.nome}`, 500, 42) : ''}${mostrar.has('tamanho') ? placa(280, 546, 440, 44) + texto(`na vida real: ${atual.tamanho}`, 500, 575) : texto('fora de escala', 500, 585)}`;
 }
 
 /** Onde cada nome é escrito e o ponto da célula que ele indica. */
@@ -107,16 +121,17 @@ export function cenaDentro(vida: Vida, marcada: Parte | null, t: number, mostrar
     : '';
   const achada = marcada && !mostrar.has('nomes') ? texto(PARTES[marcada].nome, Math.min(730, Math.max(270, lupa.x)), lupa.y > 170 ? lupa.y - 72 : lupa.y + 90) : '';
   const encolhe = mostrar.has('nomes') ? `transform="translate(500 300) scale(${ESCALA}) translate(-500 -300)"` : '';
-  return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#f1f3f5"/><g ${encolhe}>${celula(vida, new Set(marcada ? [marcada] : []), t)}</g>${nomes}${achada}${texto('cores e tamanhos de modelo', 500, 590)}`;
+  return `${campo(390)}<g ${encolhe}>${celula(vida, new Set(marcada ? [marcada] : []), t)}</g>${nomes}${achada}${texto('cores e tamanhos de modelo', 500, 590)}`;
 }
 
+const FIGURA: Record<string, number> = { Célula: 4, Tecido: 3, Órgão: 2, Sistema: 1, Organismo: 0 };
 /** Pilha de cartões do menor (embaixo) ao maior (em cima). */
 export function cenaMontar(pilha: string[]) {
   const vagas = [0, 1, 2, 3, 4].map((i) => {
     const y = 420 - i * 90;
     const larg = 210 + i * 45;
     const n = pilha[i];
-    return `<rect x="${600 - larg / 2}" y="${y}" width="${larg}" height="74" rx="14" fill="${n ? '#ffe066' : '#fff'}" stroke="#14182b" stroke-width="3" ${n ? '' : 'stroke-dasharray="10 8"'}/>${texto(n ?? `${i + 1}º`, 600, y + 46)}`;
+    return `<rect x="${600 - larg / 2}" y="${y}" width="${larg}" height="74" rx="14" fill="${n ? '#fff3bf' : '#fff'}" stroke="#14182b" stroke-width="3" ${n ? '' : 'stroke-dasharray="10 8"'}/>${n ? `<g transform="translate(${600 - larg / 2 + 40} ${y + 37}) scale(.108) translate(-500 -300)">${nivel('pessoa', FIGURA[n], 0)}</g>` : ''}${texto(n ?? `${i + 1}º`, n ? 632 : 600, y + 46)}`;
   }).join('');
-  return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#edf2ff"/>${vagas}${texto('maior ↑', 800, 60)}${texto('menor ↓', 800, 540)}`;
+  return `${parede()}${bancadaDeMadeira(498)}${livros(260, 500)}${vagas}${texto('maior ↑', 800, 60)}${texto('menor ↓', 800, 535)}`;
 }
