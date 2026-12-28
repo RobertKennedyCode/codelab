@@ -1,10 +1,11 @@
 /** Olho humano e lentes corretivas (6º ano) na base de palco. */
-import { escolha } from '../../base/controles';
+import { animador, suave } from '../../base/animar';
+import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios, type Pergunta } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
-import { corrigido, focalizar, LONGE, OLHOS, PERTO, tipoDeLente, type Defeito } from './calculos';
+import { corrigido, focalizar, LONGE, OLHOS, PERTO, tipoDeLente, type Defeito, type Foco } from './calculos';
 import { cenaDefeito, cenaImagem, DEFS, distanciaEmX, EIXO, xObjeto } from './desenho';
 import './estilo.css';
 
@@ -38,11 +39,13 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
     if (aba === 'defeitos') novaPrevisao();
   },
   aoReiniciar: () => {
+    parar();
     ({ defeito, distancia, lente, luz } = inicial);
     poeVer.definir(perguntaImagem);
     novaPrevisao();
@@ -51,6 +54,27 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+const anima = animador(() => palco.atualizar());
+/** O que está em movimento: a sala clareando, a luz viajando, o olho mudando ou o teste de lentes. */
+let acao: 'sala' | 'viagem' | 'olho' | 'lentes' | null = null;
+let luzAntes = luz;
+let focoAntes: Foco | null = null;
+let lenteCerta = 0;
+function parar() { acao = null; anima.parar(); }
+const fazer = (qual: NonNullable<typeof acao>, ms: number, fim?: () => void) => { parar(); acao = qual; anima.tocar(ms, () => { acao = null; fim?.(); }); };
+/** Testa lentes: primeiro piora com o tipo errado, depois chega à menor lente que corrige. */
+function testarLentes() {
+  const servem = Array.from({ length: 25 }, (_, i) => -6 + i / 2).filter((l) => corrigido(defeito, distancia, l));
+  lenteCerta = servem.sort((a, b) => Math.abs(a) - Math.abs(b))[0] ?? 0;
+  lente = 0;
+  fazer('lentes', 5200, () => { lente = lenteCerta; palco.atualizar(); });
+}
+const lenteAgora = () => {
+  if (acao !== 'lentes') return lente;
+  const errado = lenteCerta > 0 ? -3 : 3;
+  const f = anima.f;
+  return f < 0.4 ? errado * suave(f / 0.4) : errado + (lenteCerta - errado) * suave((f - 0.4) / 0.6);
+};
 
 const defs = svg('defs');
 defs.innerHTML = DEFS;
@@ -60,6 +84,7 @@ cena.prepend(defs);
 const desenhoMundo = svg('g');
 const alvo = svg('g', {}, svg('rect', { class: 'pega', x: -46, y: EIXO - 75, width: 92, height: 215, rx: 12 }));
 const moverObjeto = (d: number) => {
+  parar();
   distancia = d;
   palco.atualizar();
 };
@@ -76,10 +101,12 @@ mundo.append(desenhoMundo, alvo);
 
 /* ---------- Como vemos ---------- */
 const ctrlLuz = deslizante('Luz do ambiente', { min: 0, max: 100, passo: 5 }, (v) => (v < 35 ? 'pouca' : v < 70 ? 'média' : 'muita'), (v) => {
+  parar();
   luz = v;
   palco.atualizar();
 });
-palco.painel('vemos').append(ctrlLuz.caixa);
+const interruptor = botao('Apagar a luz', () => { luzAntes = luz; luz = luz > 30 ? 5 : 95; fazer('sala', 1600); });
+palco.painel('vemos').append(botao('▶ Seguir a luz', () => fazer('viagem', 15_000)), ctrlLuz.caixa, interruptor);
 const poeVer = preverObservarExplicar('▶ Observar na retina', () => {
   // Liga a camada que responde à pergunta.
   const caixa = [...document.querySelectorAll<HTMLInputElement>('.tela-mostrar input')][1];
@@ -94,14 +121,16 @@ palco.rodape('vemos').append(
 
 /* ---------- Defeitos e lentes ---------- */
 const escolhaDefeito = escolha<Defeito>('Olho', 'olho', [['normal', 'Sem defeito'], ['miopia', 'Miopia'], ['hipermetropia', 'Hipermetropia'], ['presbiopia', 'Presbiopia']], (v) => {
+  focoAntes = focalizar(defeito, distancia, lente);
   defeito = v;
   lente = 0;
   novaPrevisao();
-  palco.atualizar();
+  fazer('olho', 900);
 });
 const escolhaDistancia = escolha<'longe' | 'perto'>('Olhar para', 'distancia', [['longe', 'Longe'], ['perto', 'Perto']], (v) => moverObjeto(v === 'longe' ? LONGE : PERTO));
 const grau = (v: number) => (v ? `${v > 0 ? '+' : '−'}${String(Math.abs(v)).replace('.', ',')} grau (${tipoDeLente(v)})` : 'sem lente');
 const novaLente = () => deslizante('Lente dos óculos', { min: -6, max: 6, passo: 0.5 }, grau, (v) => {
+  parar();
   lente = v;
   palco.atualizar();
 });
@@ -110,7 +139,7 @@ const ctrlLenteDesafio = novaLente();
 const resultado = el('p', { class: 'medida', 'aria-live': 'polite' });
 const resultadoDesafio = el('p', { class: 'medida', 'aria-live': 'polite' });
 const formato = el('p', { class: 'explicacao' });
-palco.painel('defeitos').append(escolhaDefeito.grupo, escolhaDistancia.grupo, ctrlLente.caixa, resultado);
+palco.painel('defeitos').append(escolhaDefeito.grupo, escolhaDistancia.grupo, ctrlLente.caixa, botao('Testar lentes', testarLentes), resultado);
 
 const PREVER: Record<Defeito, Pergunta> = {
   normal: { pergunta: 'Para ver um livro de perto, o que o cristalino faz?', opcoes: ['Fica mais grosso', 'Fica mais fino', 'Não muda'], certa: 0, explicacao: 'O músculo ciliar se contrai e o cristalino fica mais curvo (mais grosso): é a acomodação.' },
@@ -119,6 +148,7 @@ const PREVER: Record<Defeito, Pergunta> = {
   presbiopia: { pergunta: 'Que lente ajuda quem tem presbiopia a ler?', opcoes: ['Divergente', 'Convergente', 'Nenhuma lente ajuda'], certa: 1, explicacao: 'O cristalino já não engrossa o bastante: a lente convergente faz parte desse trabalho.' },
 };
 const poe = preverObservarExplicar('▶ Observar sem óculos', () => {
+  parar();
   lente = 0;
   distancia = defeito === 'miopia' ? LONGE : PERTO;
   palco.atualizar();
@@ -130,6 +160,7 @@ palco.rodape('defeitos').append(secao('Investigar: prever e observar', false, po
 
 /* ---------- Desafios ---------- */
 const paciente = (d: Defeito, dist: number) => () => {
+  parar();
   defeito = d;
   distancia = dist;
   lente = 0;
@@ -150,20 +181,23 @@ palco.painel('desafio').append(trilha.caixa, distanciaDesafio.grupo, ctrlLenteDe
 function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   abaAtual = aba;
   const vemos = aba === 'vemos';
-  desenhoMundo.innerHTML = vemos ? cenaImagem({ tempo, luz, mostrar }) : cenaDefeito({ defeito, distancia, lente, tempo, mostrar });
+  const vista = lenteAgora();
+  desenhoMundo.innerHTML = vemos ? cenaImagem({ tempo, luz: acao === 'sala' ? luzAntes + (luz - luzAntes) * suave(anima.f) : luz, mostrar, viagem: acao === 'viagem' ? anima.f : undefined })
+    : cenaDefeito({ defeito, distancia, lente: vista, tempo, mostrar, antes: acao === 'olho' && focoAntes ? { foco: focoAntes, q: suave(anima.f) } : undefined });
+  interruptor.textContent = luz > 30 ? 'Apagar a luz' : 'Acender a luz';
   alvo.setAttribute('display', vemos ? 'none' : 'inline');
   alvo.setAttribute('transform', `translate(${xObjeto(distancia)} 0)`);
   rotularObjeto(`Objeto observado, a ${distancia >= LONGE ? '6 metros ou mais' : `${Math.round(distancia * 100)} centímetros`}. Setas para os lados mudam a distância.`);
 
   ctrlLuz.definir(luz);
-  ctrlLente.definir(lente);
+  ctrlLente.definir(Math.round(vista * 2) / 2);
   ctrlLenteDesafio.definir(lente);
   escolhaDefeito.marcar(defeito);
   const onde = distancia >= LONGE ? 'longe' : distancia <= PERTO ? 'perto' : null;
   escolhaDistancia.marcar(onde!);
   distanciaDesafio.marcar(onde!);
-  const f = focalizar(defeito, distancia, lente);
-  const forte = lente < 0 && distancia >= LONGE && f.acomodacao >= 1;
+  const f = focalizar(defeito, distancia, vista);
+  const forte = vista < 0 && distancia >= LONGE && f.acomodacao >= 1;
   const frase = f.onde !== 'na retina' ? '✘ A imagem está borrada.' : forte ? 'Nítida, mas a lente está forte demais: o cristalino precisa compensar.' : f.acomodacao >= 4.5 ? '✔ Nítida, mas o cristalino faz muito esforço.' : '✔ A imagem está nítida.';
   for (const saida of [resultado, resultadoDesafio]) if (saida.textContent !== frase) saida.textContent = frase;
   const explica = `${OLHOS[defeito].nome}. ${OLHOS[defeito].formato}`;

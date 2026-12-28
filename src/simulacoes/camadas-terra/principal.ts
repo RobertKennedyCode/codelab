@@ -23,7 +23,7 @@ const VIAGEM = 30;
 const relogio3 = { duracao: 3600, porSegundo: 1, passo: 1 };
 const nomes: [string, string] = ['nomes', 'Nomes e limites'];
 const abas: Aba<Id>[] = [
-  { id: 'interior', rotulo: 'Por dentro', relogio: relogio3, mostrar: [nomes, ['regua', 'Espessuras'], ['lupa', 'Lupa na crosta']] },
+  { id: 'interior', rotulo: 'Por dentro', relogio: relogio3, mostrar: [nomes, ['regua', 'Espessuras'], ['lupa', 'Lupa na crosta'], ['poco', 'Poço mais fundo']] },
   { id: 'atmosfera', rotulo: 'Atmosfera', relogio: relogio3, mostrar: [nomes, ['temperatura', 'Gráfico da temperatura'], ['ozonio', 'Camada de ozônio']] },
   { id: 'ondas', rotulo: 'Como sabemos?', relogio: relogio3, mostrar: [nomes, ['sombra', 'Zona de sombra']] },
   { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar: [nomes] },
@@ -190,7 +190,7 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
 
   const dados: Array<[string, string]> = [[noAr ? 'Altitude' : 'Profundidade', valor], ['Temperatura', `≈ ${temp}`], ['Camada', c.nome], ['Estado', c.estado]];
   const painel = noAr ? fora : dentro;
-  linhas(painel.leituras, dados);
+  linhas(painel.leituras, noFundo ? [...dados, ['A 100 km/h', km < 100 ? `${numero(Math.round(km * 0.6))} min` : `${numero(Math.round(km / 100))} horas`]] : dados);
   if (aba === 'desafio') linhas(leiturasDesafio, dados.filter(([t]) => t === 'Altitude' || t === 'Profundidade'));
   const frase = `${c.nome}: ${c.destaque} Feita de ${c.feita}.`;
   if (painel.nota.textContent !== frase) painel.nota.textContent = frase;

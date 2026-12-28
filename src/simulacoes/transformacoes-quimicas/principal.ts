@@ -1,4 +1,5 @@
 /** Transformações químicas (6º ano): misturar, aquecer e procurar evidências. */
+import { animador } from '../../base/animar';
 import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -6,7 +7,7 @@ import { arrastavel, preverObservarExplicar, trilhaDeDesafios } from '../../base
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { avanco, DURACAO, EVIDENCIAS, EXPERIENCIAS, pistasCertas, porId, temperatura, type Evidencia, type Id } from './calculos';
-import { ALVO, cena, ingrediente, ORIGEM, texto } from './desenho';
+import { ALVO, cena, ingrediente, jorro, ORIGEM, texto, voo } from './desenho';
 import './estilo.css';
 
 type Tela = 'bancada' | 'calor' | 'desafio';
@@ -19,7 +20,7 @@ let arraste: { x: number; y: number } = { ...ORIGEM };
 const marcadas = new Set<Evidencia>();
 
 const relogio3 = { duracao: DURACAO, porSegundo: 1, passo: 1 };
-const mostrar: Array<[string, string]> = [['termometro', 'Termômetro'], ['resumo', 'O que observei']];
+const mostrar: Array<[string, string]> = [['modelo', 'Modelo das partículas'], ['termometro', 'Termômetro'], ['resumo', 'O que observei']];
 const palco = montarPalco<Tela>(document.body, {
   pagina: 'transformacoes-quimicas.html',
   titulo: 'Transformações químicas',
@@ -56,9 +57,12 @@ const palco = montarPalco<Tela>(document.body, {
   },
 });
 const { mundo, relogio } = palco;
+/** O material sendo levado e despejado. */
+const anima = animador(() => palco.atualizar());
 
 const idAtual = (): Id => (abaAtual === 'desafio' ? desafioId : atual[abaAtual]);
 function limpar() {
+  anima.parar();
   posto = false;
   arraste = { ...ORIGEM };
   marcadas.clear();
@@ -74,14 +78,22 @@ mundo.append(desenhoMundo, alvo);
 
 /** Coloca o material e dá início à experiência. */
 function juntar() {
-  if (posto) return;
-  posto = true;
+  if (posto || anima.ativo) return;
   relogio.voltar();
-  if (semMovimento()) relogio.irPara(DURACAO);
-  else relogio.tocar();
+  if (semMovimento()) {
+    posto = true;
+    relogio.irPara(DURACAO);
+    return;
+  }
+  anima.tocar(1600, () => {
+    posto = true;
+    relogio.voltar();
+    relogio.tocar();
+  });
 }
 const perto = () => Math.hypot(arraste.x - ALVO.x, arraste.y - ALVO.y) < 130;
 function mover(x: number, y: number) {
+  if (posto || anima.ativo) return;
   arraste = { x: Math.min(800, Math.max(190, x)), y: Math.min(470, Math.max(100, y)) };
   if (perto()) juntar();
   else palco.atualizar();
@@ -170,14 +182,18 @@ function desenhar({ aba, tempo, mostrar: ligados }: Quadro<Tela>) {
   abaAtual = aba;
   const e = porId(idAtual());
   const p = posto ? avanco(tempo) : 0;
-  const rotulo = !posto ? `Arraste: ${e.leva}` : p < 1 ? 'Acontecendo…' : 'Fim da experiência';
-  desenhoMundo.innerHTML = cena({ id: e.id, onde: e.onde, posto, p, t: tempo, temp: temperatura(e, p), mostrar: ligados, rotulo })
+  const voando = anima.ativo;
+  const rotulo = voando ? `${e.leva}…` : !posto ? `Arraste: ${e.leva}` : p < 1 ? 'Acontecendo…' : 'Fim da experiência';
+  desenhoMundo.innerHTML = cena({ id: e.id, onde: e.onde, posto, p, t: tempo, temp: temperatura(e, p), mostrar: ligados, rotulo, voando })
+    + (voando && e.onde === 'bancada' ? jorro(e.id, anima.f) : '')
     + (ligados.has('resumo') && posto && p >= 1 ? (e.evidencias.length ? e.evidencias : [null]).map((k, i) => texto(k ? `✔ ${EVIDENCIAS[k]}` : 'nenhuma das pistas', 500, 50 + i * 34)).join('') : '');
-  if (figura.dataset.id !== e.id) {
-    figura.innerHTML = ingrediente(e.id);
-    (figura as SVGElement).dataset.id = e.id;
+  const chave = `${e.id}${voando}`;
+  if (figura.dataset.id !== chave) {
+    figura.innerHTML = ingrediente(e.id, voando);
+    (figura as SVGElement).dataset.id = chave;
   }
-  alvo.setAttribute('transform', `translate(${arraste.x} ${arraste.y})`);
+  const v = voando ? voo(e.id, e.onde, arraste, anima.f) : { ...arraste, giro: 0 };
+  alvo.setAttribute('transform', `translate(${v.x} ${v.y}) rotate(${v.giro})`);
   alvo.setAttribute('display', posto ? 'none' : 'inline');
   rotular(`${e.leva}. Leve até o ${e.onde === 'bancada' ? 'copo' : 'fogo'} com as setas.`);
 
@@ -185,11 +201,11 @@ function desenhar({ aba, tempo, mostrar: ligados }: Quadro<Tela>) {
   for (const tela of ['bancada', 'calor'] as const) {
     const painel = paineis[tela];
     painel.menu.marcar(atual[tela]);
-    painel.botaoJuntar.disabled = posto;
+    painel.botaoJuntar.disabled = posto || voando;
     escrever(painel.nota, situacao);
     painel.limparCaderno();
   }
-  botaoDesafio.disabled = posto;
+  botaoDesafio.disabled = posto || voando;
   escrever(notaDesafio, situacao);
 }
 

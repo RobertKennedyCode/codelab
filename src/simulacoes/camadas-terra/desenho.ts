@@ -44,6 +44,18 @@ function conveccao(de: number, ate: number, tempo: number, velocidade: number, c
   }).join('');
 }
 
+/** Vida na superfície: mostra como a crosta é fina perto do resto. */
+function superficie(tempo: number) {
+  const em = (a: number, desenho: string) => { const [x, y] = polar(R, a); return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((a * 180) / Math.PI).toFixed(1)})">${desenho}</g>`; };
+  const arvore = '<path d="M0 0v-14" stroke="#7a4a21" stroke-width="5"/><circle cy="-20" r="11" fill="#37b24d" stroke="#1b6b2c" stroke-width="2"/>';
+  const [m0, m1] = [polar(R - 1, 0.4), polar(R - 1, 0.69)];
+  const fumaca = [0, 1, 2].map((i) => { const f = (tempo * 0.35 + i / 3) % 1; return `<circle cx="${(Math.sin(f * 5 + i) * 6 + f * 10).toFixed(1)}" cy="${(-34 - f * 44).toFixed(1)}" r="${(5 + f * 10).toFixed(1)}" fill="#ced4da" opacity="${(0.75 * (1 - f)).toFixed(2)}"/>`; }).join('');
+  return `<path d="M${m0.join(' ')}A${R} ${R} 0 0 1 ${m1.join(' ')}" fill="none" stroke="#1c7ed6" stroke-width="11"/>
+    ${em(-0.28, `<path d="M-30 2L-8-32H8L30 2z" fill="#8d6e47" stroke="#5c3d1e" stroke-width="2.5"/><path d="M-8-32H8L4-18-2-24-6-12z" fill="#ff6b00"/>${fumaca}`)}${em(-0.58, arvore)}${em(-0.5, arvore)}${em(-0.42, arvore)}${em(0.14, arvore)}
+    ${em(0.24, '<rect x="-15" y="-20" width="30" height="21" fill="#ffe8cc" stroke="#862e2e" stroke-width="2.5"/><path d="M-20-19L0-37 20-19z" fill="#e03131" stroke="#862e2e" stroke-width="2.5"/><rect x="-4" y="-11" width="8" height="12" fill="#5c3d1e"/>')}
+    ${em(0.52 + 0.025 * Math.sin(tempo * 0.5), `<g transform="rotate(${(4 * Math.sin(tempo * 2)).toFixed(1)})"><path d="M-20-8H20L13 3H-13z" fill="#e8590c" stroke="#5c1e00" stroke-width="2.5"/><path d="M0-9V-36L17-13z" fill="#fff" stroke="#495057" stroke-width="2"/></g>`)}`;
+}
+
 export function cenaInterior(tempo: number, km: number, mostrar: ReadonlySet<string>) {
   const nomes = mostrar.has('nomes')
     ? INTERIOR.map((c) => {
@@ -61,9 +73,15 @@ export function cenaInterior(tempo: number, km: number, mostrar: ReadonlySet<str
   return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#0b1026"/>${estrela}
     ${fatia(R + 14, '#4dabf7', 'opacity=".35"')}${fatia(R, '#6b4f3a')}${fatia(R - 4, 'url(#c-manto)')}${fatia(raioDe(660), 'none', 'stroke="#ffd8a8" stroke-width="2" stroke-dasharray="6 6"')}
     ${fatia(raioDe(2890), 'url(#c-externo)')}${fatia(raioDe(5150), 'url(#c-nucleo)', 'stroke="#f08c00" stroke-width="3"')}
-    ${conveccao(660, 2890, tempo, 0.35, '#ffe8cc')}${conveccao(2890, 5150, tempo, 1.3, '#fff3bf')}
+    ${conveccao(660, 2890, tempo, 0.35, '#ffe8cc')}${conveccao(2890, 5150, tempo, 1.3, '#fff3bf')}${superficie(tempo)}
+    <circle cx="${CENTRO.x}" cy="${yDaProfundidade(km)}" r="${(38 + 5 * Math.sin(tempo * 5)).toFixed(1)}" fill="#fff3bf" opacity="${(Math.min(1, km / 5000) * 0.7).toFixed(2)}"/>
     <path d="M${CENTRO.x} ${yDaProfundidade(0)}V${yDaProfundidade(km)}" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>
-    ${nomes}${lupa}${termometro(mostrar, camadaEm(INTERIOR, km).id)}`;
+    ${nomes}${lupa}${termometro(mostrar, camadaEm(INTERIOR, km).id)}${mostrar.has('poco') ? poco() : ''}`;
+}
+/** O poço de Kola (12 km), em escala: quase um risco. */
+function poco() {
+  const [x, y] = polar(R, 0.07);
+  return `<path d="M${x} ${y}v2" stroke="#f03e3e" stroke-width="4"/><path d="M${x} ${y - 46}v36m-9-11l9 11 9-11" fill="none" stroke="#ff8787" stroke-width="5" stroke-linecap="round"/>${texto('poço mais fundo:', 232, 462)}${texto('12 km, o risquinho', 232, 490)}${texto('sob a seta', 232, 518)}`;
 }
 
 /** Marca a camada onde a sonda está, na lateral direita. */
@@ -111,7 +129,7 @@ export function cenaAtmosfera(tempo: number, mostrar: ReadonlySet<string>) {
     ${nuvem(200, yDaAltitude(4), 0.9)}${nuvem(620, yDaAltitude(6), 0.6)}${nuvem(900, yDaAltitude(3), 1.1)}${aviao}
     <path d="M-2000 520H170l70-52 46 34 60-62 90 80H3000v2000H-2000z" fill="#5c940d"/><path d="M346 440l-22 24 16-6 10 10 8-8 16 8z" fill="#fff"/><rect x="-2000" y="540" width="5000" height="2000" fill="#8d6e47"/>
     ${[600, 640, 790].map((x) => `<path d="M${x} 520v-14" stroke="#5c3d1e" stroke-width="5"/><circle cx="${x}" cy="498" r="13" fill="#2b8a3e"/>`).join('')}
-    ${nomes}${perfil}${texto('escala de altura comprimida', 700, 578, 'style="font-size:15px"')}`;
+    ${nomes}${perfil}${texto('altura fora de escala', 700, 582)}`;
 }
 
 /* ---------- Ondas sísmicas ---------- */
@@ -141,6 +159,18 @@ export function trajeto(angulo: number) {
   return `M${p2(de)}Q${p2(ponto((s * entra) / 2, RT - 70))} ${p2(ponto(s * entra, RN))}L${p2(ponto(angulo - s * (180 - a) * 0.5 - s * 8, RN))}L${p2(ate)}`;
 }
 
+/** Aparelho de uma estação: a linha treme quando a onda chega (`chegada` em fração do relógio). */
+function sismografo(x: number, y: number, titulo: string, fase: number, chegada: number | null) {
+  const agora = Math.min(1, fase / 1.33);
+  const pontos = Array.from({ length: Math.floor(agora * 90) + 1 }, (_, i) => {
+    const f = (i / 90) * 1.33;
+    const depois = chegada === null ? -1 : f - chegada;
+    const forca = depois < 0 ? 0.8 : 25 * Math.exp(-depois * 5);
+    return `${(x + 8 + i * 1.42).toFixed(1)},${(y + 45 + forca * Math.sin(i * 2.1)).toFixed(1)}`;
+  }).join(' ');
+  return `<rect x="${x}" y="${y}" width="146" height="90" rx="10" fill="#14182b" stroke="#fff" stroke-width="4"/><path d="M${x + 8} ${y + 45}h130" stroke="#495057" stroke-width="1.5"/><polyline points="${pontos}" fill="none" stroke="#69db7c" stroke-width="3" stroke-linejoin="round"/>${texto(titulo, x + 73, y + 114)}`;
+}
+
 export function cenaOndas(tempo: number, onda: 'P' | 'S', mostrar: ReadonlySet<string>) {
   const cor = onda === 'P' ? '#1864ab' : '#c2255c';
   const fase = (tempo % 8) / 6;
@@ -167,7 +197,8 @@ export function cenaOndas(tempo: number, onda: 'P' | 'S', mostrar: ReadonlySet<s
   const nomes = mostrar.has('nomes') ? texto('manto (sólido)', 500, 130) + texto('núcleo externo (líquido)', 500, 262) + texto('interno (sólido)', 500, 372) : '';
   return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#e7ecfa"/>
     <circle cx="${O.x}" cy="${O.y}" r="${RT}" fill="#f4a460" stroke="#6b4f3a" stroke-width="5"/><circle cx="${O.x}" cy="${O.y}" r="${RN}" fill="#ffd8a8" stroke="#d9480f" stroke-width="3"/><circle cx="${O.x}" cy="${O.y}" r="${RT * (1 - 5150 / RAIO_KM)}" fill="#ffd43b" stroke="#f08c00" stroke-width="2"/>
+    ${sismografo(142, 60, 'estação perto', fase, 1 / (1.6 - 45 / 200))}${sismografo(142, 432, 'estação longe', fase, onda === 'P' ? 1 : null)}
     ${raios}${estacoes}${sombra}${nomes}
     <path transform="translate(${O.x} ${O.y - RT})" d="M0-18l5 12 13 1-10 8 4 13-12-7-12 7 4-13-10-8 13-1z" fill="#ff6b00" stroke="#7a0b0b" stroke-width="2"/>${texto('terremoto', O.x - 90, 30)}
-    ${texto('trajetos simplificados', 240, 585, 'style="font-size:15px"')}`;
+    ${texto('trajetos simplificados', 700, 590)}`;
 }

@@ -9,6 +9,16 @@ export type Musculo = 'biceps' | 'triceps';
 /** Para dobrar quem puxa é o bíceps; para esticar, o tríceps. */
 export const contrai = (de: number, para: number): Musculo | null => (para > de ? 'biceps' : para < de ? 'triceps' : null);
 
+/** Esforço do bíceps para sustentar o peso (0 a 1): maior com o antebraço na horizontal. */
+export const PESO_MAXIMO = 5;
+export const esforco = (peso: number, a: number) => (peso / PESO_MAXIMO) * Math.sin((limitar(a) * Math.PI) / 180);
+
+/** Queda livre da régua: centímetros percorridos em `ms`. */
+export const quedaCm = (ms: number) => 490 * (ms / 1000) ** 2;
+export const REGUA_CM = 100;
+/** Tempo para a régua inteira passar pelos dedos. */
+export const TEMPO_DA_REGUA = Math.sqrt(REGUA_CM / 490) * 1000;
+
 export type Caminho = 'voluntario' | 'reflexo';
 export type No = 'pele' | 'olho' | 'cerebro' | 'medula' | 'musculo';
 export interface Etapa { de: No; para: No; ms: number; texto: string }

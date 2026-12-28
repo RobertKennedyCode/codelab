@@ -107,8 +107,43 @@ const ROTULOS: Record<Vida, Partial<Record<Parte, [x: number, y: number, ax: num
   },
   bacteria: { parede: [280, 100, 340, 195], dna: [720, 100, 560, 290], membrana: [280, 500, 360, 395], citoplasma: [700, 500, 640, 340] },
 };
+/** Paradas do passeio: um ponto dentro de cada parte. */
+export const PARADAS: Record<Vida, Array<[Parte, number, number]>> = {
+  pessoa: [['membrana', 247, 246], ['citoplasma', 420, 345], ['nucleo', 480, 300], ['mitocondria', 640, 330]],
+  planta: [['parede', 251, 300], ['membrana', 262, 380], ['citoplasma', 610, 445], ['nucleo', 340, 300], ['mitocondria', 655, 420], ['cloroplasto', 670, 200], ['vacuolo', 520, 290]],
+  bacteria: [['parede', 340, 195], ['membrana', 360, 395], ['citoplasma', 640, 340], ['dna', 562, 300]],
+};
+/** Um viajante que repete o trajeto e aparece aos poucos. */
+const viaja = (de: [number, number], ate: [number, number], t: number, atraso: number, figura: string) => {
+  const f = (((t + atraso) / 4) % 1 + 1) % 1;
+  const q = Math.min(1, f * 1.25);
+  return `<g opacity="${Math.min(1, f * 8, (1 - f) * 6).toFixed(2)}" transform="translate(${(de[0] + (ate[0] - de[0]) * q).toFixed(1)} ${(de[1] + (ate[1] - de[1]) * q).toFixed(1)})">${figura}</g>`;
+};
+const bola = (cor: string, dentro: string, branco = false) => `<circle r="19" fill="${cor}" stroke="#14182b" stroke-width="2.5"/><text y="6" text-anchor="middle" fill="${branco ? '#fff' : '#14182b'}" style="font-size:17px;font-weight:700">${dentro}</text>`;
+const ACUCAR = '<path d="M-17 0l8-15h18l8 15-8 15H-9z" fill="#fff3bf" stroke="#a06a00" stroke-width="3"/>';
+const ENERGIA = '<path d="M3-19L-11 4H-1L-4 19 11-5H1z" fill="#ffd43b" stroke="#a06a00" stroke-width="2.5"/>';
+const O2 = bola('#c92a2a', 'O₂', true);
+const CO2 = bola('#ced4da', 'CO₂');
+/** A célula trabalhando: o que entra, o que sai e para onde vai. */
+function funcionando(vida: Vida, t: number) {
+  if (vida === 'pessoa') {
+    return viaja([180, 150], [355, 285], t, 0, ACUCAR) + viaja([180, 440], [355, 295], t, 0.7, O2) + viaja([360, 285], [330, 480], t, 2.2, CO2) + viaja([365, 280], [470, 215], t, 2.6, ENERGIA)
+      + viaja([800, 160], [640, 330], t, 1.6, ACUCAR) + viaja([830, 420], [645, 335], t, 2.3, O2) + viaja([635, 335], [690, 480], t, 3.8, CO2) + viaja([635, 325], [560, 400], t, 4.2, ENERGIA);
+  }
+  if (vida === 'planta') {
+    const luz = [0, 1, 2].map((i) => `<path d="M${190 + i * 46} ${10 + i * 6}L${290 + i * 24} ${168}" stroke="#ffd43b" stroke-width="9" stroke-linecap="round" stroke-dasharray="22 16" stroke-dashoffset="${(-t * 60).toFixed(0)}" opacity=".85"/>`).join('');
+    return luz + viaja([160, 300], [315, 195], t, 0, CO2) + viaja([325, 180], [470, 50], t, 1.8, O2) + viaja([330, 195], [590, 150], t, 2.4, ACUCAR) + viaja([590, 150], [690, 290], t, 0.4, ENERGIA);
+  }
+  return viaja([500, 110], [500, 250], t, 0, ACUCAR) + viaja([620, 490], [600, 350], t, 1.4, ACUCAR) + viaja([560, 260], [640, 330], t, 2.2, ENERGIA);
+}
+const LEGENDA_VIVA: Record<Vida, string> = {
+  pessoa: 'alimento e O₂ entram; saem CO₂ e energia',
+  planta: 'com luz e CO₂, faz açúcar e solta O₂',
+  bacteria: 'uma célula só: absorve alimento e libera energia',
+};
+
 /** Com os nomes na tela, a célula encolhe para eles caberem em volta. */
-const ESCALA = 0.72;
+export const ESCALA = 0.72;
 
 export function cenaDentro(vida: Vida, marcada: Parte | null, t: number, mostrar: ReadonlySet<string>, lupa: { x: number; y: number }) {
   const nomes = mostrar.has('nomes')
@@ -121,17 +156,20 @@ export function cenaDentro(vida: Vida, marcada: Parte | null, t: number, mostrar
     : '';
   const achada = marcada && !mostrar.has('nomes') ? texto(PARTES[marcada].nome, Math.min(730, Math.max(270, lupa.x)), lupa.y > 170 ? lupa.y - 72 : lupa.y + 90) : '';
   const encolhe = mostrar.has('nomes') ? `transform="translate(500 300) scale(${ESCALA}) translate(-500 -300)"` : '';
-  return `${campo(390)}<g ${encolhe}>${celula(vida, new Set(marcada ? [marcada] : []), t)}</g>${nomes}${achada}${texto('cores e tamanhos de modelo', 500, 590)}`;
+  return `${campo(390)}<g ${encolhe}>${celula(vida, new Set(marcada ? [marcada] : []), t)}${mostrar.has('vivo') ? funcionando(vida, t) : ''}</g>${nomes}${achada}${texto(mostrar.has('vivo') ? LEGENDA_VIVA[vida] : 'cores e tamanhos de modelo', 500, 590)}`;
 }
 
 const FIGURA: Record<string, number> = { Célula: 4, Tecido: 3, Órgão: 2, Sistema: 1, Organismo: 0 };
-/** Pilha de cartões do menor (embaixo) ao maior (em cima). */
-export function cenaMontar(pilha: string[]) {
+/** Pilha de cartões do menor (embaixo) ao maior (em cima); `cai` de 0 a 1 é a queda do último. */
+export function cenaMontar(pilha: string[], cai = 1) {
   const vagas = [0, 1, 2, 3, 4].map((i) => {
     const y = 420 - i * 90;
     const larg = 210 + i * 45;
     const n = pilha[i];
-    return `<rect x="${600 - larg / 2}" y="${y}" width="${larg}" height="74" rx="14" fill="${n ? '#fff3bf' : '#fff'}" stroke="#14182b" stroke-width="3" ${n ? '' : 'stroke-dasharray="10 8"'}/>${n ? `<g transform="translate(${600 - larg / 2 + 40} ${y + 37}) scale(.108) translate(-500 -300)">${nivel('pessoa', FIGURA[n], 0)}</g>` : ''}${texto(n ?? `${i + 1}º`, n ? 632 : 600, y + 46)}`;
-  }).join('');
-  return `${parede()}${bancadaDeMadeira(498)}${livros(260, 500)}${vagas}${texto('maior ↑', 800, 60)}${texto('menor ↓', 800, 535)}`;
+    const queda = n && i === pilha.length - 1 ? (1 - cai) * -(y + 60) : 0;
+    return `${queda ? `<rect x="${600 - larg / 2}" y="${y}" width="${larg}" height="74" rx="14" fill="#fff" stroke="#14182b" stroke-width="3" stroke-dasharray="10 8"/>` : ''}<g transform="translate(0 ${queda.toFixed(1)})"><rect x="${600 - larg / 2}" y="${y}" width="${larg}" height="74" rx="14" fill="${n ? '#fff3bf' : '#fff'}" stroke="#14182b" stroke-width="3" ${n ? '' : 'stroke-dasharray="10 8"'}/>${n ? `<g transform="translate(${600 - larg / 2 + 40} ${y + 37}) scale(.108) translate(-500 -300)">${nivel('pessoa', FIGURA[n], 0)}</g>` : ''}${texto(n ?? `${i + 1}º`, n ? 632 : 600, y + 46)}</g>`;
+  });
+  // O cartão que cai passa na frente dos lugares vazios.
+  if (pilha.length) vagas.push(...vagas.splice(pilha.length - 1, 1));
+  return `${parede()}${bancadaDeMadeira(498)}${livros(260, 500)}${vagas.join('')}${texto('maior ↑', 800, 60)}${texto('menor ↓', 800, 535)}`;
 }

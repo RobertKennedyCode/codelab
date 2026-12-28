@@ -1,13 +1,14 @@
 /** Célula e níveis de organização (6º ano): zoom, dentro da célula e montagem dos níveis. */
+import { animador, suave } from '../../base/animar';
 import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
-import { semMovimento } from '../../base/efeitos';
+import { confete, semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios, type Pergunta } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { embaralhar } from '../../base/sorteio';
 import { misturar } from '../desafios';
 import { CAMINHOS, limitar, nivelEm, ORDEM, ordemCerta, PARTES, TEM, type Parte, type Vida } from './calculos';
-import { cenaDentro, cenaMontar, cenaZoom } from './desenho';
+import { cenaDentro, cenaMontar, cenaZoom, ESCALA, PARADAS } from './desenho';
 import './estilo.css';
 
 type Id = 'zoom' | 'dentro' | 'montar' | 'desafio';
@@ -40,19 +41,22 @@ const palco = montarPalco<Id>(document.body, {
   },
   abas: [
     { id: 'zoom', rotulo: 'Zoom', relogio: relogio3, mostrar: [...nomes, ['tamanho', 'Tamanho real']] },
-    { id: 'dentro', rotulo: 'Na célula', relogio: relogio3, mostrar: nomes },
+    { id: 'dentro', rotulo: 'Na célula', relogio: { ...relogio3, duracao: 3600 }, mostrar: [...nomes, ['vivo', 'Em funcionamento']] },
     { id: 'montar', rotulo: 'Montar níveis' },
     { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar: nomes },
   ] satisfies Aba<Id>[],
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     viajando = false;
     parte = null;
     lupa = { ...LUPA };
     if (aba === 'desafio') trilha.abrir();
+    animarCelula();
   },
   aoReiniciar: () => {
+    anima.parar();
     vida = 'pessoa';
     zoom = 0;
     viajando = false;
@@ -66,6 +70,8 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { mundo, relogio } = palco;
+/** Passeio da lupa (Na célula) ou queda do cartão (Montar níveis). */
+const anima = animador(() => palco.atualizar());
 
 /* ---------- Lupa arrastável ---------- */
 const desenhoMundo = svg('g') as SVGGElement;
@@ -73,6 +79,7 @@ const alvo = svg('g');
 alvo.innerHTML = '<circle class="pega" r="56"/><path d="M28 28l34 34" stroke="#14182b" stroke-width="16" stroke-linecap="round"/><circle r="40" fill="#fff" fill-opacity=".12" stroke="#14182b" stroke-width="9"/><circle r="4" fill="#14182b"/>';
 mundo.append(desenhoMundo, alvo);
 const moverLupa = (x: number, y: number) => {
+  anima.parar();
   lupa = { x: Math.min(840, Math.max(160, x)), y: Math.min(550, Math.max(50, y)) };
   procurar();
   palco.atualizar();
@@ -123,10 +130,16 @@ const viajar = () => {
 const quem = escolha<Vida>('Ser vivo', 'vida', [['pessoa', 'Pessoa'], ['planta', 'Planta'], ['bacteria', 'Bactéria']], (v) => trocarVida(v));
 const quemDentro = escolha<Vida>('Célula', 'celula-de', [['pessoa', 'Animal'], ['planta', 'Vegetal'], ['bacteria', 'Bactéria']], (v) => trocarVida(v));
 function trocarVida(v: Vida) {
+  anima.parar();
   vida = v;
   parte = null;
   lupa = { ...LUPA };
   irZoom(0);
+  animarCelula();
+}
+/** Dentro da célula nada fica parado: o relógio corre sozinho. */
+function animarCelula() {
+  if (abaAtual === 'dentro' && !semMovimento()) queueMicrotask(() => relogio.tocar());
 }
 const ctrlZoom = deslizante('Aproximação', { min: 0, max: 4, passo: 0.1 }, (v) => nivelEm(vida, v).nivel, irZoom);
 const botaoViajar = el('button', { type: 'button' }, '▶ Mergulhar até a célula');
@@ -142,10 +155,12 @@ const P_ZOOM: Pergunta = { pergunta: 'Ao aproximar o estômago, o que você espe
 palco.rodape('zoom').append(secao('Investigar: prever e observar', false, poeZoom.caixa));
 
 /* ---------- Dentro da célula ---------- */
+const botaoPasseio = el('button', { type: 'button' }, '▶ Passeio pela célula');
+botaoPasseio.addEventListener('click', () => anima.tocar(PARADAS[vida].length * 3000));
 const notaParte = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 const poeCel = preverObservarExplicar('▶ Ver a célula vegetal', () => trocarVida('planta'));
 const P_CEL: Pergunta = { pergunta: 'Qual destas estruturas a célula vegetal tem e a animal não tem?', opcoes: ['Núcleo', 'Cloroplasto', 'Membrana'], certa: 1, explicacao: 'Cloroplastos (fotossíntese) e parede celular estão na célula vegetal, não na animal. As duas têm membrana, núcleo, citoplasma e mitocôndrias.' };
-palco.painel('dentro').append(quemDentro.grupo, el('p', { class: 'observacao' }, 'Arraste a lupa (ou use as setas) sobre a célula.'), notaParte);
+palco.painel('dentro').append(quemDentro.grupo, el('p', { class: 'observacao' }, 'Arraste a lupa (ou use as setas) sobre a célula.'), botaoPasseio, notaParte);
 palco.rodape('dentro').append(secao('Investigar: prever e observar', false, poeCel.caixa));
 function novasPrevisoes() {
   poeZoom.definir(P_ZOOM);
@@ -160,7 +175,8 @@ function baguncar() {
     const b = el('button', { type: 'button', class: 'palpite', 'data-nivel': nome }, nome);
     b.addEventListener('click', () => {
       pilha.push(nome);
-      palco.atualizar();
+      anima.tocar(550);
+      if (ordemCerta(pilha)) confete();
     });
     return b;
   });
@@ -169,6 +185,7 @@ function baguncar() {
 baguncar();
 const desfazer = el('button', { type: 'button' }, '↩ Tirar o último');
 desfazer.addEventListener('click', () => {
+  anima.parar();
   pilha.pop();
   palco.atualizar();
 });
@@ -204,9 +221,21 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   const vista = aba === 'desafio' ? desafioVista : aba;
   if (viajando && vista === 'zoom') zoom = limitar(vida, tempo / 2);
   const comLupa = vista === 'dentro';
+  if (comLupa && anima.ativo) {
+    const paradas = PARADAS[vida];
+    const q = anima.f * paradas.length;
+    const i = Math.min(paradas.length - 1, Math.floor(q));
+    const ponto = (k: number) => {
+      if (k < 0) return LUPA;
+      const e = mostrar.has('nomes') ? ESCALA : 1;
+      return { x: 500 + (paradas[k][1] - 500) * e, y: 300 + (paradas[k][2] - 300) * e };
+    };
+    const [a, b, g] = [ponto(i - 1), ponto(i), suave(Math.min(1, (q - i) / 0.3))];
+    lupa = { x: a.x + (b.x - a.x) * g, y: a.y + (b.y - a.y) * g };
+  }
   desenhoMundo.innerHTML = vista === 'zoom' ? cenaZoom(vida, zoom, tempo, mostrar)
     : vista === 'dentro' ? cenaDentro(vida, null, tempo, mostrar, lupa)
-      : cenaMontar(pilha);
+      : cenaMontar(pilha, vista === 'montar' ? suave(anima.f) : 1);
   if (comLupa) {
     procurar();
     desenhoMundo.innerHTML = cenaDentro(vida, parte, tempo, mostrar, lupa);

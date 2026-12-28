@@ -1,5 +1,5 @@
 /** Olho em corte, lentes e raios em SVG (texto). Coordenadas 1000 × 600; eixo óptico em y = EIXO. */
-import { comprimentoDoOlho, focalizar, LONGE, pupilaMm, tipoDeLente, vergenciaDoObjeto, type Defeito } from './calculos';
+import { comprimentoDoOlho, focalizar, LONGE, pupilaMm, tipoDeLente, vergenciaDoObjeto, type Defeito, type Foco } from './calculos';
 
 export const EIXO = 370;
 const X_LENTE = 480;
@@ -84,10 +84,14 @@ export interface CenaDefeito {
   lente: number;
   tempo: number;
   mostrar: ReadonlySet<string>;
+  /** Olho de antes, enquanto ele muda de formato (`q` de 0 a 1). */
+  antes?: { foco: Foco; q: number };
 }
 
-export function cenaDefeito({ defeito, distancia, lente, tempo, mostrar }: CenaDefeito) {
-  const f = focalizar(defeito, distancia, lente);
+export function cenaDefeito({ defeito, distancia, lente, tempo, mostrar, antes }: CenaDefeito) {
+  const agora = focalizar(defeito, distancia, lente);
+  const mistura = (k: 'acomodacao' | 'desfocagem' | 'focoMm' | 'retinaMm') => (antes ? antes.foco[k] + (agora[k] - antes.foco[k]) * antes.q : agora[k]);
+  const f: Foco = { ...agora, acomodacao: mistura('acomodacao'), desfocagem: mistura('desfocagem'), focoMm: mistura('focoMm'), retinaMm: mistura('retinaMm') };
   const u = -vergenciaDoObjeto(distancia);
   const xf = xInterno(f.focoMm);
   const xr = xInterno(f.retinaMm);
@@ -111,17 +115,36 @@ export function cenaDefeito({ defeito, distancia, lente, tempo, mostrar }: CenaD
     ${texto(distancia >= LONGE ? 'longe (6 m ou mais)' : distancia < 1 ? `${Math.round(distancia * 100)} cm` : `${distancia.toFixed(1).replace('.', ',')} m`, Math.max(270, xObjeto(distancia)), 560)}
     ${texto(lente ? `lente ${tipoDeLente(lente)}` : 'sem lente', X_LENTE, EIXO + 135)}
     ${mostrar.has('esforco') ? `<g transform="translate(640 60)">${texto('esforço do cristalino', 100, 0)}<rect x="10" y="14" width="180" height="20" rx="10" fill="#fff" stroke="#14182b" stroke-width="3"/><rect x="13" y="17" width="${(174 * Math.min(8, f.acomodacao)) / 8}" height="14" rx="7" fill="#c2255c"/></g>` : ''}
-    ${texto('olho e distâncias fora de escala', 470, 588, 'style="font-size:16px"')}`;
+    ${texto('fora de escala', 560, 588)}`;
 }
 
 export interface CenaImagem {
   tempo: number;
   luz: number;
   mostrar: ReadonlySet<string>;
+  /** De 0 a 1: um pulso de luz vai da vela ao cérebro. */
+  viagem?: number;
 }
 
+const ETAPAS: Array<[peso: number, frase: string]> = [
+  [2, 'A luz sai da vela'], [1.1, '1. Atravessa a córnea'], [1.1, '2. Passa pela pupila'], [1.3, '3. O cristalino foca'],
+  [1.6, '4. Chega à retina, invertida'], [2.2, '5. O nervo óptico leva o sinal'], [1.8, '6. O cérebro entende: em pé!'],
+];
+const PESO = ETAPAS.reduce((s, [p]) => s + p, 0);
+/** Etapa da viagem da luz e quanto dela já passou. */
+export function etapaDaLuz(v: number) {
+  let resto = Math.min(0.9999, Math.max(0, v)) * PESO;
+  let i = 0;
+  while (resto >= ETAPAS[i][0]) resto -= ETAPAS[i++][0];
+  return { i, f: resto / ETAPAS[i][0], frase: ETAPAS[i][1] };
+}
+const curva = (a: number[], b: number[], c: number[], f: number) => [0, 1].map((k) => (1 - f) ** 2 * a[k] + 2 * f * (1 - f) * b[k] + f * f * c[k]);
+/** O olho visto de frente: a íris abre e fecha a pupila. */
+const deFrente = (mm: number, x: number, y: number) => `<g transform="translate(${x} ${y})"><path d="M-92 0Q0-88 92 0Q0 78-92 0z" fill="#fff" stroke="#14182b" stroke-width="5"/><circle r="43" fill="#2b8a7e" stroke="#14513f" stroke-width="4"/>${Array.from({ length: 24 }, (_, i) => `<path transform="rotate(${i * 15})" d="M0-40V-24" stroke="#63e6be" stroke-width="2.5"/>`).join('')}<circle r="${(mm * 4.4).toFixed(1)}" fill="#0b1026"/><circle cx="-13" cy="-14" r="7" fill="#fff"/><path d="M-96-12Q0-104 96-12" fill="none" stroke="#3b2314" stroke-width="7" stroke-linecap="round"/></g>${texto('de frente', x, y + 78)}`;
+
 /** Como vemos: a imagem chega invertida à retina e o cérebro a interpreta. */
-export function cenaImagem({ tempo, luz, mostrar }: CenaImagem) {
+export function cenaImagem({ tempo, luz, mostrar: pedidos, viagem }: CenaImagem) {
+  const mostrar = viagem === undefined ? pedidos : new Set([...pedidos, 'cerebro', 'imagem']);
   const sobe = Math.sin(tempo * 1.4) * 22;
   const topo = EIXO - 90 + sobe;
   const base = EIXO + 50 + sobe;
@@ -131,12 +154,32 @@ export function cenaImagem({ tempo, luz, mostrar }: CenaImagem) {
   const imagem = (y: number) => EIXO + ((EIXO - y) * (xr - no)) / (no - xo);
   const vela = (x: number, pe: number, altura: number, opacidade = 1) => `<g opacity="${opacidade}"><path d="M${x} ${pe}v${-altura * 0.72}" stroke="#e8590c" stroke-width="${Math.abs(altura) / 8}" stroke-linecap="round"/><path d="M${x} ${pe - altura}q${altura / 7} ${altura / 5} 0 ${altura / 4}q${-altura / 7} ${-altura / 20} 0 ${-altura / 4}z" fill="#ffd43b" stroke="#f08c00" stroke-width="3"/></g>`;
   const nervo = `M${xr + 8} ${EIXO + 44}q50 16 56 56t-60 54q-150 26-290-4`;
-  return `${fundo(luz)}${olho(comprimentoDoOlho(0), 2, pupilaMm(luz), mostrar.has('nomes'))}
+  let pulso = '';
+  if (viagem !== undefined) {
+    const { i, f, frase } = etapaDaLuz(viagem);
+    const xs = [xo, X_OLHO - 8, X_OLHO + 18, X_OLHO + 48, xr];
+    let [x, y] = [470, 525];
+    if (i < 4 || (i === 4 && f < 0.5)) {
+      x = i === 4 ? xs[3] + (xr - xs[3]) * f * 2 : i === 0 ? xo + (xs[1] - xo) * f : xs[i] + (xs[Math.min(4, i + (i === 3 ? 0 : 1))] - xs[i]) * Math.min(1, f * 2);
+      y = topo + ((EIXO - topo) * (x - xo)) / (no - xo);
+    } else if (i === 4) [x, y] = [xr, imagem(topo)];
+    else if (i === 5) {
+      const [sx, sy] = [xr + 8, EIXO + 44];
+      const p = ([a, b]: number[]) => [sx + a, sy + b];
+      const g = f * 3;
+      [x, y] = g < 0.6 ? curva(p([0, 0]), p([50, 16]), p([56, 56]), g / 0.6) : g < 1.2 ? curva(p([56, 56]), p([62, 96]), p([-4, 110]), (g - 0.6) / 0.6) : curva(p([-4, 110]), p([-154, 136]), p([-294, 106]), (g - 1.2) / 1.8);
+    }
+    const bate = 1 + 0.25 * Math.sin(tempo * 9);
+    pulso = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(26 * bate).toFixed(1)}" fill="${i > 4 ? '#ff6b9d' : '#ffd43b'}" opacity=".45"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="${i > 4 ? '#c2255c' : '#ffe066'}" stroke="#14182b" stroke-width="3"/>
+      <rect x="420" y="14" width="440" height="50" rx="12" fill="#ffe066" stroke="#14182b" stroke-width="4"/>${texto(frase, 640, 47)}`;
+  }
+  const lampada = `<path d="M480-600V34" stroke="#495057" stroke-width="4"/><circle cx="480" cy="78" r="${60 + luz * 0.5}" fill="#ffe066" opacity="${(luz / 260).toFixed(2)}"/><path d="M448 66q4-34 32-34t32 34z" fill="#495057"/><circle cx="480" cy="72" r="15" fill="${luz > 25 ? '#ffe066' : '#adb5bd'}" stroke="#495057" stroke-width="3"/>`;
+  return `${fundo(luz)}${viagem === undefined ? lampada : ''}${deFrente(pupilaMm(luz), 260, 110)}${olho(comprimentoDoOlho(0), 2, pupilaMm(luz), mostrar.has('nomes'))}
     ${vela(xo, base, 140)}
     ${raio(`M${xo} ${topo}L${no} ${EIXO}L${xr} ${imagem(topo)}`, tempo, '#d9480f')}${raio(`M${xo} ${base}L${no} ${EIXO}L${xr} ${imagem(base)}`, tempo, '#1971c2')}
     ${mostrar.has('imagem') ? vela(xr - 8, imagem(base), imagem(base) - imagem(topo), 0.95) + texto('imagem invertida', xr - 80, EIXO - 165) : ''}
     ${mostrar.has('cerebro') ? `<path d="${nervo}" fill="none" stroke="#f2c94c" stroke-width="9"/><path d="${nervo}" fill="none" stroke="#c2255c" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 44" stroke-dashoffset="${-tempo * 90}"/>
       <path d="M430 500q-40-4-36 30-10 30 34 34 20 22 54 4 46 8 46-28 8-34-34-34-20-22-64-6z" fill="#f7a8c4" stroke="#a61e4d" stroke-width="3"/><path d="M420 526q20-20 40 0t40-2M440 548q20-14 44 0" fill="none" stroke="#a61e4d" stroke-width="3"/>
       ${texto('cérebro:', 285, 505)}${texto('interpreta em pé', 285, 535)}` : ''}
-    ${texto(`pupila: ${pupilaMm(luz).toFixed(1).replace('.', ',')} mm`, 690, 130)}`;
+    ${texto(`pupila: ${pupilaMm(luz).toFixed(1).replace('.', ',')} mm`, 690, 130)}${pulso}`;
 }
