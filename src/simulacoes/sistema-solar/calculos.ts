@@ -26,6 +26,15 @@ export const angulo = (p: Planeta, anos: number) => p.fase + (2 * Math.PI * anos
 /** Raio no desenho: escala comprimida (logarítmica) ou proporcional. */
 export const raio = (a: number, real: boolean) => (real ? (a / 30.07) * 280 : 44 + 54 * Math.log(a / 0.387));
 
+/** Raio para a vista geral: órbitas igualmente espaçadas, na ordem certa, para nenhuma se amontoar. */
+export function raioEspacado(a: number) {
+  const i = PLANETAS.findIndex((p) => a <= p.a);
+  if (i === 0) return 72 * (a / PLANETAS[0].a);
+  const [antes, depois] = i < 0 ? [PLANETAS[6], PLANETAS[7]] : [PLANETAS[i - 1], PLANETAS[i]];
+  const f = Math.log(a / antes.a) / Math.log(depois.a / antes.a);
+  return 72 + ((i < 0 ? 6 : i - 1) + f) * 29.5;
+}
+
 export interface Destino { id: string; nome: string; km: number; nota: string }
 export const DESTINOS: Destino[] = [
   { id: 'lua', nome: 'Lua', km: 384_400, nota: 'Sem ar nem água líquida: precisa de abrigo e traje.' },

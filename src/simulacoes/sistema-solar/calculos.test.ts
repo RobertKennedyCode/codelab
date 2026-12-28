@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { angulo, DESTINOS, estrela, ESTRELAS, horas, indiceFase, PLANETAS, porId, raio, tempoPorExtenso, VELOCIDADES } from './calculos';
+import { angulo, DESTINOS, estrela, ESTRELAS, horas, indiceFase, PLANETAS, porId, raio, tempoPorExtenso, VELOCIDADES, raioEspacado } from './calculos';
 
 describe('sistema solar e estrelas', () => {
   it('segue a 3ª lei de Kepler (T² ≈ a³)', () => {
@@ -25,5 +25,15 @@ describe('sistema solar e estrelas', () => {
     expect(ESTRELAS.map((e) => e.fases.at(-1)!.forma)).toEqual(['ana', 'ana', 'neutrons', 'buraco']);
     const sol = estrela('sol');
     expect([indiceFase(sol, 0), indiceFase(sol, 6.5), indiceFase(sol, 99)]).toEqual([0, 3, 5]);
+  });
+});
+
+describe('vista geral', () => {
+  it('as órbitas ficam na ordem real e bem separadas', () => {
+    const r = PLANETAS.map((p) => raioEspacado(p.a));
+    r.slice(1).forEach((v, i) => expect(v - r[i]).toBeCloseTo(29.5));
+    expect(raioEspacado(2.7)).toBeGreaterThan(raioEspacado(1.524));
+    expect(raioEspacado(2.7)).toBeLessThan(raioEspacado(5.203));
+    expect(raioEspacado(35)).toBeGreaterThan(r[7]);
   });
 });

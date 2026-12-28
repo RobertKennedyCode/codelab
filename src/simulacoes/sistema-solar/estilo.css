@@ -8,3 +8,6 @@
   .tela-abas .abas { flex-wrap: wrap; }
   .tela-abas .abas .opcao { flex: 1 1 30%; }
 }
+.tocavel { cursor: pointer; }
+.tela-painel .vista { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 0 0.6rem; }
+.vista .opcao { margin: 0; gap: 0.3rem; min-height: 2.4rem; font-size: 0.95rem; }

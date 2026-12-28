@@ -6,7 +6,8 @@ import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { DESTINOS, ESTRELAS, estrela, horas, indiceFase, PLANETAS, POR_FASE, porId, tempoPorExtenso, VELOCIDADES, type Estrela } from './calculos';
-import { ceu, estrelas, galaxia, orbitas, posicao, tamanhos, viagem, xLinha } from './desenho';
+import { DEFS } from './astros';
+import { ceu, dePerto, estrelas, galaxia, LINHA_DOS_PLANETAS, naVista, orbitas, posicao, tamanhoNaOrbita, tamanhos, viagem, xLinha, type Camera, type Modo } from './desenho';
 import './estilo.css';
 
 type Tela = 'orbitas' | 'planetas' | 'viagem' | 'galaxia' | 'estrelas' | 'desafio';
@@ -20,7 +21,8 @@ let destino = 'marte';
 let velocidade = 'sonda';
 let nivel = 0;
 let tipo: Estrela['id'] = 'sol';
-let real = false;
+const CAMERA: Camera = { modo: 'todo', inclina: 55, real: false };
+let camera = { ...CAMERA };
 
 const tempoOrbita = { duracao: 1e5, porSegundo: 0.2, passo: 0.1 };
 const tempoLivre = { duracao: 1e7, porSegundo: 1, passo: 0.5 };
@@ -39,7 +41,7 @@ const palco = montarPalco<Tela>(document.body, {
       'Que condições um lugar precisaria ter para pessoas viverem lá? Algum destino atende?',
       'O que vai acontecer com a Terra enquanto o Sol envelhece?',
     ],
-    atividade: 'Construam no pátio um modelo do Sistema Solar em que 1 UA valha 1 metro: Netuno ficará a 30 m. Depois, cada grupo defende ou rejeita a ideia de morar em um destino, usando temperatura, ar, água, gravidade e tempo de viagem. No desenho, órbitas são tratadas como círculos, os planetas aparecem ampliados e a contagem de luas muda com novas descobertas. Os tempos de viagem são em linha reta, na menor distância média; viagens reais seguem rotas curvas e levam mais.',
+    atividade: 'Construam no pátio um modelo do Sistema Solar em que 1 UA valha 1 metro: Netuno ficará a 30 m. Depois, cada grupo defende ou rejeita a ideia de morar em um destino, usando temperatura, ar, água, gravidade e tempo de viagem. No desenho, as órbitas são círculos vistos de lado (por isso parecem ovais), as cores e texturas são ilustrativas, os planetas aparecem ampliados e a contagem de luas muda com novas descobertas. Os tempos de viagem são em linha reta, na menor distância média; viagens reais seguem rotas curvas e levam mais.',
   },
   abas: [
     { id: 'orbitas', rotulo: 'Órbitas', relogio: tempoOrbita, mostrar: mostrarOrbitas },
@@ -53,6 +55,8 @@ const palco = montarPalco<Tela>(document.body, {
   aoTrocarAba: (nova) => {
     aba = nova;
     if (nova === 'desafio') trilha.abrir();
+    // O espaço está sempre em movimento; só a viagem espera o botão de partir.
+    if (nova !== 'viagem' && !semMovimento()) r.tocar();
   },
   aoReiniciar: () => {
     escolhido = 'terra';
@@ -61,6 +65,8 @@ const palco = montarPalco<Tela>(document.body, {
     nivel = 0;
     tipo = 'sol';
     vistaDesafio = 'orbitas';
+    camera = { ...CAMERA };
+    comecar();
     previsao();
     trilha.reiniciar();
     if (aba === 'desafio') trilha.abrir();
@@ -70,16 +76,32 @@ const { mundo } = palco;
 const r = palco.relogio;
 
 /* ---------- Peças arrastáveis ---------- */
+const defs = svg('defs');
+defs.innerHTML = DEFS;
+palco.cena.prepend(defs);
+const espaco = svg('g');
+espaco.innerHTML = ceu;
 const fundo = svg('g');
-const mira = svg('g', {}, svg('circle', { r: 17, fill: 'none', stroke: '#ffd43b', 'stroke-width': 4, 'stroke-dasharray': '8 5' }), svg('circle', { class: 'pega', r: 24 }));
+// Tocar no planeta o escolhe; o menu ao lado faz o mesmo pelo teclado.
+const toques = PLANETAS.map((p) => {
+  const c = svg('circle', { class: 'pega tocavel' });
+  c.addEventListener('click', () => escolherPlaneta(p.id));
+  return c;
+});
+const anel = svg('circle', { r: 17, fill: 'none', stroke: '#ffd43b', 'stroke-width': 3, 'stroke-dasharray': '8 5' });
+const mira = svg('g', {}, anel, svg('circle', { class: 'pega', r: 30 }));
 const cursor = svg('g', {}, svg('circle', { r: 17, fill: '#fff', stroke: '#e8590c', 'stroke-width': 6 }), svg('circle', { class: 'pega', r: 30 }));
-mundo.append(fundo, mira, cursor);
+mundo.append(espaco, fundo, ...toques, mira, cursor);
 
-const escolherPlaneta = (id: string) => { escolhido = id; palco.atualizar(); };
+const escolherPlaneta = (id: string) => {
+  escolhido = id;
+  if (camera.modo === 'rochosos' && !naVista(camera).some((p) => p.id === id)) camera = { ...camera, modo: 'todo' };
+  palco.atualizar();
+};
 const rotularMira = arrastavel(palco.cena, mira, {
   rotulo: 'Marcador de planeta',
   aoArrastar: (p) => {
-    const perto = PLANETAS.map((q) => ({ q, d: Math.hypot(posicao(q, r.tempo, real).x - p.x, posicao(q, r.tempo, real).y - p.y) })).sort((a, b) => a.d - b.d)[0];
+    const perto = naVista(camera).map((q) => ({ q, d: Math.hypot(posicao(q, r.tempo, camera).x - p.x, posicao(q, r.tempo, camera).y - p.y) })).sort((a, b) => a.d - b.d)[0];
     escolherPlaneta(perto.q.id);
   },
   aoMover: (dx, dy) => {
@@ -104,11 +126,17 @@ const rotularCursor = arrastavel(palco.cena, cursor, {
 function menuPlaneta(nome: string) {
   return escolha<string>('Planeta', nome, PLANETAS.map((p) => [p.id, p.nome]), escolherPlaneta);
 }
+const menuVista = escolha<Modo>('Vista', 'duas vista', [['todo', 'Todos'], ['rochosos', 'Rochosos'], ['perto', 'De perto']], (modo) => {
+  camera = { ...camera, modo };
+  if (modo === 'rochosos' && !naVista(camera).some((p) => p.id === escolhido)) escolhido = 'terra';
+  palco.atualizar();
+});
+const ctrlInclina = deslizante('Inclinar a vista', { min: 0, max: 75, passo: 5 }, (v) => (v === 0 ? 'de cima' : `${v}°`), (inclina) => { camera = { ...camera, inclina }; palco.atualizar(); });
 const menuOrbita = menuPlaneta('planeta-orbita');
 const menuTamanho = menuPlaneta('planeta-tamanho');
 const menuDes = menuPlaneta('planeta-desafio');
 const notaOrbita = el('p', { class: 'medida' });
-palco.painel('orbitas').append(menuOrbita.grupo, notaOrbita);
+palco.painel('orbitas').append(menuVista.grupo, menuOrbita.grupo, ctrlInclina.caixa, notaOrbita);
 const vida = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 palco.painel('planetas').append(menuTamanho.grupo);
 palco.rodape('planetas').append(secao('Dá para viver lá?', false, vida));
@@ -172,15 +200,18 @@ palco.painel('desafio').append(trilha.caixa, menuDes.grupo, menuMassaDes.grupo);
 function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
   aba = tela;
   const vista: Vista = tela === 'desafio' ? vistaDesafio : tela;
-  real = mostrar.has('real');
-  mira.setAttribute('display', vista === 'orbitas' ? 'inline' : 'none');
+  camera = { ...camera, real: mostrar.has('real') };
+  if (tela === 'desafio' && camera.modo !== 'todo') camera = { ...camera, modo: 'todo' };
+  const perto = camera.modo === 'perto';
+  mira.setAttribute('display', vista === 'orbitas' && !perto ? 'inline' : 'none');
   cursor.setAttribute('display', vista === 'estrelas' ? 'inline' : 'none');
-  let g = ceu;
+  let g = '';
   const p = porId(escolhido);
   if (vista === 'orbitas') {
     // No desafio as órbitas aparecem sempre.
-    g += orbitas(tempo, escolhido, tela === 'desafio' ? new Set([...mostrar, 'orbitas']) : mostrar);
-    const pos = posicao(p, tempo, real);
+    g += perto ? dePerto(p, tempo * 5, mostrar.has('nomes')) : orbitas(tempo, escolhido, camera, tela === 'desafio' ? new Set([...mostrar, 'orbitas']) : mostrar);
+    const pos = posicao(p, tempo, camera);
+    anel.setAttribute('r', String(tamanhoNaOrbita(p, camera) * (p.id === 'saturno' ? 2.1 : 1.2) + 8));
     mira.setAttribute('transform', `translate(${pos.x} ${pos.y})`);
     rotularMira(`Marcador em ${p.nome}. Setas trocam de planeta.`);
   } else if (vista === 'planetas') g += tamanhos(escolhido, tempo, mostrar.has('ficha'), p);
@@ -188,7 +219,7 @@ function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
     const d = DESTINOS.find((x) => x.id === destino)!;
     const v = VELOCIDADES.find((x) => x.id === velocidade)!;
     const total = tempoPorExtenso(horas(d.km, v.kmh));
-    g += viagem(d, tempo / DURACAO_VIAGEM, mostrar, total);
+    g += viagem(d, tempo / DURACAO_VIAGEM, mostrar, total, tempoPorExtenso((horas(d.km, v.kmh) * tempo) / DURACAO_VIAGEM));
     const t = tempo >= DURACAO_VIAGEM ? `Chegou a ${d.nome} depois de ${total}. ${d.nota}` : tempo > 0 ? 'Viajando…' : 'A animação tem sempre a mesma duração; o tempo real aparece na chegada.';
     if (notaViagem.textContent !== t) notaViagem.textContent = t;
   } else if (vista === 'galaxia') g += galaxia(nivel, tempo);
@@ -205,6 +236,20 @@ function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
     if (r.tocando && tempo >= e.fases.length * POR_FASE - 0.01) r.pausar();
   }
   fundo.innerHTML = g;
+  toques.forEach((c, i) => {
+    const q = PLANETAS[i];
+    const naLinha = vista === 'planetas';
+    const existe = naLinha || (vista === 'orbitas' && !perto && naVista(camera).includes(q));
+    c.setAttribute('display', existe ? 'inline' : 'none');
+    if (!existe) return;
+    const { x, y } = naLinha ? { x: LINHA_DOS_PLANETAS.xs[i], y: LINHA_DOS_PLANETAS.y } : posicao(q, tempo, camera);
+    c.setAttribute('cx', x.toFixed(1));
+    c.setAttribute('cy', y.toFixed(1));
+    c.setAttribute('r', String(naLinha ? Math.max(18, q.diametro / 3600) : Math.max(24, tamanhoNaOrbita(q, camera) + 6)));
+  });
+  menuVista.marcar(camera.modo);
+  ctrlInclina.definir(camera.inclina);
+  ctrlInclina.caixa.hidden = perto;
   for (const m of [menuOrbita, menuTamanho, menuDes]) m.marcar(escolhido);
   menuDes.grupo.hidden = vista !== 'orbitas';
   menuMassaDes.grupo.hidden = vista !== 'estrelas';
@@ -219,6 +264,11 @@ function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
   if (vida.textContent !== lugar) vida.textContent = lugar;
 }
 
+/** Nomes e órbitas já aparecem: aqui eles orientam, não entregam resposta. */
+function comecar() {
+  palco.marcar('orbitas');
+  palco.marcar('nomes');
+}
 previsao();
+comecar();
 palco.iniciar();
-r.pausar();
