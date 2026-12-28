@@ -1,3 +1,19 @@
 .tela-painel .partes, .tela-painel .operacao, .tela-painel .partes-desafio { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; padding: 0.25rem 0.5rem; }
 .tela-painel .partes legend, .tela-painel .operacao legend { font-size: 0.95rem; }
 .partes .opcao, .operacao .opcao, .partes-desafio .opcao { min-height: 2.5rem; margin: 0; }
+/* Mar vivo */
+.rr-nuvem { animation: rr-lado 26s ease-in-out infinite alternate; }
+.rr-barco { animation: rr-balanco 4s ease-in-out infinite alternate; transform-origin: 366px 330px; }
+.rr-onda { animation: rr-onda 5s linear infinite; }
+.rr-peixe { animation: rr-peixe 14s ease-in-out infinite alternate; }
+.rr-peixe.volta { animation-direction: alternate-reverse; animation-duration: 18s; }
+.rr-alga { animation: rr-alga 4s ease-in-out infinite alternate; transform-origin: bottom; transform-box: fill-box; }
+.rr-alga.lenta { animation-duration: 6s; }
+.rr-bolha { animation: rr-bolha 7s linear infinite; }
+.rr-bolha.b2 { animation-delay: -3s; }
+@keyframes rr-lado { to { transform: translateX(90px); } }
+@keyframes rr-balanco { from { transform: rotate(-3deg); } to { transform: translateX(40px) rotate(3deg); } }
+@keyframes rr-onda { to { transform: translateX(80px); } }
+@keyframes rr-peixe { to { transform: translateX(260px); } }
+@keyframes rr-alga { from { transform: skewX(-7deg); } to { transform: skewX(7deg); } }
+@keyframes rr-bolha { from { opacity: 0.9; } to { transform: translateY(-200px); opacity: 0; } }

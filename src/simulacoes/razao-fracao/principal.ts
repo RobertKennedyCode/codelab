@@ -1,4 +1,5 @@
 /** Razão e fração (7º ano): receita de suco, comparar misturas e repartir pizzas. */
+import { animador } from '../../base/animar';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
@@ -14,8 +15,8 @@ let v = { ...inicial };
 let abaAtual: Id = 'suco';
 let cenaDoDesafio: Exclude<Id, 'desafio'> = 'suco';
 
-const bater = { duracao: 1, porSegundo: 0.6, passo: 0.25 };
-const entrega = () => ({ duracao: v.pizzas * v.pessoas, porSegundo: 4, passo: 1 });
+const bater = { duracao: 1, porSegundo: 0.4, passo: 0.25 };
+const entrega = () => ({ duracao: v.pizzas * v.pessoas, porSegundo: 1.8, passo: 1 });
 const abas: Aba<Id>[] = [
   { id: 'suco', rotulo: 'Receita', relogio: bater, mostrar: [['razao', 'Razão'], ['fracao', 'Fração'], ['decimal', 'Decimal e %']] },
   { id: 'comparar', rotulo: 'Comparar', relogio: bater, mostrar: [['fracoes', 'Frações'], ['mesmo', 'Mesmo denominador'], ['veredito', 'Qual é mais forte']] },
@@ -40,6 +41,7 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     relogio.pausar();
     if (aba === 'repartir') relogio.configurar(entrega());
@@ -50,6 +52,7 @@ const palco = montarPalco<Id>(document.body, {
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     v = { ...inicial };
     cenaDoDesafio = 'suco';
     relogio.pausar();
@@ -63,15 +66,22 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+/** Um copo a mais sendo despejado. */
+const anima = animador(() => palco.atualizar());
+let copoNovo: 'suco' | 'agua' | 's1' | 'a1' | 's2' | 'a2' = 'agua';
 const fundo = svg('g');
 
 const MAXIMOS: Record<keyof typeof inicial, [number, number]> = { suco: [1, 6], agua: [1, 6], s1: [1, 6], a1: [1, 6], s2: [1, 6], a2: [1, 6], pizzas: [1, 5], pessoas: [2, 8] };
 function mudar(novo: Partial<typeof inicial>) {
+  anima.parar();
+  const antes = { ...v };
   for (const [k, valor] of Object.entries(novo) as Array<[keyof typeof inicial, number]>) v[k] = limitar(valor, ...MAXIMOS[k]);
   relogio.pausar();
   if (abaAtual === 'repartir') relogio.configurar(entrega());
   relogio.voltar();
   palco.atualizar();
+  const [k] = Object.keys(novo) as Array<keyof typeof inicial>;
+  if (Object.keys(novo).length === 1 && k !== 'pizzas' && k !== 'pessoas' && v[k] > antes[k]) { copoNovo = k; anima.tocar(650); }
 }
 function animar() {
   if (semMovimento()) relogio.irPara(Number.MAX_SAFE_INTEGER);
@@ -151,9 +161,10 @@ palco.rodape('desafio').append(extraSuco, extraComparar);
 function desenhar({ aba, tempo: t, mostrar }: Quadro<Id>) {
   const qual = aba === 'desafio' ? cenaDoDesafio : aba;
   const ver = aba === 'desafio' ? new Set<string>() : mostrar;
-  pintar(fundo, qual === 'suco' ? cenaSuco(v.suco, v.agua, t, ver) : qual === 'comparar' ? cenaComparar(v.s1, v.a1, v.s2, v.a2, Math.min(1, t), ver) : cenaRepartir(v.pizzas, v.pessoas, t, ver));
+  const copo = anima.ativo ? { suco: copoNovo.startsWith('s'), f: anima.f } : undefined;
+  pintar(fundo, qual === 'suco' ? cenaSuco(v.suco, v.agua, t, ver, copo) : qual === 'comparar' ? cenaComparar(v.s1, v.a1, v.s2, v.a2, Math.min(1, t), ver, copo && { ...copo, b: copoNovo.endsWith('2') }) : cenaRepartir(v.pizzas, v.pessoas, t, ver));
   puxador.setAttribute('display', qual === 'suco' ? 'inline' : 'none');
-  puxador.setAttribute('transform', `translate(290 ${BASE - (v.suco + v.agua) * COPO})`);
+  puxador.setAttribute('transform', `translate(330 ${BASE - (v.suco + v.agua) * COPO})`);
   rotular(`Nível da jarra: ${v.agua} de água. Arraste ou use as setas.`);
   for (const [k, c] of controles) c.definir(v[k]);
   extraSuco.hidden = cenaDoDesafio !== 'suco';

@@ -10,6 +10,15 @@ const corDe = (p: number) => (p < 0 ? VERDE : p > 0 ? VERMELHO : '#14182b');
 
 const tenis = `<g stroke-linejoin="round"><path d="M-108 34q-6-58 18-78l40 14q14 12 34 2l34 36q50 8 82 20 16 8 12 26z" fill="#4263eb" stroke="#1c2f8a" stroke-width="5"/><path d="M-110 34h222q8 30-20 32H-94q-22-4-16-32z" fill="#fff" stroke="#495057" stroke-width="5"/><path d="M-92 66h176" stroke="#495057" stroke-width="8" stroke-dasharray="16 8"/><path d="M-30-14l-18 20M-10-6L-28 16M12 4L-6 26" stroke="#fff" stroke-width="6"/><path d="M-96 8q52 8 96-2" fill="none" stroke="#ffd43b" stroke-width="7"/></g>`;
 
+export type Produto = 'tenis' | 'mochila' | 'jogo' | 'bicicleta';
+export const PRODUTOS: Array<[Produto, string, number]> = [['tenis', 'Tênis', 80], ['mochila', 'Mochila', 200], ['jogo', 'Jogo', 120], ['bicicleta', 'Bicicleta', 500]];
+const roda = (x: number) => `<circle cx="${x}" cy="30" r="36" fill="none" stroke="#343a40" stroke-width="8"/>${[0, 60, 120].map((a) => `<path transform="rotate(${a} ${x} 30)" d="M${x - 33} 30h66" stroke="#adb5bd" stroke-width="2"/>`).join('')}`;
+const FIGURAS: Record<Produto, string> = {
+  tenis,
+  mochila: '<g stroke="#5c1e00" stroke-width="5" stroke-linejoin="round"><path d="M-24-62q0-24 24-24t24 24" fill="none" stroke-width="9"/><path d="M-58 62V-26q0-40 58-40t58 40v88z" fill="#e8590c"/><rect x="-40" y="2" width="80" height="50" rx="10" fill="#ff922b"/><path d="M-26 14h52" stroke="#ffd43b" stroke-width="6"/><path d="M-40-26h80" stroke="#ffd43b" stroke-width="6"/></g>',
+  jogo: '<g stroke="#14182b" stroke-width="5" stroke-linejoin="round"><path d="M-70-34h140q34 6 38 60 0 38-26 36-20-2-36-30h-92q-16 28-36 30-26 2-26-36 4-54 38-60z" fill="#5f3dc4"/><path d="M-62-6h36M-44-24v36" stroke="#fff" stroke-width="11"/><circle cx="44" cy="-16" r="8" fill="#ff8787"/><circle cx="64" cy="0" r="8" fill="#69db7c"/><circle cx="24" cy="0" r="8" fill="#ffd43b"/><circle cx="44" cy="16" r="8" fill="#74c0fc"/></g>',
+  bicicleta: `${roda(-66)}${roda(66)}<path d="M-66 30L-30-34H40L66 30M-30-34L0 30 40-34M-66 30H0" fill="none" stroke="#e03131" stroke-width="9" stroke-linejoin="round"/><path d="M-30-34l-6-18m-14 0h28M40-34l-6-26h22" fill="none" stroke="#14182b" stroke-width="7" stroke-linecap="round"/><circle cy="30" r="9" fill="#495057"/>`,
+};
 const fundoLoja = () => `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#e5dbff"/>
   <path d="M-2000 300H3000V3000H-2000z" fill="#f1dfc0"/>
   ${Array.from({ length: 18 }, (_, i) => `<path d="M${-220 + i * 80} -10h80v30q-40 40-80 0z" fill="${i % 2 ? '#fff' : '#7048e8'}" stroke="#3b2a8a" stroke-width="2"/>`).join('')}`;
@@ -24,12 +33,13 @@ const barra = (y: number, p: number, rotulo: string, valor: string) => {
   return s + tx(rotulo, BARRA.x0, y - 9, 'p halo', '#14182b', 'start') + tx(valor, BARRA.x0 + 8, y + 31, 'p halo', '#14182b', 'start');
 };
 
-export function cenaPreco(preco: number, p: number, mostrar: ReadonlySet<string>) {
+/** `troca` de 0 a 1: a etiqueta balança enquanto o preço é remarcado. */
+export function cenaPreco(preco: number, p: number, mostrar: ReadonlySet<string>, produto: Produto = 'tenis', troca = 1) {
   const original = preco * 100;
   const novo = aplicar(original, p);
   let s = fundoLoja();
-  s += `<rect x="180" y="62" width="320" height="200" rx="16" fill="#fff" stroke="#495057" stroke-width="6"/><g transform="translate(340 164)">${tenis}</g><rect x="210" y="236" width="260" height="14" rx="6" fill="#adb5bd"/>`;
-  s += `<g transform="translate(660 66)"><path d="M0-30v26" stroke="#495057" stroke-width="3"/><path d="M-130 36L0-6l130 42v146a12 12 0 0 1-12 12H-118a12 12 0 0 1-12-12z" fill="${p < 0 ? '#d3f9d8' : p > 0 ? '#ffe3e3' : '#fff'}" stroke="#14182b" stroke-width="4"/><circle cy="20" r="9" fill="#e5dbff" stroke="#14182b" stroke-width="3"/>
+  s += `<rect x="180" y="62" width="320" height="200" rx="16" fill="#fff" stroke="#495057" stroke-width="6"/><g transform="translate(340 164)">${FIGURAS[produto]}</g><rect x="210" y="236" width="260" height="14" rx="6" fill="#adb5bd"/>`;
+  s += `<g transform="translate(660 66) rotate(${(14 * Math.sin(troca * 6 * Math.PI) * (1 - troca)).toFixed(2)} 0 -30)"><path d="M0-30v26" stroke="#495057" stroke-width="3"/><path d="M-130 36L0-6l130 42v146a12 12 0 0 1-12 12H-118a12 12 0 0 1-12-12z" fill="${p < 0 ? '#d3f9d8' : p > 0 ? '#ffe3e3' : '#fff'}" stroke="#14182b" stroke-width="4"/><circle cy="20" r="9" fill="#e5dbff" stroke="#14182b" stroke-width="3"/>
     ${tx(`de ${reais(original)}`, 0, 64, 'p')}${tx(sinal(p), 0, 120, 'gg', corDe(p))}${tx(nomeDaMudanca(p), 0, 150, 'p')}${tx(mostrar.has('final') ? `por ${reais(novo)}` : 'por R$ ?', 0, 184, '', '#2b3fb8')}</g>`;
   s += `<rect x="150" y="316" width="700" height="270" rx="18" fill="#fff" opacity=".95"/>`;
   s += barra(354, 0, 'Preço original: 100%', reais(original));
@@ -61,6 +71,10 @@ export function cenaDupla(preco: number, p: number, q: number, t: number, mostra
   s += `<path d="M440 96v308" stroke="#e8590c" stroke-width="3" stroke-dasharray="4 6"/>` + tx('preço do começo', 440, 420, 'p halo', '#a84300');
   if (mostrar.has('fator')) s += tx(`× ${numero(fator(p))} × ${numero(fator(q))} = × ${numero(fator(p) * fator(q))}`, 500, 478, '', '#5f3dc4');
   if (mostrar.has('total')) s += tx(`No total: ${sinal(total(p, q))}`, 500, 524, 'g', corDe(total(p, q)));
+  if (t >= 2 && mostrar.has('valores')) {
+    const dif = fim - original;
+    s += `<path d="M${180 + Math.min(260, L(fim))} 360H${180 + Math.max(260, L(fim))}" stroke="${corDe(dif)}" stroke-width="9"/>` + tx(dif ? `${reais(Math.abs(dif))} ${dif < 0 ? 'abaixo' : 'acima'} do começo` : 'voltou ao preço do começo', 500, 562, '', corDe(dif));
+  }
   if (t < 2) s += tx('Toque ▶ para ver as mudanças.', 500, 566, 'p', '#495057');
   return s;
 }

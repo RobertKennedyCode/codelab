@@ -1,4 +1,6 @@
 /** Acréscimos e descontos (7º ano): etiqueta, barras de preço e mudanças seguidas. */
+import { animador, suave } from '../../base/animar';
+import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
@@ -6,11 +8,12 @@ import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palc
 import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
 import { aplicar, arredondar, limitar, reais, sinal, total } from './calculos';
-import { BARRA, cenaDupla, cenaPreco } from './desenho';
+import { BARRA, cenaDupla, cenaPreco, PRODUTOS, type Produto } from './desenho';
 
 type Id = 'preco' | 'dupla' | 'desafio';
 const inicial = { preco: 80, p: 0, q: 0 };
 let { preco, p, q } = inicial;
+let produto: Produto = 'tenis';
 let abaAtual: Id = 'preco';
 let cenaDoDesafio: 'preco' | 'dupla' = 'preco';
 
@@ -38,6 +41,7 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     relogio.pausar();
     relogio.voltar();
@@ -46,6 +50,8 @@ const palco = montarPalco<Id>(document.body, {
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
+    produto = 'tenis';
     ({ preco, p, q } = inicial);
     cenaDoDesafio = 'preco';
     relogio.pausar();
@@ -57,9 +63,19 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+const anima = animador(() => palco.atualizar());
+let pAntes = 0;
+/** Muda o preço com a barra e a etiqueta se mexendo. */
+function remarcar(novo: { preco?: number; p: number }) {
+  const de = p;
+  mudar(novo);
+  pAntes = de;
+  anima.tocar(1100);
+}
 const fundo = svg('g');
 
 function mudar(novo: { preco?: number; p?: number; q?: number }) {
+  anima.parar();
   preco = limitar(arredondar(novo.preco ?? preco, 10), 10, 500);
   p = limitar(arredondar(novo.p ?? p, 5), -90, 100);
   q = limitar(arredondar(novo.q ?? q, 5), -90, 100);
@@ -87,7 +103,8 @@ const um = controles();
 const dois = controles();
 const tres = controles();
 
-const poePreco = preverObservarExplicar('Remarcar e observar', () => mudar({ preco: 120, p: 15 }));
+const menuProduto = escolha<Produto>('Produto', 'duas produto', PRODUTOS.map(([id, nome]) => [id, nome]), (v) => { produto = v; mudar({ preco: PRODUTOS.find(([id]) => id === v)![2] }); });
+const poePreco = preverObservarExplicar('Remarcar e observar', () => { mudar({ p: 0 }); remarcar({ preco: 120, p: 15 }); });
 function novaPrevisaoPreco() {
   poePreco.definir({
     pergunta: 'Um tênis de R$ 120,00 teve acréscimo de 15%. Quanto passou a custar?',
@@ -96,7 +113,7 @@ function novaPrevisaoPreco() {
     explicacao: '10% de 120 é 12 e 5% é 6: o acréscimo é R$ 18,00. O preço novo é 120 + 18 = 138, o mesmo que 120 × 1,15.',
   });
 }
-palco.painel('preco').append(um.preco.caixa, um.p.caixa);
+palco.painel('preco').append(menuProduto.grupo, um.preco.caixa, um.p.caixa, el('div', { class: 'numeros', role: 'group', 'aria-label': 'Ofertas' }, ...[-50, -25, -10, 10, 100].map((v) => botao(sinal(v), () => remarcar({ p: v }), 'opcional'))));
 palco.rodape('preco').append(secao('Prever e observar', false, poePreco.caixa), el('p', { class: 'explicacao' }, 'Arraste a bolinha amarela no fim da barra para mudar o preço, ou use as setas.'));
 
 const poeDupla = preverObservarExplicar('Remarcar duas vezes', () => {
@@ -119,6 +136,7 @@ dois.p.caixa.querySelector('label')!.textContent = '1ª mudança';
 /* ---------- Desafios ---------- */
 function preparar(qual: 'preco' | 'dupla', novoPreco: number) {
   cenaDoDesafio = qual;
+  produto = novoPreco === 200 ? 'mochila' : novoPreco === 80 ? 'jogo' : 'tenis';
   mudar({ preco: novoPreco, p: 0, q: 0 });
 }
 const trilha = trilhaDeDesafios(misturar([
@@ -136,9 +154,11 @@ function desenhar({ aba, tempo: t, mostrar }: Quadro<Id>) {
   const qual = aba === 'desafio' ? cenaDoDesafio : aba;
   // No desafio nada do "Mostrar" vale: entregaria a resposta.
   const ver = aba === 'desafio' ? new Set<string>() : mostrar;
-  pintar(fundo, qual === 'preco' ? cenaPreco(preco, p, ver) : cenaDupla(preco, p, q, aba === 'desafio' ? 2 : t, ver));
+  const pAgora = anima.ativo ? Math.round(pAntes + (p - pAntes) * suave(anima.f)) : p;
+  menuProduto.marcar(produto);
+  pintar(fundo, qual === 'preco' ? cenaPreco(preco, pAgora, ver, produto, anima.f) : cenaDupla(preco, p, q, aba === 'desafio' ? 2 : t, ver));
   puxador.setAttribute('display', qual === 'preco' ? 'inline' : 'none');
-  puxador.setAttribute('transform', `translate(${BARRA.x0 + (100 + p) * BARRA.por} 465)`);
+  puxador.setAttribute('transform', `translate(${BARRA.x0 + (100 + pAgora) * BARRA.por} 465)`);
   rotular(`Preço novo: ${100 + p}% do original (${sinal(p)}). Arraste ou use as setas.`);
   for (const c of [um, dois, tres]) {
     c.preco.definir(preco);

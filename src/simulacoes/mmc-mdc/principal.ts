@@ -1,5 +1,8 @@
 /** Divisores e múltiplos comuns (7º ano): sapos que saltam (MMC) e piso de azulejos (MDC). */
+import { animador } from '../../base/animar';
+import { botao } from '../../base/controles';
 import { el, svg } from '../../base/dom';
+import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
@@ -14,7 +17,7 @@ let abaAtual: Id = 'saltos';
 /** Cena usada no desafio: a do desafio atual. */
 let cenaDoDesafio: 'saltos' | 'piso' = 'saltos';
 
-const tempo = { duracao: LIMITE, porSegundo: 6, passo: 1 };
+const tempo = { duracao: LIMITE, porSegundo: 5, passo: 1 };
 const abas: Aba<Id>[] = [
   { id: 'saltos', rotulo: 'Saltos', relogio: tempo, mostrar: [['comuns', 'Pintar os encontros'], ['listas', 'Listas de múltiplos'], ['mmc', 'MMC']] },
   { id: 'piso', rotulo: 'Piso', mostrar: [['quantos', 'Quantidade de azulejos'], ['divisores', 'Divisores'], ['mdc', 'MDC']] },
@@ -38,6 +41,7 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     relogio.pausar();
     relogio.voltar();
@@ -46,6 +50,7 @@ const palco = montarPalco<Id>(document.body, {
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     ({ a, b, largura, altura, lado } = inicial);
     cenaDoDesafio = 'saltos';
     relogio.pausar();
@@ -57,17 +62,31 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+const anima = animador(() => palco.atualizar());
+/** Piso sendo assentado ou cada lado sendo testado; `meta` é onde o relógio dos sapos para. */
+let acao: 'assentar' | 'testar' | null = null;
+let meta: number | null = null;
+function parar() { acao = null; meta = null; anima.parar(); }
+function assentar() { parar(); acao = 'assentar'; anima.tocar(2400, () => { acao = null; }); }
+const ladosTestados = () => Math.min(largura, altura);
+function testar() {
+  parar();
+  acao = 'testar';
+  anima.tocar(ladosTestados() * 420, () => { acao = null; mudarPiso(largura, altura, mdc(largura, altura)); });
+}
 const fundo = svg('g');
 
 const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(v)));
 function mudarSaltos(na: number, nb: number) {
   a = limitar(na, 2, 10);
   b = limitar(nb, 2, 10);
+  parar();
   relogio.pausar();
   relogio.voltar();
   palco.atualizar();
 }
 function mudarPiso(l: number, h: number, s: number) {
+  parar();
   largura = limitar(l, 6, 48);
   altura = limitar(h, 6, 36);
   lado = limitar(s, 1, Math.min(largura, altura));
@@ -90,7 +109,8 @@ const ctrlA = deslizante('Salto do sapo azul', { min: 2, max: 10 }, String, (v) 
 const ctrlB = deslizante('Salto do sapo laranja', { min: 2, max: 10 }, String, (v) => mudarSaltos(a, v));
 const poeSaltos = preverObservarExplicar('Soltar os sapos', () => {
   mudarSaltos(4, 6);
-  relogio.irPara(24);
+  if (semMovimento()) relogio.irPara(24);
+  else { meta = 24; relogio.tocar(); }
 });
 function novaPrevisaoSaltos() {
   poeSaltos.definir({
@@ -106,7 +126,7 @@ palco.rodape('saltos').append(secao('Prever e observar', false, poeSaltos.caixa)
 const ctrlL = deslizante('Largura do piso', { min: 6, max: 48 }, (v) => `${v} dm`, (v) => mudarPiso(v, altura, lado));
 const ctrlH = deslizante('Comprimento do piso', { min: 6, max: 36 }, (v) => `${v} dm`, (v) => mudarPiso(largura, v, lado));
 const ctrlS = deslizante('Lado do azulejo quadrado', { min: 1, max: 36 }, (v) => `${v} dm`, (v) => mudarPiso(largura, altura, v));
-const poePiso = preverObservarExplicar('Assentar os azulejos', () => mudarPiso(24, 18, 6));
+const poePiso = preverObservarExplicar('Assentar os azulejos', () => { mudarPiso(24, 18, 6); assentar(); });
 function novaPrevisaoPiso() {
   poePiso.definir({
     pergunta: 'Qual é o maior azulejo quadrado que cobre um piso de 24 dm por 18 dm sem cortar nenhum?',
@@ -115,7 +135,7 @@ function novaPrevisaoPiso() {
     explicacao: 'O lado precisa ser divisor de 24 e de 18. Os divisores comuns são 1, 2, 3 e 6; o maior, 6, é o MDC(24, 18).',
   });
 }
-palco.painel('piso').append(ctrlS.caixa, ctrlL.caixa, ctrlH.caixa);
+palco.painel('piso').append(ctrlS.caixa, el('div', { class: 'numeros' }, botao('Assentar', assentar), botao('Testar lado por lado', testar)), ctrlL.caixa, ctrlH.caixa);
 palco.rodape('piso').append(secao('Prever e observar', false, poePiso.caixa), el('p', { class: 'explicacao' }, 'Arraste a bolinha amarela no canto do primeiro azulejo, ou use as setas.'));
 
 /* ---------- Desafios ---------- */
@@ -142,12 +162,14 @@ const dS = deslizante('Lado do azulejo quadrado', { min: 1, max: 36 }, (v) => `$
 extrasDesafio.append(dA.caixa, dB.caixa, dS.caixa);
 palco.rodape('desafio').append(extrasDesafio);
 
-function desenhar({ aba, tempo: t, mostrar }: Quadro<Id>) {
+function desenhar({ aba, tempo: t, tocando, mostrar }: Quadro<Id>) {
+  if (meta !== null && t >= meta) { const fim = meta; meta = null; queueMicrotask(() => { relogio.pausar(); relogio.irPara(fim); }); }
+  const testando = acao === 'testar' ? Math.min(ladosTestados(), 1 + Math.floor(anima.f * ladosTestados())) : 0;
   const qual = aba === 'desafio' ? cenaDoDesafio : aba;
   // No desafio nada do "Mostrar" vale: as marcas de outra aba entregariam a resposta.
   const ver = aba === 'desafio' ? new Set<string>() : mostrar;
-  pintar(fundo, qual === 'saltos' ? cenaSaltos(a, b, t, ver) : cenaPiso(largura, altura, lado, ver));
-  puxador.setAttribute('display', qual === 'piso' ? 'inline' : 'none');
+  pintar(fundo, qual === 'saltos' ? cenaSaltos(a, b, t, ver, tocando) : cenaPiso(largura, altura, testando || lado, ver, acao === 'assentar' ? anima.f : 1, testando ? Array.from({ length: testando }, (_, i) => i + 1).filter((l) => encaixa(largura, altura, l)) : undefined));
+  puxador.setAttribute('display', qual === 'piso' && !acao ? 'inline' : 'none');
   const m = medidasDoPiso(largura, altura);
   puxador.setAttribute('transform', `translate(${m.x + lado * m.u} ${m.y + lado * m.u})`);
   rotular(`Lado do azulejo: ${lado} dm. Arraste ou use as setas.`);

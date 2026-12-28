@@ -7,7 +7,7 @@ import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palc
 import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
 import { escrever, operar, racional, saltos, type Operacao } from './calculos';
-import { cenaComparar, cenaLocalizar, cenaSaltos, vDe, xDe, Y } from './desenho';
+import { cenaComparar, cenaLocalizar, cenaSaltos, marVivo, vDe, xDe, Y } from './desenho';
 import './estilo.css';
 
 type Id = 'localizar' | 'comparar' | 'saltos' | 'desafio';
@@ -25,11 +25,11 @@ const operandos = () => ({
 const passos = () => {
   const { a, b } = operandos();
   const n = saltos(s.op, a, b).length || 1;
-  return { duracao: n, porSegundo: n > 4 ? 2 : 0.9, passo: 1 };
+  return { duracao: n, porSegundo: n > 4 ? 1.6 : 0.7, passo: 1 };
 };
 
 const abas: Aba<Id>[] = [
-  { id: 'localizar', rotulo: 'Localizar', mostrar: [['fracao', 'Fração'], ['decimal', 'Decimal'], ['oposto', 'Número oposto']] },
+  { id: 'localizar', rotulo: 'Localizar', mostrar: [['contar', 'Contar as partes'], ['fracao', 'Fração'], ['decimal', 'Decimal'], ['oposto', 'Número oposto']] },
   { id: 'comparar', rotulo: 'Comparar', mostrar: [['valores', 'Valores'], ['sinal', 'Sinal < > ='], ['distancia', 'Distância']] },
   { id: 'saltos', rotulo: 'Operar', relogio: passos(), mostrar: [['resultado', 'Resultado'], ['leitura', 'Como pensar'], ['decimais', 'Em decimais']] },
   { id: 'desafio', rotulo: 'Desafio' },
@@ -73,8 +73,10 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+const vivo = svg('g');
+vivo.innerHTML = marVivo();
 const fundo = svg('g');
-mundo.append(fundo);
+mundo.append(vivo, fundo);
 
 const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(v)));
 function mudar(novo: Partial<typeof inicial>) {

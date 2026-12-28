@@ -1,4 +1,4 @@
-.moldura .palco .cena { --proporcao: 1.067; }
+.moldura .palco .cena { --proporcao: 1.567; }
 @media (max-width: 48rem) {
   .moldura .cena text { font-size: 24px; }
   .moldura .cena text.intermediario { display: none; }
@@ -13,3 +13,12 @@
 .par:focus { outline: none; }
 .par:focus-visible rect { stroke: #ffd43b; stroke-width: 6; }
 .moldura .palco .fichas { --proporcao: 2.46; }
+.pegada { animation: pousar 0.35s both; }
+@keyframes pousar { from { opacity: 0; } }
+.gaivotas { animation: nadar 9s ease-in-out infinite alternate; }
+.bolha { animation: subir-bolha 6s linear infinite; }
+.bolha.b2 { animation-duration: 8s; animation-delay: -3s; }
+.bolha.b3 { animation-duration: 7s; animation-delay: -5s; }
+@keyframes subir-bolha { from { opacity: 0.9; } to { transform: translateY(-250px); opacity: 0; } }
+.fichas .ficha { transform-box: view-box; }
+.outros-textos text { font-size: 18px; }

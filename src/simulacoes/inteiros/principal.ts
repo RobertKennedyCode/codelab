@@ -1,7 +1,7 @@
 /** Inteiros (7º ano): subir e mergulhar na reta vertical, fichas de sinal e desafios. */
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
-import { confete } from '../../base/efeitos';
+import { confete, semMovimento } from '../../base/efeitos';
 import { criarEstado } from '../../base/estado';
 import { arrastavel, deslizante, escrito, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { acomodar } from '../../base/layout';
@@ -52,19 +52,21 @@ barraAbas.append(abas.grupo);
 const ALCANCE = 2 * LIMITE;
 const Y = (n: number) => 300 - n * 16;
 
-const cena = svg('svg', { viewBox: '0 0 640 600', class: 'cena', role: 'group', 'aria-label': 'Reta numérica vertical: acima do zero é céu, abaixo é mar' }) as SVGSVGElement;
+const cena = svg('svg', { viewBox: '0 0 940 600', class: 'cena', role: 'group', 'aria-label': 'Reta numérica vertical: acima do zero é céu, abaixo é mar' }) as SVGSVGElement;
 cena.innerHTML = `<defs>
   <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9e6"/><stop offset="1" stop-color="#e3f4ff"/></linearGradient>
   <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bb3c0"/><stop offset="1" stop-color="#06304f"/></linearGradient>
   <marker id="ponta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#e11d48"/></marker>
 </defs>
-<rect width="640" height="300" fill="url(#ceu)"/>
+<rect width="940" height="300" fill="url(#ceu)"/>
 <circle cx="560" cy="80" r="38" fill="#ffd34d"/><circle cx="560" cy="80" r="52" fill="#ffd34d" opacity=".3"/>
 <g fill="#fff" opacity=".92"><path d="M300 90q8-30 40-22 14-28 46-10 34-6 34 26 26 2 22 24H296q-22-10 4-18z"/><path d="M180 180q6-20 28-16 12-18 32-6 24-2 22 18 16 2 14 14h-96q-14-6 0-10z" opacity=".8"/></g>
-<path d="M360 300 470 140l40 58 30-36 100 138z" fill="#4c7a57"/><path d="M470 140l-24 35 16-6 10 14 12-14 14 10z" fill="#fff"/>
-<rect y="300" width="640" height="300" fill="url(#mar)"/>
-<path d="M0 300q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#fff" stroke-width="3" class="onda"/>
-<path d="M0 600v-60q60-30 110 6t120 4 120 14 130-24 160-8v68z" fill="#d9b77a"/>
+<path d="M600 300l90-96 40 40 34-24 90 80z" fill="#6b9a72"/><path d="M360 300 470 140l40 58 30-36 100 138z" fill="#4c7a57"/><path d="M470 140l-24 35 16-6 10 14 12-14 14 10z" fill="#fff"/>
+<rect y="300" width="940" height="300" fill="url(#mar)"/>
+<path d="M0 300q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#fff" stroke-width="3" class="onda"/>
+<g class="gaivotas" fill="none" stroke="#14182b" stroke-width="3" stroke-linecap="round"><path d="M250 60q9-9 16 0 7-9 16 0"/><path d="M284 82q8-8 14 0 6-8 14 0"/></g>
+<g fill="none" stroke="#fff" stroke-width="2"><circle class="bolha" cx="330" cy="560" r="6"/><circle class="bolha b2" cx="470" cy="570" r="9"/><circle class="bolha b3" cx="600" cy="560" r="5"/></g>
+<path d="M0 600v-60q60-30 110 6t120 4 120 14 130-24 160-8 150 20 150-14v62z" fill="#d9b77a"/>
 <g stroke-linecap="round" fill="none"><path d="M520 560v-46m0 26-18-22m18 8 17-20" stroke="#ff6b6b" stroke-width="9"/><path d="M580 556q-14-24 0-46t-2-40" stroke="#2f9e44" stroke-width="8"/><path d="M370 570v-34m0 18 14-18" stroke="#c084fc" stroke-width="8"/></g>
 <g fill="#ffb454"><path class="peixe" d="M420 420q24-20 50 0-26 20-50 0zm50 0 18-13v26z"/><path class="peixe lento" d="M250 500q18-15 38 0-20 15-38 0zm38 0 13-10v20z" fill="#ff8fab"/></g>`;
 
@@ -90,7 +92,26 @@ const partida = explorador('explorador');
 const chegada = explorador('explorador fantasma');
 const seta = svg('line', { x1: 340, x2: 340, stroke: '#e11d48', 'stroke-width': 7, 'marker-end': 'url(#ponta)' });
 const placaSeta = svg('g', {}, svg('rect', { x: 356, y: -18, width: 120, height: 36, rx: 18, fill: '#fff' }), escrito('', 416, 6, { 'font-size': 18, fill: '#9f1239' }));
-cena.append(escala, seta, placaSeta, chegada, partida);
+const pegadas = svg('g');
+/** O mesmo número em outras situações: temperatura e dinheiro. */
+const outros = svg('g', { 'aria-hidden': 'true' });
+outros.innerHTML = `<rect x="690" y="18" width="232" height="564" rx="16" fill="#fff" opacity=".93" stroke="#14182b" stroke-width="3"/>
+  <g class="outros-textos" text-anchor="middle" fill="#14182b"><text x="806" y="50">o mesmo número</text><text class="graus" x="848" y="190" style="font-size:30px;font-weight:700"></text><text class="clima" x="846" y="226"></text><text x="806" y="424">saldo na conta</text><text class="saldo" x="806" y="470" style="font-size:30px;font-weight:700"></text><text class="aviso" x="806" y="504"></text></g>
+  <rect x="722" y="70" width="30" height="270" rx="15" fill="#e9ecef" stroke="#14182b" stroke-width="3"/><rect class="coluna" x="729" y="70" width="16" height="270" rx="8" fill="#e03131"/><circle cx="737" cy="350" r="24" fill="#e03131" stroke="#14182b" stroke-width="3"/><path d="M752 205h16" stroke="#14182b" stroke-width="3"/><text x="774" y="211" fill="#14182b">0</text>
+  <path d="M706 392h200" stroke="#adb5bd" stroke-width="2"/><g class="moedas"></g>`;
+function mostrarOutros(n: number) {
+  const achar = <T extends SVGElement>(c: string) => outros.querySelector<T>(c)!;
+  achar('.graus').textContent = `${comSinal(n)} °C`;
+  achar('.clima').textContent = n < 0 ? 'abaixo de zero' : n ? 'acima de zero' : 'zero grau';
+  const topo = 205 - n * 7.6;
+  achar<SVGElement>('.coluna').setAttribute('y', String(topo));
+  achar('.coluna').setAttribute('height', String(345 - topo));
+  achar('.saldo').textContent = `${n < 0 ? '−' : ''}R$ ${Math.abs(n)},00`;
+  achar('.saldo').setAttribute('fill', n < 0 ? '#c92a2a' : '#146c2e');
+  achar('.aviso').textContent = n < 0 ? 'está devendo' : n ? 'tem dinheiro' : 'nem deve, nem tem';
+  achar('.moedas').innerHTML = Array.from({ length: Math.abs(n) }, (_, i) => `<circle cx="${806 - (Math.min(8, Math.abs(n)) - 1) * 12 + (i % 8) * 24}" cy="${532 + Math.floor(i / 8) * 26}" r="10" fill="${n < 0 ? '#ffe3e3' : '#ffd43b'}" stroke="${n < 0 ? '#c92a2a' : '#8a5a00'}" stroke-width="2.5" ${n < 0 ? 'stroke-dasharray="4 3"' : ''}/>`).join('');
+}
+cena.append(escala, outros, pegadas, seta, placaSeta, chegada, partida);
 
 const leitura = el('p', { class: 'leitura', 'aria-live': 'polite' });
 const rotular = arrastavel(cena, partida, {
@@ -109,9 +130,24 @@ function mudarPartida(valor: number) {
 /* ---------- Fichas ---------- */
 const mesa = svg('svg', { viewBox: '0 0 640 260', class: 'cena fichas', role: 'group', 'aria-label': 'Mesa de fichas' }) as SVGSVGElement;
 const resumoFichas = el('p', { class: 'leitura', 'aria-live': 'polite', tabindex: '-1' });
+let anulando = false;
 const anular = botao('Anular um par', () => {
   const { positivas, negativas } = estado.ler();
-  if (positivas && negativas) estado.mudar({ positivas: positivas - 1, negativas: negativas - 1 });
+  if (!positivas || !negativas || anulando) return;
+  const tirar = () => { anulando = false; estado.mudar({ positivas: positivas - 1, negativas: negativas - 1 }); };
+  const par = [...mesa.querySelectorAll<SVGElement>('.par')].at(-1);
+  if (!par || semMovimento()) return tirar();
+  // As duas fichas se encontram no meio e somem: juntas, valem zero.
+  anulando = true;
+  const [mais, menos] = par.querySelectorAll<SVGElement>('.ficha');
+  mais.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(50px)' }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
+  menos.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-50px)' }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
+  const antes = `${positivas},${negativas}`;
+  par.animate([{ opacity: 1 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }], { duration: 640, fill: 'forwards' }).finished.catch(() => {}).then(() => {
+    const agora = estado.ler();
+    if (`${agora.positivas},${agora.negativas}` === antes) tirar();
+    else anulando = false;
+  });
 }, 'grande');
 const telaFichas = el('div', {}, resumoFichas, mesa, el('p', { class: 'observacao' }, 'Toque em um par circulado para anulá-lo: +1 e −1 juntos valem zero.'), anular);
 
@@ -208,6 +244,9 @@ estado.observar(({ modo, a, b, op, andou, positivas, negativas }) => {
   seta.setAttribute('y2', String(Y(fim) + (d > 0 ? 8 : -8)));
   placaSeta.setAttribute('transform', `translate(0 ${(Y(a) + Y(fim)) / 2})`);
   placaSeta.querySelector('text')!.textContent = `${d > 0 ? 'sobe' : 'desce'} ${Math.abs(d)}`;
+  mostrarOutros(andou ? fim : a);
+  // Uma marca por unidade percorrida, uma depois da outra.
+  pegadas.innerHTML = revelado ? Array.from({ length: Math.abs(d) }, (_, i) => `<g class="pegada" style="animation-delay:${(i * 0.9) / Math.abs(d)}s"><circle cx="312" cy="${Y(a + Math.sign(d) * (i + 1))}" r="7" fill="#ffd43b" stroke="#14182b" stroke-width="2"/></g>`).join('') : '';
   leitura.textContent = `${conta(a, op, b)} = ${revelado ? comSinal(fim) : '?'}`;
   rotular(`Explorador na posição ${comSinal(andou ? fim : a)}. Setas para cima e para baixo mudam a partida.`);
 

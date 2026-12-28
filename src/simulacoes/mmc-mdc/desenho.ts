@@ -12,7 +12,7 @@ const sapo = (x: number, y: number, cor: string, borda: string) =>
 const casa = (n: number) => ({ x: 160 + ((n - 1) % 10) * 68, y: 80 + Math.floor((n - 1) / 10) * 55 });
 
 /** `t` é até que número os sapos já chegaram. */
-export function cenaSaltos(a: number, b: number, t: number, mostrar: ReadonlySet<string>) {
+export function cenaSaltos(a: number, b: number, t: number, mostrar: ReadonlySet<string>, pulando = false) {
   const ate = Math.min(LIMITE, Math.floor(t + 1e-6));
   let s = `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#c5ecf5"/>
     <path d="M-2000 590q60-18 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0V3000H-2000z" fill="#74c0d8"/>`;
@@ -30,8 +30,26 @@ export function cenaSaltos(a: number, b: number, t: number, mostrar: ReadonlySet
   // Os sapos ficam na última pedra em que cada um pousou.
   const A = Math.floor(ate / a) * a;
   const B = Math.floor(ate / b) * b;
-  if (A) s += sapo(casa(A).x + 16, casa(A).y + 6, '#4dabf7', AZUL);
-  if (B) s += sapo(casa(B).x + 52, casa(B).y + 6, '#ffa94d', LARANJA);
+  const lugar = (n: number, dx: number) => (n ? { x: casa(n).x + dx, y: casa(n).y + 6 } : { x: 128, y: dx > 30 ? 96 : 122 });
+  const saltar = (n: number, passo: number, dx: number, cor: string, borda: string) => {
+    const f = pulando && n + passo <= LIMITE ? (t - n) / passo : 0;
+    // Agacha na pedra durante metade do tempo e salta na outra metade.
+    const q = Math.min(1, Math.max(0, (f - 0.45) / 0.55));
+    const [de, para] = [lugar(n, dx), lugar(n + passo, dx)];
+    const alto = Math.sin(Math.PI * q) * 62;
+    if (q > 0) s += `<ellipse cx="${de.x + (para.x - de.x) * q}" cy="${de.y + (para.y - de.y) * q + 14}" rx="15" ry="5" fill="#14182b" opacity=".25"/>`;
+    s += sapo(de.x + (para.x - de.x) * q, de.y + (para.y - de.y) * q - alto, cor, borda);
+  };
+  // Encontro recente: a pedra solta ondas na água.
+  const m = mmc(a, b);
+  const ultimo = Math.floor(ate / m) * m;
+  const idade = t - ultimo;
+  if (pulando && ultimo && idade < 4) {
+    const { x, y } = casa(ultimo);
+    s += [0, 1].map((i) => `<circle cx="${x + 34}" cy="${y + 27}" r="${30 + (idade + i) * 16}" fill="none" stroke="#5f3dc4" stroke-width="6" opacity="${Math.max(0, 1 - (idade + i) / 5).toFixed(2)}"/>`).join('') + `<g><rect x="${Math.min(700, Math.max(150, x - 36))}" y="${y + (y > 440 ? -88 : 60)}" width="140" height="38" rx="12" fill="#5f3dc4"/>${tx('encontro!', Math.min(700, Math.max(150, x - 36)) + 70, y + (y > 440 ? -62 : 86), 'p', '#fff')}</g>`;
+  }
+  saltar(A, a, 16, '#4dabf7', AZUL);
+  saltar(B, b, 52, '#ffa94d', LARANJA);
   s += `<rect x="150" y="12" width="700" height="56" rx="14" fill="#fff" stroke="#14182b" stroke-width="3"/>
     <circle cx="176" cy="40" r="10" fill="${AZUL}"/>${tx(`sapo de ${a} em ${a}`, 196, 47, 'p', AZUL, 'start')}
     <rect x="426" y="31" width="18" height="18" fill="${LARANJA}"/>${tx(`sapo de ${b} em ${b}`, 452, 47, 'p', LARANJA, 'start')}`;
@@ -48,7 +66,8 @@ export function medidasDoPiso(a: number, b: number) {
   return { u, x: 500 - (a * u) / 2, y: 110 };
 }
 
-export function cenaPiso(a: number, b: number, s: number, mostrar: ReadonlySet<string>) {
+/** `posto` de 0 a 1: quanto do piso já foi assentado; `servem`: lados que cobriram tudo no teste. */
+export function cenaPiso(a: number, b: number, s: number, mostrar: ReadonlySet<string>, posto = 1, servem?: number[]) {
   const { u, x, y } = medidasDoPiso(a, b);
   const { colunas, linhas, sobraA, sobraB } = piso(a, b, s);
   const ok = encaixa(a, b, s);
@@ -58,8 +77,11 @@ export function cenaPiso(a: number, b: number, s: number, mostrar: ReadonlySet<s
     <rect x="${x}" y="${y}" width="${a * u}" height="${b * u}" fill="url(#sobra)"/>`;
   for (let c = 0; c < colunas; c++)
     for (let l = 0; l < linhas; l++) {
+      const vez = posto * (colunas * linhas + 3) - (l * colunas + c);
+      if (posto < 1 && vez <= 0) continue;
+      const cai = posto < 1 ? Math.max(0, 1 - vez / 3) : 0;
       const px = x + c * s * u;
-      const py = y + l * s * u;
+      const py = y + l * s * u - cai * 60;
       const lado = s * u;
       d += `<rect x="${px + 1}" y="${py + 1}" width="${lado - 2}" height="${lado - 2}" rx="${Math.min(8, lado / 6)}" fill="${(c + l) % 2 ? '#66d9c4' : '#96f2d7'}" stroke="#087f5b" stroke-width="2"/>`;
       if (lado > 30) d += `<path d="M${px + 7} ${py + lado * 0.45}V${py + 7}H${px + lado * 0.45}" fill="none" stroke="#fff" stroke-width="3"/>`;
@@ -67,6 +89,8 @@ export function cenaPiso(a: number, b: number, s: number, mostrar: ReadonlySet<s
   d += tx(`${a} dm`, x + (a * u) / 2, y - 24, '', '#14182b') + tx(`${b} dm`, x - 22, y + (b * u) / 2, 'halo p', '#14182b', 'end');
   const situacao = ok ? 'Cobriu tudo, sem cortar!' : 'Sobrou espaço (listras vermelhas).';
   d += `<rect x="190" y="14" width="620" height="54" rx="14" fill="#fff" stroke="${ok ? '#087f5b' : '#c92a2a'}" stroke-width="4"/>${tx(`Lado ${s} dm: ${situacao}`, 500, 48, 'p')}`;
+  if (servem) d += `<rect x="190" y="510" width="620" height="62" rx="14" fill="#fff" stroke="#5f3dc4" stroke-width="4"/>${tx(`cobrem tudo: ${servem.join(', ') || '…'}`, 500, 549, '', '#5f3dc4')}`;
+  if (servem) return d;
   if (mostrar.has('quantos')) d += tx(`${colunas} × ${linhas} = ${colunas * linhas} azulejos inteiros${sobraA || sobraB ? ' (com sobra)' : ''}`, 500, 525, 'p halo');
   if (mostrar.has('divisores')) {
     const linha = (n: number, py: number) => tx(`Divisores de ${n}: ${divisores(n).join(', ')}`, 500, py, 'p halo', n === a ? AZUL : LARANJA);
