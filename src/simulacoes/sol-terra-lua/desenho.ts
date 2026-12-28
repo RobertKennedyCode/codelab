@@ -60,7 +60,7 @@ export function cenaEclipse(alinhamento: Alinhamento, doNo: number, mostrar: Rea
     <circle cx="${terra.x}" cy="${terra.y}" r="${terra.r}" fill="#1c3f80"/><path d="M${terra.x} ${terra.y - terra.r}a${terra.r} ${terra.r} 0 0 0 0 ${terra.r * 2}z" fill="#4dabf7"/>
     ${nova && tipo === 'solar' && mostrar.has('sombras') ? `<circle cx="${terra.x - terra.r + 10}" cy="${yl}" r="9" fill="#05071a"/>` : ''}
     ${lua}${texto('Terra', terra.x, 390, 'class="claro"')}${texto(`Lua ${alinhamento}`, xl, yl - 42, 'class="claro"')}
-    ${texto(`A Lua está ${Math.abs(beta).toFixed(1).replace('.', ',')}° ${Math.abs(beta) < 0.05 ? 'do plano' : beta > 0 ? 'acima do plano' : 'abaixo do plano'}`, 500, 90, 'class="claro menor"')}
+    ${texto(`A Lua está ${Math.abs(beta).toFixed(1).replace('.', ',')}° ${Math.abs(beta) < 0.05 ? 'do plano' : beta > 0 ? 'acima do plano' : 'abaixo do plano'}`, 500, 532, 'class="claro menor"')}
     ${texto('Vista de lado, com as alturas exageradas', 500, 565, 'class="claro menor"')}
     ${mostrar.has('resultado') ? texto(tipo === 'solar' ? 'Eclipse solar em parte da Terra' : tipo === 'lunar' ? 'Eclipse lunar' : 'Sem eclipse: a sombra passa fora', 500, 48, 'class="claro"') : ''}`;
 }

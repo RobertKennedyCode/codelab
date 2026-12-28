@@ -9,5 +9,5 @@ export const expandir = (m: number, n: number) => ({ b: m + n, c: m * n });
 export const deRaizes = (p: number, q: number) => ({ b: -(p + q) || 0, c: p * q || 0 });
 export const avaliar = (b: number, c: number, x: number) => x * x + b * x + c;
 
-export const EQUACOES: Array<[number, number]> = [[2, 3], [1, -4], [-2, -5], [5, -1], [4, 4], [0, 6], [-3, 3], [2, -5]];
+export const EQUACOES: Array<[number, number]> = [[2, 3], [3, -2], [-2, -5], [5, -1], [4, 4], [0, 6], [-3, 3], [2, -5]];
 export const acertouRaizes = ([p, q]: [number, number], r: number, s: number) => (r === p && s === q) || (r === q && s === p);

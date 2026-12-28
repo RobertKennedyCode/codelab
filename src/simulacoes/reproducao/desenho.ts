@@ -163,6 +163,6 @@ export function cenaCiclo(t: number, mostrar: ReadonlySet<string>): string {
     ${texto(`Dia ${dia} de ${CICLO}${mostrar.has('fase') ? ` · ${FASES[f].nome}` : ''}`, 500, 40)}
     ${mostrar.has('grafico') ? `<rect x="150" y="425" width="700" height="165" rx="10" fill="#fff"/>${curva(nivel.estrogenio, '#e8590c', '0')}${curva(nivel.progesterona, '#7048e8', '12 6')}${curva(nivel.lh, '#2f9e44', '4 5')}
       <path d="M${180 + (dia - 1) * 23.7} 432v140" stroke="#14182b" stroke-width="3"/>
-      <g class="comodo"><text x="165" y="448" fill="#e8590c">estrogênio —</text><text x="165" y="470" fill="#7048e8">progesterona - -</text><text x="165" y="492">LH ···</text></g>`
+      <g class="comodo"><text x="200" y="584" fill="#e8590c">estrogênio —</text><text x="400" y="584" fill="#7048e8">progesterona - -</text><text x="660" y="584" fill="#2b7a30">LH ···</text></g>`
       : `<g transform="translate(180 500)">${Array.from({ length: CICLO }, (_, i) => `<rect x="${i * 23}" y="0" width="20" height="30" rx="5" fill="${i + 1 === dia ? '#2b3fb8' : i < 5 ? '#ffa8a8' : '#ffffff'}" stroke="#a61e4d" stroke-width="2"/>`).join('')}</g>${texto('calendário do ciclo (vermelho: menstruação)', 500, 565, 'class="comodo"')}`}`;
 }

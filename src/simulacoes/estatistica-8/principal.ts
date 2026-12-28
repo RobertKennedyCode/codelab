@@ -5,7 +5,7 @@ import { deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
 import { alca, fileira, limitar, lista, nota, pintar, previsao } from '../mat8/ui';
 import { amostrar, media, mediana, PESQUISAS, populacao, semente, type Grafico, type Metodo } from './calculos';
-import { cenaAmostra, cenaClasses, cenaGraficos, EIXO, xAltura } from './desenho';
+import { cenaAmostra, cenaClasses, cenaGraficos, EIXO, NOVO_MAX, xAltura } from './desenho';
 
 type Id = 'amostra' | 'classes' | 'graficos' | 'desafio';
 type Cena = Exclude<Id, 'desafio'>;
@@ -57,7 +57,7 @@ const palco = montarPalco<Id>(document.body, {
 const { cena, mundo } = palco;
 const fundo = svg('g');
 function mudarNovo(v: number) {
-  novo = limitar(Math.round(v), EIXO.min, EIXO.max);
+  novo = limitar(Math.round(v), EIXO.min, NOVO_MAX);
   palco.atualizar();
 }
 const puxador = alca(cena, 'Estudante novo', (p) => mudarNovo(EIXO.min + ((p.x - EIXO.x0) / (EIXO.x1 - EIXO.x0)) * (EIXO.max - EIXO.min)), (dx, dy) => mudarNovo(novo + dx - dy * 5), '#ff922b');
@@ -81,7 +81,7 @@ const ctrlN = deslizante('Tamanho da amostra', { min: 8, max: 40 }, (v) => `${v}
 palco.painel('amostra').append(metodos.grupo, ctrlN.caixa, fileira(['Sortear amostra', () => sortear()], ['Sortear 10 vezes', () => sortear(10)], ['Apagar', limpar]));
 
 const ctrlLargura = lista<string>('Largura das classes', [['5', '5 cm'], ['10', '10 cm'], ['20', '20 cm']], (v) => { largura = Number(v); palco.atualizar(); });
-const ctrlNovo = deslizante('Altura do estudante novo', { min: EIXO.min, max: EIXO.max }, (v) => `${v} cm`, mudarNovo);
+const ctrlNovo = deslizante('Altura do estudante novo', { min: EIXO.min, max: NOVO_MAX }, (v) => `${v} cm`, mudarNovo);
 palco.painel('classes').append(ctrlLargura.caixa, ctrlNovo.caixa);
 
 const selPesquisa = lista('Pesquisa', PESQUISAS.map((p, i) => [String(i), p.nome] as [string, string]), (v) => { pesquisa = Number(v); palco.atualizar(); });
@@ -118,7 +118,7 @@ const nosGraficos = () => { cenaDoDesafio = 'graficos'; pesquisa = 1; grafico = 
 /** Mediana da turma sem o estudante novo, para o desafio ser sempre possível. */
 const meta = mediana(dadosBase);
 const trilha = trilhaDeDesafios([
-  { enunciado: 'arraste o estudante novo até a média do grupo ficar acima da média que ele encontrou (160 cm no início) em pelo menos 0,5 cm.', explicacao: 'Cada centímetro a mais no estudante novo sobe a média em 1/31 de centímetro.', conferir: () => media([...dadosBase, novo]) - media([...dadosBase, 160]) >= 0.5, preparar: nasClasses },
+  { enunciado: 'aumente a altura do estudante novo (hoje 160 cm) até a média do grupo subir pelo menos 0,5 cm.', explicacao: 'Cada centímetro a mais no estudante novo sobe a média em 1/31 de centímetro.', conferir: () => media([...dadosBase, novo]) - media([...dadosBase, 160]) >= 0.5, preparar: nasClasses },
   { enunciado: 'coloque o estudante novo exatamente na mediana atual dos outros 30.', explicacao: 'Um valor igual à mediana não desloca o centro dos dados.', conferir: () => novo === Math.round(meta), preparar: nasClasses },
   { enunciado: 'escolha um gráfico adequado para as temperaturas.', explicacao: 'Linha (ou colunas) mostra a variação ao longo do tempo.', conferir: () => pesquisa === 1 && PESQUISAS[1].adequados.includes(grafico), preparar: nosGraficos },
   { enunciado: 'para saber a duração de lâmpadas de um lote, por que usar amostra?', opcoes: ['Porque o teste gasta a lâmpada', 'Porque a amostra é sempre exata', 'Porque censo é proibido'], certa: 0, explicacao: 'O ensaio destrói o produto: testar todas não deixaria nada para vender. Custo e tempo também pesam.' },

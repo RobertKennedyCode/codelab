@@ -79,7 +79,7 @@ export function cenaChances(e: Experimento, evento: number, feitos: number[], mo
       s += `<rect x="${x + 2}" y="${y + 2}" width="${c - 4}" height="${c - 4}" rx="6" fill="${marcado ? '#ffa94d' : '#fff'}" stroke="${marcado ? '#a84300' : '#96f2d7'}" stroke-width="${marcado ? 4 : 2}"/>` + tx(soma, x + c / 2, y + c / 2 + 7, '');
     });
   });
-  s += tx(e === 'moedas' ? 'C = cara (1), K = coroa (0); número de caras' : 'Espaço amostral: soma dos dados', x0 + (faces.length * c) / 2, y0 + faces.length * c + 34, 'p');
+  s += tx(e === 'moedas' ? 'C = cara (1), K = coroa (0); número de caras' : 'Soma dos dois dados', x0 + (faces.length * c) / 2, y0 + faces.length * c + 34, 'p');
   // Colunas: frequência observada de cada soma; marcas: probabilidade teórica.
   const teorico = somas(e);
   const chaves = [...teorico.keys()];
@@ -102,8 +102,8 @@ export function cenaChances(e: Experimento, evento: number, feitos: number[], mo
   if (mostrar.has('probabilidade')) {
     const q = teorico.get(evento)!;
     const [a, b] = irredutivel(q, casos(e));
-    s += cartao(190, 440, 290, 90, '#e8590c') + tx(`P(soma ${evento}) = ${q}/${casos(e)}${b !== casos(e) ? ` = ${a}/${b}` : ''}`, 335, 493, '');
+    s += cartao(190, 440, 290, 90, '#e8590c') + tx(`P(${e === 'moedas' ? `${evento} cara${evento === 1 ? '' : 's'}` : `soma ${evento}`}) = ${q}/${casos(e)}${b !== casos(e) ? ` = ${a}/${b}` : ''}`, 335, 493, '');
   }
-  if (mostrar.has('soma')) s += tx(`${[...teorico.values()].map((q) => `${q}`).join(' + ')} = ${casos(e)}, então as probabilidades somam 1`, 500, 570, 'p', '#146c2e');
+  if (mostrar.has('soma')) s += tx(`${[...teorico.values()].join(' + ')} = ${casos(e)} casos`, 500, 562, 'p', '#146c2e') + tx('então as probabilidades somam 1', 500, 588, 'p', '#146c2e');
   return s;
 }

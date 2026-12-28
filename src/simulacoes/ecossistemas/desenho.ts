@@ -64,16 +64,16 @@ const HERBIVOROS: Record<Bioma, string> = {
   cerrado: bicho({ corpo: '#c27a3a', perna: 32, comprimento: 26, altura: 13, orelha: 12, cauda: 'M-24 -4l-9 -7' }),
   caatinga: bicho({ corpo: '#9c8268', perna: 7, comprimento: 20, altura: 12, orelha: 4, cauda: 'M-18 0h-1' }),
   mata: bicho({ corpo: '#9a5a2c', perna: 9, comprimento: 17, altura: 10, orelha: 7, cauda: 'M-26 0q-24-2-14-34q8-14 18-4' }),
-  pampa: bicho({ corpo: '#a0703f', perna: 15, comprimento: 31, altura: 18, orelha: 3, cauda: 'M-28 0h-1' }),
+  pampa: bicho({ corpo: '#9c8268', perna: 7, comprimento: 20, altura: 12, orelha: 4, cauda: 'M-18 0h-1' }),
   pantanal: bicho({ corpo: '#a0703f', perna: 15, comprimento: 31, altura: 18, orelha: 3, cauda: 'M-28 0h-1' }),
 };
 const CARNIVOROS: Record<Bioma, string> = {
   amazonia: ONCA,
-  cerrado: bicho({ corpo: '#d9641e', meia: '#2b1a10', perna: 40, comprimento: 30, altura: 14, orelha: 17, cauda: 'M-26 -4q-20 6-20 26' }),
+  cerrado: bicho({ corpo: '#b9854f', comprimento: 36, altura: 17, orelha: 7, cauda: 'M-32 -6q-30 4-26 32' }),
   caatinga: bicho({ corpo: '#d9a860', comprimento: 29, altura: 14, manchas: true, cauda: 'M-26 -4q-24 2-20 22' }),
   mata: `<g transform="translate(0 -110)"><path d="M-8 0Q-50-44-84-18q34-2 48 22zM8 0Q50-44 84-18q-34-2-48 22z" fill="#4a3426"/><ellipse rx="18" ry="24" fill="#2f2119"/><circle cy="-24" r="12" fill="#2f2119"/><path d="M-6-34l-4-14 9 8 5-10 2 14z" fill="#2f2119"/><path d="M6-24l14 3-12 6z" fill="#f2c230"/><circle cx="3" cy="-27" r="2.5" fill="#ffd43b"/><path d="M-9 22l9 24 9-24z" fill="#4a3426"/></g>`,
   pampa: bicho({ corpo: '#8f8f86', meia: '#a9764a', perna: 22, comprimento: 26, altura: 12, orelha: 13, cauda: 'M-24 -2q-22 2-24 20' }),
-  pantanal: `<path d="M-60-12Q-90-12-108-2Q-70-2-52-2z" fill="#47603a"/><ellipse cy="-13" rx="58" ry="13" fill="#47603a"/><path d="M44-24h50q14 4 0 9H46z" fill="#536f43"/><path d="M50-10h44l-2 5H50z" fill="#8a9a5a"/><path d="M58-10l4 4 4-4 4 4 4-4 4 4 4-4" stroke="#fff" stroke-width="2" fill="none"/><circle cx="56" cy="-26" r="6" fill="#ffe066"/><circle cx="57" cy="-26" r="2.5"/><path d="M-50-24l8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8" fill="#3b512f"/><path d="M-30-6l-6 8M30-6l6 8" stroke="#47603a" stroke-width="9" stroke-linecap="round"/>`,
+  pantanal: ONCA,
 };
 
 const LUGARES_PLANTA = [[190, 400], [760, 405], [330, 385], [870, 420], [620, 380], [90, 430], [470, 390], [250, 440], [700, 450], [930, 385], [40, 395], [550, 430]];
@@ -114,7 +114,7 @@ export function cenaBioma({ bioma, tempo, populacao, impacto, ativo, mostrar }: 
     if (!ativo) return '';
     if (impacto === 'desmatamento') return [[420, 430], [660, 415], [150, 470], [880, 480], [290, 420]].map(([x, y]) => `<path d="M${x - 16} ${y}v-20h32v20z" fill="#8a5a3a"/><ellipse cx="${x}" cy="${y - 20}" rx="16" ry="6" fill="#d9a066" stroke="#6b4423" stroke-width="2"/>`).join('');
     if (impacto === 'queimada' && populacao.plantas < 70) return [200, 420, 640, 860].map((x, i) => `<path d="M${x - 30} 440q-8-30 18-${55 + 8 * Math.sin(tempo * 9 + i)}q0 24 16 24q-4-30 16-44q2 34 18 44q6 20-6 36z" fill="#ff922b" stroke="#e8590c" stroke-width="4"/>`).join('') + '<rect x="-2000" y="-2000" width="5000" height="5000" fill="#5c4a3d" opacity=".22"/>';
-    if (impacto === 'caca') return texto('⚠ armadilhas', 880, 540);
+    if (impacto === 'caca') return texto('armadilhas de caça', 760, 560);
     if (impacto === 'invasora') return [[300, 575], [480, 535], [690, 580], [860, 510]].map(([x, y], i) => `<g transform="translate(${x + Math.sin(tempo * 0.5 + i) * 30} ${y}) scale(.8)">${bicho({ corpo: '#5f3d68', perna: 16, comprimento: 30, altura: 18, orelha: 12, cauda: 'M-28 -6q-10-8-14 2' })}</g>`).join('');
     return '';
   })();

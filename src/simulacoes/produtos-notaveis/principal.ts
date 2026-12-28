@@ -93,7 +93,7 @@ const p2 = previsao({
   certa: 1,
   explicacao: 'Cortando a tira de baixo e encostando ao lado, os lados ficam 7 + 3 = 10 e 7 − 3 = 4. A área 40 = 49 − 9.',
 }, () => { s.c = 7; s.d = 3; ligarMostrar(); recortar(); }, 'Recortar e observar');
-palco.painel('diferenca').append(ctrlC.caixa, ctrlD.caixa, botao('✂ Recortar e encaixar', recortar, 'observar'));
+palco.painel('diferenca').append(ctrlC.caixa, ctrlD.caixa, botao('Recortar e encaixar', recortar, 'observar'));
 palco.rodape('diferenca').append(p2.secao);
 
 /* ---------- Fatorar ---------- */

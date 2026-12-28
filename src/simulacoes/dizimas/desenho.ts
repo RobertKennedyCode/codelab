@@ -9,7 +9,7 @@ export function cenaDivisao(n: number, d: number, passos: number, mostrar: Reado
   let s = fundo('#f8f0fc') + cartao(150, 30, 700, 150);
   s += tx(n, 225, 90, 'g') + `<path d="M195 105h60" stroke="#14182b" stroke-width="4"/>` + tx(d, 225, 140, 'g') + tx('=', 290, 115, 'g');
   const digitos = digitosDe(x, casas);
-  s += tx(`${x.inteiro}${passos && x.restos.length ? ',' : ''}`, 340, 122, 'gg', '#14182b', 'end');
+  s += tx(!passos && x.restos.length ? '?' : `${x.inteiro}${x.restos.length ? ',' : ''}`, 340, 122, 'gg', '#14182b', 'end');
   [...digitos].forEach((c, i) => {
     const repete = mostrar.has('periodo') && fim && i >= x.ante.length;
     const px = 362 + i * 34;

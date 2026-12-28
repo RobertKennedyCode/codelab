@@ -87,7 +87,7 @@ export function cenaSombra(sol: number, mostrar: ReadonlySet<string>) {
     if (mostrar.has('triangulos')) t += `<path d="M${x} ${CHAO}V${topo}L${fim} ${CHAO}z" fill="${cor}" fill-opacity=".2" stroke="${cor}" stroke-width="3"/>`;
     else t += `<path d="M${x} ${topo}L${fim} ${CHAO}" stroke="#ffd43b" stroke-width="3" stroke-dasharray="9 8"/>`;
     t += `<path d="M${x} ${CHAO + 24}H${fim}M${x} ${CHAO + 16}v16M${fim} ${CHAO + 16}v16" stroke="#fff" stroke-width="3"/>`;
-    if (mostrar.has('sombras')) t += tx(`sombra ${num(sombra, 1)} m`, (x + fim) / 2, CHAO + 54, 'p halo');
+    if (mostrar.has('sombras')) t += tx(`sombra ${num(sombra, 2)} m`, (x + fim) / 2, CHAO + 54, 'p halo');
     return t;
   };
   const arvore = `<path d="M${ARVORE.x - 9} ${CHAO}v-140h18v140z" fill="#8a5a22"/><circle cx="${ARVORE.x}" cy="${CHAO - 6 * METRO + 64}" r="64" fill="#2f9e44"/><circle cx="${ARVORE.x - 42}" cy="${CHAO - 150}" r="42" fill="#37b24d"/><circle cx="${ARVORE.x + 42}" cy="${CHAO - 156}" r="40" fill="#2b8a3e"/>`;
@@ -98,6 +98,6 @@ export function cenaSombra(sol: number, mostrar: ReadonlySet<string>) {
   const [sx, sy] = [500 - 330 * Math.cos(ang), 300 - 260 * Math.sin(ang)];
   s += `<circle cx="${sx}" cy="${sy}" r="30" fill="#ffd43b" stroke="#e8590c" stroke-width="3"/>`;
   s += tx(mostrar.has('sombras') ? 'pessoa: 1,6 m' : '1,6 m', PESSOA.x, CHAO - h - 14, 'p halo') + tx(mostrar.has('altura') ? 'árvore: 6 m' : 'árvore: ? m', ARVORE.x + 90, CHAO - 6 * METRO + 10, 'halo');
-  if (mostrar.has('conta')) s += cartao(430, 40, 420, 90, '#5f3dc4') + tx(`altura ÷ 1,6 = ${num(sombraDe(6, sol), 1)} ÷ ${num(sombraDe(1.6, sol), 1)}`, 640, 76, 'p', '#5f3dc4') + tx('sombras e alturas: mesma razão', 640, 108, 'p', '#495057');
+  if (mostrar.has('conta')) s += cartao(430, 40, 420, 90, '#5f3dc4') + tx(`altura ÷ 1,6 = ${num(sombraDe(6, sol), 2)} ÷ ${num(sombraDe(1.6, sol), 2)}`, 640, 76, 'p', '#5f3dc4') + tx('sombras e alturas: mesma razão', 640, 108, 'p', '#495057');
   return s;
 }

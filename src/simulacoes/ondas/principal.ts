@@ -1,6 +1,7 @@
 /** Ondas e radiações (9º ano): onda na corda, espectro eletromagnético e usos. */
 import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
+import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
@@ -111,12 +112,12 @@ const cEspDes = controleEspectro();
 palco.painel('corda').append(...cCorda.nos);
 palco.painel('espectro').append(...cEsp.nos);
 
-const menuUso = escolha<Uso['id']>('Aplicação', 'uso', USOS.map((u) => [u.id, u.nome]), (id) => { uso = id; r.voltar(); r.tocar(); });
+const menuUso = escolha<Uso['id']>('Aplicação', 'uso', USOS.map((u) => [u.id, u.nome]), (id) => { uso = id; r.voltar(); if (!semMovimento()) r.tocar(); });
 const comoFunciona = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 palco.painel('usos').append(menuUso.grupo);
 palco.rodape('usos').append(secao('Como funciona', true, comoFunciona));
 
-const poe = preverObservarExplicar('Observar no espectro', () => { e = 8; palco.atualizar(); r.tocar(); });
+const poe = preverObservarExplicar('Observar no espectro', () => { e = 8; palco.atualizar(); if (!semMovimento()) r.tocar(); });
 function previsao() {
   poe.definir({
     pergunta: 'No vácuo, qual viaja mais depressa: uma onda de rádio ou um raio X?',

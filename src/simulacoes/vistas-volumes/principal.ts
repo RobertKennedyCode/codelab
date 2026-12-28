@@ -135,7 +135,8 @@ const previsoes = [p1, p2, p3];
 const em = (c: Cena, preparar: () => void, vistas?: Grade) => () => { cenaDesafio = c; alvo = vistas; relogio.voltar(); preparar(); palco.atualizar(); };
 const limpo = () => { s.grade = gradeVazia(); s.giro = 30; };
 const ESCADA = modelo('0000', '3000', '2000', '1000');
-const CANTO = modelo('0000', '0200', '0211', '0000');
+// Três lugares em L: com as três pilhas em 2 são 6 cubos; a do canto pode cair para 1.
+const CANTO = modelo('0000', '0220', '0200', '0000');
 const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'monte uma construção com as três vistas mostradas à direita.', explicacao: 'As vistas batem: de frente dão as alturas das colunas, pela direita as das fileiras e de cima os lugares ocupados.', conferir: () => mesmasVistas(s.grade, ESCADA), preparar: em('vistas', limpo, ESCADA) },
   { enunciado: 'atenda a estas vistas usando exatamente 5 cubos.', explicacao: 'Uma das pilhas pode ser menor sem mudar as vistas.', conferir: () => mesmasVistas(s.grade, CANTO) && cubos(s.grade) === 5, preparar: em('vistas', limpo, CANTO) },

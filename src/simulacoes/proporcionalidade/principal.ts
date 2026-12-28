@@ -75,12 +75,15 @@ function mudar(novo: Partial<Record<Chave, number>>) {
 /* ---------- Alça sob o gráfico (ou sob a cena): muda a primeira grandeza ---------- */
 const puxador = svg('g', { class: 'alca' }, svg('circle', { class: 'area', r: 28 }), svg('circle', { r: 15, fill: '#ffd43b', stroke: '#14182b', 'stroke-width': 4 }), svg('path', { d: 'M-9 0h18M-9 0l5-5M-9 0l5 5M9 0l-5-5M9 0l-5 5', stroke: '#14182b', 'stroke-width': 3, fill: 'none' }));
 const qualCena = () => (abaAtual === 'desafio' ? cenaDoDesafio : abaAtual);
+const TRILHO = { x: 520, l: 300 };
 const ALCA = { direta: ['kg', 10], inversa: ['pintores', 12], taxi: ['km', 16] } as const;
 const rotular = arrastavel(cena, puxador, {
   rotulo: 'Grandeza do eixo horizontal',
   aoArrastar: (p) => {
     const [k, max] = ALCA[qualCena()];
-    mudar({ [k]: ((p.x - G.x) / G.l) * max });
+    // Sem gráfico, a alça corre no trilho sob a cena, com outra origem e largura.
+    const [x0, largura] = palco.cena.querySelector('[data-trilho]')?.getAttribute('display') === 'none' ? [G.x, G.l] : [TRILHO.x, TRILHO.l];
+    mudar({ [k]: ((p.x - x0) / largura) * max });
   },
   aoMover: (dx, dy) => {
     const [k] = ALCA[qualCena()];
@@ -88,7 +91,7 @@ const rotular = arrastavel(cena, puxador, {
   },
 });
 // Sem gráfico, um trilho mostra por onde a alça corre.
-const trilho = svg('path', { d: 'M520 300H820', stroke: '#495057', 'stroke-width': 8, 'stroke-linecap': 'round' });
+const trilho = svg('path', { 'data-trilho': '', d: `M${TRILHO.x} 300h${TRILHO.l}`, stroke: '#495057', 'stroke-width': 8, 'stroke-linecap': 'round' });
 mundo.append(fundo, trilho, puxador);
 
 const controles: Array<[Chave, ReturnType<typeof deslizante>]> = [];
@@ -160,7 +163,7 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   // Com o gráfico escondido, a alça fica embaixo da cena.
   const comGrafico = ver.has('grafico');
   trilho.setAttribute('display', comGrafico ? 'none' : 'inline');
-  puxador.setAttribute('transform', `translate(${comGrafico ? gx(v[k], max) : 520 + (v[k] / max) * 300} ${comGrafico ? G.y + G.a : 300})`);
+  puxador.setAttribute('transform', `translate(${comGrafico ? gx(v[k], max) : TRILHO.x + (v[k] / max) * TRILHO.l} ${comGrafico ? G.y + G.a : 300})`);
   rotular(`${{ kg: 'Massa em quilos', pintores: 'Número de pintores', km: 'Distância em quilômetros' }[k]}: ${v[k]}. Arraste ou use as setas.`);
   for (const [chave, c] of controles) c.definir(v[chave]);
   for (const nome of ['direta', 'inversa', 'taxi'] as const) extras[nome].hidden = cenaDoDesafio !== nome;

@@ -35,10 +35,10 @@ export function cenaCorpo({ dia, vacinado, mostrar }: { dia: number; vacinado: b
   <path d="M-2000 265Q300 245 500 265T3000 260V3000H-2000z" fill="#ffc9c9"/>${itens}
   ${mostrar.has('grafico') ? `<rect x="180" y="8" width="660" height="228" rx="14" fill="#fff" opacity=".95"/><path d="M230 50V200H810" fill="none" stroke="#14182b" stroke-width="3"/>
   <path d="M${x(DIA_CONTATO)} 50V200" stroke="#495057" stroke-width="2" stroke-dasharray="6 5"/>${linha((d) => virus(d, vacinado), '#c92a2a', '1 0')}${linha((d) => anticorpos(d, vacinado), '#1864ab', '12 5')}
-  ${texto('vírus ━', 330, 36, 'style="fill:#c92a2a"')}${texto('anticorpos ╍', 690, 36, 'style="fill:#1864ab"')}${texto('contato', x(DIA_CONTATO), 36)}${[0, 15, 30, 45, 60].map((d) => texto(String(d), x(d), 228)).join('')}${texto('dia', 208, 228)}` : ''}
+  ${texto('vírus ━', 330, 36, 'style="fill:#c92a2a"')}${texto('anticorpos ╍', 690, 36, 'style="fill:#1864ab"')}${texto('contato', x(DIA_CONTATO), 36)}${[0, 15, 30, 45, 60].map((d) => texto(String(d), x(d), 228)).join('')}${texto('dia', 198, 228)}` : ''}
   ${texto(`Dia ${Math.floor(dia)} · ${vacinado ? 'pessoa vacinada no dia 0' : 'pessoa não vacinada'}`, 500, 285, 'style="font-size:22px"')}
   ${mostrar.has('nomes') ? texto(`B: linfócito B · M: célula de memória · Y azul: anticorpo${nAg ? ' · ▲ antígeno da vacina' : ''}`, 500, 580, 'style="font-size:17px"') : ''}
-  ${mostrar.has('sintomas') ? texto(doente(dia, vacinado) ? '🌡 doente, com febre' : 'sem sintomas de doença', 500, 312) : ''}`;
+  ${mostrar.has('sintomas') ? texto(doente(dia, vacinado) ? 'doente, com febre' : 'sem sintomas de doença', 500, 312) : ''}`;
 }
 
 const COR: Record<Estado, string> = { suscetivel: '#ced4da', protegido: '#1c7ed6', 'vacinado-sem-protecao': '#a5d8ff', doente: '#e03131', recuperado: '#7950f2' };

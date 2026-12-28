@@ -89,7 +89,7 @@ export function cenaSaltos(op: Operacao, a: Racional, b: Racional, partes: numbe
     const texto = {
       soma: `Sai de ${escrever(a)} e anda ${escrever(b)}: positivo vai para a direita.`,
       subtracao: `Subtrair ${escrever(b)} é somar o oposto, ${escrever([-b[0] + 0, b[1]])}.`,
-      vezes: `${Math.abs(a[0])} saltos de ${escrever(b)}${a[0] < 0 ? ', no sentido contrário' : ''}.`,
+      vezes: `${Math.abs(a[0])} ${Math.abs(a[0]) === 1 ? 'salto' : 'saltos'} de ${escrever(b)}${a[0] < 0 ? ', no sentido contrário' : ''}.`,
       divisao: `Quantos saltos de ${escrever(b)} chegam a ${escrever(a)}?`,
     }[op];
     s += cartao(66, texto, '#5f3dc4');

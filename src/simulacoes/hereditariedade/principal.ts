@@ -83,7 +83,12 @@ arrastavel(palco.cena, grao, {
     polen = p;
     palco.atualizar();
   },
-  aoMover: (dx, dy) => { if (dx < 0 || dy > 0) cruzar(); },
+  aoMover: (dx, dy) => {
+    if (dx >= 0 && dy <= 0) return;
+    cruzar();
+    // O grão some ao cruzar: o foco do teclado vai para o botão.
+    (aba === 'desafio' ? botaoCruzarDes : botaoCruzar).focus();
+  },
 });
 
 /* ---------- Painéis ---------- */
@@ -122,7 +127,7 @@ const notaMendel = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 palco.painel('mendel').append(...cMendel.nos, notaMendel);
 const botaoCruzar = botao('Cruzar', cruzar);
 palco.painel('cruzar').append(...cCruzar.nos, botaoCruzar);
-const sortearDeNovo = botao('Novo sorteio', () => { semente += 1; r.voltar(); r.tocar(); });
+const sortearDeNovo = botao('Novo sorteio', () => { semente += 1; r.voltar(); if (semMovimento()) r.irPara(MAXIMO); else r.tocar(); });
 palco.painel('muitos').append(sortearDeNovo, ...cMuitos.nos);
 const botaoCruzarDes = botao('Cruzar', cruzar);
 

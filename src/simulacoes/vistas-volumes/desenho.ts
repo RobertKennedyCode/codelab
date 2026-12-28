@@ -78,7 +78,7 @@ export function cenaPrisma(base: Base, c: number, l: number, h: number, t: numbe
   s += `<path d="${caminho(pontos.map((v) => p(...v, h)))}" fill="none" stroke="#0b4f5c" stroke-width="3"/>`;
   s += cartao(170, 24, 660, 56, '#0b7285') + tx(`${BASES[base].nome}: ${c} cm × ${l} cm, altura ${h} cm`, 500, 60, 'p', '#0b4f5c');
   if (mostrar.has('base')) s += tx(`área da base = ${BASES[base].conta(c, l)} = ${num(BASES[base].area(c, l))} cm²`, 500, 540, '', '#0b4f5c');
-  if (mostrar.has('volume')) s += tx(`volume = área da base × altura = ${num(BASES[base].area(c, l))} × ${num(cheio, 1)} = ${num(BASES[base].area(c, l) * cheio, 1)} cm³`, 500, 576, 'p', '#a84300');
+  if (mostrar.has('volume')) s += tx(`volume = área da base × altura = ${num(BASES[base].area(c, l))} × ${num(cheio, 1)} = ${num(BASES[base].area(c, l) * Math.round(cheio * 10) / 10, 1)} cm³`, 500, 576, 'p', '#a84300');
   return s;
 }
 

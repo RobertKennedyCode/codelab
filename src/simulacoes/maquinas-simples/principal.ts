@@ -1,6 +1,7 @@
 /** Máquinas simples (7º ano): alavancas, roldanas e plano inclinado. */
 import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
+import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios, type Pergunta } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
@@ -150,7 +151,8 @@ function previsao(aba: Maquina, pergunta: Pergunta, preparar: () => void) {
   const poe = preverObservarExplicar('▶ Observar', () => {
     preparar();
     mudar();
-    palco.relogio.tocar();
+    if (semMovimento()) palco.relogio.irPara(palco.relogio.duracao);
+    else palco.relogio.tocar();
   });
   poe.definir(pergunta);
   palco.rodape(aba).append(secao('Investigar: prever e observar', false, poe.caixa));
@@ -176,7 +178,7 @@ const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'Um balde de 60 kg precisa subir e você só consegue fazer 160 N. Escolha a montagem e a força.', explicacao: 'A talha reparte o peso em 4 trechos: 600 N ÷ 4 = 150 N.', preparar: montar('roldana', { massa: 60, aplicada: 100 }), conferir: () => s.massa === 60 && s.aplicada <= 160 && levanta(forcaRoldana(s.roldana, s.massa)) },
   { enunciado: 'Suba a caixa de 100 kg pela rampa, com atrito, fazendo no máximo 500 N.', explicacao: 'Com rampa longa, a força necessária cai, mesmo com atrito.', preparar: montar('rampa', { massa: 100, aplicada: 300, atrito: true, comprimento: 2 }), conferir: () => s.massa === 100 && s.atrito && s.aplicada <= 500 && levanta(forcaRampa(s.massa, s.comprimento, s.atrito)) },
   { enunciado: 'O que uma máquina simples ideal NÃO faz?', opcoes: ['Diminuir o trabalho total', 'Diminuir a força necessária', 'Mudar o sentido da força'], certa: 0, explicacao: 'O que se ganha em força paga-se em distância. O trabalho não diminui.', preparar: montar('roldana', {}) },
-  { enunciado: 'O carrinho de mão é uma alavanca de que tipo?', opcoes: ['Interfixa', 'Inter-resistente', 'Interpotente'], certa: 1, explicacao: 'A carga fica entre a roda (apoio) e as mãos (força).', preparar: montar('alavanca', { alavanca: { ...ARRANJOS['inter-resistente'] } }) },
+  { enunciado: 'O carrinho de mão é uma alavanca de que tipo?', opcoes: ['Interfixa', 'Inter-resistente', 'Interpotente'], certa: 1, explicacao: 'A carga fica entre a roda (apoio) e as mãos (força).', preparar: montar('alavanca', {}) },
 ]));
 const classeDesafio = escolha<Roldana>('Montagem', 'roldana-desafio', [['fixa', 'Fixa'], ['movel', 'Móvel + fixa'], ['talha', 'Talha (4 trechos)']], (v) => {
   s.roldana = v;
@@ -206,7 +208,7 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
     a.rotular(`Posição de ${a.nome}: ${n(s.alavanca[a.qual], 2)} metros. Setas para os lados.`);
   }
   peRampa.setAttribute('display', m === 'rampa' ? 'inline' : 'none');
-  peRampa.setAttribute('transform', `translate(${xPe(s.comprimento)} ${CHAO + 26})`);
+  peRampa.setAttribute('transform', `translate(${Math.max(184, xPe(s.comprimento))} ${CHAO + 26})`);
   rotularRampa(`Pé da rampa. Comprimento ${n(s.comprimento, 1)} metros. Setas para os lados.`);
 
   for (const id of ['alavanca', 'roldana', 'rampa', 'desafio'] as const) {
@@ -223,7 +225,7 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   rampaDesafio.caixa.hidden = m !== 'rampa';
   if (exemplo.textContent !== EXEMPLOS[s.alavanca.classe]) exemplo.textContent = EXEMPLOS[s.alavanca.classe];
 
-  let frase = sentido > 0 ? '✔ A força é suficiente: toque ▶ para levantar.' : sentido === 0 ? '⚖ Equilíbrio: a força só sustenta a carga.' : m === 'alavanca' ? '✘ Pouca força: a carga vence.' : '✘ Pouca força: a caixa não sobe.';
+  let frase = sentido > 0 ? '✔ A força é suficiente: toque ▶ para levantar.' : sentido === 0 ? 'Equilíbrio: a força só sustenta a carga.' : m === 'alavanca' ? '✘ Pouca força: a carga vence.' : '✘ Pouca força: a caixa não sobe.';
   if (mostrar.has('forcas')) {
     const extra = m === 'alavanca' ? `Equilíbrio com ${n(necessaria)} N.` : m === 'roldana' ? `Mínimo ${n(necessaria)} N; puxando ${n(cordaPuxada(s.roldana, 1))} m de corda por metro (${TRECHOS[s.roldana]} ${TRECHOS[s.roldana] === 1 ? 'trecho' : 'trechos'}).` : `Mínimo ${n(necessaria)} N. Trabalho: ${n(trabalho(necessaria, s.comprimento))} J.`;
     frase += ` ${extra}`;

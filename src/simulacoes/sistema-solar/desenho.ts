@@ -40,7 +40,7 @@ export function orbitas(anos: number, escolhido: string, ver: ReadonlySet<string
     const { x, y } = posicao(p, anos, real);
     return planeta(p, x, y, tamanhoOrbita(p, real)) + ((ver.has('nomes') && (!real || p.a > 3)) || p.id === escolhido ? txt(p.nome, x, y - tamanhoOrbita(p, real) - 7, 'style="font-size:16px"') : '');
   }).join('');
-  return g + txt(`${anos.toFixed(1).replace('.', ',')} ano(s)`, 800, 40) + (real ? txt('distâncias em escala', 265, 40) : txt('fora de escala', 230, 40));
+  return g + txt(`${anos.toFixed(1).replace('.', ',')} ${anos < 2 ? 'ano' : 'anos'}`, 800, 40) + (real ? txt('distâncias em escala', 265, 40) : txt('fora de escala', 230, 40));
 }
 
 export function tamanhos(escolhido: string, t: number, ficha: boolean, p: Planeta) {

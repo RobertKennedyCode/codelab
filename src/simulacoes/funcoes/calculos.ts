@@ -29,7 +29,7 @@ export const JANELA = { x: 6, y: 10 };
 export type IdRelacao = 'reta' | 'parabola' | 'circulo' | 'deitada' | 'escada' | 'vertical';
 export const RELACOES: Record<IdRelacao, { nome: string; ys: (x: number) => number[]; funcao: boolean; motivo: string }> = {
   reta: { nome: 'Reta inclinada', ys: (x) => [x / 2 + 1], funcao: true, motivo: 'Cada x tem um só y.' },
-  parabola: { nome: 'Parábola em pé', ys: (x) => (Math.abs(x) <= 4 ? [x * x / 2 - 2] : [x * x / 2 - 2].filter((y) => y <= 10)), funcao: true, motivo: 'Dois x diferentes podem ter o mesmo y, mas cada x tem um só y.' },
+  parabola: { nome: 'Parábola em pé', ys: (x) => [x * x / 2 - 2], funcao: true, motivo: 'Dois x diferentes podem ter o mesmo y, mas cada x tem um só y.' },
   circulo: { nome: 'Circunferência', ys: (x) => (Math.abs(x) > 5 ? [] : Math.abs(x) === 5 ? [0] : [Math.sqrt(25 - x * x), -Math.sqrt(25 - x * x)]), funcao: false, motivo: 'Há um x ligado a dois valores de y.' },
   deitada: { nome: 'Parábola deitada', ys: (x) => (x < -4 ? [] : x === -4 ? [0] : [Math.sqrt(3 * (x + 4)), -Math.sqrt(3 * (x + 4))]), funcao: false, motivo: 'Há um x ligado a dois valores de y.' },
   escada: { nome: 'Degraus', ys: (x) => [2 * Math.floor(x / 2) + 1], funcao: true, motivo: 'Nos saltos, a bolinha cheia mostra qual valor vale: continua havendo um só y.' },

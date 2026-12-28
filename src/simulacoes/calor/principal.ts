@@ -1,6 +1,7 @@
 /** Calor e temperatura (7º ano). */
 import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
+import { semMovimento } from '../../base/efeitos';
 import { deslizante, preverObservarExplicar, trilhaDeDesafios, type Pergunta } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
@@ -132,8 +133,10 @@ function previsao(aba: Id, pergunta: Pergunta, preparar: () => void) {
   const poe = preverObservarExplicar('▶ Observar', () => {
     preparar();
     mudar();
-    for (const c of document.querySelectorAll<HTMLInputElement>('.tela-mostrar input')) if (!c.checked) c.click();
-    palco.relogio.tocar();
+    // O cronômetro fica de fora: a caixa dele cobre os rótulos da bancada no celular.
+    for (const c of document.querySelectorAll<HTMLInputElement>('.tela-mostrar input')) if (!c.checked && !c.parentElement!.textContent!.includes('Cronômetro')) c.click();
+    if (semMovimento()) palco.relogio.irPara(palco.relogio.duracao);
+    else palco.relogio.tocar();
   });
   poe.definir(pergunta);
   palco.rodape(aba).append(secao('Investigar: prever e observar', false, poe.caixa));
@@ -155,7 +158,7 @@ const montar = (g: Partial<Garrafa>) => () => {
 };
 const trilha = trilhaDeDesafios(misturar([
   { enunciado: 'Monte a garrafa para o café a 90 °C ficar acima de 70 °C depois de 6 horas.', explicacao: 'Tampa, vácuo e espelho juntos fecham quase todos os caminhos do calor.', preparar: montar({}), conferir: () => temperaturaNaGarrafa(s.garrafa, 6) > 70 },
-  { enunciado: 'A tampa foi perdida! Sem ela, qual é a maior perda? Ligue as outras proteções e depois responda: a perda que sobra sai por onde?', opcoes: ['Pela boca, com o vapor e o ar', 'Pelo vácuo', 'Pelo espelho'], certa: 0, explicacao: 'Sem tampa, a convecção e a evaporação levam o calor embora, mesmo com boas paredes.', preparar: montar({ vacuo: true, espelhada: true }) },
+  { enunciado: 'A tampa sumiu. Mesmo com vácuo e parede espelhada, por onde sai a maior parte do calor?', opcoes: ['Pela boca, com o vapor e o ar', 'Pelo vácuo', 'Pelo espelho'], certa: 0, explicacao: 'Sem tampa, a convecção e a evaporação levam o calor embora, mesmo com boas paredes.', preparar: montar({ vacuo: true, espelhada: true }) },
   { enunciado: 'Uma colher de metal parece mais fria que uma de madeira na mesma gaveta. Por quê?', opcoes: ['O metal conduz o calor da mão mais depressa', 'O metal está a uma temperatura menor', 'A madeira produz calor'], certa: 0, explicacao: 'Sensação térmica depende da rapidez com que perdemos calor, e não só da temperatura.', preparar: montar({ tampa: true }) },
   { enunciado: 'Como o calor do Sol atravessa o espaço até a Terra?', opcoes: ['Irradiação', 'Condução', 'Convecção'], certa: 0, explicacao: 'No espaço quase não há matéria: só a radiação atravessa.', preparar: montar({}) },
   { enunciado: 'Por que o congelador costuma ficar no alto da geladeira antiga?', opcoes: ['O ar frio desce e o quente sobe', 'O frio sobe', 'Para o motor não esquentar'], certa: 0, explicacao: 'O ar resfriado fica mais denso e desce, criando correntes de convecção que esfriam todo o interior.', preparar: montar({}) },

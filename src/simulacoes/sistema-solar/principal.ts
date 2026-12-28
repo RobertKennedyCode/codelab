@@ -159,7 +159,7 @@ const ver = (v: Vista) => () => {
 };
 const noDesafio = () => indiceFase(estrela(tipo), r.tempo);
 const trilha = trilhaDeDesafios(misturar([
-  { enunciado: 'Marque o maior planeta do Sistema Solar.', explicacao: 'Júpiter tem cerca de 11 vezes o diâmetro da Terra.', conferir: () => escolhido === 'jupiter', preparar: ver('orbitas') },
+  { enunciado: 'Marque o maior planeta do Sistema Solar.', explicacao: 'Júpiter tem cerca de 11 vezes o diâmetro da Terra.', conferir: () => escolhido === 'jupiter', preparar: () => { escolhido = 'terra'; ver('orbitas')(); } },
   { enunciado: 'Deixe o tempo passar até a Terra completar 2 voltas.', explicacao: 'Cada volta da Terra é 1 ano. Nesse tempo, Mercúrio deu mais de 8.', conferir: () => r.tempo >= 2, preparar: ver('orbitas') },
   { enunciado: 'Leve uma estrela como o Sol até a fase de gigante vermelha.', explicacao: 'O Sol vai inchar quando o hidrogênio do centro acabar.', conferir: () => tipo === 'sol' && estrela(tipo).fases[noDesafio()].forma === 'gigante', preparar: () => { tipo = 'sol'; ver('estrelas')(); } },
   { enunciado: 'Encontre uma estrela que termina como buraco negro e vá até o fim.', explicacao: 'Só as estrelas muito massivas podem formar buracos negros.', conferir: () => estrela(tipo).fases[noDesafio()].forma === 'buraco', preparar: () => { tipo = 'sol'; ver('estrelas')(); } },
@@ -213,7 +213,7 @@ function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
   menuDestino.marcar(destino);
   menuVel.marcar(velocidade);
   escala.definir(nivel);
-  const nota = `${p.nome}: uma volta em torno do Sol leva ${p.periodo < 1 ? `${Math.round(p.periodo * 365)} dias` : `${String(p.periodo).replace('.', ',')} ano(s)`}.`;
+  const nota = `${p.nome}: uma volta em torno do Sol leva ${p.periodo < 1 ? `${Math.round(p.periodo * 365)} dias` : `${String(p.periodo).replace('.', ',')} ${p.periodo < 2 ? 'ano' : 'anos'}`}.`;
   if (notaOrbita.textContent !== nota) notaOrbita.textContent = nota;
   const lugar = `${p.nome}: ${p.vida}`;
   if (vida.textContent !== lugar) vida.textContent = lugar;

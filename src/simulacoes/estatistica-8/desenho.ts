@@ -42,7 +42,9 @@ export function cenaAmostra(pop: Aluno[], amostra: number[], metodo: Metodo, med
   return s;
 }
 
-export const EIXO = { x0: 200, x1: 660, y: 450, min: 130, max: 190 };
+export const EIXO = { x0: 200, x1: 660, y: 450, min: 130, max: 200 };
+/** Altura máxima do estudante novo; o eixo vai além para caber a última classe. */
+export const NOVO_MAX = 190;
 export const xAltura = (v: number) => EIXO.x0 + ((v - EIXO.min) / (EIXO.max - EIXO.min)) * (EIXO.x1 - EIXO.x0);
 
 export function cenaClasses(dados: number[], novo: number, largura: number, mostrar: ReadonlySet<string>) {

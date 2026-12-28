@@ -157,7 +157,7 @@ export function cenaRobo(n: number, giro: number, t: number, mostrar: ReadonlySe
     s += caixa(70, 'Início', 'fim') + seta(92, 123) + caixa(145, 'Ande 1 lado', 'acao') + seta(167, 198) + caixa(220, `Gire ${giro}°`, 'acao') + seta(242, 270) + caixa(304, `Fez ${n} lados?`, 'decisao') + seta(338, 383) + caixa(405, 'Fim', 'fim');
     s += '<path d="M370 304h22V145h-27m9-6l-9 6 9 6" fill="none" stroke="#14182b" stroke-width="3"/>' + tx('não', 390, 330, 'p') + tx('sim', 292, 366, 'p');
   }
-  if (t >= n) s += placa(fecha(n, giro) ? `Fechou: ${NOMES[n]} regular` : n * giro % 360 === 0 ? 'Fechou, mas não é o polígono pedido' : 'Não fechou o polígono', 556, fecha(n, giro) ? '#146c2e' : '#a61e1e', 420, cx);
+  if (t >= n) s += placa(fecha(n, giro) ? `Fechou: ${NOMES[n]} regular` : n * giro % 360 === 0 ? 'Fechou depois de mais de uma volta' : 'Não fechou o polígono', 556, fecha(n, giro) ? '#146c2e' : '#a61e1e', 420, cx);
   if (mostrar.has('voltas')) s += tx(`${n} giros de ${giro}° = ${n * giro}°`, cx, 56, '', '#6b21a8');
   return s;
 }

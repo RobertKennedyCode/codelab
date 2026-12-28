@@ -142,7 +142,7 @@ export function montarPalco<A extends string>(raiz: HTMLElement, opcoes: Opcoes<
   function montarCaixas() {
     const itens = [...(atual.mostrar ?? [])];
     if (atual.fita) itens.push(['fita', 'Fita métrica']);
-    if (atual.cronometro) itens.push(['cronometro', '⏱ Cronômetro']);
+    if (atual.cronometro) itens.push(['cronometro', 'Cronômetro']);
     caixas.replaceChildren(...itens.map(([id, rotulo]) => {
       const caixa = el('input', { type: 'checkbox' });
       caixa.checked = marcadas.has(id);

@@ -72,9 +72,9 @@ export function cenaBissetriz(graus: number, p: P, r: number, passo: number, mos
 
 export const ANGULOS: Record<string, { graus: number; passos: string[] }> = {
   '60': { graus: 60, passos: ['Trace a semirreta com origem O.', 'Com o compasso em O, trace um arco que corta a semirreta em M.', 'Com a mesma abertura e centro em M, corte o arco: ponto N.', 'Trace a semirreta ON. O triângulo OMN é equilátero.'] },
-  '30': { graus: 30, passos: ['Trace a semirreta com origem O.', 'Construa o ângulo de 60° (arcos em O e em M).', 'Trace a bissetriz: arcos iguais em M e em N.', 'Cada metade mede 30°.'] },
+  '30': { graus: 30, passos: ['Trace a semirreta com origem O.', 'Com o compasso em O, trace um arco que corta a semirreta em M.', 'Sem mudar a abertura, centro em M: ponto N. MON mede 60°.', 'Bissetriz (arcos em M e N): 30° cada.'] },
   '90': { graus: 90, passos: ['Trace uma reta e marque O.', 'Com centro em O, marque M e N à mesma distância.', 'Abra mais o compasso e trace arcos em M e em N.', 'Ligue O ao cruzamento: é a mediatriz de MN, a 90°.'] },
-  '45': { graus: 45, passos: ['Trace uma reta e marque O.', 'Construa o ângulo de 90° com a mediatriz de MN.', 'Trace a bissetriz do ângulo de 90°.', 'Cada metade mede 45°.'] },
+  '45': { graus: 45, passos: ['Trace uma reta e marque O.', 'Com centro em O, marque M e N à mesma distância.', 'Abra mais o compasso e trace arcos em M e em N.', 'Perpendicular (90°) e sua bissetriz: 45°.'] },
 };
 
 export function cenaAngulos(qual: string, passo: number, mostrar: ReadonlySet<string>) {
@@ -101,7 +101,7 @@ export function cenaAngulos(qual: string, passo: number, mostrar: ReadonlySet<st
     if (qual === '45' && passo >= 3) s += reta(o, polar(o, 320, 45), '#e8590c') + arco(o, R, -5, 100);
   }
   if (passo >= 3 && mostrar.has('medida')) s += tx(`${ANGULOS[qual].graus}°`, polar(o, 85, ANGULOS[qual].graus / 2).x + 10, polar(o, 85, ANGULOS[qual].graus / 2).y, 'g halo', '#a84300');
-  s += ponto(o, 'O') + cartao(160, 16, 680, 64, '#5f3dc4') + tx(`Passo ${passo + 1}: ${ANGULOS[qual].passos[passo]}`, 500, 55, 'p');
+  s += ponto(o, 'O') + cartao(160, 16, 680, 64, '#5f3dc4') + tx(`Passo ${passo + 1}: ${ANGULOS[qual].passos[passo]}`, 500, 54, 'pp');
   return s;
 }
 
@@ -123,7 +123,7 @@ export function cenaPoligono(n: number, raio: number, passo: number, mostrar: Re
   // Fluxograma do algoritmo de construção.
   const atual = passo === 0 ? 0 : passo <= 1 ? 1 : passo < n ? 2 : passo === n ? 3 : 4;
   const blocos = [
-    'Marcar o centro O e traçar o círculo',
+    'Marcar O e traçar o círculo',
     `Marcar A no círculo`,
     `Girar ${num(anguloCentral(n), 1)}° e marcar o próximo`,
     `Já há ${n} pontos?`,
@@ -136,7 +136,7 @@ export function cenaPoligono(n: number, raio: number, passo: number, mostrar: Re
       s += (i === 3 ? `<path d="M730 ${y - 38}L870 ${y}L730 ${y + 38}L590 ${y}z"` : `<rect x="590" y="${y - 30}" width="280" height="60" rx="${i === 0 ? 30 : 6}"`) + ` fill="${cor}" stroke="#364fc7" stroke-width="3"/>` + tx(t, 730, y + 6, 'pp');
       if (i < 4) s += reta({ x: 730, y: y + (i === 3 ? 38 : 30) }, { x: 730, y: y + (i === 2 ? 62 : 70) }, '#14182b', 3);
     });
-    s += tx('não: repetir', 590, 318, 'pp') + tx('sim', 750, 425, 'pp');
+    s += '<path d="M590 370H578V270H588" fill="none" stroke="#14182b" stroke-width="3"/><path d="M590 270l-10-6v12z" fill="#14182b"/>' + tx('não', 566, 325, 'pp') + tx('sim', 750, 425, 'pp');
   }
   return s;
 }

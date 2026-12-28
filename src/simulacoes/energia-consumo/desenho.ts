@@ -102,5 +102,5 @@ export function cenaUsina(u: Usina, t: number, mostrar: ReadonlySet<string>): st
     ${torre(610)}${torre(700)}
     <path d="M780 430l40-34 40 34v70h-80z" fill="#fbeedc" stroke="#7a5236" stroke-width="4"/><rect x="808" y="455" width="24" height="45" fill="#7a5236"/>
     ${caminho ? `${texto('transformador sobe a tensão', 570, 170, 'class="comodo"')}<rect x="548" y="200" width="24" height="24" fill="#845ef7"/>${texto('torres de transmissão', 665, 440, 'class="comodo"')}${texto('transformador', 778, 140, 'class="comodo"')}${texto('baixa a tensão', 778, 162, 'class="comodo"')}<rect x="756" y="208" width="28" height="28" fill="#845ef7"/>${texto('casa e escola', 800, 535, 'class="comodo"')}` : ''}
-    ${energia ? `<rect x="150" y="548" width="700" height="44" rx="10" fill="#fff" stroke="#22283f" stroke-width="2"/>${texto(`${primeira[u]} → ${usaTurbina(u) ? 'energia elétrica (no gerador)' : 'energia elétrica (nos painéis)'}`, 500, 577)}` : ''}`;
+    ${energia ? `<rect x="150" y="548" width="700" height="44" rx="10" fill="#fff" stroke="#22283f" stroke-width="2"/>${texto(`${primeira[u]} → ${usaTurbina(u) ? 'energia elétrica (no gerador)' : 'energia elétrica (nos painéis)'}`, 500, 577, 'class="comodo"')}` : ''}`;
 }

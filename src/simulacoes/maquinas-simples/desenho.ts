@@ -99,9 +99,9 @@ export function cenaRoldana({ tipo, massa, progresso, sobe, aplicada, mostrar }:
   yMao = Math.min(yMao, 470);
   return `${fundo()}<path d="M250 ${CHAO}V60h380v${CHAO - 60}" fill="none" stroke="url(#ms-madeira)" stroke-width="20"/>
   ${pecas}<g transform="rotate(180 ${xMao} ${yMao})">${mao(xMao, yMao)}</g>${seta(xMao + 46, yMao - 20, yMao + 50, '#1864ab')}
-  ${mostrar.has('forcas') ? texto(`força ${aplicada} N`, xMao + 66, yMao + 76) + texto(`peso ${massa * 10} N`, 760, 130) : ''}
+  ${mostrar.has('forcas') ? texto(`força ${aplicada} N`, xMao + 66, yMao + 76) + texto(`peso ${massa * 10} N`, 735, 130) : ''}
   ${mostrar.has('trechos') ? texto(`${n} ${n === 1 ? 'trecho sustenta' : 'trechos sustentam'} a carga`, 440, 45) : ''}
-  ${mostrar.has('distancias') ? `${texto(`carga subiu ${(h / 100).toFixed(2).replace('.', ',')} m`, 745, 175)}${texto(`corda puxada ${((h * n) / 100).toFixed(2).replace('.', ',')} m`, 745, 210)}` : ''}`;
+  ${mostrar.has('distancias') ? `${texto(`carga subiu ${(h / 100).toFixed(2).replace('.', ',')} m`, 725, 175)}${texto(`corda puxada ${((h * n) / 100).toFixed(2).replace('.', ',')} m`, 725, 210)}` : ''}`;
 }
 
 /** Comprimento da rampa (m) a partir de onde o pé dela foi arrastado. */

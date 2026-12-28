@@ -1,6 +1,7 @@
 /** Átomos e moléculas (9º ano): montar átomos, comparar modelos e juntar moléculas. */
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
+import { semMovimento } from '../../base/efeitos';
 import { arrastavel, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
@@ -161,7 +162,9 @@ palco.painel('modelos').append(menuModelo.grupo, explica);
 const poe = preverObservarExplicar('Disparar e observar', () => {
   qualModelo = 'rutherford';
   r.voltar();
-  r.tocar();
+  // Quem pede menos movimento vê um instante parado, com os desvios já visíveis.
+  if (semMovimento()) r.irPara(3);
+  else r.tocar();
 });
 function previsao() {
   poe.definir({

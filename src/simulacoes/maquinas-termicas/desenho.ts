@@ -75,10 +75,10 @@ const galao = (x: number, c: Combustivel, mj: number, mostrar: ReadonlySet<strin
   const kg = massaNecessaria(c, mj);
   const h = Math.min(170, kg * 5);
   const co2 = co2Liberado(c, mj);
-  const nuvens = Array.from({ length: Math.round(co2 / 3) }, (_, i) => `<circle cx="${x - 90 + (i % 5) * 45 + (i % 2) * 8}" cy="${200 - Math.floor(i / 5) * 34}" r="20" fill="#868e96" opacity=".8"/>`).join('');
+  const nuvens = Array.from({ length: Math.round(co2 / 5) }, (_, i) => `<circle cx="${x - 90 + (i % 5) * 45 + (i % 2) * 8}" cy="${200 - Math.floor(i / 5) * 34}" r="20" fill="#868e96" opacity=".8"/>`).join('');
   return `${mostrar.has('co2') ? nuvens + texto(`CO₂ na queima: ${co2.toFixed(1).replace('.', ',')} kg`, x, 260) : ''}
   <path d="M${x - 70} 300h110l30 30v166H${x - 70}z" fill="#f1f3f5" stroke="#343a40" stroke-width="4"/><rect x="${x - 66}" y="${492 - h}" width="132" height="${h}" fill="${d.renovavel ? '#69b34c' : '#c77d3a'}"/>
-  ${mostrar.has('massa') ? texto(`${kg.toFixed(1).replace('.', ',')} kg`, x, 390) : ''}${texto(d.nome, x, 535)}${mostrar.has('renovavel') ? texto(d.renovavel ? '♻ renovável' : 'não renovável', x, 570) : ''}`;
+  ${mostrar.has('massa') ? texto(`${kg.toFixed(1).replace('.', ',')} kg`, x, 390) : ''}${texto(d.nome, x, 535)}${mostrar.has('renovavel') ? texto(d.renovavel ? 'renovável' : 'não renovável', x, 570) : ''}`;
 };
 
 export function cenaCombustiveis({ a, b, mj, mostrar }: { a: Combustivel; b: Combustivel; mj: number; mostrar: ReadonlySet<string> }) {

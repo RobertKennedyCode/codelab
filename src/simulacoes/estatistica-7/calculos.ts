@@ -5,7 +5,8 @@ export const amplitude = (v: number[]) => Math.max(...v) - Math.min(...v);
 export const num = (n: number, casas = 1) => n.toLocaleString('pt-BR', { maximumFractionDigits: casas });
 
 /** Para onde a tábua pende: negativo, para a esquerda; zero, equilibrada. */
-export const tombo = (v: number[], apoio: number) => soma(v.map((x) => x - apoio));
+// Arredonda para que sobras de ponto flutuante não desequilibrem a tábua na média.
+export const tombo = (v: number[], apoio: number) => Math.round(soma(v.map((x) => x - apoio)) * 1000) / 1000 + 0;
 
 export const setores = (contagens: number[]) => {
   const total = soma(contagens);

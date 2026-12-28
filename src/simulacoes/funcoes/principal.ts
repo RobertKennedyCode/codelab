@@ -142,7 +142,7 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   ponto.visivel(grafico && Math.abs(py) <= JANELA.y);
   ponto.em(X(s.px), Y(py), `Ponto do gráfico: x ${num(s.px)}, y ${num(py)}`);
   reta.visivel(atual === 'teste');
-  reta.em(X(s.corte), Y(-JANELA.y), `Reta vertical em x igual a ${num(s.corte)}: corta ${RELACOES[s.relacao].ys(s.corte).length} vezes`);
+  reta.em(X(s.corte), Y(-JANELA.y), `Reta vertical em x igual a ${num(s.corte)}: ${s.relacao === 'vertical' && s.corte === 2 ? 'corta em infinitos pontos' : `cortes: ${RELACOES[s.relacao].ys(s.corte).length}`}`);
   ctrlX.definir(s.x);
   ctrlA.definir(s.a);
   ctrlB.definir(s.b);

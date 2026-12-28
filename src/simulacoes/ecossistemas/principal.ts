@@ -1,6 +1,7 @@
 /** Ecossistemas brasileiros (7º ano). */
 import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
+import { semMovimento } from '../../base/efeitos';
 import { preverObservarExplicar, trilhaDeDesafios, type Pergunta } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
@@ -90,7 +91,9 @@ function previsao(rotulo: string, pergunta: Pergunta, preparar: () => void) {
     preparar();
     mudar();
     for (const c of document.querySelectorAll<HTMLInputElement>('.tela-mostrar input')) if (!c.checked) c.click();
-    palco.relogio.tocar();
+    // Quem pede menos movimento vê o fim direto; nas cenas sem fim, a cena fica parada.
+    if (!semMovimento()) palco.relogio.tocar();
+    else if (palco.relogio.duracao < 3600) palco.relogio.irPara(palco.relogio.duracao);
   });
   poe.definir(pergunta);
   palco.rodape('impactos').append(secao(rotulo, false, poe.caixa));

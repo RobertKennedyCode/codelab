@@ -30,7 +30,7 @@ export function cenaVentos(latitude: number, t: number, mostrar: ReadonlySet<str
     return colunas.map((c) => seta(x + c * w, yDaLatitude(lat), 48 * v.leste, -30 * v.norte, '#1d3557', t)).join('');
   }).join('');
   const correntes = `${seta(420, 385, -12, 56, '#e03131', t, 9)}${seta(494, 395, -10, -62, '#1971c2', t, 9)}${seta(266, 405, -10, -66, '#1971c2', t, 9)}
-    ${texto('do Brasil (quente)', 415, 462, 'class="comodo"')}${texto('de Benguela (fria)', 545, 436, 'class="comodo"')}${texto('de Humboldt (fria)', 250, 462, 'class="comodo"')}`;
+    ${texto('do Brasil (quente)', 420, 478, 'class="comodo"')}${texto('de Benguela (fria)', 545, 436, 'class="comodo"')}${texto('de Humboldt (fria)', 250, 462, 'class="comodo"')}`;
   // Perfil das células de circulação, à direita do globo (visto de lado).
   const celula = (a: number, b: number, sobe: number, nome: string) => {
     const ya = yDaLatitude(Math.max(a, b));
@@ -45,8 +45,8 @@ export function cenaVentos(latitude: number, t: number, mostrar: ReadonlySet<str
   const celulas = `${celula(-30, 0, 0, 'Hadley')}${celula(0, 30, 0, 'Hadley')}${celula(-60, -30, -60, 'Ferrel')}${celula(30, 60, 60, 'Ferrel')}${celula(-88, -60, -60, 'polar')}${celula(60, 88, 60, 'polar')}
     ${texto('ar sobe', 725, yDaLatitude(0) + 6, 'class="comodo"')}${texto('desce', 725, yDaLatitude(30) + 6, 'class="comodo"')}${texto('desce', 725, yDaLatitude(-30) + 6, 'class="comodo"')}`;
   const i = insolacao(latitude);
-  const sol = [-60, -30, 0, 30, 60].map((lat) => `<path d="M110 ${yDaLatitude(lat)}H${xDaBorda(lat) - 34}m-14-9l14 9-14 9" fill="none" stroke="#f59f00" stroke-width="${2 + 5 * insolacao(lat)}"/>`).join('');
-  return `${fundo('#eef6ff')}${mostrar.has('sol') ? sol + texto('Sol (março/setembro)', 150, 52, 'class="comodo"') : ''}
+  const sol = [-60, -30, 0, 30, 60].map((lat) => `<path d="M138 ${yDaLatitude(lat)}H${xDaBorda(lat) - 34}m-14-9l14 9-14 9" fill="none" stroke="#f59f00" stroke-width="${2 + 5 * insolacao(lat)}"/>`).join('');
+  return `${fundo('#eef6ff')}${mostrar.has('sol') ? sol + texto('Sol (março/setembro)', 248, 52, 'class="comodo"') : ''}
     <clipPath id="recorte-globo"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><g clip-path="url(#recorte-globo)">${faixa}${terras}
     ${[60, 30, 0, -30, -60].map((l) => `<path d="M${x - r} ${yDaLatitude(l)}H${x + r}" stroke="#4a5070" stroke-width="${l === 0 ? 3 : 1.5}" stroke-dasharray="${l === 0 ? '' : '7 6'}"/>`).join('')}</g>
     <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#1d3557" stroke-width="5"/>

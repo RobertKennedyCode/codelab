@@ -1,6 +1,6 @@
 /** Cenas: balança de pratos e máquina de operações. */
 import { tx } from '../mat6/svg';
-import { aplicar, escrever, inclinacao, massa, numero, resolver, type Equacao, type Lado, type Maquina } from './calculos';
+import { aplicar, escrever, expressao, inclinacao, massa, numero, resolver, type Equacao, type Lado, type Maquina } from './calculos';
 
 export const PRATOS = [300, 700];
 const caixa = (x: number, y: number) => `<g transform="translate(${x} ${y})"><rect width="50" height="50" rx="7" fill="#7048e8" stroke="#3b2a8a" stroke-width="3"/><path d="M4 12h42" stroke="#b197fc" stroke-width="3"/>${tx('x', 25, 36, '', '#fff')}</g>`;
@@ -62,7 +62,7 @@ export function cenaMaquina(m: Maquina, t: number, mostrar: ReadonlySet<string>)
     <g transform="translate(${xDaFicha(t)} 324)"><circle r="34" fill="#ffd43b" stroke="#14182b" stroke-width="4"/>${tx(rotulo, 0, 8)}</g>
     <rect x="740" y="204" width="120" height="70" rx="14" fill="#fff" stroke="#14182b" stroke-width="3"/>${tx('resultado', 800, 228, 'p')}${tx(numero(m.c), 800, 262, '', '#1864ab')}`;
   s += tx(volta ? 'Voltando: desfazendo as operações' : 'Indo: fazendo as operações', 500, 160, 'p halo');
-  if (mostrar.has('equacao')) s += `<rect x="280" y="40" width="440" height="56" rx="14" fill="#fff"/>` + tx(`${m.a === 1 ? '' : numero(m.a)}x ${m.b < 0 ? '−' : '+'} ${Math.abs(m.b)} = ${numero(m.c)}`, 500, 78, 'g');
+  if (mostrar.has('equacao')) s += `<rect x="280" y="40" width="440" height="56" rx="14" fill="#fff"/>` + tx(`${expressao(m.a, 0)} ${m.b < 0 ? '−' : '+'} ${Math.abs(m.b)} = ${numero(m.c)}`, 500, 78, 'g');
   if (mostrar.has('inversas')) s += `<rect x="180" y="490" width="640" height="44" rx="12" fill="#fff"/>` + tx(`Volta: primeiro ${m.b < 0 ? '+' : '−'} ${Math.abs(m.b)}, depois ÷ ${m.a < 0 ? `(${numero(m.a)})` : numero(m.a)}`, 500, 519, 'p', '#5f3dc4');
   if (sabe) s += `<rect x="260" y="542" width="480" height="46" rx="12" fill="#fff" stroke="#087f5b" stroke-width="4"/>` + tx(`x = ${numero(x)}  (${numero(m.a)} · ${x < 0 ? `(${numero(x)})` : numero(x)} ${m.b < 0 ? '−' : '+'} ${Math.abs(m.b)} = ${numero(aplicar(m, x))})`, 500, 573, 'p');
   return s;

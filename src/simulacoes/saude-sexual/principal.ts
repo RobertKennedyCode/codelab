@@ -81,7 +81,7 @@ const quem = escolha<IdMetodo>('Método', 'metodo', lista, (v) => {
 });
 const fichaMetodo = el('dl', { class: 'ficha', 'aria-live': 'polite' });
 palco.painel('metodos').append(quem.grupo, fichaMetodo,
-  el('p', { class: 'explicacao' }, 'Contracepção de emergência (“pílula do dia seguinte”): para depois de uma relação sem proteção ou de falha do método, o quanto antes (até 72 h com a mais comum). Atrasa a ovulação, não interrompe gravidez já iniciada e não é para uso de rotina. Procure uma Unidade de Saúde.'));
+  el('p', { class: 'explicacao' }, 'Contracepção de emergência (“pílula do dia seguinte”): para depois de uma relação sem proteção ou de falha do método. Deve ser tomada o quanto antes: funciona melhor nas primeiras horas e pode ser usada em até 5 dias. Age principalmente adiando a ovulação, não interrompe gravidez já iniciada, não protege contra ISTs e não é para uso de rotina. Procure uma Unidade de Saúde.'));
 const poeMetodo = preverObservarExplicar('▶ Observar a pílula', () => {
   metodo = 'pilula';
   assistir(8);
@@ -191,7 +191,7 @@ conferir.addEventListener('click', () => {
 palco.painel('transmite').append(
   el('p', { class: 'observacao' }, 'Arraste os cartões ou use as setas: esquerda (não transmite), direita (pode transmitir), para cima devolve.'),
   conferir, notas,
-  el('p', { class: 'explicacao' }, 'Conviver, abraçar e estudar com quem vive com HIV não oferece risco. Discriminar é crime (Lei nº 12.984/2014).'));
+  el('p', { class: 'explicacao' }, 'Conviver, abraçar e estudar com quem vive com HIV não oferece risco. Discriminar pessoa com HIV ou aids é crime (Lei nº 12.984/2014).'));
 
 /* ---------- Desafios ---------- */
 const ver = (v: typeof desafioVista, m: IdMetodo = 'nenhum') => () => {
