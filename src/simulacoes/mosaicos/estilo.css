@@ -1,0 +1,6 @@
+.pecas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+.pecas button.peca { display: flex; align-items: center; justify-content: center; gap: 0.2rem; min-height: 2.75rem; padding: 0.15rem; }
+.pecas .largo { grid-column: span 2; min-height: 2.75rem; padding: 0.2rem; font-size: 0.95rem; }
+.tela-painel .pisos { display: grid; padding: 0.25rem 0.75rem; }
+.pisos .opcao { min-height: 2.25rem; margin: 0; font-size: 0.95rem; }
+.tela-painel[hidden] { display: none; }

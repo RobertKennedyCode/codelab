@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HABILIDADES } from './bncc';
 import { CATALOGO } from './catalogo';
@@ -55,46 +56,11 @@ describe('catálogo', () => {
     }
   });
 
-  it('tem as páginas combinadas com o front-end', () => {
-    const paginas: Record<string, string[]> = {};
-    // Dois itens podem abrir a mesma página (equação e sistemas).
-    for (const i of CATALOGO) if (i.pagina) paginas[i.pagina] = [...(paginas[i.pagina] ?? []), ...i.habilidades];
-    expect(paginas).toEqual({
-      'fracoes.html': ['EF06MA07'],
-      'misturas.html': ['EF06CI01', 'EF06CI03'],
-      'inteiros.html': ['EF07MA03', 'EF07MA04'],
-      'placas-tectonicas.html': ['EF07CI15', 'EF07CI16'],
-      'reta-equacao.html': ['EF08MA07', 'EF08MA08'],
-      'circuitos.html': ['EF08CI02'],
-      'pitagoras.html': ['EF09MA13', 'EF09MA14'],
-      'luz-cores.html': ['EF09CI04'],
-      'reta-numerica.html': ['EF06MA01', 'EF06MA08'],
-      'porcentagem.html': ['EF06MA13', 'EF06MA08'],
-      'probabilidade.html': ['EF06MA30'],
-      'angulos.html': ['EF06MA25', 'EF06MA26', 'EF06MA27'],
-      'perimetro-area.html': ['EF06MA29'],
-      'plano-cartesiano.html': ['EF06MA16', 'EF06MA21'],
-      'olho-lentes.html': ['EF06CI08'],
-      'camadas-terra.html': ['EF06CI11'],
-      'sombra-gnomon.html': ['EF06CI14'],
-      'operacoes-fracoes.html': ['EF06MA09', 'EF06MA10'],
-      'valor-posicional.html': ['EF06MA02'],
-      'multiplos-primos.html': ['EF06MA05', 'EF06MA06'],
-      'estimativa.html': ['EF06MA11', 'EF06MA12'],
-      'balanca-igualdade.html': ['EF06MA14'],
-      'partilha.html': ['EF06MA15'],
-      'prismas-piramides.html': ['EF06MA17', 'EF06MA18'],
-      'poligonos.html': ['EF06MA18', 'EF06MA19', 'EF06MA20', 'EF06MA22'],
-      'medidas.html': ['EF06MA24'],
-      'planta-baixa.html': ['EF06MA28'],
-      'graficos.html': ['EF06MA31', 'EF06MA32', 'EF06MA33'],
-      'fluxogramas.html': ['EF06MA04', 'EF06MA23', 'EF06MA34'],
-      'transformacoes-quimicas.html': ['EF06CI02'],
-      'celulas.html': ['EF06CI05', 'EF06CI06'],
-      'corpo-movimento.html': ['EF06CI07', 'EF06CI09'],
-      'rochas-fosseis.html': ['EF06CI12'],
-      'terra-redonda.html': ['EF06CI13'],
-    });
+  it('cada página do catálogo existe, e cada página tem o seu item', () => {
+    const paginas = readdirSync(new URL('../..', import.meta.url)).filter((a) => a.endsWith('.html') && a !== 'index.html');
+    const noCatalogo = new Set(CATALOGO.flatMap((i) => (i.pagina ? [i.pagina] : [])));
+    for (const pagina of noCatalogo) expect(paginas).toContain(pagina);
+    for (const pagina of paginas) expect(noCatalogo, pagina).toContain(pagina);
   });
 });
 

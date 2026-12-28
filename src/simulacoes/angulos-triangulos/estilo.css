@@ -1,0 +1,6 @@
+.alca .area { fill: #fff; fill-opacity: 0; }
+.alca:focus-visible .area { stroke: #a84300; stroke-width: 5; stroke-dasharray: 10 6; }
+.tela-painel .pares { display: grid; padding: 0.25rem 0.75rem; }
+.pares .opcao { min-height: 2.25rem; margin: 0; font-size: 0.95rem; }
+.passos { padding-left: 1.25rem; margin: 0; display: grid; gap: 0.35rem; }
+.tela-painel[hidden] { display: none; }

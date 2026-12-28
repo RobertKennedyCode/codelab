@@ -1,0 +1,10 @@
+.tela-painel .explicacao, .tela-painel .observacao { margin: 0; }
+.medida { margin: 0; text-align: center; font-weight: 700; }
+.tela-painel fieldset.lista { padding: 0.25rem 0.5rem; }
+.lista .opcao { display: flex; margin: 0; gap: 0.35rem; min-height: 2.5rem; font-size: 0.92rem; line-height: 1.2; }
+.lista .opcao input { flex: none; width: 1.35rem; height: 1.35rem; }
+.tela-desenho text.comodo { font-size: 17px; fill: #14182b; stroke: #ffffff; stroke-width: 3px; paint-order: stroke; }
+.marcador circle { fill: #ffd43b; stroke: #14182b; stroke-width: 4; }
+@media (max-width: 48rem) {
+  .tela-desenho text.comodo { font-size: 20px; }
+}

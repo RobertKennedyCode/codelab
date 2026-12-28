@@ -1,0 +1,16 @@
+.tela-painel .explicacao, .tela-painel .observacao { margin: 0; }
+.tela-painel fieldset.metodo, .tela-painel fieldset.ist, .tela-painel fieldset.uso { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; padding: 0.25rem 0.5rem; }
+.metodo .opcao, .ist .opcao, .uso .opcao { display: flex; margin: 0; gap: 0.35rem; min-height: 2.5rem; font-size: 0.92rem; line-height: 1.2; }
+.metodo .opcao input, .ist .opcao input, .uso .opcao input { flex: none; width: 1.35rem; height: 1.35rem; }
+.medida { margin: 0; text-align: center; font-weight: 700; }
+.ficha { margin: 0; font-size: 0.95rem; background: #ffffff; border: 1px solid var(--borda); border-radius: 0.75rem; padding: 0.5rem 0.75rem; }
+.ficha dt { font-weight: 700; }
+.ficha dd { margin: 0 0 0.35rem; }
+.tela-desenho text.comodo { font-size: 17px; fill: #2b2f45; }
+.cartao rect { fill: #ffffff; stroke: #22283f; stroke-width: 3; }
+.cartao.certo rect { fill: #b2f2bb; }
+.cartao.errado rect { fill: #ffc9c9; }
+@media (max-width: 48rem) {
+  .tela-desenho text.comodo { font-size: 20px; }
+  .tela-desenho .cartao text { font-size: 21px; }
+}

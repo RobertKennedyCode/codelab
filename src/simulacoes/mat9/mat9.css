@@ -1,0 +1,10 @@
+.alca .foco { fill: transparent; stroke: transparent; stroke-width: 4; }
+.alca:focus-visible { outline: none; }
+.alca:focus-visible .foco { stroke: #e8590c; }
+.tela-painel .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; padding: 0.25rem 0.75rem; }
+.tela-painel .grade .opcao { min-height: 2.5rem; margin: 0; font-size: 0.95rem; }
+.tela-painel .numeros { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.tela-painel .numeros button { flex: 1 1 3rem; min-width: 2.75rem; padding: 0 0.4rem; }
+.tela-painel .explicacao, .tela-painel .medida { margin: 0; }
+.tela-painel .tabela { width: 100%; border-collapse: collapse; font-size: 0.95rem; background: #fff; }
+.tela-painel .tabela :is(th, td) { border: 1px solid var(--borda); padding: 0.15rem 0.35rem; text-align: center; }

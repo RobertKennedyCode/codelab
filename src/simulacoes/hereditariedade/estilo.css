@@ -1,0 +1,5 @@
+.tela-painel .explicacao, .tela-painel .observacao { margin: 0; }
+.medida { margin: 0; text-align: center; font-weight: 700; }
+.pega { fill: #ffffff; fill-opacity: 0.001; }
+.arrastavel { cursor: grab; touch-action: none; }
+.arrastavel:focus-visible .pega { fill-opacity: 0.25; stroke: #a84300; stroke-width: 5; }

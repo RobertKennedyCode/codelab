@@ -1,0 +1,9 @@
+.alca .area { fill: transparent; }
+.alca:focus-visible .area { stroke: #a84300; stroke-width: 6; stroke-dasharray: 14 8; }
+.tela-painel .figuras, .tela-painel .eixo, .tela-painel .giro, .tela-painel .fatores { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; padding: 0.25rem 0.5rem; }
+.figuras .opcao, .eixo .opcao, .giro .opcao, .fatores .opcao { min-height: 2.5rem; margin: 0; font-size: 0.95rem; }
+.comandos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+.comandos button { min-height: 2.75rem; padding: 0.2rem; font-size: 0.95rem; }
+.comandos button:nth-child(n + 5):not(.largo) { grid-column: span 2; }
+.comandos .largo { grid-column: 1 / -1; }
+.comandos[hidden] { display: none; }

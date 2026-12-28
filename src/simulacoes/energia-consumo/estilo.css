@@ -1,0 +1,20 @@
+.tela-painel .explicacao, .tela-painel .observacao { margin: 0; }
+.tela-painel fieldset.escolha-aparelho, .tela-painel fieldset.usina { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; padding: 0.25rem 0.5rem; }
+.escolha-aparelho .opcao, .usina .opcao { display: flex; margin: 0; gap: 0.35rem; min-height: 2.5rem; font-size: 0.92rem; line-height: 1.2; }
+.escolha-aparelho .opcao input, .usina .opcao input { flex: none; width: 1.35rem; height: 1.35rem; }
+.economico { display: flex; margin: 0; }
+.medida { margin: 0; text-align: center; font-weight: 700; }
+.tela-desenho text.comodo { font-size: 16px; fill: #3b3f55; }
+.tela-desenho text.etiqueta { font-size: 17px; fill: #14182b; stroke: #ffffff; stroke-width: 4px; paint-order: stroke; }
+.tela-desenho text.visor { font: 700 26px ui-monospace, monospace; fill: #8ce99a; }
+.aparelho rect { fill: #ffffff; fill-opacity: 0.001; }
+.aparelho:focus-visible rect { stroke: #a84300; stroke-width: 5; }
+.aparelho { cursor: pointer; }
+.cartao rect { fill: #ffffff; stroke: #22283f; stroke-width: 3; }
+.cartao.certo rect { fill: #b2f2bb; }
+.cartao.errado rect { fill: #ffc9c9; }
+@media (max-width: 48rem) {
+  .tela-desenho text.comodo { font-size: 19px; }
+  .tela-desenho text.etiqueta { font-size: 21px; }
+  .tela-desenho .cartao text { font-size: 21px; }
+}

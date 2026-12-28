@@ -1,0 +1,3 @@
+.tela-painel .formas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; padding: 0.25rem 0.75rem; }
+.formas .opcao { min-height: 2.5rem; margin: 0; font-size: 0.95rem; }
+.tela-painel[hidden], .tela-painel .deslizante[hidden] { display: none; }

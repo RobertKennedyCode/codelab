@@ -1,0 +1,3 @@
+.tela-painel .explicacao, .tela-painel .observacao { margin: 0; }
+.medida { margin: 0; text-align: center; font-weight: 700; }
+@media (max-width: 48rem) { .tela-abas .abas .opcao span { font-size: 0.68rem; padding-inline: 0; } }

@@ -1,0 +1,5 @@
+.tela-desenho text.pp { font-size: 14px; }
+.tela-desenho .clicavel { cursor: pointer; }
+.tela-desenho .clicavel:focus-visible { outline: 4px solid #a84300; }
+.tela-painel .historico { margin: 0; text-align: center; font-size: 0.95rem; min-height: 1.4rem; }
+@media (max-width: 48rem) { .tela-desenho text.pp { font-size: 20px; } }

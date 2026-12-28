@@ -1,0 +1,3 @@
+.tela-painel .partes, .tela-painel .operacao, .tela-painel .partes-desafio { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; padding: 0.25rem 0.5rem; }
+.tela-painel .partes legend, .tela-painel .operacao legend { font-size: 0.95rem; }
+.partes .opcao, .operacao .opcao, .partes-desafio .opcao { min-height: 2.5rem; margin: 0; }

@@ -1,0 +1,5 @@
+.tela-painel .explicacao { margin: 0; }
+.medida { margin: 0; text-align: center; font-weight: 700; }
+.ficha-bioma { margin: 0; font-size: 0.95rem; }
+.ficha-bioma dt { font-weight: 700; }
+.ficha-bioma dd { margin: 0 0 0.4rem; }
