@@ -1,26 +1,32 @@
-@media (min-width: 64rem) {
-  .moldura.lado-a-lado { gap: 0.5rem; padding-block: 0.5rem; }
-  .lado-a-lado .barra-marca { padding-block: 0; }
-  .lado-a-lado .logo { zoom: 0.75; }
-  .moldura.lado-a-lado > header { padding-block: 0.4rem; align-items: center; }
-  .lado-a-lado > header h1 { font-size: 1.6rem; }
-  .lado-a-lado > header .marca { font-size: 0.85rem; }
-  .lado-a-lado main, .lado-a-lado .area { gap: 0.5rem; }
-  .lado-a-lado .abas span { padding-block: 0.3rem; }
-  .lado-a-lado .area { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-  .lado-a-lado .palco, .lado-a-lado .controles { padding: 0.75rem; }
-  .lado-a-lado .palco .leitura { margin: 0 0 0.5rem; font-size: 1.3rem; }
-  /* A cena cabe inteira na altura da tela; --proporcao é largura / altura do desenho. */
-  .moldura.lado-a-lado .palco .cena { max-width: min(46rem, calc(56vh * var(--proporcao, 1.6))); }
-  .lado-a-lado .controles .poe, .lado-a-lado .controles .trilha { margin: 0 0 1rem; }
-  .lado-a-lado .controles .veredito { font-size: 1.15rem; margin-block: 0.5rem; }
-  .lado-a-lado .controles .placar { font-size: 1.6rem; margin: 0; }
-  .lado-a-lado .controles .etapas { flex-wrap: nowrap; gap: 0.25rem; margin: 0; }
-  .lado-a-lado .controles .etapas li { padding-inline: 0.6rem; font-size: 0.95rem; }
-  .lado-a-lado .controles .palpites { gap: 0.5rem; margin-bottom: 0.5rem; }
+/* Simulações que montam a própria cena: ocupam a janela com o mesmo desenho do palco. */
+.moldura .tela-meio { grid-template-columns: minmax(0, 1fr) 23rem; }
+.moldura .palco { overflow: auto; container-type: size; }
+/* A cena cabe inteira na altura; --proporcao é largura / altura do desenho. */
+.moldura .palco .cena { max-width: min(100%, calc((100cqh - 7rem) * var(--proporcao, 1.6))); }
+.moldura .palco .leitura { margin: 0 0 0.5rem; font-size: 1.3rem; }
+.moldura .controles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.moldura .controles fieldset { margin: 0 0 0.5rem; border: 1px solid var(--borda); background: #ffffff; }
+.moldura .controles .deslizante { background: #ffffff; border: 1px solid var(--borda); border-radius: 0.75rem; padding: 0.25rem 0.75rem; margin: 0; }
+.moldura .controles button.grande { margin-bottom: 0.5rem; }
+.moldura .controles .opcao { min-height: 2.4rem; margin-right: 0.75rem; }
+.controles .poe, .controles .trilha { margin: 0; }
+.controles .veredito { font-size: 1.1rem; margin-block: 0.5rem; }
+.controles .placar { font-size: 1.6rem; margin: 0; }
+.controles .etapas { flex-wrap: nowrap; gap: 0.25rem; margin: 0; }
+.controles .etapas li { padding-inline: 0.5rem; font-size: 0.9rem; }
+.controles .palpites { gap: 0.5rem; margin-bottom: 0.5rem; }
+
+@media (max-width: 48rem) {
+  .moldura .tela-meio { grid-template-columns: minmax(0, 1fr); }
+  .moldura .palco { overflow: visible; container-type: normal; padding: 0.5rem; }
+  .moldura .palco .cena { max-width: 100%; }
+  .moldura .etapas { flex-wrap: nowrap; gap: 0.25rem; }
+  .moldura .etapas li { padding: 0.15rem 0.6rem; font-size: 0.9rem; white-space: nowrap; }
+  .moldura .controles .opcao { min-height: 2.75rem; }
 }
-/* Telas estreitas: menos margem, para o desenho ficar o maior possível. */
-@media (max-width: 40rem) {
-  .moldura.lado-a-lado { padding: 0.5rem; }
-  .lado-a-lado .palco { padding: 0.25rem; }
+@media (min-width: 30rem) and (max-height: 30rem) and (orientation: landscape) {
+  .moldura .tela-meio { grid-template-columns: minmax(0, 1fr) 17rem; }
+  .moldura .palco { overflow: auto; container-type: size; padding: 0.4rem; }
+  .moldura .palco .cena { max-width: min(100%, calc((100cqh - 3rem) * var(--proporcao, 1.6))); }
+  .moldura .etapas li { padding: 0.1rem 0.4rem; font-size: 0.75rem; white-space: nowrap; }
 }

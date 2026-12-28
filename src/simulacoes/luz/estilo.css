@@ -3,9 +3,12 @@
 .canal-0 input { accent-color: #c92a2a; }
 .canal-1 input { accent-color: #2b8a3e; }
 .canal-2 input { accent-color: #1c4fd8; }
-.objeto-luz .opcao { display: flex; }
+fieldset.objeto-luz { display: grid; grid-template-columns: 1fr 1fr; padding: 0.25rem 0.5rem; }
+.objeto-luz .opcao { display: flex; margin: 0; min-height: 2.5rem; font-size: 0.95rem; line-height: 1.2; }
+.controles .pronta { margin: 0; font-weight: 600; }
+.controles .palpites button { min-height: 2.75rem; padding: 0 0.7rem; }
 @keyframes viajar { to { stroke-dashoffset: -26; } }
-@media (max-width: 40rem) {
+@media (max-width: 48rem) {
   .moldura .cena text { font-size: 28px; }
   /* Alvos de toque com pelo menos 24 px. */
   .lanterna circle:first-child { r: 36px; }

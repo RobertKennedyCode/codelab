@@ -8,8 +8,9 @@
 .lista-objetos { display: none; }
 .palco .cena { --proporcao: 1.6; }
 /* Telas estreitas: rótulos maiores e botões grandes no lugar dos cartões do desenho. */
-@media (max-width: 40rem) {
+@media (max-width: 48rem) {
   .moldura .cena text { font-size: 28px; }
   .moldura .cena .legenda, .moldura .cena .objeto > text, .objeto:not(.no-vao) { display: none; }
   .lista-objetos.ativa { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 }
+.controles details { padding: 0 0.75rem; font-size: 1rem; }

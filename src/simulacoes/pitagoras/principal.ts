@@ -15,7 +15,7 @@ const estado = criarEstado({ modo: 'explorar' as Modo, a: 3, b: 4, t: 0, contar:
 let animacao = 0;
 const parar = () => cancelAnimationFrame(animacao);
 
-const { palco, controles } = montarSimulacao(document.body, {
+const { palco, controles, abas: barraAbas } = montarSimulacao(document.body, {
   pagina: 'pitagoras.html',
   titulo: 'Teorema de Pitágoras',
   aoReiniciar: reiniciar,
@@ -36,7 +36,7 @@ const abas = escolha<Modo>('Atividade', 'abas', [['explorar', 'Quadrados'], ['de
   estado.mudar({ modo });
   if (modo === 'desafio') trilha.abrir();
 });
-palco.parentElement!.before(abas.grupo);
+barraAbas.append(abas.grupo);
 
 const pontos = (p: Ponto[]) => p.map((v) => `${v.x},${v.y}`).join(' ');
 const poligono = (p: Ponto[], atributos: Record<string, string | number>) => svg('polygon', { points: pontos(p), 'stroke-linejoin': 'round', ...atributos });

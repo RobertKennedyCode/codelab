@@ -20,7 +20,7 @@ const estado = criarEstado({
   objeto: 'maca' as IdObjeto,
 });
 
-const { palco, controles } = montarSimulacao(document.body, {
+const { palco, controles, abas: barraAbas } = montarSimulacao(document.body, {
   pagina: 'luz-cores.html',
   titulo: 'Luz e cores',
   aoReiniciar: reiniciar,
@@ -43,7 +43,7 @@ const abas = escolha<Modo>('Atividade', 'abas', [['misturar', 'Misturar luzes'],
   if (modo === 'desafio') trilha.abrir();
   else if (modo === 'objetos') novaPrevisao();
 });
-palco.parentElement!.before(abas.grupo);
+barraAbas.append(abas.grupo);
 
 const NOMES = ['vermelha', 'verde', 'azul'];
 const intensidades = (): [number, number, number] => {
@@ -161,7 +161,7 @@ const escolhaObjeto = escolha<IdObjeto>('Objeto', 'objeto-luz', OBJETOS.map((o) 
   estado.mudar({ objeto: id, r: 100, g: 100, b: 100 });
   novaPrevisao();
 });
-const painelObjetos = el('div', {}, el('p', {}, 'Luz pronta:'), atalhos, escolhaObjeto.grupo);
+const painelObjetos = el('div', {}, el('p', { class: 'pronta' }, 'Luz pronta:'), atalhos, escolhaObjeto.grupo);
 palco.append(el('div', {}, leitura, escuro, palcoObjeto, nota), poe.caixa, trilha.caixa);
 controles.append(...ctrls.map((c) => c.caixa), painelObjetos);
 acomodar(palco, controles, poe.caixa, trilha.caixa);

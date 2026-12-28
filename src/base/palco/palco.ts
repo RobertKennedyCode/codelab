@@ -8,8 +8,9 @@ import { botao, escolha } from '../controles';
 import { el, svg } from '../dom';
 import { semMovimento } from '../efeitos';
 import { fichaBncc } from '../ficha';
-import { linkPular, logos } from '../marca';
+import { linkPular } from '../marca';
 import type { Roteiro } from '../tipos';
+import { criarTopo } from '../topo';
 import { criarCaixaCronometro, criarFita } from './instrumentos';
 import type { Escala } from './medidas';
 import { criarRelogio, type ConfigRelogio, type Velocidade } from './relogio';
@@ -57,26 +58,7 @@ export function montarPalco<A extends string>(raiz: HTMLElement, opcoes: Opcoes<
   const relogio = criarRelogio(atual.relogio ?? parado, !semMovimento() && Boolean(atual.relogio));
 
   /* ---------- Topo: voltar, título, professor, tela cheia, logos ---------- */
-  const ficha = fichaBncc(CATALOGO, HABILIDADES, opcoes.pagina);
-  const professor = el('dialog', { class: 'professor', 'aria-labelledby': 'titulo-professor' },
-    el('h2', { id: 'titulo-professor' }, 'Para o professor'),
-    el('h3', {}, 'Objetivo'), el('p', {}, roteiro.objetivo),
-    el('h3', {}, 'Perguntas para a turma'), el('ol', {}, ...roteiro.perguntas.map((p) => el('li', {}, p))),
-    el('h3', {}, 'Atividade'), el('p', {}, roteiro.atividade),
-    el('h3', {}, `BNCC: ${ficha.habilidades.map((h) => h.codigo).join(', ')}`),
-    el('p', {}, `${ficha.etapa} · ${ficha.ano} · ${ficha.componente}`),
-    el('p', {}, `Unidade temática: ${ficha.unidadeTematica}`),
-    el('p', {}, `Objeto de conhecimento: ${ficha.objeto}`),
-    ...ficha.habilidades.map((h) => el('p', {}, el('strong', {}, `(${h.codigo}) `), h.texto)));
-  professor.append(botao('Fechar', () => professor.close()));
-  const telaCheia = botao('⛶ Tela cheia', () => void alternarTelaCheia());
-  telaCheia.setAttribute('aria-pressed', 'false');
-  const topo = el('header', { class: 'tela-topo' },
-    el('a', { href: './index.html', class: 'tela-voltar' }, '← Início'),
-    el('h1', {}, titulo),
-    botao('Professor', () => professor.showModal()),
-    telaCheia,
-    logos());
+  const { topo, professor } = criarTopo(titulo, roteiro, fichaBncc(CATALOGO, HABILIDADES, opcoes.pagina));
 
   /* ---------- Cena e instrumentos ---------- */
   const cena = svg('svg', { viewBox: '0 0 1000 600', class: 'tela-desenho', role: 'group', 'aria-label': opcoes.descricao }) as SVGSVGElement;
@@ -208,18 +190,6 @@ export function montarPalco<A extends string>(raiz: HTMLElement, opcoes: Opcoes<
       quadro = requestAnimationFrame(bater);
     }
   });
-
-  async function alternarTelaCheia() {
-    const entrar = telaCheia.getAttribute('aria-pressed') === 'false';
-    telaCheia.setAttribute('aria-pressed', String(entrar));
-    try {
-      if (entrar) await document.documentElement.requestFullscreen?.();
-      else if (document.fullscreenElement) await document.exitFullscreen();
-    } catch {
-      // Sem tela cheia no aparelho: o palco já ocupa a janela.
-    }
-  }
-  document.addEventListener('fullscreenchange', () => telaCheia.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement))));
 
   const inicio = relogio.tocando;
   prepararAba();

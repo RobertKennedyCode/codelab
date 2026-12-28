@@ -5,6 +5,7 @@
 import { el } from '../base/dom';
 import { preservandoFoco } from '../base/foco';
 import { criarEstado } from '../base/estado';
+import { acomodar } from '../base/layout';
 import { montarMoldura } from '../base/moldura';
 import { avatar, NOMES } from './amigos';
 import { botao, escolha } from '../base/controles';
@@ -71,7 +72,7 @@ function reiniciar() {
 /** Mudou a mesa: a turma volta a prever. */
 const novaMesa = { servido: false, palpite: null, passo: 0 };
 
-const { palco, controles } = montarMoldura(document.body, {
+const { palco, controles, abas: barraAbas } = montarMoldura(document.body, {
   titulo: 'Pizzaria das Frações',
   aoReiniciar: reiniciar,
   bncc: {
@@ -129,9 +130,9 @@ const abas = escolha<Modo>(
   [['pizza', 'Repartir'], ['comparar', 'Comparar'], ['desafio', 'Desafio']],
   (modo) => estado.mudar({ modo }),
 );
-palco.parentElement!.before(abas.grupo);
+barraAbas.append(abas.grupo);
 
-const telas = { pizza: el('div'), comparar: el('div'), desafio: el('div') };
+const telas = { pizza: el('div'), comparar: el('div', { class: 'comparar' }), desafio: el('div') };
 const paineis = { pizza: el('div'), comparar: el('div'), desafio: el('div') };
 palco.append(...Object.values(telas));
 controles.append(...Object.values(paineis));
@@ -144,7 +145,8 @@ const conta = el('div', { class: 'resultado', 'aria-live': 'polite' });
 const etapas = el('ol', { class: 'etapas' }, el('li', {}, '1. Prever'), el('li', {}, '2. Servir'), el('li', {}, '3. Explicar'));
 const previsao = el('div', { class: 'previsao' });
 const explicacao = el('div', { class: 'explicacao' });
-telas.pizza.append(etapas, previsao, forno, mesa, conta, explicacao);
+const lugarDaPergunta = el('div');
+telas.pizza.append(lugarDaPergunta, forno, mesa, conta, explicacao);
 
 const valoresPizza = { pizzas: el('output'), amigos: el('output') };
 const grupoPartilha = el('fieldset', {}, el('legend', {}, 'Na mesa'));
@@ -179,6 +181,7 @@ const sabores = escolha<Sabor>('Sabor', 'sabor', SABORES, (sabor) => estado.muda
 const servir = botao('Servir os pedaços', () => void servirFatias(), 'grande');
 const maisOpcoes = el('details', {}, el('summary', {}, 'Mais opções'), sabores.grupo);
 paineis.pizza.append(servir, alimentos.grupo, grupoPartilha, fatiasDaPizza.grupo, maisOpcoes);
+acomodar(lugarDaPergunta, paineis.pizza, etapas, previsao);
 
 let servindo = 0; // muda quando um serviço em andamento deve ser abandonado
 
@@ -558,6 +561,6 @@ estado.observar((s) => {
   for (const lado of lados) desenharLado(lado, s[lado], s.forma);
   desenharComparacao(s.a, s.b);
   if (s.modo === 'pizza')
-    preservandoFoco(telas.pizza, () => desenharEtapas(s.partilha, s.servido, s.palpite, s.passo, s.alimento, total));
+    preservandoFoco(palco.parentElement!, () => desenharEtapas(s.partilha, s.servido, s.palpite, s.passo, s.alimento, total));
   desenharDesafio(s.pedido, s.entregue);
 });

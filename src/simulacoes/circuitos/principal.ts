@@ -20,7 +20,7 @@ const estado = criarEstado({
   objeto: '',
 });
 
-const { palco, controles } = montarSimulacao(document.body, {
+const { palco, controles, abas: barraAbas } = montarSimulacao(document.body, {
   pagina: 'circuitos.html',
   titulo: 'Circuitos elétricos',
   aoReiniciar: reiniciar,
@@ -41,7 +41,7 @@ const abas = escolha<Modo>('Atividade', 'abas', [['montar', 'Montar'], ['testar'
   if (modo === 'desafio') trilha.abrir();
   else if (modo === 'montar') novaPrevisao();
 });
-palco.parentElement!.before(abas.grupo);
+barraAbas.append(abas.grupo);
 
 /* ---------- Bancada ---------- */
 const bancada = svg('svg', { viewBox: '0 0 800 500', class: 'cena', role: 'group', 'aria-label': 'Bancada com o circuito' }) as SVGSVGElement;
@@ -190,8 +190,8 @@ const trilha = trilhaDeDesafios([
   { enunciado: 'Numa casa, os aparelhos são ligados:', opcoes: ['Em série', 'Em paralelo'], certa: 1, explicacao: 'Assim cada um recebe a tensão da rede e pode ser desligado sem afetar os outros.' },
 ]);
 
-palco.append(el('div', {}, leitura, bancada, nota, listaObjetos), poe.caixa, trilha.caixa, casa);
-controles.append(botaoChave, ctrlTensao.caixa, painelMontar);
+palco.append(el('div', {}, leitura, bancada, nota, listaObjetos));
+controles.append(botaoChave, ctrlTensao.caixa, painelMontar, casa);
 acomodar(palco, controles, poe.caixa, trilha.caixa);
 
 let luz = false;

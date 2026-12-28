@@ -69,3 +69,11 @@ button[aria-pressed='true'] { background: var(--destaque); color: var(--sobre-de
 @keyframes aparecer { from { opacity: 0.15; } }
 @keyframes evaporar { 0% { opacity: 0.9; } 100% { transform: translateY(-85px); opacity: 0; } }
 @keyframes tremer { to { transform: scaleY(1.15) scaleX(0.94); } }
+.palco .veredito { text-align: center; }
+@media (min-width: 48.01rem) {
+  .bancada { min-height: 62cqh; }
+  .bancada .copo { width: min(26rem, 56cqh, 100%); }
+  .placar ~ .bancada { min-height: 52cqh; }
+  .placar ~ .bancada .copo { width: min(24rem, 46cqh, 100%); }
+  .palco .placar, .palco .placar + .veredito { margin: 0 0 0.4rem; }
+}

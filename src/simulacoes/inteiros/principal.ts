@@ -21,7 +21,7 @@ const estado = criarEstado({
   negativas: 6,
 });
 
-const { palco, controles } = montarSimulacao(document.body, {
+const { palco, controles, abas: barraAbas } = montarSimulacao(document.body, {
   pagina: 'inteiros.html',
   titulo: 'Inteiros: céu e mar',
   aoReiniciar: reiniciar,
@@ -46,7 +46,7 @@ const abas = escolha<Modo>('Atividade', 'abas', [['reta', 'Subir e mergulhar'], 
   if (modo === 'desafio') trilha.abrir();
   else novaPrevisao();
 });
-palco.parentElement!.before(abas.grupo);
+barraAbas.append(abas.grupo);
 
 /* ---------- Cena: altitude e profundidade ---------- */
 const ALCANCE = 2 * LIMITE;
@@ -107,7 +107,7 @@ function mudarPartida(valor: number) {
 }
 
 /* ---------- Fichas ---------- */
-const mesa = svg('svg', { viewBox: '0 0 640 260', class: 'cena', role: 'group', 'aria-label': 'Mesa de fichas' }) as SVGSVGElement;
+const mesa = svg('svg', { viewBox: '0 0 640 260', class: 'cena fichas', role: 'group', 'aria-label': 'Mesa de fichas' }) as SVGSVGElement;
 const resumoFichas = el('p', { class: 'leitura', 'aria-live': 'polite', tabindex: '-1' });
 const anular = botao('Anular um par', () => {
   const { positivas, negativas } = estado.ler();

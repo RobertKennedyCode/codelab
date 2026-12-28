@@ -17,7 +17,7 @@ const estado = criarEstado({
   pontos: { A: { x: -4, y: -2 }, B: { x: 2, y: 4 }, C: { x: -3, y: 4 }, D: { x: 5, y: -4 }, P: { x: 4, y: 1 } } as Record<Nome, Ponto>,
 });
 
-const { palco, controles } = montarSimulacao(document.body, {
+const { palco, controles, abas: barraAbas } = montarSimulacao(document.body, {
   pagina: 'reta-equacao.html',
   titulo: 'Equação e reta no plano',
   aoReiniciar: reiniciar,
@@ -38,7 +38,7 @@ const abas = escolha<Modo>('Atividade', 'abas', [['uma', 'Uma equação'], ['sis
   if (modo === 'desafio') trilha.abrir();
   else novaPrevisao();
 });
-palco.parentElement!.before(abas.grupo);
+barraAbas.append(abas.grupo);
 
 /* ---------- Plano cartesiano ---------- */
 const X = (x: number) => 300 + x * 34;

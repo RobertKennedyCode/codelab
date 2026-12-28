@@ -1,4 +1,4 @@
-/** Identidade comum: logos, link "voltar ao início" e "pular para o conteúdo". */
+/** Identidade comum: logos e link "pular para o conteúdo". */
 import { el } from './dom';
 import './marca.css';
 
@@ -12,13 +12,6 @@ export function logos() {
     logo('logo-codeacademy', 'the-code-academy.png', 'The Code Academy'),
     logo('logo-cpi', 'colegio-cpi.png', 'Colégio CPI'),
   );
-}
-
-export function barraDaMarca(comVolta: boolean) {
-  const barra = el('nav', { class: 'barra-marca', 'aria-label': 'CodeLab' });
-  if (comVolta) barra.append(el('a', { class: 'voltar', href: './index.html' }, '← Voltar ao início'));
-  barra.append(logos());
-  return barra;
 }
 
 export function linkPular() {

@@ -79,3 +79,15 @@ button.palpite[aria-pressed='true'] { background: var(--destaque); color: var(--
 .reta .numero { font-size: 13px; font-weight: 700; text-anchor: middle; fill: var(--texto); }
 .reta circle.marca-a, .reta text.marca-a { fill: var(--destaque); }
 .reta circle.marca-b, .reta text.marca-b { fill: var(--foco); }
+
+/* Janela inteira: tudo da atividade aparece sem rolar no computador e na lousa. */
+.linha { text-align: center; }
+@media (min-width: 48.01rem) {
+  .forno { padding: 0.6rem; }
+  .forno .pizza { width: min(13rem, 33cqh); }
+  .tabuleiro .pizza { width: min(24rem, 52cqh, 90%); }
+  .mesa { margin-block: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
+  .comparar { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+  .comparar .resultado { grid-column: 1 / -1; }
+  .controles button.palpite { min-width: 4rem; font-size: 1.25rem; padding-inline: 0.5rem; }
+}

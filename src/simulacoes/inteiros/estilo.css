@@ -1,6 +1,5 @@
-.moldura .palco .cena { max-width: 40rem; --proporcao: 1.067; }
-@media (min-width: 64rem) { .moldura.lado-a-lado .palco .cena { max-width: min(40rem, calc(56vh * var(--proporcao))); } }
-@media (max-width: 40rem) {
+.moldura .palco .cena { --proporcao: 1.067; }
+@media (max-width: 48rem) {
   .moldura .cena text { font-size: 24px; }
   .moldura .cena text.intermediario { display: none; }
 }
@@ -13,3 +12,4 @@
 .par { cursor: pointer; }
 .par:focus { outline: none; }
 .par:focus-visible rect { stroke: #ffd43b; stroke-width: 6; }
+.moldura .palco .fichas { --proporcao: 2.46; }

@@ -3,6 +3,7 @@ import { botao, escolha } from '../base/controles';
 import { el } from '../base/dom';
 import { confete, semMovimento } from '../base/efeitos';
 import { criarEstado } from '../base/estado';
+import { acomodar } from '../base/layout';
 import { montarMoldura } from '../base/moldura';
 import { avaliar, DESAFIOS, explicar, homogenea, MATERIAIS, METODOS, type Material, type Metodo } from './calculos';
 import { aparelho, copo, lupa } from './desenho';
@@ -27,7 +28,7 @@ function reiniciar() {
   estado.mudar({ modo });
 }
 
-const { palco, controles } = montarMoldura(document.body, {
+const { palco, controles, abas: barraAbas } = montarMoldura(document.body, {
   titulo: 'Laboratório das Misturas',
   aoReiniciar: reiniciar,
   bncc: {
@@ -61,7 +62,7 @@ const { palco, controles } = montarMoldura(document.body, {
 });
 
 const abas = escolha<Modo>('Atividade', 'abas', [['misturar', 'Misturar'], ['separar', 'Separar']], (modo) => estado.mudar({ modo }));
-palco.parentElement!.before(abas.grupo);
+barraAbas.append(abas.grupo);
 
 /* ---------- Misturar ---------- */
 const etapas = el('ol', { class: 'etapas' }, el('li', {}, '1. Prever'), el('li', {}, '2. Misturar'), el('li', {}, '3. Explicar'));
@@ -69,13 +70,15 @@ const pergunta = el('p', { class: 'veredito' });
 const palpites = el('div', { class: 'palpites' });
 const bancada = el('div', { class: 'bancada' });
 const resposta = el('div', { class: 'resultado', 'aria-live': 'polite' });
-const telaMisturar = el('div', {}, etapas, pergunta, palpites, bancada, resposta);
+const lugarDaPergunta = el('div');
+const telaMisturar = el('div', {}, lugarDaPergunta, bancada, resposta);
 
 const misturar = botao('Misturar', () => estado.mudar(estado.ler().misturado ? { misturado: false, palpite: null } : { misturado: true }), 'grande');
 const itens = (Object.keys(MATERIAIS) as Material[]).map((m): [Material, string] => [m, MATERIAIS[m].nome]);
 const escolhaA = escolha<Material>('1º material', 'material-a', itens, (a) => estado.mudar({ a, misturado: false, palpite: null }));
 const escolhaB = escolha<Material>('2º material', 'material-b', itens, (b) => estado.mudar({ b, misturado: false, palpite: null }));
 const painelMisturar = el('div', {}, misturar, escolhaA.grupo, escolhaB.grupo);
+acomodar(lugarDaPergunta, painelMisturar, etapas, pergunta, palpites);
 
 const botoesPalpite = (['homogenea', 'heterogenea'] as const).map((tipo) => {
   const b = botao(tipo === 'homogenea' ? 'Homogênea' : 'Heterogênea', () => estado.mudar({ palpite: tipo }), 'palpite');
@@ -155,7 +158,7 @@ estado.observar(({ modo, a, b, misturado, palpite, desafio, metodo }) => {
   if (chaveSep === desenhoSeparacao) return;
   desenhoSeparacao = chaveSep;
   montagem.replaceChildren(metodo ? aparelho(metodo, d.materiais, avaliacao !== 'errado') : copo(d.materiais[0], d.materiais[1], true));
-  if (!metodo) retorno.replaceChildren(el('p', {}, 'Escolha um método ao lado.'));
+  if (!metodo) retorno.replaceChildren(el('p', {}, 'Escolha um método.'));
   else if (acertou) {
     retorno.replaceChildren(el('p', { class: 'acerto' }, '✔ Método certo!'), el('p', {}, d.porque), el('p', {}, d.noDiaADia));
     if (modo === 'separar') confete();
