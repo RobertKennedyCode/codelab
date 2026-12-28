@@ -23,8 +23,19 @@ export const seta = (x: number, y1: number, y2: number, cor: string) => {
   return `<path d="M${x} ${y1}V${y2 - s * 14}" stroke="${cor}" stroke-width="9"/><path d="M${x} ${y2}l-13 ${-s * 20}h26z" fill="${cor}"/>`;
 };
 
-const mao = (x: number, y: number) =>
-  `<g transform="translate(${x} ${y})"><path d="M-9-44h18v26H-9z" fill="#1c7ed6"/><path d="M-13-18q-3 18 6 22t16-2q6-8 3-20z" fill="#e8b088" stroke="#8a5a3a" stroke-width="2"/></g>`;
+/** Pessoa em pé em (x, y) com as mãos em (mx, my); `esforco` mostra suor quando a força não basta. */
+function pessoa(x: number, y: number, mx: number, my: number, esforco = false) {
+  const lado = mx < x ? -1 : 1;
+  const inclina = Math.max(-16, Math.min(16, (mx - x) * 0.12));
+  const [ox, oy] = [x + inclina, y - 104];
+  const joelho = (d: number) => `M${x + inclina * 0.3} ${y - 56}L${x + d} ${y - 28}L${x + d * 1.15 - lado * 3} ${y - 4}`;
+  const braco = (dy: number) => { const [cx, cy] = [(ox + mx) / 2 - lado * 4, (oy + my) / 2 + 15 + dy]; return `<path d="M${ox} ${oy + dy}Q${cx} ${cy} ${mx} ${my + dy * 0.6}" fill="none" stroke="#8d5a3b" stroke-width="12" stroke-linecap="round"/>`; };
+  return `<g><path d="${joelho(-13)}M0 0${joelho(15)}" fill="none" stroke="#343a40" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>${braco(5)}
+  <path d="M${x + inclina * 0.3 - 15} ${y - 50}L${ox - 19} ${oy - 8}q19-14 38 0L${x + inclina * 0.3 + 15} ${y - 50}z" fill="#2b8a3e" stroke="#14182b" stroke-width="2.5" stroke-linejoin="round"/>${braco(-3)}
+  <circle cx="${ox + lado * 2}" cy="${oy - 32}" r="19" fill="#8d5a3b" stroke="#14182b" stroke-width="2.5"/><path d="M${ox + lado * 2 - 20} ${oy - 34}q2-24 20-24t20 24q-10-8-20-7t-20 7z" fill="#ffd43b" stroke="#14182b" stroke-width="2.5"/>
+  <circle cx="${ox + lado * 10}" cy="${oy - 31}" r="2.6" fill="#14182b"/><path d="M${ox + lado * 5} ${oy - 20}${esforco ? `q${lado * 4} -5 ${lado * 9} 0` : `q${lado * 5} 5 ${lado * 10} 0`}" fill="none" stroke="#14182b" stroke-width="2.5"/>
+  <circle cx="${mx}" cy="${my}" r="8" fill="#8d5a3b" stroke="#14182b" stroke-width="2"/>${esforco ? [[-26, -46], [-32, -26], [-22, -62]].map(([a, b]) => `<path d="M${ox + lado * a} ${oy + b}q6 9 0 12q-6-3 0-12z" fill="#4dabf7"/>`).join('') : ''}</g>`;
+}
 
 /** Posição na tela de um ponto da barra (antes de girar). */
 export const xBarra = (s: number) => 200 + (s / BARRA) * 600;
@@ -65,7 +76,8 @@ export function cenaAlavanca({ a, massa, aplicada, sentido, progresso, mostrar }
   <g transform="rotate(${ang} ${xa} ${yBarra})"><rect x="192" y="${yBarra - 9}" width="616" height="18" rx="6" fill="url(#ms-madeira)" stroke="#5c3a17" stroke-width="2"/>${marcas}</g>
   <circle cx="${xa}" cy="${yBarra}" r="7" fill="#343a40"/>
   ${caixa(pc.x, pc.y - 9, massa)}
-  ${paraCima ? `${seta(pf.x, pf.y + 9 + alt, pf.y + 10, '#1864ab')}${mao(pf.x, pf.y - 14)}` : `${seta(pf.x, pf.y - 10 - alt, pf.y - 9, '#1864ab')}${mao(pf.x, pf.y - 14 - alt)}`}
+  ${aplicada > 0 ? pessoa(Math.min(835, pf.x + (pf.x < xa || pf.x > 760 ? 1 : pf.x > pc.x ? 1 : -1) * 52), CHAO + 4, pf.x + 6, paraCima ? pf.y + 12 : pf.y - 12, sentido < 0) : ''}
+  ${paraCima ? seta(pf.x, pf.y + 9 + alt, pf.y + 10, '#1864ab') : seta(pf.x, pf.y - 10 - alt, pf.y - 9, '#1864ab')}
   ${mostrar.has('forcas') ? `${seta(pc.x, pc.y, pc.y + 70, '#c92a2a')}${texto(`peso ${massa * 10} N`, pc.x + 78, pc.y + 55)}${texto(`força ${aplicada} N`, pf.x, paraCima ? pf.y + alt + 34 : pf.y - alt - 68)}` : ''}
   ${mostrar.has('bracos') ? `${cota(a.carga, 566, `braço da carga ${String(b.carga).replace('.', ',')} m`, '#c92a2a')}${cota(a.forca, 596, `braço da força ${String(b.forca).replace('.', ',')} m`, '#1864ab')}` : ''}`;
 }
@@ -98,8 +110,8 @@ export function cenaRoldana({ tipo, massa, progresso, sobe, aplicada, mostrar }:
   }
   yMao = Math.min(yMao, 470);
   return `${fundo()}<path d="M250 ${CHAO}V60h380v${CHAO - 60}" fill="none" stroke="url(#ms-madeira)" stroke-width="20"/>
-  ${pecas}<g transform="rotate(180 ${xMao} ${yMao})">${mao(xMao, yMao)}</g>${seta(xMao + 46, yMao - 20, yMao + 50, '#1864ab')}
-  ${mostrar.has('forcas') ? texto(`força ${aplicada} N`, xMao + 66, yMao + 76) + texto(`peso ${massa * 10} N`, 735, 130) : ''}
+  ${pecas}${pessoa(xMao + 58, CHAO + 4, xMao, yMao, !sobe && aplicada > 0)}${seta(xMao - 26, yMao - 20, yMao + 50, '#1864ab')}
+  ${mostrar.has('forcas') ? texto(`força ${aplicada} N`, 740, 250) + texto(`peso ${massa * 10} N`, 735, 130) : ''}
   ${mostrar.has('trechos') ? texto(`${n} ${n === 1 ? 'trecho sustenta' : 'trechos sustentam'} a carga`, 440, 45) : ''}
   ${mostrar.has('distancias') ? `${texto(`carga subiu ${(h / 100).toFixed(2).replace('.', ',')} m`, 725, 175)}${texto(`corda puxada ${((h * n) / 100).toFixed(2).replace('.', ',')} m`, 725, 210)}` : ''}`;
 }
@@ -123,8 +135,9 @@ export function cenaRampa({ comprimento, massa, progresso, sobe, aplicada, atrit
   <rect x="${PE_X}" y="${topo}" width="170" height="${CHAO - topo}" fill="url(#ms-metal)" stroke="#343a40" stroke-width="3"/>
   <path d="M${x0} ${CHAO}L${PE_X} ${topo}V${CHAO}z" fill="url(#ms-madeira)" stroke="#5c3a17" stroke-width="4"/>
   ${atrito ? `<path d="M${x0} ${CHAO}L${PE_X} ${topo}" stroke="#495057" stroke-width="7" stroke-dasharray="3 9"/>` : ''}
-  <g transform="rotate(${-ang} ${bx} ${by})">${caixa(bx + 35, by, massa, 66)}<path d="M${bx + 70} ${by - 33}h70" stroke="#8d6e47" stroke-width="6"/>${mao(bx + 140, by - 26)}
+  <g transform="rotate(${-ang} ${bx} ${by})">${caixa(bx + 35, by, massa, 66)}
   <path d="M${bx + 78} ${by - 58}h56" stroke="#1864ab" stroke-width="9"/><path d="M${bx + 148} ${by - 58}l-20-13v26z" fill="#1864ab"/></g>
+  <path d="M${(bx + 68 * Math.cos(rad) - -33 * -Math.sin(rad)).toFixed(1)} ${(by - 68 * Math.sin(rad) - 33 * Math.cos(rad)).toFixed(1)}L${PE_X + 58} ${topo - 66}" stroke="#8d6e47" stroke-width="6"/>${pessoa(PE_X + 108, topo + 2, PE_X + 58, topo - 66, !sobe && aplicada > 0)}
   ${mostrar.has('forcas') ? texto(`força ${aplicada} N · peso ${massa * 10} N`, 500, 130) : ''}
   ${mostrar.has('medidas') ? `<path d="M${PE_X + 190} ${topo}V${CHAO}M${PE_X + 180} ${topo}h20M${PE_X + 180} ${CHAO}h20" stroke="#14182b" stroke-width="4" fill="none"/>${texto('1,5 m', PE_X + 140, (topo + CHAO) / 2)}${texto(`rampa de ${comprimento.toFixed(1).replace('.', ',')} m`, (x0 + PE_X) / 2, CHAO + 78)}` : ''}`;
 }

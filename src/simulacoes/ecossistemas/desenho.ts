@@ -80,6 +80,24 @@ const LUGARES_PLANTA = [[190, 400], [760, 405], [330, 385], [870, 420], [620, 38
 const LUGARES_HERB = [[330, 500], [560, 520], [720, 495], [240, 540], [470, 480], [640, 560], [800, 540], [400, 560]];
 const LUGARES_CARN = [[760, 470], [220, 465], [520, 570], [820, 580]];
 
+/** Aves e outros bichos que passam: dão vida à paisagem, sem entrar na conta das populações. */
+const ave = (x: number, y: number, cor: string, bate: number, e = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${e})" stroke="#14182b" stroke-width="2" stroke-linejoin="round"><path d="M-34 4Q-8-8 16-4L28 1 16 6Q-8 12-34 4z" fill="${cor}"/><path d="M-8-2Q-16 ${-34 * bate} -30 ${-40 * bate}Q0 ${-26 * bate} 8-3z" fill="${cor}"/><circle cx="17" cy="-1" r="2.2" fill="#14182b" stroke="none"/></g>`;
+function visitantes(bioma: Bioma, t: number) {
+  const voo = (i: number, vel: number) => ((t * vel + i * 330) % 1250) - 120;
+  const asa = (i: number) => Math.sin(t * 9 + i);
+  if (bioma === 'amazonia') return ave(voo(0, 46), 170 + 12 * Math.sin(t), '#e03131', asa(0)) + ave(voo(0, 46) - 70, 196 + 12 * Math.sin(t + 1), '#1971c2', asa(1));
+  if (bioma === 'mata') return ave(voo(1, 40), 150 + 14 * Math.sin(t), '#2f9e44', asa(0), 0.8) + ave(voo(2, 52), 210, '#f59f00', asa(2), 0.7);
+  if (bioma === 'caatinga') return ave(voo(1, 30), 130 + 20 * Math.sin(t * 0.6), '#5c3d2e', 0.3 + 0.2 * asa(0), 1.1);
+  if (bioma === 'pantanal') {
+    const bica = 8 * Math.max(0, Math.sin(t * 1.3));
+    return `<g transform="translate(300 452)" stroke="#14182b" stroke-width="2.5" stroke-linejoin="round"><path d="M-6 0v-52M8 0v-52" fill="none" stroke-width="4"/><path d="M-32-62Q-6-88 26-66 6-44-32-62z" fill="#fff"/><g transform="rotate(${bica.toFixed(1)} 20 -70)"><path d="M18-70q14-22 8-44" fill="none" stroke="#14182b" stroke-width="9"/><path d="M20-92l12-2" stroke="#e03131" stroke-width="9"/><path d="M26-118l34 14-34-2z" fill="#343a40"/><circle cx="25" cy="-114" r="8" fill="#343a40"/></g></g>
+      <g transform="translate(${620 + 26 * Math.sin(t * 0.4)} 470)"><path d="M-56 4Q-20-14 20-8l44-2q6 6 0 9L20 8Q-20 12-56 4z" fill="#5c7a3a" stroke="#14182b" stroke-width="2.5"/><path d="M-30-6l6-6 6 6 6-6 6 6 6-6 6 6" fill="none" stroke="#3b5323" stroke-width="3"/><circle cx="22" cy="-10" r="4" fill="#ffd43b" stroke="#14182b" stroke-width="2"/></g>`;
+  }
+  return ave(voo(0, 40), 160 + 14 * Math.sin(t), bioma === 'cerrado' ? '#f59f00' : '#868e96', asa(0), 0.8) + ave(voo(2, 36), 200, '#495057', asa(2), 0.6);
+}
+/** Bolinhas de energia que passam de um ser vivo para o próximo. */
+const energiaPassando = (t: number) => [[320, 440], [560, 660]].map(([a, b], i) => [0, 0.5].map((d) => { const f = (t * 0.6 + d + i * 0.25) % 1; return `<circle cx="${(a + (b - a) * f).toFixed(1)}" cy="${(62 - 16 * Math.sin(Math.PI * f)).toFixed(1)}" r="8" fill="#ffd43b" stroke="#a06a00" stroke-width="2.500" opacity="${Math.min(1, f * 5, (1 - f) * 5).toFixed(2)}"/>`; }).join('')).join('');
+
 export interface CenaBioma {
   bioma: Bioma;
   tempo: number;
@@ -122,8 +140,8 @@ export function cenaBioma({ bioma, tempo, populacao, impacto, ativo, mostrar }: 
   return `<defs><linearGradient id="ec-ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${seco ? '#f0c987' : c.ceu[0]}"/><stop offset="1" stop-color="${c.ceu[1]}"/></linearGradient></defs>
   <rect x="-2000" y="-2000" width="5000" height="5000" fill="url(#ec-ceu)"/><circle cx="840" cy="80" r="${seco ? 48 : 34}" fill="#ffd43b"/>${seco ? '' : nuvens(tempo, bioma === 'amazonia')}${morros}
   <path d="M-2000 370Q200 330 480 362T3000 350V3000H-2000z" fill="${c.fundo}"/><path d="M-2000 392Q300 368 600 392T3000 385V3000H-2000z" fill="${seco ? '#c9a066' : c.chao}"/>
-  ${agua}${plantas}${passeio(LUGARES_HERB, nHerb, HERBIVOROS[bioma], 0)}${passeio(LUGARES_CARN, nCarn, CARNIVOROS[bioma], 1.5)}${extras}
-  ${mostrar.has('cadeia') ? `${texto(prod, 260, 90)}${texto('→', 395, 90, 'style="font-size:30px"')}${texto(herb, 500, 90)}${texto('→', 605, 90, 'style="font-size:30px"')}${texto(carn, 730, 90)}${texto('(a seta mostra para onde vai a energia)', 500, 118)}` : ''}
+  ${agua}${plantas}${passeio(LUGARES_HERB, nHerb, HERBIVOROS[bioma], 0)}${passeio(LUGARES_CARN, nCarn, CARNIVOROS[bioma], 1.5)}${populacao.plantas > 45 ? visitantes(bioma, tempo) : ''}${extras}
+  ${mostrar.has('cadeia') ? `${mostrar.has('nomes') ? '' : energiaPassando(tempo)}${texto(prod, 260, 90)}${texto('→', 395, 90, 'style="font-size:30px"')}${texto(herb, 500, 90)}${texto('→', 605, 90, 'style="font-size:30px"')}${texto(carn, 730, 90)}${texto('(a seta mostra para onde vai a energia)', 500, 118)}` : ''}
   ${mostrar.has('nomes') ? texto(BIOMAS[bioma].nome, 500, 44, 'style="font-size:30px"') : ''}`;
 }
 

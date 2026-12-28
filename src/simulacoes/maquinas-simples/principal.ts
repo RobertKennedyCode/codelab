@@ -74,7 +74,7 @@ mundo.append(desenhoMundo);
 function alca(cor: string, nome: string) {
   const rotulo = svg('text', { y: 6, 'text-anchor': 'middle', fill: '#fff' });
   rotulo.textContent = nome;
-  return svg('g', {}, svg('rect', { x: -52, y: -20, width: 104, height: 40, rx: 20, fill: cor, stroke: '#fff', 'stroke-width': 3 }), rotulo);
+  return svg('g', {}, svg('rect', { x: -60, y: -38, width: 120, height: 76, fill: '#fff', 'fill-opacity': 0.001 }), svg('rect', { x: -52, y: -20, width: 104, height: 40, rx: 20, fill: cor, stroke: '#fff', 'stroke-width': 3 }), rotulo);
 }
 const PECAS = [['carga', 'carga', '#a61e4d'], ['apoio', 'apoio', '#343a40'], ['forca', 'força', '#1864ab']] as const;
 const alcas = PECAS.map(([qual, nome, cor]) => {

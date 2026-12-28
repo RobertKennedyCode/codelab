@@ -1,5 +1,6 @@
 /** Combustíveis e máquinas térmicas (7º ano). */
-import { escolha } from '../../base/controles';
+import { animador } from '../../base/animar';
+import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios, type Pergunta } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
@@ -39,10 +40,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     s = inicial();
     for (const p of previsoes) p();
     trilha.reiniciar();
@@ -50,6 +53,10 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+/** Os dois combustíveis queimando ao mesmo tempo. */
+const anima = animador(() => palco.atualizar());
+let queimou = false;
+function parar() { queimou = false; anima.parar(); }
 const defs = svg('defs');
 defs.innerHTML = DEFS;
 cena.prepend(defs);
@@ -86,10 +93,12 @@ const itens = Object.entries(COMBUSTIVEIS).map(([id, c]) => [id as Combustivel, 
 function comparador(sufixo: string) {
   const a = escolha<Combustivel>('Combustível 1', `comb-a${sufixo}`, itens, (v) => {
     s.a = v;
+    parar();
     palco.atualizar();
   });
   const b = escolha<Combustivel>('Combustível 2', `comb-b${sufixo}`, itens, (v) => {
     s.b = v;
+    parar();
     palco.atualizar();
   });
   return { nos: [a.grupo, b.grupo], marcar: () => { a.marcar(s.a); b.marcar(s.b); } };
@@ -98,10 +107,11 @@ const comp = comparador('');
 const compDesafio = comparador('-d');
 const ctrlMj = deslizante('Energia necessária', { min: 100, max: 1000, passo: 100 }, (v) => `${v} MJ`, (v) => {
   s.mj = v;
+  parar();
   palco.atualizar();
 });
 const origem = texto();
-palco.painel('combustiveis').append(...comp.nos, ctrlMj.caixa, el('p', { class: 'observacao' }, '400 MJ é mais ou menos a energia de um tanque pequeno de moto (cerca de 9 kg de gasolina).'));
+palco.painel('combustiveis').append(botao('Queimar os dois', () => { parar(); queimou = true; anima.tocar(5000); }), ...comp.nos, ctrlMj.caixa, el('p', { class: 'observacao' }, '400 MJ é mais ou menos a energia de um tanque pequeno de moto (cerca de 9 kg de gasolina).'));
 palco.rodape('combustiveis').append(origem);
 
 /* ---------- História ---------- */
@@ -155,7 +165,7 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   desenhoMundo.innerHTML = aba === 'maquinas' ? cenaMaquina({ maquina: s.maquina, tempo, mostrar })
     : aba === 'motor' ? cenaQuatroTempos({ tempo, mostrar })
       : aba === 'historia' ? cenaHistoria({ ano: s.ano, tempo })
-        : cenaCombustiveis({ a: s.a, b: s.b, mj: s.mj, mostrar });
+        : cenaCombustiveis({ a: s.a, b: s.b, mj: s.mj, mostrar, queima: queimou && aba === 'combustiveis' ? anima.f : 0 });
   marcador.setAttribute('display', aba === 'historia' ? 'inline' : 'none');
   marcador.setAttribute('transform', `translate(${xAno(s.ano)} 448)`);
   rotularMarcador(`Ano na linha do tempo: ${s.ano}. Setas andam de 5 em 5 anos.`);

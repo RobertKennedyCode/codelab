@@ -20,9 +20,11 @@ export const DEFS = `<linearGradient id="t-ceu" gradientUnits="userSpaceOnUse" x
   <linearGradient id="t-mar" gradientUnits="userSpaceOnUse" x1="0" y1="210" x2="0" y2="330"><stop offset="0" stop-color="#4dabf7"/><stop offset="1" stop-color="#1864ab"/></linearGradient>
   <radialGradient id="t-magma"><stop offset="0" stop-color="#fff3a3"/><stop offset=".5" stop-color="#ffa94d"/><stop offset="1" stop-color="#ff6b00" stop-opacity="0"/></radialGradient>`;
 
-const ceuEManto = `<rect x="-2000" y="-2000" width="5000" height="${MAR + 2000}" fill="url(#t-ceu)"/>
+const ceuEManto = (tempo: number, navio = false) => `<rect x="-2000" y="-2000" width="5000" height="${MAR + 2000}" fill="url(#t-ceu)"/>
   <rect x="-2000" y="${MAR + 60}" width="5000" height="3000" fill="url(#t-manto)"/>
-  <g fill="#fff" opacity=".85"><path d="M180 80q10-34 48-24 18-32 54-10 40-6 40 30 30 2 24 26H176q-26-12 4-22z"/><path d="M700 50q8-24 34-17 14-22 40-7 28-4 28 21 22 2 18 18h-118q-18-8-2-15z"/></g>`;
+  <g fill="#fff" opacity=".85"><path d="M180 80q10-34 48-24 18-32 54-10 40-6 40 30 30 2 24 26H176q-26-12 4-22z"/><path d="M700 50q8-24 34-17 14-22 40-7 28-4 28 21 22 2 18 18h-118q-18-8-2-15z"/></g>${[0, 1, 2].map((i) => { const b = 8 + 5 * Math.sin(tempo * 9 + i); return `<path d="M${((tempo * 26 + i * 44) % 1150) - 80} ${120 + i * 15}q10 ${-b} 17 0q7 ${-b} 17 0" fill="none" stroke="#343a40" stroke-width="3.500" stroke-linecap="round"/>`; }).join('')}${navio ? `<g transform="translate(${250 + 40 * Math.sin(tempo * 0.4)} ${MAR + 2}) rotate(${(3 * Math.sin(tempo * 2)).toFixed(1)})"><path d="M-36-12H36L26 6h-54z" fill="#e8590c" stroke="#14182b" stroke-width="2.5"/><path d="M-18-12v-14h26v14" fill="#fff" stroke="#14182b" stroke-width="2.5"/><path d="M-4-26v-14h9v14" fill="#343a40"/></g>` : ''}`;
+/** Casinhas: mostram que há gente vivendo sobre a placa. */
+const vila = (x: number, y: number) => [0, 34, 70].map((d, i) => `<rect x="${x + d}" y="${y - 17}" width="25" height="18" fill="#fff3e0" stroke="#14182b" stroke-width="1.5"/><path d="M${x + d - 4} ${y - 17}l16.5-13 16.5 13z" fill="${['#e03131', '#1971c2', '#e8590c'][i]}" stroke="#14182b" stroke-width="1.5"/>`).join('');
 
 /** Grãos do manto em celas de convecção: a posição depende só do tempo. */
 function conveccao(o: OpcoesCena, centros: Array<[x: number, sentido: number]>) {
@@ -96,7 +98,7 @@ function divergente(o: OpcoesCena) {
     }
   }
   const legenda = o.mostrar.has('idade') ? texto('cores: uma a cada 5 milhões de anos; mais longe, mais antiga', 500, 570) : '';
-  return `${ceuEManto}
+  return `${ceuEManto(o.tempo, true)}
     <polygon points="-500,${MAR} 1500,${MAR} ${[...topo.split(' ')].reverse().join(' ')}" fill="url(#t-mar)"/>
     <polygon points="${topo} ${base}" fill="#5c636a" stroke="#343a40" stroke-width="2"/>${pintura}
     ${conveccao(o, [[290, -1], [710, 1]])}
@@ -117,14 +119,14 @@ function subduccao(o: OpcoesCena) {
   const pico = MAR - 30 - r * 95;
   const arco = temArco(km);
   const listras = `<path d="M-400 290H545L790 530" fill="none" stroke="#adb5bd" stroke-width="7" stroke-dasharray="34 46" stroke-dashoffset="${-(andou % 80)}"/>`;
-  return `${ceuEManto}
+  return `${ceuEManto(o.tempo)}
     <rect x="-2000" y="${MAR}" width="2560" height="60" fill="url(#t-mar)"/>
     ${conveccao(o, [[260, 1], [850, -1]])}
     <path d="M-500 260H548Q580 262 600 282L840 520l-60 42L528 322H-500z" fill="#5c636a" stroke="#343a40" stroke-width="2"/>${listras}
     <path d="M556 262L590 ${MAR - 4}Q640 ${MAR - 30} 670 ${pico + 20}L705 ${pico}l30 26 34-14 40 ${MAR - 16 - pico - 12}q60 8 120 6H1600V330H660z" fill="#b08968" stroke="#6b4f3a" stroke-width="2"/>
     <path d="M592 ${MAR - 5}Q640 ${MAR - 30} 670 ${pico + 20}M812 ${MAR - 8}q60 10 120 6H1600" fill="none" stroke="#69b34c" stroke-width="11"/>
     ${arco ? `<ellipse cx="730" cy="420" rx="42" ry="30" fill="url(#t-magma)"/><path d="M730 415Q712 330 735 ${pico + 14}" fill="none" stroke="#ffa94d" stroke-width="8" stroke-dasharray="13 10" stroke-dashoffset="${o.tempo * 18}"/>${vulcao(736, pico + 30, 44, o.tempo * 0.3)}` : ''}
-    ${[860, 895, 930].map((x) => arvore(x, MAR - 6)).join('')}
+    ${[860, 895].map((x) => arvore(x, MAR - 6)).join('')}${vila(935, MAR - 5)}
     ${focos(o, [[560, 278], [610, 318], [660, 368], [720, 428], [775, 484]])}
     ${estaca(180 + andou, MAR, 'A')}<path d="M${180 + andou} ${MAR}v50" stroke="#14182b" stroke-width="2" stroke-dasharray="4 4"/>${estaca(900, MAR - 6, 'B')}
     ${setas(o, [170, 290, 100], [920, 290, -70])}
@@ -140,7 +142,7 @@ function colisao(o: OpcoesCena) {
   const raiz = 330 + r * 120; // as montanhas têm "raiz" funda
   const largura = 70 + r * 130;
   const dobras = [228, 258, 290].map((y, i) => `<path d="M-500 ${y}H${500 - largura - 40}q${largura / 2} 0 ${largura * 0.7} ${-r * (105 - i * 28)}t${largura * 0.34 + 40} ${r * 20}q${largura * 0.2} ${r * 10} ${largura * 0.4} ${-r * 20}t${largura * 0.56 + 0} ${r * (105 - i * 28)}H1500" fill="none" stroke="#8a6248" stroke-width="6"/>`).join('');
-  return `${ceuEManto}
+  return `${ceuEManto(o.tempo)}
     ${conveccao(o, [[240, 1], [760, -1]])}
     <path d="M-500 ${MAR}H${500 - largura}L${500 - largura * 0.45} ${MAR - r * 80}l${largura * 0.18} ${r * 28}L500 ${pico}l${largura * 0.25} ${r * 70}l${largura * 0.2} ${-r * 30}L${500 + largura} ${MAR}H1500V330H${500 + largura}Q500 ${raiz + 40} ${500 - largura} 330H-500z" fill="#b08968" stroke="#6b4f3a" stroke-width="2"/>
     ${dobras}
@@ -148,7 +150,7 @@ function colisao(o: OpcoesCena) {
     ${r > 0.45 ? `<path d="M500 ${pico}l-24 ${r * 40}l13-8 11 13 10-15 15 9z" fill="#fff"/>` : ''}
     <path d="M500 ${MAR + 20}V${raiz + 10}" stroke="#3b2a1d" stroke-width="3" stroke-dasharray="7 7"/>
     ${focos(o, [[470, 268], [528, 300], [500, 345]])}
-    ${estaca(200 + meia, MAR, 'A')}${estaca(800 - meia, MAR, 'B')}
+    ${vila(60 + meia, MAR - 4)}${vila(860 - meia, MAR - 4)}${estaca(200 + meia, MAR, 'A')}${estaca(800 - meia, MAR, 'B')}
     ${setas(o, [150, 320, 90], [850, 320, -90])}
     ${nomes(o, ['continente', 190, 120], ['continente', 810, 120], ['dobras', 500, 250], ['raiz da montanha', 500, raiz + 50], ['placas continentais não afundam facilmente', 500, 560])}`;
 }
@@ -182,7 +184,7 @@ export function cenaBrasil(o: OpcoesCena) {
   const meia = deslocamento(o.tempo, 2.5) / 2;
   const nazca = deslocamento(o.tempo, 7);
   const a = -meia; // deslocamento da América do Sul
-  return `${ceuEManto}
+  return `${ceuEManto(o.tempo)}
     <rect x="-2000" y="${MAR}" width="5000" height="55" fill="url(#t-mar)"/>
     ${conveccao(o, [[250, 1], [730, -1]])}
     <path d="M-500 262H${250 + a}L${380 + a} 470l-45 26L${225 + a} 318H-500z" fill="#5c636a" stroke="#343a40" stroke-width="2"/>
@@ -212,15 +214,18 @@ export function cenaContinentes(o: OpcoesCena) {
   const ma = haQuanto(o.tempo);
   const d = -deslocamentoAmerica(o.tempo);
   const ver = (id: string) => o.mostrar.has(id);
+  const bicho = (x: number, y: number) => ma > 66
+    ? `<g transform="translate(${x + 9 * Math.sin(o.tempo * 0.5 + y)} ${y})" stroke="#14182b" stroke-width="2.5" stroke-linejoin="round"><path d="M-38 10Q-20-3-10-10 4-18 15-8L24-24q8-8 14-5 6 7 1 8l-9 3L21 4q-3 8-8 9v11H6V15H-5v9h-7V12Q-23 11-38 10z" fill="#2f7d4f"/></g>`
+    : `<g transform="translate(${x + 9 * Math.sin(o.tempo * 0.5 + y)} ${y})" stroke="#14182b" stroke-width="2.5" stroke-linejoin="round"><path d="M-20 20V2q0-12 14-12h16l8-8 6 4-3 8q3 10-3 12v14h-6V12H-8v8z" fill="#a9744f"/></g>`;
   const fossil = (x: number, y: number) => (ver('fosseis') ? `<g transform="translate(${x} ${y}) rotate(35)" stroke="#5c3d1e" stroke-width="3"><ellipse rx="19" ry="8" fill="#fff3bf"/><path d="M-34 0h15M19 0h18M-7 7l-7 10M9 7l7 10M-7-7l-7-10M9-7l7-10" fill="none"/><circle cx="26" r="6" fill="#fff3bf"/></g>` : '');
   const rochas = ver('rochas') ? '<path d="M470 240l110 -8M462 262l104 -8" stroke="#862e9c" stroke-width="11" fill="none"/>' : '';
   const faixa = (id: string, forma: string) => `<clipPath id="${id}"><path d="${forma}"/></clipPath>`;
   const continente = (id: string, forma: string, cor: string, dx: number, extra: string) =>
     `<g transform="translate(${dx} 0)">${faixa(id, forma)}<path d="${forma}" fill="${cor}" stroke="#3b2a1d" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#${id})">${rochas}</g>${extra}</g>`;
-  return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#1c7ed6"/>
+  return `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#1c7ed6"/>${Array.from({ length: 22 }, (_, i) => `<path d="M${((i * 173) % 1200) - 100 + 10 * Math.sin(o.tempo * 0.3 + i)} ${(i * 97) % 600}q12-8 24 0t24 0" fill="none" stroke="#74c0fc" stroke-width="4" stroke-linecap="round"/>`).join('')}
     <path d="${[-200, 0, 200, 400, 600, 800].map((y) => `M-2000 ${y}H3000`).join('')}${[0, 200, 400, 600, 800, 1000].map((x) => `M${x}-2000V3000`).join('')}" stroke="#ffffff30" stroke-width="2"/>
-    ${continente('c-af', AFRICA, '#e9a23b', d / 2, `${fossil(556, 330)}${ver('nomes') ? texto('África', 620, 190) : ''}`)}
-    ${continente('c-am', AMERICA, '#69b34c', -d / 2, `${fossil(466, 335)}${ver('nomes') ? texto('América do Sul', 400, 235) : ''}`)}
+    ${continente('c-af', AFRICA, '#e9a23b', d / 2, `${fossil(556, 330)}${ver('nomes') ? texto('África', 620, 190) : ''}${bicho(600, 262)}${bicho(560, 150)}`)}
+    ${continente('c-am', AMERICA, '#69b34c', -d / 2, `${fossil(466, 335)}${ver('nomes') ? texto('América do Sul', 400, 235) : ''}${bicho(430, 300)}`)}
     ${ver('dorsal') && d > 12 ? `<polyline points="${COSTA}" fill="none" stroke="#ff6b00" stroke-width="7" stroke-dasharray="14 8"/>${ver('nomes') ? texto('dorsal: rocha nova', 500, 500) : ''}` : ''}
     ${texto(ma === 0 ? 'hoje' : `há ${Math.round(ma)} milhões de anos`, 500, 45)}
     ${ver('nomes') && ma > 130 ? texto('Pangeia: os dois continentes unidos', 500, 560) : ''}`;

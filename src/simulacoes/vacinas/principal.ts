@@ -1,11 +1,12 @@
 /** Vacinas e saúde pública (7º ano). */
+import { animador, suave } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios, type Pergunta } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
-import { adoeceram, ANOS_CIDADE, coberturaNecessaria, DIAS, DOENCAS, INDICADORES, limiar, MARCOS, RODADAS, surto, type Doenca, type Indicador } from './calculos';
+import { adoeceram, ANOS_CIDADE, CIDADES, coberturaNecessaria, DIAS, DOENCAS, INDICADORES, limiar, MARCOS, RODADAS, surto, type Doenca, type Indicador } from './calculos';
 import { anoDeX, cenaCidades, cenaCorpo, cenaHistoria, cenaPopulacao, xAno } from './desenho';
 import './estilo.css';
 
@@ -14,7 +15,7 @@ const inicial = () => ({ vacinado: false, doenca: 'sarampo' as Doenca, cobertura
 let s = inicial();
 let abaAtual: Id = 'corpo';
 
-const rodadas = { duracao: RODADAS, porSegundo: 1, passo: 1 };
+const rodadas = { duracao: RODADAS, porSegundo: 0.7, passo: 1 };
 const abas: Aba<Id>[] = [
   { id: 'corpo', rotulo: 'No corpo', relogio: { duracao: DIAS, porSegundo: 4, passo: 2 }, mostrar: [['grafico', 'Gráfico'], ['nomes', 'Legenda'], ['sintomas', 'Sintomas']] },
   { id: 'populacao', rotulo: 'Contágio', relogio: rodadas, mostrar: [['contagem', 'Contagem de casos']] },
@@ -40,10 +41,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     s = inicial();
     for (const p of previsoes) p();
     trilha.reiniciar();
@@ -51,6 +54,16 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo } = palco;
+/** Barras das cidades mudando de altura. */
+const anima = animador(() => palco.atualizar());
+let barrasAntes: number[] = [];
+function trocarBarras(mudar: () => void) {
+  const alturas = () => CIDADES.map((c) => c.dados[s.indicador][ANOS_CIDADE.indexOf(s.ano)] / INDICADORES[s.indicador].max);
+  const antes = alturas();
+  mudar();
+  barrasAntes = antes;
+  anima.tocar(1000);
+}
 const desenhoMundo = svg('g');
 mundo.append(desenhoMundo);
 
@@ -94,12 +107,10 @@ palco.rodape('populacao').append(sobre);
 
 /* ---------- Indicadores ---------- */
 const escIndicador = escolha<Indicador>('Indicador', 'indicador', Object.entries(INDICADORES).map(([id, d]) => [id as Indicador, d.nome]), (v) => {
-  s.indicador = v;
-  palco.atualizar();
+  trocarBarras(() => { s.indicador = v; });
 });
 const escAno = escolha<string>('Ano', 'ano', ANOS_CIDADE.map((a) => [String(a), String(a)]), (v) => {
-  s.ano = Number(v);
-  palco.atualizar();
+  trocarBarras(() => { s.ano = Number(v); });
 });
 palco.painel('cidades').append(escIndicador.grupo, escAno.grupo);
 palco.rodape('cidades').append(el('p', { class: 'explicacao' }, 'Indicadores resumem as condições de saúde. Saneamento reduz doenças transmitidas pela água; vacinação reduz doenças imunopreveníveis; poluição do ar pesa nas doenças respiratórias. Um só número não explica tudo: compare vários e veja como mudam no tempo.'));
@@ -163,10 +174,11 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
           : 'A infecção passou. Restam anticorpos e células de memória.');
   } else if (aba === 'populacao' || aba === 'desafio') {
     const rodada = Math.floor(tempo);
-    const quadro = surto(s.doenca, s.cobertura / 100, s.semente)[rodada];
-    desenhoMundo.innerHTML = cenaPopulacao({ quadro, rodada, casos: adoeceram(quadro), mostrar });
+    const filme = surto(s.doenca, s.cobertura / 100, s.semente);
+    const quadro = filme[rodada];
+    desenhoMundo.innerHTML = cenaPopulacao({ quadro, rodada, casos: adoeceram(quadro), mostrar, depois: filme[rodada + 1], f: tempo - rodada });
     dizer(sobre, `${DOENCAS[s.doenca].nota}${mostrar.has('contagem') ? ` Cada doente, sem ninguém imune, passaria para cerca de ${String(DOENCAS[s.doenca].r0).replace('.', ',')}. É preciso ${Math.round(limiar(s.doenca) * 100)}% de imunes (cerca de ${Math.round(coberturaNecessaria(s.doenca) * 100)}% de vacinados) para o surto perder força.` : ''}`);
-  } else if (aba === 'cidades') desenhoMundo.innerHTML = cenaCidades({ indicador: s.indicador, ano: s.ano });
+  } else if (aba === 'cidades') desenhoMundo.innerHTML = cenaCidades({ indicador: s.indicador, ano: s.ano, antes: anima.ativo ? barrasAntes : undefined, f: suave(anima.f) });
   else desenhoMundo.innerHTML = cenaHistoria({ ano: s.anoHistoria });
 
   marcador.setAttribute('display', aba === 'historia' ? 'inline' : 'none');

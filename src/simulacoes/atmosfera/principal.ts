@@ -153,7 +153,7 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   else if (aba === 'solucoes') {
     const ano = 2025 + Math.floor(tempo);
     const co2 = co2NoAno(ano, s.acoes);
-    desenhoMundo.innerHTML = cenaFuturo({ ano, co2, temp: temperatura(co2), serie: Array.from({ length: 16 }, (_, i) => co2NoAno(2025 + i * 5, s.acoes)), mostrar });
+    desenhoMundo.innerHTML = cenaFuturo({ ano, co2, temp: temperatura(co2), serie: Array.from({ length: 16 }, (_, i) => co2NoAno(2025 + i * 5, s.acoes)), mostrar, acoes: s.acoes, tempo });
     dizer(leituraFuturo, tempo === 0 ? 'Escolha as ações e toque ▶.' : `${ano}: ${co2} ppm de CO₂.`);
   } else {
     const ano = 1970 + Math.floor(tempo);

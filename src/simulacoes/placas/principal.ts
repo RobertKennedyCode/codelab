@@ -135,6 +135,8 @@ const FOCO: Record<Limite, [number, number]> = { divergente: [500, 300], subduca
 const aviso = el('p', { class: 'observacao', role: 'status' });
 const tremer = botao('Provocar terremoto', () => {
   const [x, y] = FOCO[limite];
+  // O chão treme: rápido no começo, cada vez mais fraco.
+  if (!semMovimento()) desenhoMundo.animate(Array.from({ length: 22 }, (_, i) => ({ transform: `translate(${(i % 2 ? 1 : -1) * 11 * (1 - i / 21)}px, ${(i % 3 ? 1 : -1) * 5 * (1 - i / 21)}px)` })), { duration: 1500 });
   ondas.replaceChildren(...[0, 1, 2].map((i) => svg('circle', { cx: x, cy: y, r: semMovimento() ? 40 + i * 35 : 30, class: 'sismica', style: `animation-delay:${i * 0.3}s` })));
   if (limite === 'subducao') {
     // O fundo do mar sobe de repente junto à fossa e empurra a água: tsunami.
