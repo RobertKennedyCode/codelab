@@ -72,7 +72,7 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'areas-capacidade', pagina: 'areas-capacidade.html', ano: 8, componente: 'Matemática', titulo: 'Áreas, volumes e capacidade', resumo: 'Encher recipientes e medir figuras planas.', habilidades: ['EF08MA19', 'EF08MA20', 'EF08MA21'] },
   { id: 'estatistica-8', pagina: 'estatistica-8.html', ano: 8, componente: 'Matemática', titulo: 'Pesquisa e estatística', resumo: 'Amostrar, agrupar em classes e calcular média, moda e mediana.', habilidades: ['EF08MA23', 'EF08MA24', 'EF08MA25', 'EF08MA26', 'EF08MA27'] },
   // 8º ano: Ciências
-  { id: 'circuitos', ano: 8, componente: 'Ciências', titulo: 'Circuitos elétricos', resumo: 'Ligar pilha, fios e lâmpadas e testar o circuito.', habilidades: ['EF08CI02'], pagina: 'circuitos.html' },
+  { id: 'circuitos', ano: 8, componente: 'Ciências', titulo: 'Circuitos elétricos', resumo: 'Montar circuitos com pilha, fios e lâmpadas e medir a corrente.', habilidades: ['EF08CI02'], pagina: 'circuitos.html' },
   { id: 'energia-consumo', pagina: 'energia-consumo.html', ano: 8, componente: 'Ciências', titulo: 'Energia e consumo', resumo: 'Calcular o gasto dos aparelhos e comparar usinas.', habilidades: ['EF08CI01', 'EF08CI03', 'EF08CI04', 'EF08CI05', 'EF08CI06'] },
   { id: 'reproducao', pagina: 'reproducao.html', ano: 8, componente: 'Ciências', titulo: 'Reprodução e puberdade', resumo: 'Comparar formas de reprodução e entender as mudanças do corpo.', habilidades: ['EF08CI07', 'EF08CI08'] },
   { id: 'saude-sexual', pagina: 'saude-sexual.html', ano: 8, componente: 'Ciências', titulo: 'Saúde sexual', resumo: 'Estudar métodos contraceptivos e prevenção de infecções.', habilidades: ['EF08CI09', 'EF08CI10'] },

@@ -7,12 +7,14 @@ import { arrastavel, deslizante, escrito, preverObservarExplicar, trilhaDeDesafi
 import { acomodar } from '../../base/layout';
 import { montarSimulacao } from '../../base/simulacao';
 import { analisar, correnteNoTeste, decimal, OBJETOS, type Ligacao } from './calculos';
+import { criarMontagem } from './montagem';
+import { amperimetroMarca, chaveControla, independentes, voltimetroNaLampada } from './rede';
 import './estilo.css';
 
-type Modo = 'montar' | 'testar' | 'desafio';
+type Modo = 'livre' | 'montar' | 'testar' | 'desafio';
 
 const estado = criarEstado({
-  modo: 'montar' as Modo,
+  modo: 'livre' as Modo,
   tensao: 6,
   ligacao: 'serie' as Ligacao,
   lampadas: [true, true],
@@ -32,14 +34,15 @@ const { palco, controles, abas: barraAbas } = montarSimulacao(document.body, {
       'Se uma lâmpada queimar na sua casa, as outras apagam? O que isso diz sobre a ligação?',
       'Por que os fios são de metal e recobertos de plástico?',
     ],
-    atividade: 'Os grupos preveem o brilho, fecham a chave e registram a corrente. Depois testam materiais e classificam em condutores e isolantes.',
+    atividade: 'Na Montagem livre, cada grupo acende uma lâmpada com pilha, chave e fios, desenha o esquema no caderno (a opção Símbolos ajuda a conferir) e depois liga a segunda lâmpada de dois jeitos. Em Série e paralelo, os grupos preveem o brilho, fecham a chave e registram a corrente. Depois testam materiais e classificam em condutores e isolantes.',
   },
 });
 
-const abas = escolha<Modo>('Atividade', 'abas', [['montar', 'Montar'], ['testar', 'Conduz ou isola?'], ['desafio', 'Desafio']], (modo) => {
+const abas = escolha<Modo>('Atividade', 'abas', [['livre', 'Montagem livre'], ['montar', 'Série e paralelo'], ['testar', 'Conduz ou isola?'], ['desafio', 'Desafio']], (modo) => {
   estado.mudar({ modo });
   if (modo === 'desafio') trilha.abrir();
   else if (modo === 'montar') novaPrevisao();
+  else if (modo === 'livre') perguntar();
 });
 barraAbas.append(abas.grupo);
 
@@ -182,16 +185,32 @@ const ctrlN = deslizante('Lâmpadas', { min: 1, max: 3 }, String, (n) => {
 const botaoChave = botao('', alternar, 'grande');
 const painelMontar = el('div', {}, ligacoes.grupo, ctrlN.caixa, el('p', { class: 'observacao' }, 'Toque em uma lâmpada para tirá-la ou recolocá-la.'));
 
+/* ---------- Montagem livre ---------- */
+const livre = criarMontagem(() => {});
+const PERGUNTAS = [
+  { mostra: 'serie', p: { pergunta: 'Uma lâmpada está acesa com 6 V. Se outra igual entrar em série com ela, cada uma vai brilhar…', opcoes: ['menos', 'igual', 'mais'], certa: 0, explicacao: 'A mesma corrente passa pelas duas e a resistência dobra. A corrente cai de 0,60 A para 0,30 A e o brilho diminui.' } },
+  { mostra: 'paralelo', p: { pergunta: 'E se a segunda lâmpada for ligada em paralelo com a primeira?', opcoes: ['as duas brilham menos', 'cada uma brilha igual à primeira sozinha', 'só uma acende'], certa: 1, explicacao: 'Cada lâmpada recebe os 6 V e tem 0,60 A. A pilha fornece o dobro: 1,20 A.' } },
+  { mostra: 'curto', p: { pergunta: 'Um fio liga direto os dois lados da lâmpada acesa. O que acontece com ela?', opcoes: ['brilha mais', 'continua igual', 'apaga'], certa: 2, explicacao: 'Quase toda a corrente passa pelo fio, que não oferece resistência. É um curto-circuito: a lâmpada apaga e a pilha esquenta. Abra a chave!' } },
+] as const;
+let vez = 0;
+const poeLivre = preverObservarExplicar('Montar e observar', () => livre.carregar(PERGUNTAS[vez].mostra));
+const perguntar = () => poeLivre.definir({ ...PERGUNTAS[vez].p, opcoes: [...PERGUNTAS[vez].p.opcoes] });
+const outra = botao('Outra pergunta', () => { vez = (vez + 1) % PERGUNTAS.length; perguntar(); }, 'opcional');
+const investigar = el('details', {}, el('summary', {}, 'Prever e observar'), poeLivre.caixa, outra);
+
 const trilha = trilhaDeDesafios([
-  { enunciado: 'Acenda duas lâmpadas em que cada uma funcione mesmo sem a outra, e feche a chave.', explicacao: 'É a ligação em paralelo.', conferir: () => { const e = estado.ler(); return e.ligacao === 'paralelo' && e.lampadas.length >= 2 && e.fechado; } },
-  { enunciado: 'Com a chave fechada, faça o amperímetro marcar 0,30 A.', explicacao: 'Exemplos: 6 V com duas lâmpadas em série, ou 3 V com uma lâmpada.', conferir: () => Math.abs(analisar(estado.ler()).total - 0.3) < 1e-9 },
+  { enunciado: 'Monte um circuito em que a chave acende e apaga uma lâmpada.', explicacao: 'O caminho sai de um polo da pilha, passa pela chave e pela lâmpada e volta ao outro polo.', conferir: () => chaveControla(livre.ler()) },
+  { enunciado: 'Acenda duas lâmpadas de modo que, se uma queimar, a outra continue acesa.', explicacao: 'É a ligação em paralelo: cada lâmpada tem o seu próprio caminho.', conferir: () => independentes(livre.ler()) },
+  { enunciado: 'Ligue um amperímetro no circuito e faça-o marcar 0,30 A.', explicacao: 'O amperímetro entra em série. Exemplos: 6 V com duas lâmpadas em série, ou 3 V com uma lâmpada.', conferir: () => amperimetroMarca(livre.ler(), 0.3) },
+  { enunciado: 'Use o voltímetro para medir a tensão em uma lâmpada acesa.', explicacao: 'O voltímetro fica em paralelo: um terminal em cada lado da lâmpada.', conferir: () => voltimetroNaLampada(livre.ler()) },
   { enunciado: 'Três lâmpadas em série brilham, cada uma, comparadas a uma lâmpada sozinha na mesma pilha:', opcoes: ['Menos', 'Igual', 'Mais'], certa: 0, explicacao: 'A resistência total triplica, a corrente cai a um terço e a tensão se divide.' },
   { enunciado: 'Qual destes materiais é isolante?', opcoes: ['Grafite', 'Clipe de aço', 'Borracha'], certa: 2, explicacao: 'A borracha não deixa a corrente passar.' },
   { enunciado: 'Numa casa, os aparelhos são ligados:', opcoes: ['Em série', 'Em paralelo'], certa: 1, explicacao: 'Assim cada um recebe a tensão da rede e pode ser desligado sem afetar os outros.' },
 ]);
 
-palco.append(el('div', {}, leitura, bancada, nota, listaObjetos));
-controles.append(botaoChave, ctrlTensao.caixa, painelMontar, casa);
+const telaPronta = el('div', {}, leitura, bancada, nota, listaObjetos);
+palco.append(livre.tela, telaPronta);
+controles.append(livre.painel, investigar, botaoChave, ctrlTensao.caixa, painelMontar, casa);
 acomodar(palco, controles, poe.caixa, trilha.caixa);
 
 let luz = false;
@@ -202,7 +221,11 @@ estado.observar((e) => {
   ligacoes.marcar(ligacao);
   ctrlTensao.definir(tensao);
   ctrlN.definir(lampadas.length);
-  painelMontar.hidden = testando;
+  const naBancada = modo === 'livre' || modo === 'desafio';
+  livre.tela.hidden = livre.painel.hidden = !naBancada;
+  livre.prontos.hidden = investigar.hidden = modo !== 'livre';
+  telaPronta.hidden = botaoChave.hidden = ctrlTensao.caixa.hidden = naBancada;
+  painelMontar.hidden = modo !== 'montar';
   // Com uma lâmpada só não há "as outras" para prever.
   poe.caixa.hidden = modo !== 'montar' || lampadas.length < 2;
   trilha.caixa.hidden = modo !== 'desafio';
@@ -280,7 +303,12 @@ function reiniciar() {
   estado.reiniciar();
   estado.mudar({ modo });
   trilha.reiniciar();
+  livre.reiniciar();
+  vez = 0;
+  perguntar();
   if (modo === 'desafio') trilha.abrir();
   novaPrevisao();
 }
 novaPrevisao();
+perguntar();
+livre.iniciar();
