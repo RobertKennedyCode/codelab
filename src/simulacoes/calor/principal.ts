@@ -46,6 +46,7 @@ const palco = montarPalco<Id>(document.body, {
   roteiro: {
     objetivo: 'Diferenciar temperatura, calor e sensação térmica; reconhecer condução, convecção e irradiação; explicar o equilíbrio térmico e o funcionamento da garrafa térmica.',
     perguntas: [
+      'Por que existe uma temperatura mínima, mas não se fala em uma máxima do mesmo jeito?',
       'O que muda nas moléculas quando o gás esquenta: o tamanho, a quantidade ou a rapidez?',
       'Por que uma lata de aerossol fechada pode estourar perto do fogo?',
       'Recebendo a mesma energia, por que a areia esquenta mais que a água?',
@@ -53,7 +54,7 @@ const palco = montarPalco<Id>(document.body, {
       'Em que situação o calor deixa de passar de um corpo para outro?',
       'Que caminhos de perda de calor cada parte da garrafa térmica reduz?',
     ],
-    atividade: 'Em grupos, projetar um recipiente que conserve gelo (ou café) com materiais da sala, justificando cada camada. Comparar com um coletor solar: por que fundo preto e tampa de vidro? Relacionar o equilíbrio térmico com a manutenção da temperatura do corpo e dos oceanos. Simplificações: aquecimento sem perdas, tempos da cera e da garrafa em escala ilustrativa, valores arredondados. Cuidado com fogo e líquidos quentes em experimentos reais. Na aba Moléculas, o recipiente tem só algumas dezenas de moléculas, enormes e lentas: em um copo de ar real há mais de um sextilhão, a centenas de metros por segundo. A pressão é relativa, e as moléculas não viram líquido nem quando esfriam muito.',
+    atividade: 'Em grupos, projetar um recipiente que conserve gelo (ou café) com materiais da sala, justificando cada camada. Comparar com um coletor solar: por que fundo preto e tampa de vidro? Relacionar o equilíbrio térmico com a manutenção da temperatura do corpo e dos oceanos. Simplificações: aquecimento sem perdas, tempos da cera e da garrafa em escala ilustrativa, valores arredondados. Cuidado com fogo e líquidos quentes em experimentos reais. Na aba Moléculas, o recipiente tem só algumas dezenas de moléculas, enormes e lentas: em um copo de ar real há mais de um sextilhão, a centenas de metros por segundo. A pressão é relativa, e as moléculas não viram líquido nem quando esfriam muito. O zero absoluto (0 K, ou −273,15 °C) aparece como um limite ideal: na natureza e nos laboratórios só se chega muito perto dele, e mesmo ali restaria uma agitação mínima, explicada pela Física Quântica.',
   },
   abas,
   aoDesenhar: desenhar,

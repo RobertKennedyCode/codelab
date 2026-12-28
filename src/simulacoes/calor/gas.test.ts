@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALTURA, FRIO, Gas, LARGO, QUENTE, T0, type Fonte } from './gas';
+import { ALTURA, celsius, Gas, GELO, LARGO, QUENTE, T0, type Fonte } from './gas';
 
 const depois = (fonte: Fonte, s: number, n = 50) => { const g = new Gas(n, 'ar'); g.avancar(s, fonte); return g; };
 describe('moléculas no recipiente', () => {
@@ -7,11 +7,35 @@ describe('moléculas no recipiente', () => {
     expect(new Gas(50, 'ar').temperatura).toBeCloseTo(T0);
     expect(depois(0, 10).temperatura).toBeCloseTo(T0);
   });
-  it('a chama acelera, o gelo freia, com limites', () => {
+  it('a chama acelera, o gelo leva a perto de 0 °C, com limites', () => {
     expect(depois(1, 5).temperatura).toBeGreaterThan(T0 + 80);
-    expect(depois(-1, 5).temperatura).toBeLessThan(T0 - 50);
     expect(depois(1, 40).temperatura).toBeLessThan(QUENTE * 1.05);
-    expect(depois(-1, 60).temperatura).toBeGreaterThan(FRIO * 0.9);
+    const g = depois(1, 15);
+    g.avancar(30, -1);
+    expect(Math.abs(g.temperatura - GELO)).toBeLessThan(20);
+  });
+  it('o frio extremo chega ao zero absoluto: tudo para e a pressão zera', () => {
+    for (const antes of [0, 1] as const) {
+      const g = depois(antes, 12);
+      g.avancar(10, -2);
+      expect(g.temperatura).toBe(0);
+      expect(g.pressao).toBe(0);
+      expect(g.mols.every((m) => m.vx === 0 && m.vy === 0)).toBe(true);
+      const onde = g.mols.map((m) => [m.x, m.y]);
+      g.avancar(3, 0);
+      expect(g.mols.map((m) => [m.x, m.y])).toEqual(onde);
+      expect(g.batidasPorSegundo).toBe(0);
+    }
+    expect(celsius(0)).toBeCloseTo(-273.15);
+  });
+  it('do zero absoluto dá para voltar: chama e até gelo aquecem', () => {
+    for (const f of [1, -1] as const) { const g = depois(-2, 10); g.avancar(20, f); expect(g.temperatura).toBeGreaterThan(200); }
+  });
+  it('no zero absoluto, trocar ou acrescentar moléculas não as põe em movimento', () => {
+    const g = depois(-2, 10);
+    g.quantidade(80);
+    g.trocar('leve');
+    expect(g.temperatura).toBe(0);
   });
   it('mais quente: mais batidas por segundo nas paredes', () => {
     const conta = (f: Fonte) => { const g = depois(f, 12); let s = 0; for (let i = 0; i < 10; i++) { g.avancar(1, 0); s += g.batidasPorSegundo; } return s; };

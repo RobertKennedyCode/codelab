@@ -3,11 +3,11 @@ import { sorteio } from '../genes/calculos';
 export type Tipo = 'leve' | 'ar' | 'pesada';
 export const MASSA: Record<Tipo, number> = { leve: 0.4, ar: 1, pesada: 2.2 };
 export const RAIO: Record<Tipo, number> = { leve: 6, ar: 8, pesada: 11 };
-/** −1 = gelo, 0 = nada, 1 = chama. */
-export type Fonte = -1 | 0 | 1;
+/** −2 = frio extremo, −1 = gelo, 0 = nada, 1 = chama. */
+export type Fonte = -2 | -1 | 0 | 1;
 export const T0 = 293; // K
 const V0 = 215; // velocidade típica das moléculas do ar a 20 °C, em pixels por segundo
-export const [FRIO, QUENTE] = [93, 773]; // K: limites da fonte
+export const [GELO, QUENTE] = [273, 773]; // K: temperaturas do gelo e limite da chama
 export const ALTURA = 320;
 export const LARGO = 400;
 export interface Mol { x: number; y: number; vx: number; vy: number }
@@ -49,6 +49,14 @@ export class Gas {
     for (const m of this.mols) { m.vx *= k; m.vy *= k; }
     this.tipo = tipo;
   }
+  /** Muda a temperatura de todas por igual; partindo do zero, dá um empurrãozinho em direções ao acaso. */
+  private levarA(k: number) {
+    const temp = this.temperatura;
+    if (k <= 0) { for (const m of this.mols) m.vx = m.vy = 0; return; }
+    if (temp > 0) { const q = Math.sqrt(k / temp); for (const m of this.mols) { m.vx *= q; m.vy *= q; } return; }
+    const v = V0 * Math.sqrt(k / T0 / MASSA[this.tipo]);
+    for (const m of this.mols) { const a = this.r() * 2 * Math.PI; m.vx = v * Math.cos(a); m.vy = v * Math.sin(a); }
+  }
   avancar(dt: number, fonte: Fonte) {
     const n = Math.max(1, Math.ceil(dt / 0.008));
     for (let i = 0; i < n; i++) this.passo(dt / n, fonte);
@@ -59,6 +67,10 @@ export class Gas {
     const L = this.largura;
     this.t += h;
     const temp = fonte ? this.temperatura : T0;
+    // O frio extremo tira energia de todas até elas pararem: 0 K.
+    if (fonte === -2 && temp > 0) this.levarA(temp - (0.5 * temp + 8) * h);
+    // Quase paradas, elas não chegariam à base: a fonte aquece todas até voltarem a circular.
+    if ((fonte === 1 || fonte === -1) && temp < 110) this.levarA(temp + 90 * h);
     const bate = (x: number, y: number, v: number) => { this.batidas.push({ x, y, t: this.t }); this.impulso += 2 * MASSA[this.tipo] * Math.abs(v); };
     for (const m of this.mols) {
       m.x += m.vx * h;
@@ -72,7 +84,7 @@ export class Gas {
           bate(m.x, ALTURA, m.vy);
           m.vy = -m.vy;
           // A base troca energia só com quem encosta nela; as outras recebem pelas batidas.
-          const k = fonte === 1 && temp < QUENTE ? 1.16 : fonte === -1 && temp > FRIO ? 0.8 : 1;
+          const k = (fonte === 1 && temp < QUENTE) || (fonte === -1 && temp < GELO - 8) ? 1.16 : fonte === -1 && temp > GELO + 3 ? 0.8 : 1;
           m.vx *= k;
           m.vy *= k;
         }
@@ -92,4 +104,4 @@ export class Gas {
     }
   }
 }
-export const celsius = (k: number) => k - 273;
+export const celsius = (k: number) => k - 273.15;
