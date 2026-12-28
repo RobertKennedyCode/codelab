@@ -1,6 +1,8 @@
 /** Prismas e pirâmides (6º ano): girar, planificar, contar e achar o padrão. */
-import { escolha } from '../../base/controles';
+import { animador } from '../../base/animar';
+import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
+import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
@@ -39,10 +41,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    parar();
     aba = nova;
     if (nova === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     e = inicial();
     novaPrevisao();
     novaPrevisaoNet();
@@ -52,7 +56,22 @@ const palco = montarPalco<Id>(document.body, {
 });
 const { cena, mundo, relogio } = palco;
 const fundo = svg('g');
+const anima = animador(() => palco.atualizar());
+type Contavel = 'vertices' | 'faces' | 'arestas';
+/** O que está sendo contado, ou se o sólido está dando uma volta sozinho. */
+let acao: Contavel | 'volta' | null = null;
+let giroInicial = 0;
+function parar() { acao = null; anima.parar(); }
+const quantos = (o: Contavel) => contagem(e.tipo, e.n)[o === 'vertices' ? 'v' : o === 'faces' ? 'f' : 'a'];
+function contar(o: Contavel) {
+  parar();
+  giroInicial = e.giro;
+  acao = o;
+  anima.tocar(500 + quantos(o) * 420, () => { acao = null; e.giro = giroInicial + 0.9; palco.marcar(o); });
+}
+function darVolta() { parar(); giroInicial = e.giro; acao = 'volta'; anima.tocar(6500, () => { acao = null; e.giro = giroInicial; }); }
 const girarPara = (giro: number, inclinacao: number) => {
+  parar();
   e.giro = giro;
   e.inclinacao = Math.min(1.3, Math.max(0.15, inclinacao));
   palco.atualizar();
@@ -70,8 +89,8 @@ mundo.append(fundo, alca);
 /* ---------- Controles repetidos em cada aba ---------- */
 let numero = 0;
 function escolhaSolido() {
-  const tipos = escolha<Tipo>('Sólido', `duas tipo${++numero}`, [['prisma', 'Prisma'], ['piramide', 'Pirâmide']], (t) => { e.tipo = t; palco.atualizar(); });
-  const lados = deslizante('Lados da base', { min: 3, max: 8 }, String, (v) => { e.n = v; palco.atualizar(); });
+  const tipos = escolha<Tipo>('Sólido', `duas tipo${++numero}`, [['prisma', 'Prisma'], ['piramide', 'Pirâmide']], (t) => { parar(); e.tipo = t; palco.atualizar(); });
+  const lados = deslizante('Lados da base', { min: 3, max: 8 }, String, (v) => { parar(); e.n = v; palco.atualizar(); });
   return { nos: [tipos.grupo, lados.caixa], atualizar: () => { tipos.marcar(e.tipo); lados.definir(e.n); } };
 }
 const controles = (['girar', 'planificar', 'padrao'] as const).map((id) => {
@@ -80,10 +99,10 @@ const controles = (['girar', 'planificar', 'padrao'] as const).map((id) => {
   return c;
 });
 
+palco.painel('girar').append(el('div', { class: 'numeros' }, botao('Contar vértices', () => contar('vertices')), botao('Contar faces', () => contar('faces')), botao('Contar arestas', () => contar('arestas')), botao('Dar uma volta', darVolta, 'opcional')));
 const poe = preverObservarExplicar('Contar e observar', () => {
   e = { ...e, tipo: 'prisma', n: 6 };
-  palco.atualizar();
-  marcarCaixa('Vértices numerados');
+  contar('vertices');
 });
 const novaPrevisao = () => poe.definir({
   pergunta: 'Quantos vértices tem um prisma de base hexagonal?',
@@ -91,15 +110,13 @@ const novaPrevisao = () => poe.definir({
   certa: 2,
   explicacao: 'O prisma tem duas bases iguais: 6 vértices em cima e 6 embaixo, 12 no total. Tem ainda 8 faces e 18 arestas.',
 });
-function marcarCaixa(rotulo: string) {
-  for (const l of document.querySelectorAll('.tela-mostrar label'))
-    if (l.textContent === rotulo && !l.querySelector('input')!.checked) l.querySelector('input')!.click();
-}
 palco.rodape('girar').append(secao('Prever e observar', false, poe.caixa), el('p', { class: 'explicacao' }, 'Arraste o sólido (ou use as setas). Aresta pontilhada está atrás.'));
 
 const poeNet = preverObservarExplicar('Abrir e observar', () => {
   e = { ...e, tipo: 'piramide', n: 5 };
-  relogio.irPara(1);
+  relogio.voltar();
+  if (semMovimento()) relogio.irPara(1);
+  else relogio.tocar();
 });
 const novaPrevisaoNet = () => poeNet.definir({
   pergunta: 'Ao abrir uma pirâmide de base pentagonal, que figuras aparecem?',
@@ -130,7 +147,7 @@ function escolhaSolidoDesafio() {
 function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   aba = atual;
   const aberto = atual === 'planificar' ? tempo : 0;
-  pintar(fundo, atual === 'padrao' ? cenaPadrao(e.tipo, e.n, mostrar) : cenaSolido({ ...e, aberto, mostrar: atual === 'desafio' ? new Set<string>() : mostrar }));
+  pintar(fundo, atual === 'padrao' ? cenaPadrao(e.tipo, e.n, mostrar) : cenaSolido({ ...e, giro: acao === 'volta' ? giroInicial + anima.f * 2 * Math.PI : acao ? giroInicial + anima.f * 0.9 : e.giro, contando: acao && acao !== 'volta' ? { o: acao, ate: Math.min(quantos(acao), Math.ceil(anima.f * quantos(acao) * 1.02)) } : undefined, aberto, mostrar: atual === 'desafio' ? new Set<string>() : mostrar }));
   alca.setAttribute('display', atual === 'padrao' ? 'none' : 'inline');
   controles.forEach((c) => c.atualizar());
 }

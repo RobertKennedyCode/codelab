@@ -1,3 +1,5 @@
+import { sorteio } from '../genes/calculos';
+import { chutes as chutar } from './calculos';
 import { describe, expect, it } from 'vitest';
 import { anguloDeVisao, anguloDosPonteiros, classificar, conferirMedicao, continuar, direcao, polar, sortearAngulo } from './calculos';
 
@@ -48,5 +50,18 @@ describe('ângulos', () => {
     expect(anguloDosPonteiros(3, 0)).toBe(90);
     expect(anguloDosPonteiros(6, 0)).toBe(180);
     expect(anguloDosPonteiros(3, 30)).toBe(75);
+  });
+});
+
+describe('chutes a gol', () => {
+  const traves = [{ x: 408.5, y: 90 }, { x: 591.5, y: 90 }] as const;
+  const gols = (olho: { x: number; y: number }) => chutar(olho, traves[0], traves[1], sorteio(3), 2000).filter((c) => c.gol).length / 2000;
+  it('quanto maior o ângulo de visão, mais gols', () => {
+    expect(gols({ x: 500, y: 250 })).toBeGreaterThan(gols({ x: 500, y: 540 }));
+    expect(gols({ x: 500, y: 540 })).toBeGreaterThan(gols({ x: 830, y: 200 }));
+  });
+  it('de frente e longe, a fração de gols é a do ângulo', () => {
+    // A 18 m: abertura de 2·atan(91,5/450) = 23°, em um leque de 44°.
+    expect(gols({ x: 500, y: 540 })).toBeCloseTo((2 * Math.atan(91.5 / 450) * 180) / Math.PI / 44, 1);
   });
 });

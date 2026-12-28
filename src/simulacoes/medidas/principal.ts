@@ -1,4 +1,5 @@
 /** Medidas (6º ano): massa na balança, capacidade na jarra e volume com cubinhos. */
+import { animador } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -42,6 +43,7 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    parar();
     // O copo que estava caindo termina de cair quando se troca de aba.
     // (O palco já redesenhou a aba nova, então `aba` não serve para saber de onde veio.)
     e.jarra = Math.min(1200, e.jarra + e.despejo);
@@ -51,6 +53,7 @@ const palco = montarPalco<Id>(document.body, {
     if (nova === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     e = inicial();
     cenaDesafio = 'massa';
     if (aba === 'capacidade') relogio.configurar(relogioJarra());
@@ -62,17 +65,22 @@ const palco = montarPalco<Id>(document.body, {
 const { cena, mundo, relogio } = palco;
 const fundo = svg('g');
 mundo.append(fundo);
+const anima = animador(() => palco.atualizar());
+let pesosAntes: Peso[] = [];
+let montando = false;
+function parar() { montando = false; pesosAntes = e.pesos; anima.parar(); }
+/** Muda os pesos do prato e deixa a balança oscilar até parar. */
+function pesar(novos: Peso[]) { parar(); e.pesos = novos; anima.tocar(1300, () => (pesosAntes = e.pesos)); }
+function montarBloco() { parar(); montando = true; anima.tocar(Math.min(7000, 700 + cubinhos(e.c, e.l, e.a) * 130), () => (montando = false)); }
 
 /* ---------- Pesos: arraste até o prato direito, ou Enter ---------- */
 const prateleira = svg('g');
 mundo.append(prateleira);
 function por(p: Peso) {
-  if (e.pesos.length < 12) e.pesos = [...e.pesos, p].sort((a, b) => b - a);
-  palco.atualizar();
+  if (e.pesos.length < 12) pesar([...e.pesos, p].sort((a, b) => b - a));
 }
 function tirar() {
-  e.pesos = e.pesos.slice(0, -1);
-  palco.atualizar();
+  pesar(e.pesos.slice(0, -1));
 }
 PESOS.forEach((p, i) => {
   const casa = { x: 260 + i * 120, y: 575 };
@@ -103,8 +111,8 @@ PESOS.forEach((p, i) => {
 });
 
 /* ---------- Painéis ---------- */
-const objetos = escolha<string>('Objeto', 'duas objeto', OBJETOS.map((o, i) => [String(i), o.nome]), (i) => { e.objeto = Number(i); e.pesos = []; palco.atualizar(); });
-palco.painel('massa').append(objetos.grupo, el('div', { class: 'numeros' }, botao('↩ Tirar um peso', tirar, 'opcional'), botao('Esvaziar o prato', () => { e.pesos = []; palco.atualizar(); }, 'opcional')),
+const objetos = escolha<string>('Objeto', 'duas objeto', OBJETOS.map((o, i) => [String(i), o.nome]), (i) => { e.objeto = Number(i); e.pesos = []; parar(); palco.atualizar(); });
+palco.painel('massa').append(objetos.grupo, el('div', { class: 'numeros' }, botao('↩ Tirar um peso', tirar, 'opcional'), botao('Esvaziar o prato', () => pesar([]), 'opcional')),
   el('p', { class: 'explicacao' }, 'Arraste (ou toque) um peso para o prato da direita. No teclado, Enter põe o peso.'));
 
 function despejar(ml: number) {
@@ -120,14 +128,15 @@ palco.painel('capacidade').append(copos.grupo, el('div', { class: 'numeros' }, b
 
 const dims = (['c', 'l', 'a'] as const).map((k) => {
   const nome = { c: 'Comprimento', l: 'Largura', a: 'Altura' }[k];
-  const d = deslizante(nome, { min: 1, max: 10 }, (v) => `${v} cm`, (v) => { e[k] = v; palco.atualizar(); });
+  const d = deslizante(nome, { min: 1, max: 10 }, (v) => `${v} cm`, (v) => { parar(); e[k] = v; palco.atualizar(); });
   palco.painel('volume').append(d.caixa);
   return { k, d };
 });
+palco.painel('volume').append(botao('Montar cubinho por cubinho', montarBloco));
 
-const poeMassa = preverObservarExplicar('Pesar e observar', () => { e.objeto = 1; e.pesos = [500, 200, 200, 100]; palco.atualizar(); });
+const poeMassa = preverObservarExplicar('Pesar e observar', () => { e.objeto = 1; e.pesos = []; pesar([500, 200, 200, 100]); });
 const poeJarra = preverObservarExplicar('Despejar e observar', () => { e.jarra = 0; e.despejo = 0; e.copo = 250; relogio.configurar(relogioJarra()); despejar(1000); });
-const poeBloco = preverObservarExplicar('Montar e observar', () => { Object.assign(e, { c: 10, l: 10, a: 10 }); palco.atualizar(); });
+const poeBloco = preverObservarExplicar('Montar e observar', () => { Object.assign(e, { c: 10, l: 10, a: 10 }); montarBloco(); });
 function novas() {
   poeMassa.definir({ pergunta: 'O pacote de arroz tem 1 kg. Quais pesos equilibram a balança?', opcoes: ['500 g + 200 g + 200 g + 100 g', '500 g + 200 g + 100 g', '100 g + 100 g'], certa: 0, explicacao: '1 kg = 1000 g, e 500 + 200 + 200 + 100 = 1000.' });
   poeJarra.definir({ pergunta: 'Quantos copos de 250 mL são necessários para encher 1 litro?', opcoes: ['2', '4', '5'], certa: 1, explicacao: '1 L = 1000 mL e 250 + 250 + 250 + 250 = 1000. São 4 copos.' });
@@ -139,9 +148,11 @@ palco.rodape('volume').append(secao('Prever e observar', false, poeBloco.caixa),
 
 /* ---------- Desafios ---------- */
 const limpar = (c: Cena, extra: () => void = () => {}) => () => {
+  parar();
   cenaDesafio = c;
   Object.assign(e, { pesos: [], jarra: 0, despejo: 0, c: 2, l: 2, a: 1 });
   extra();
+  pesosAntes = e.pesos;
   relogio.configurar({ duracao: 0, porSegundo: 0, passo: 0 });
 };
 const trilha = trilhaDeDesafios(misturar([
@@ -166,7 +177,7 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   const qual: Cena = atual === 'desafio' ? cenaDesafio : atual;
   const ver = atual === 'desafio' ? new Set<string>() : mostrar;
   const ml = e.jarra + tempo * 100;
-  pintar(fundo, qual === 'massa' ? cenaBalanca(e.objeto, e.pesos, ver) : qual === 'capacidade' ? cenaJarra(ml, e.copo, atual === 'capacidade' && tempo > 0 && tempo < e.despejo / 100, ver) : cenaBlocos(e.c, e.l, e.a, ver));
+  pintar(fundo, qual === 'massa' ? cenaBalanca(e.objeto, e.pesos, ver, pesosAntes, montando ? 1 : anima.f) : qual === 'capacidade' ? cenaJarra(ml, e.copo, atual === 'capacidade' && tempo > 0 && tempo < e.despejo / 100 ? 1 - ((tempo * 100) % e.copo) / e.copo : null, ver) : cenaBlocos(e.c, e.l, e.a, ver, montando ? Math.floor(anima.f * cubinhos(e.c, e.l, e.a)) : undefined));
   prateleira.setAttribute('display', qual === 'massa' ? 'inline' : 'none');
   objetos.marcar(String(e.objeto));
   copos.marcar(String(e.copo));

@@ -71,3 +71,15 @@ export function sortearAngulo(sorteio: () => number = Math.random) {
 /** Menor ângulo entre os ponteiros de um relógio. */
 export const anguloDosPonteiros = (horas: number, minutos: number) =>
   separacao((horas % 12) * 30 + minutos * 0.5, minutos * 6);
+
+/** Dez chutes com a mesma pontaria: cada um sai com um desvio ao acaso de até 22° do meio do gol. */
+export const DESVIO = 22;
+export function chutes(olho: Ponto, a: Ponto, b: Ponto, sorteio: () => number, n = 10) {
+  const meio = direcao(olho, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const [da, db] = [direcao(olho, a), direcao(olho, b)];
+  const abertura = separacao(da, db);
+  return Array.from({ length: n }, () => {
+    const graus = normalizar(meio + (sorteio() * 2 - 1) * DESVIO);
+    return { graus, gol: separacao(graus, da) <= abertura && separacao(graus, db) <= abertura };
+  });
+}

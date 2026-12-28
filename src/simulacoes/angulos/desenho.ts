@@ -1,7 +1,7 @@
 /** Cenas dos ângulos em SVG (texto). Coordenadas 1000 × 600. */
 import { anguloDeVisao, classificar, polar, type Ponto } from './calculos';
 
-export type Objeto = 'hastes' | 'tesoura' | 'porta' | 'jacare';
+export type Objeto = 'hastes' | 'tesoura' | 'porta' | 'jacare' | 'relogio';
 
 export const texto = (t: string, x: number, y: number, estilo = '', cor = '#14182b') =>
   `<text x="${x}" y="${y}" text-anchor="middle" fill="${cor}" stroke="#fff" stroke-width="5" paint-order="stroke" style="${estilo}">${t}</text>`;
@@ -32,6 +32,11 @@ const BRACOS: Record<Objeto, (L: number) => [fixo: string, movel: string, fundo:
     const lamina = (lado: number) => `<path d="M-20 ${15 * lado}L${L} 0L-20 ${-7 * lado}Z" fill="#ced4da" stroke="#495057" stroke-width="3"/>
       <path d="M-18 ${4 * lado}L-70 ${22 * lado}" stroke="#c92a2a" stroke-width="16" stroke-linecap="round"/><ellipse cx="-98" cy="${30 * lado}" rx="36" ry="24" fill="none" stroke="#e03131" stroke-width="14"/>`;
     return [lamina(1), lamina(-1), ''];
+  },
+  relogio: (L) => {
+    const ponteiro = (c: number, w: number, cor: string) => `<path d="M-22 0H${c}" stroke="${cor}" stroke-width="${w}" stroke-linecap="round"/><path d="M${c + 16} 0l-26-13v26z" fill="${cor}"/>`;
+    const R = 246;
+    return [ponteiro(Math.min(L, 200) - 40, 15, '#14182b'), ponteiro(L - 30, 9, '#c2255c'), `<circle r="${R + 12}" fill="#495057"/><circle r="${R}" fill="#fffdf5"/>${Array.from({ length: 60 }, (_, i) => `<path d="M0 ${-R + 4}v${i % 5 ? 9 : 22}" transform="rotate(${i * 6})" stroke="#14182b" stroke-width="${i % 5 ? 2 : 5}"/>`).join('')}${Array.from({ length: 12 }, (_, i) => { const a = ((i + 1) * Math.PI) / 6; return `<text x="${((R - 46) * Math.sin(a)).toFixed(1)}" y="${(-(R - 46) * Math.cos(a) + 10).toFixed(1)}" text-anchor="middle" style="font-size:28px">${i + 1}</text>`; }).join('')}`];
   },
   porta: (L) => [
     `<rect x="0" y="-7" width="${L}" height="14" fill="#adb5bd" opacity=".45" stroke="#495057" stroke-dasharray="8 6"/>`,
@@ -88,7 +93,8 @@ export function transferidor() {
     <path d="M${-RAIO} 0H${RAIO}" stroke="#c2255c" stroke-width="2.5"/><path d="M0-30V14M-14 0H14" stroke="#14182b" stroke-width="2"/><circle r="5" fill="none" stroke="#14182b" stroke-width="2"/>`;
 }
 
-export function cenaMedir(o: { vertice: Ponto; inicio: number; abertura: number; mostrar: ReadonlySet<string> }) {
+/** `lendo`: na demonstração, quantos graus a leitura já percorreu a partir do zero. */
+export function cenaMedir(o: { vertice: Ponto; inicio: number; abertura: number; mostrar: ReadonlySet<string>; lendo?: number }) {
   const { vertice: v, inicio, abertura, mostrar } = o;
   const lado = (g: number, cor: string) => {
     const p = polar(v, 298, g);
@@ -96,14 +102,17 @@ export function cenaMedir(o: { vertice: Ponto; inicio: number; abertura: number;
   };
   const meio = polar(v, 80, inicio + abertura / 2);
   return `${papel}${fatia(v, 46, inicio, abertura, '#f08c00')}${lado(inicio, '#14182b')}${lado(inicio + abertura, '#14182b')}<circle cx="${v.x}" cy="${v.y}" r="7" fill="#14182b"/>
-    ${mostrar.has('resposta') ? texto(`${abertura}°`, meio.x, meio.y, 'font-size:32px') : ''}`;
+    ${mostrar.has('resposta') && o.lendo === undefined ? texto(`${abertura}°`, meio.x, meio.y, 'font-size:32px') : ''}
+    ${o.lendo !== undefined && o.lendo > 0 ? `${fatia(v, RAIO - 62, inicio, o.lendo, '#c2255c')}${texto(`${Math.round(o.lendo)}°`, polar(v, 120, inicio + abertura / 2).x, polar(v, 120, inicio + abertura / 2).y + 10, 'font-size:38px', '#a61e4d')}` : ''}`;
 }
 
 /* ---------- Ângulo de visão: o gol ---------- */
 export const POR_METRO = 25;
 export const TRAVES: [Ponto, Ponto] = [{ x: 500 - (7.32 / 2) * POR_METRO, y: 90 }, { x: 500 + (7.32 / 2) * POR_METRO, y: 90 }];
 
-export function cenaGol(o: { jogador: Ponto; mostrar: ReadonlySet<string> }) {
+/** `bolas`: chutes em andamento; `f` de 0 a 1 é o caminho de cada uma. */
+export interface Bola { graus: number; gol: boolean; f: number }
+export function cenaGol(o: { jogador: Ponto; mostrar: ReadonlySet<string>; bolas?: Bola[] }) {
   const { jogador: j, mostrar } = o;
   const [a, b] = TRAVES;
   const gramado = Array.from({ length: 14 }, (_, i) => `<rect x="-2000" y="${90 + i * 80}" width="5000" height="40" fill="#3fa34d"/>`).join('');
@@ -118,6 +127,8 @@ export function cenaGol(o: { jogador: Ponto; mostrar: ReadonlySet<string> }) {
     <path d="M${j.x} ${j.y}L${a.x} ${a.y}L${b.x} ${b.y}Z" fill="#ffe066" fill-opacity=".3"/><path d="M${a.x} ${a.y}L${j.x} ${j.y}L${b.x} ${b.y}" fill="none" stroke="#ffe066" stroke-width="4" stroke-dasharray="12 7"/>
     ${fatia(j, 66, da, abertura, '#fab005')}
     <g transform="translate(500 112)"><ellipse rx="34" ry="12" fill="#1c3fa8"/><circle r="12" fill="#e8b48c" stroke="#5c3d1e"/><circle cx="-36" r="7" fill="#ffd43b"/><circle cx="36" r="7" fill="#ffd43b"/></g>
+    ${(o.bolas ?? []).filter((k) => k.f > 0).map((k) => { const d = ((j.y - 72) / Math.max(0.05, Math.sin((k.graus * Math.PI) / 180))) * k.f; const q = polar(j, Math.min(900, d), k.graus); return `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="10" fill="${k.f < 1 ? '#fff' : k.gol ? '#ffe066' : '#ff8787'}" stroke="#14182b" stroke-width="3"/>${k.f >= 1 && !k.gol ? `<path d="M${q.x - 6} ${q.y - 6}l12 12m0-12l-12 12" stroke="#7a0b0b" stroke-width="3"/>` : ''}`; }).join('')}
+    ${o.bolas?.length ? `<rect x="150" y="150" width="150" height="92" rx="14" fill="#fff" stroke="#14182b" stroke-width="4"/>${texto('no gol', 225, 182)}${texto(`${o.bolas.filter((k) => k.f >= 1 && k.gol).length} de ${o.bolas.filter((k) => k.f >= 1).length}`, 225, 224, 'font-size:32px', '#1b6b2c')}` : ''}
     <circle cx="${a.x}" cy="90" r="8" fill="#fff" stroke="#14182b" stroke-width="3"/><circle cx="${b.x}" cy="90" r="8" fill="#fff" stroke="#14182b" stroke-width="3"/>
     ${mostrar.has('medida') ? texto(`${Math.round(abertura)}°`, j.x + (j.x < 500 ? -100 : 100), j.y - 20, 'font-size:32px') : ''}
     ${mostrar.has('distancia') ? `<path d="M${j.x} ${j.y}L500 90" stroke="#fff" stroke-width="3" stroke-dasharray="4 6"/>${texto(`${(Math.hypot(j.x - 500, j.y - 90) / POR_METRO).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} m`, (j.x + 500) / 2 + 46, (j.y + 90) / 2)}` : ''}`;

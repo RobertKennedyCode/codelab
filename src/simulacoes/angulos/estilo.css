@@ -13,3 +13,5 @@
 .alca:focus-visible { outline: none; }
 .alca:focus-visible .foco { stroke: #14182b; stroke-dasharray: 9 6; }
 .alca:hover .foco { stroke: #ffffff; }
+.tela-painel .abrir-ate { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tela-painel .abrir-ate button { flex: 1 1 30%; min-height: 2.75rem; padding: 0.25rem 0.4rem; }

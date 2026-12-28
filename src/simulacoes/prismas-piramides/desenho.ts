@@ -9,16 +9,23 @@ export interface Cena {
   giro: number;
   inclinacao: number;
   mostrar: ReadonlySet<string>;
+  /** Contagem em andamento: o que está sendo contado e quantos já foram. */
+  contando?: { o: 'vertices' | 'faces' | 'arestas'; ate: number };
 }
 
 const fundo = `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#dbe4ff"/>
   <path d="M-2000 330H3000V3000H-2000z" fill="#d9a86c"/>
   <path d="M-2000 330H3000M-2000 420H3000M-2000 510H3000M-2000 610H3000" stroke="#b07b43" stroke-width="4"/>
   <path d="M230 330v90M640 420v90M360 510v100M780 330v90" stroke="#b07b43" stroke-width="4"/>
+  <g transform="translate(60 380) rotate(-18)"><rect width="26" height="170" fill="#ffd43b" stroke="#8a6500" stroke-width="3"/><path d="M0 170l13 34 13-34z" fill="#f4cf8f" stroke="#8a6500" stroke-width="3"/><rect y="-22" width="26" height="22" rx="5" fill="#ff8787" stroke="#8a2a2a" stroke-width="3"/></g><g transform="translate(900 370) rotate(8)"><rect width="46" height="230" rx="5" fill="#74c0fc" stroke="#1864ab" stroke-width="3"/>${Array.from({ length: 21 }, (_, i) => `<path d="M0 ${12 + i * 10}h${i % 5 ? 9 : 18}" stroke="#0b3d6e" stroke-width="2"/>`).join('')}</g>
   <rect x="150" y="70" width="700" height="500" rx="26" fill="#2b8a3e" opacity=".92" stroke="#1b5e2a" stroke-width="6"/>
   <path d="M190 110h620M190 190h620M190 270h620M190 350h620M190 430h620M190 510h620M250 90v460M370 90v460M490 90v460M610 90v460M730 90v460" stroke="#69db7c" stroke-width="1.5" opacity=".45"/>`;
 
-export function cenaSolido({ tipo, n, aberto, giro, inclinacao, mostrar }: Cena) {
+export function cenaSolido({ tipo, n, aberto, giro, inclinacao, mostrar: pedido, contando }: Cena) {
+  const mostrar: ReadonlySet<string> = contando ? new Set<string>([...['nome', 'formas'].filter((m) => pedido.has(m)), contando.o]) : pedido;
+  /** Durante a contagem, só os que já foram contados; o último fica em destaque. */
+  const conta = (i: number) => !contando || i < contando.ate;
+  const ultimo = (i: number) => (contando && i === contando.ate - 1 ? 1.45 : 1);
   const inc = inclinacao + (1.45 - inclinacao) * aberto;
   const lista = faces(tipo, n, aberto);
   const vista = lista.map((f) => ({ ...f, pontos: f.pontos.map((p) => projetar(p, giro, inc)) }));
@@ -49,7 +56,7 @@ export function cenaSolido({ tipo, n, aberto, giro, inclinacao, mostrar }: Cena)
   let s = fundo;
   const ordem = vista.map((f, i) => ({ f, i, z: centro(f.pontos)[2] })).sort((a, b) => a.z - b.z);
   for (const { f, i } of ordem) {
-    const cor = colorir ? cores[i] : f.tipo === 'base' ? '#ffd43b' : i % 2 ? '#74c0fc' : '#a5d8ff';
+    const cor = colorir && conta(i) ? cores[i] : f.tipo === 'base' ? '#ffd43b' : i % 2 ? '#74c0fc' : '#a5d8ff';
     s += `<path d="${d(f.pontos)}" fill="${cor}" fill-opacity="${fechado && deFrente[i] ? 0.86 : 0.95}" stroke="#14182b" stroke-width="${fechado ? 0 : 4}" stroke-linejoin="round"/>`;
     if (!fechado && f.tipo === 'base') s += `<path d="${d(f.pontos)}" fill="none" stroke="#a84300" stroke-width="3" stroke-dasharray="9 7"/>`;
   }
@@ -60,30 +67,34 @@ export function cenaSolido({ tipo, n, aberto, giro, inclinacao, mostrar }: Cena)
     for (const aresta of m.arestas) {
       const visivel = aresta.faces.some((k) => deFrente[k]);
       const [a, b] = [tela(onde[aresta.a]), tela(onde[aresta.b])];
-      s += `<path d="M${a.join(' ')}L${b.join(' ')}" stroke="${mostrar.has('arestas') ? '#c2255c' : '#14182b'}" stroke-width="${mostrar.has('arestas') ? 7 : 4}" stroke-linecap="round" ${visivel ? '' : 'stroke-dasharray="3 11" opacity=".75"'}/>`;
+      s += `<path d="M${a.join(' ')}L${b.join(' ')}" stroke="${mostrar.has('arestas') && conta(m.arestas.indexOf(aresta)) ? '#c2255c' : '#14182b'}" stroke-width="${mostrar.has('arestas') && conta(m.arestas.indexOf(aresta)) ? 7 * ultimo(m.arestas.indexOf(aresta)) : 4}" stroke-linecap="round" ${visivel ? '' : 'stroke-dasharray="3 11" opacity=".75"'}/>`;
     }
     if (mostrar.has('arestas'))
       m.arestas.forEach((aresta, i) => {
+        if (!conta(i)) return;
         const [a, b] = [tela(onde[aresta.a]), tela(onde[aresta.b])];
         const [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
         s += `<rect x="${x - 17}" y="${y - 13}" width="34" height="26" rx="6" fill="#fff" stroke="#c2255c" stroke-width="2"/>${tx(i + 1, x, y + 7, 'p', '#a61e4d')}`;
       });
     if (mostrar.has('vertices'))
       onde.forEach((p, i) => {
+        if (!conta(i)) return;
         const [x, y] = tela(p);
-        s += `<circle cx="${x}" cy="${y}" r="17" fill="#14182b" stroke="#fff" stroke-width="3"/>${tx(i + 1, x, y + 6, 'p', '#fff')}`;
+        s += `<circle cx="${x}" cy="${y}" r="${17 * ultimo(i)}" fill="${ultimo(i) > 1 ? '#c92a2a' : '#14182b'}" stroke="#fff" stroke-width="3"/>${tx(i + 1, x, y + 6, 'p', '#fff')}`;
       });
     if (colorir)
       vista.forEach((f, i) => {
+        if (!conta(i)) return;
         const [x, y] = tela(centro(f.pontos));
         // Faces de trás aparecem com o número tracejado.
-        s += `<circle cx="${x}" cy="${y}" r="18" fill="#fff" stroke="#14182b" stroke-width="3" ${deFrente[i] ? '' : 'stroke-dasharray="4 4"'}/>${tx(i + 1, x, y + 6, 'p')}`;
+        s += `<circle cx="${x}" cy="${y}" r="${18 * ultimo(i)}" fill="#fff" stroke="#14182b" stroke-width="3" ${deFrente[i] ? '' : 'stroke-dasharray="4 4"'}/>${tx(i + 1, x, y + 6, 'p')}`;
       });
   } else if (colorir)
     vista.forEach((f, i) => {
       const [x, y] = tela(centro(f.pontos));
       s += tx(i + 1, x, y + 7, 'halo');
     });
+  if (contando) s += `<rect x="170" y="86" width="160" height="92" rx="14" fill="#fff" stroke="#c92a2a" stroke-width="5"/>${tx({ vertices: 'vértices', faces: 'faces', arestas: 'arestas' }[contando.o], 250, 116, 'p')}${tx(contando.ate, 250, 162, 'gg', '#c92a2a')}`;
   if (mostrar.has('nome')) s += `<rect x="290" y="14" width="420" height="44" rx="12" fill="#fff"/>${tx(nomeDoSolido(tipo, n), 500, 44)}`;
   if (mostrar.has('formas'))
     s += `<rect x="190" y="530" width="620" height="44" rx="12" fill="#fff"/>${tx(tipo === 'prisma' ? `2 bases: ${nomeDaBase(n)} · ${n} retângulos` : `1 base: ${nomeDaBase(n)} · ${n} triângulos`, 500, 559, 'p')}`;
@@ -103,5 +114,6 @@ export function cenaPadrao(tipo: Tipo, n: number, mostrar: ReadonlySet<string>) 
     const ver = mostrar.has('tabela') || (mostrar.has('linha') && k === n);
     [k, ver ? c.v : '?', ver ? c.f : '?', ver ? c.a : '?', ver ? 2 : '?'].forEach((t, i) => (s += tx(t, colunas[i], y, '', '#fff')));
   }
+  if (mostrar.has('tabela')) s += tx(tipo === 'prisma' ? 'Padrão: V = 2 × n · F = n + 2 · A = 3 × n' : 'Padrão: V = n + 1 · F = n + 1 · A = 2 × n', 500, 544, '', '#ffe066');
   return s;
 }

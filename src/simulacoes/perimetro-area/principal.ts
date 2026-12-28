@@ -1,5 +1,6 @@
 /** Perímetro e área do quadrado (6º ano): jardim, gráficos, ampliar e reduzir, desafios. */
-import { escolha } from '../../base/controles';
+import { animador } from '../../base/animar';
+import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
@@ -39,11 +40,13 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    parar();
     aba = nova;
     if (nova === 'graficos') e.lado = 1;
     if (nova === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     e = inicio();
     if (aba === 'graficos') e.lado = 1;
     novaPrevisao();
@@ -52,6 +55,10 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+const anima = animador(() => palco.atualizar());
+let acao: 'cercar' | 'plantar' | null = null;
+function parar() { acao = null; anima.parar(); }
+function trabalhar(tipo: 'cercar' | 'plantar') { parar(); acao = tipo; anima.tocar(Math.min(9000, 900 + (tipo === 'cercar' ? perimetro(e.lado) * 330 : area(e.lado) * 210)), () => { acao = null; palco.marcar('medidas'); }); }
 
 const defs = svg('defs');
 defs.innerHTML = DEFS;
@@ -60,6 +67,7 @@ cena.prepend(defs);
 /** Na aba dos gráficos o lado é o próprio relógio. */
 function mudarLado(l: number) {
   const lado = limitarLado(l);
+  parar();
   if (aba === 'graficos') relogio.irPara(lado - 1);
   else {
     e.lado = lado;
@@ -82,7 +90,7 @@ mundo.append(desenhoMundo, canto);
 /* ---------- Painéis ---------- */
 const lado1 = deslizante('Lado do quadrado', { min: 1, max: LADO_MAXIMO }, (v) => `${v} m`, mudarLado);
 const lado2 = deslizante('Lado do quadrado', { min: 1, max: LADO_MAXIMO }, (v) => `${v} m`, mudarLado);
-palco.painel('quadrado').append(lado1.caixa, el('p', { class: 'explicacao' }, 'Arraste o canto do jardim (ou use as setas). A cerca contorna: é o perímetro. Os canteiros cobrem: é a área. Cada canteiro tem 1 m².'));
+palco.painel('quadrado').append(lado1.caixa, el('div', { class: 'botoes' }, botao('Contornar com a cerca', () => trabalhar('cercar')), botao('Plantar os canteiros', () => trabalhar('plantar'))), el('p', { class: 'explicacao' }, 'Arraste o canto do jardim (ou use as setas). A cerca contorna: é o perímetro. Os canteiros cobrem: é a área. Cada canteiro tem 1 m².'));
 
 const corpo = el('tbody');
 const razoes = [el('th', { scope: 'col' }, 'P ÷ l'), el('th', { scope: 'col' }, 'A ÷ l')];
@@ -111,7 +119,7 @@ const conta = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 const poe = preverObservarExplicar('▶ Observar', () => {
   marcar('Cópias do menor');
   marcar('Perímetro e área');
-  palco.atualizar();
+  anima.tocar(e.fator === '3' ? 4200 : 2400);
 });
 /** Liga uma caixa do painel "Mostrar", se ainda estiver desligada. */
 function marcar(rotulo: string) {
@@ -135,6 +143,7 @@ palco.rodape('comparar').append(secao('Investigar: prever e observar', true, poe
 
 /* ---------- Desafios ---------- */
 const preparar = (lado: number) => () => {
+  parar();
   e.lado = lado;
   palco.atualizar();
 };
@@ -153,11 +162,11 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   aba = atual;
   if (atual === 'graficos') e.lado = limitarLado(1 + Math.floor(tempo + 1e-6));
   desenhoMundo.innerHTML = atual === 'graficos' ? cenaGraficos(e.lado, mostrar)
-    : atual === 'comparar' ? cenaComparar(e.base, Number(e.fator), mostrar, poe.observado)
-    : cenaJardim(e.lado, mostrar);
+    : atual === 'comparar' ? cenaComparar(e.base, Number(e.fator), mostrar, poe.observado, anima.f)
+    : cenaJardim(e.lado, mostrar, acao ? { tipo: acao, f: anima.f } : undefined);
 
   const temCanto = atual === 'quadrado' || atual === 'desafio';
-  canto.setAttribute('display', temCanto ? 'inline' : 'none');
+  canto.setAttribute('display', temCanto && !acao ? 'inline' : 'none');
   canto.setAttribute('transform', `translate(${ORIGEM.x + e.lado * UNIDADE} ${ORIGEM.y - e.lado * UNIDADE})`);
   rotularCanto(`Canto do jardim: arraste ou use as setas. Lado ${e.lado} metros.`);
 

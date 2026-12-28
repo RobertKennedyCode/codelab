@@ -1,6 +1,8 @@
 /** Construtor de polígonos (6º ano): vértices, classificação, paralelas e perpendiculares. */
+import { animador, suave } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
+import { semMovimento } from '../../base/efeitos';
 import { arrastavel, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
@@ -28,7 +30,7 @@ let aba: Id = 'construir';
 
 const abas: Aba<Id>[] = [
   { id: 'construir', rotulo: 'Construir', mostrar: [['contagem', 'Lados e vértices'], ['nome', 'Classificação'], ['medidas', 'Medida dos lados'], ['angulos', 'Ângulos'], ['retos', 'Cantos retos'], ['paralelos', 'Lados paralelos']] },
-  { id: 'retas', rotulo: 'Paralelas', relogio: { duracao: 1, porSegundo: 0.4, passo: 0.25 }, mostrar: [['distancia', 'Distância de P a r']] },
+  { id: 'retas', rotulo: 'Paralelas', relogio: { duracao: 1, porSegundo: 0.32, passo: 0.25 }, mostrar: [['distancia', 'Distância de P a r']] },
   { id: 'desafio', rotulo: 'Desafio', mostrar: [['medidas', 'Medida dos lados'], ['angulos', 'Ângulos']] },
 ];
 
@@ -49,11 +51,13 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    anima.parar();
     aba = nova;
     aviso = '';
     if (nova === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     v = MODELOS.livre();
     retas = retasIniciais();
     modo = 'paralela';
@@ -68,6 +72,16 @@ const { cena, mundo, relogio } = palco;
 const fundo = svg('g');
 const pontos = svg('g');
 mundo.append(fundo, pontos);
+const anima = animador(() => palco.atualizar());
+let vAntes = v;
+/** Troca a figura aos poucos: cada vértice anda até o lugar novo. */
+function virar(novo: Ponto[], ms = 900) {
+  const meio = { x: v.reduce((s, p) => s + p.x, 0) / v.length, y: v.reduce((s, p) => s + p.y, 0) / v.length };
+  vAntes = novo.map((_, i) => v[i] ?? meio);
+  v = novo;
+  aviso = '';
+  anima.tocar(ms);
+}
 
 /* ---------- Vértices e pontos móveis ---------- */
 const naMalha = (p: Ponto): Ponto => ({
@@ -77,13 +91,14 @@ const naMalha = (p: Ponto): Ponto => ({
 const andar = (p: Ponto, dx: number, dy: number) => naMalha({ x: p.x + dx * PASSO, y: p.y + dy * PASSO });
 const alca = (letra: string, cor: string) => {
   const a = svg('g', { class: 'alca' });
-  a.innerHTML = `<circle class="area" r="24"/><circle r="15" fill="${cor}" stroke="#fff" stroke-width="3"/><text y="6" fill="#fff" text-anchor="middle" class="p">${letra}</text>`;
+  a.innerHTML = `<circle class="area" r="31"/><circle r="15" fill="${cor}" stroke="#fff" stroke-width="3"/><text y="6" fill="#fff" text-anchor="middle" class="p">${letra}</text>`;
   return a;
 };
 function moverVertice(i: number, para: Ponto) {
   const novo = v.map((p, j) => (j === i ? para : p));
   if (v[i].x === para.x && v[i].y === para.y) return;
   if (valido(novo)) {
+    anima.parar();
     v = novo;
     aviso = '';
   } else aviso = 'Os lados não podem se cruzar nem ficar em linha reta.';
@@ -125,11 +140,10 @@ const moveis = (['a', 'b', 'p'] as const).map((nome) => {
 
 /* ---------- Painel ---------- */
 function trocarModelo(m: Modelo) {
-  v = MODELOS[m]();
-  aviso = '';
-  palco.atualizar();
+  virar(MODELOS[m]());
 }
 function mudarVertices(quanto: 1 | -1) {
+  anima.parar();
   if (quanto === -1 && v.length > 3) {
     for (let i = v.length - 1; i >= 0; i--) {
       const novo = v.filter((_, j) => j !== i);
@@ -154,14 +168,14 @@ palco.painel('construir').append(
   el('div', { class: 'numeros' },
     botao('− Vértice', () => mudarVertices(-1), 'opcional'),
     botao('+ Vértice', () => mudarVertices(1), 'opcional'),
-    botao('⬟ Deixar regular', () => { v = regularDe(v.length, 500, 300, 180); aviso = ''; palco.atualizar(); }, 'opcional')),
+    botao('⬟ Deixar regular', () => virar(regularDe(v.length, 500, 300, 180)), 'opcional')),
   el('div', { class: 'numeros', role: 'group', 'aria-label': 'Figuras de partida' },
     ...([['triangulo', 'Triângulo'], ['quadrado', 'Quadrado'], ['trapezio', 'Trapézio'], ['losango', 'Losango'], ['livre', 'Livre']] as const).map(([m, r]) => botao(r, () => trocarModelo(m), 'opcional'))),
 );
 const poe = preverObservarExplicar('◆ Construir e observar', () => {
-  trocarModelo('quadrado');
-  v = [g(8, 9), g(12, 5), g(8, 1), g(4, 5)];
-  palco.atualizar();
+  // O quadrado aparece em pé e depois gira até ficar na ponta.
+  v = MODELOS.quadrado();
+  virar([g(8, 9), g(12, 5), g(8, 1), g(4, 5)], 1900);
   for (const l of document.querySelectorAll('.tela-mostrar label'))
     if (['Classificação', 'Cantos retos'].includes(l.textContent!) && !l.querySelector('input')!.checked) l.querySelector('input')!.click();
 });
@@ -174,7 +188,7 @@ const novaPrevisao = () => poe.definir({
 palco.rodape('construir').append(secao('Prever e observar', false, poe.caixa), el('p', { class: 'explicacao' }, 'Arraste os vértices (ou Tab e setas). Eles encaixam nos pontos da malha.'));
 
 const modos = escolha<'paralela' | 'perpendicular'>('Construir por P', 'duas modo', [['paralela', 'Paralela'], ['perpendicular', 'Perpendicular']], (m) => { modo = m; relogio.voltar(); });
-const poeRetas = preverObservarExplicar('Construir e observar', () => { modo = 'perpendicular'; relogio.irPara(1); });
+const poeRetas = preverObservarExplicar('Construir e observar', () => { modo = 'perpendicular'; relogio.voltar(); if (semMovimento()) relogio.irPara(1); else relogio.tocar(); });
 const novaPrevisaoRetas = () => poeRetas.definir({
   pergunta: 'Quantas retas perpendiculares à reta r passam pelo ponto P?',
   opcoes: ['Nenhuma', 'Só uma', 'Duas'],
@@ -186,7 +200,7 @@ palco.rodape('retas').append(secao('Prever e observar', false, poeRetas.caixa));
 
 /* ---------- Desafios ---------- */
 const quadri = () => (v.length === 4 ? classesDoQuadrilatero(v) : []);
-const montar = (enunciado: string, certo: () => boolean, explicacao: string) => ({ enunciado, explicacao, conferir: certo, preparar: () => { v = MODELOS.livre(); palco.atualizar(); } });
+const montar = (enunciado: string, certo: () => boolean, explicacao: string) => ({ enunciado, explicacao, conferir: certo, preparar: () => { anima.parar(); v = MODELOS.livre(); palco.atualizar(); } });
 const trilha = trilhaDeDesafios(misturar([
   montar('construa um triângulo retângulo e isósceles.', () => v.length === 3 && tipoPorAngulos(v) === 'retângulo' && tipoPorLados(v) === 'isósceles', 'Os dois lados que formam o canto reto têm a mesma medida.'),
   montar('construa um retângulo que não seja quadrado.', () => quadri().includes('retângulo') && !quadri().includes('quadrado'), '4 cantos retos, com lados vizinhos de medidas diferentes.'),
@@ -204,12 +218,14 @@ palco.painel('desafio').append(trilha.caixa, el('div', { class: 'numeros' },
 function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   aba = atual;
   const retasNaTela = atual === 'retas';
-  pintar(fundo, retasNaTela ? cenaRetas(retas.a, retas.b, retas.p, modo, tempo, mostrar) : cenaPoligono(v, atual === 'desafio' ? new Set([...mostrar].filter((m) => m === 'medidas' || m === 'angulos')) : mostrar, aviso));
+  const q = suave(anima.f);
+  const vista = anima.ativo ? v.map((p, i) => ({ x: vAntes[i].x + (p.x - vAntes[i].x) * q, y: vAntes[i].y + (p.y - vAntes[i].y) * q })) : v;
+  pintar(fundo, retasNaTela ? cenaRetas(retas.a, retas.b, retas.p, modo, tempo, mostrar) : cenaPoligono(vista, anima.ativo ? new Set<string>() : atual === 'desafio' ? new Set([...mostrar].filter((m) => m === 'medidas' || m === 'angulos')) : mostrar, aviso));
   vertices.forEach(({ a, rotular }, i) => {
     const p = v[i];
     a.setAttribute('display', !retasNaTela && p ? 'inline' : 'none');
     if (!p) return;
-    a.setAttribute('transform', `translate(${p.x} ${p.y})`);
+    a.setAttribute('transform', `translate(${vista[i].x} ${vista[i].y})`);
     rotular(`Vértice ${'ABCDEFGH'[i]}: coluna ${Math.round((p.x - AREA.x0) / PASSO)}, linha ${Math.round((AREA.y1 - p.y) / PASSO)}. Setas movem.`);
   });
   for (const { a, nome } of moveis) {
