@@ -74,8 +74,9 @@ export const CATALOGO: ItemCatalogo[] = [
   // 8º ano: Ciências
   { id: 'circuitos', ano: 8, componente: 'Ciências', titulo: 'Circuitos elétricos', resumo: 'Montar circuitos com pilha, fios e lâmpadas e medir a corrente.', habilidades: ['EF08CI02'], pagina: 'circuitos.html' },
   { id: 'energia-consumo', pagina: 'energia-consumo.html', ano: 8, componente: 'Ciências', titulo: 'Energia e consumo', resumo: 'Calcular o gasto dos aparelhos e comparar usinas.', habilidades: ['EF08CI01', 'EF08CI03', 'EF08CI04', 'EF08CI05', 'EF08CI06'] },
-  { id: 'reproducao', pagina: 'reproducao.html', ano: 8, componente: 'Ciências', titulo: 'Reprodução e puberdade', resumo: 'Comparar formas de reprodução e entender as mudanças do corpo.', habilidades: ['EF08CI07', 'EF08CI08'] },
-  { id: 'saude-sexual', pagina: 'saude-sexual.html', ano: 8, componente: 'Ciências', titulo: 'Saúde sexual', resumo: 'Estudar métodos contraceptivos e prevenção de infecções.', habilidades: ['EF08CI09', 'EF08CI10'] },
+  // Fora do site até a revisão de um profissional de saúde (veja em-revisao/LEIA.md):
+  // { id: 'reproducao', pagina: 'reproducao.html', ano: 8, componente: 'Ciências', titulo: 'Reprodução e puberdade', resumo: 'Comparar formas de reprodução e entender as mudanças do corpo.', habilidades: ['EF08CI07', 'EF08CI08'] },
+  // { id: 'saude-sexual', pagina: 'saude-sexual.html', ano: 8, componente: 'Ciências', titulo: 'Saúde sexual', resumo: 'Estudar métodos contraceptivos e prevenção de infecções.', habilidades: ['EF08CI09', 'EF08CI10'] },
   { id: 'sol-terra-lua', pagina: 'sol-terra-lua.html', ano: 8, componente: 'Ciências', titulo: 'Sol, Terra e Lua', resumo: 'Mover os astros e ver fases, eclipses e estações.', habilidades: ['EF08CI12', 'EF08CI13'] },
   { id: 'clima', pagina: 'clima.html', ano: 8, componente: 'Ciências', titulo: 'Clima e tempo', resumo: 'Variar condições e acompanhar a circulação e a previsão.', habilidades: ['EF08CI14', 'EF08CI15', 'EF08CI16'] },
   // 9º ano: Matemática
