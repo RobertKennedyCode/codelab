@@ -1,4 +1,5 @@
 /** Probabilidade por frequência (7º ano): tampinha, sacola misteriosa, roleta e muitos grupos. */
+import { animador, suave } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -41,11 +42,13 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    anima.parar();
     aba = nova;
     if (nova === 'desafio') trilha.abrir();
     else novaPrevisao();
   },
   aoReiniciar: () => {
+    anima.parar();
     e = inicial();
     novaPrevisao();
     trilha.reiniciar();
@@ -57,30 +60,45 @@ const fundo = svg('g');
 mundo.append(fundo);
 
 /** Acrescenta tentativas de uma vez, sem animar. */
-const mais = (quantas: number) => relogio.irPara(Math.floor(relogio.tempo) + quantas);
+let [desde, ate] = [0, 0];
+/** Muitas tentativas de uma vez: a linha cresce à vista. Também desliza os pontos dos grupos. */
+const anima = animador(() => {
+  if (anima.ativo && aba !== 'grupos') relogio.irPara(Math.round(desde + (ate - desde) * anima.f));
+  else palco.atualizar();
+});
+let valoresAntes: number[] = [];
+function mais(quantas: number) {
+  anima.parar();
+  relogio.pausar();
+  [desde, ate] = [Math.floor(relogio.tempo + 1e-6), Math.min(MAXIMO, Math.floor(relogio.tempo + 1e-6) + quantas)];
+  if (ate - desde < 5) return relogio.irPara(ate);
+  anima.tocar(quantas < 50 ? 1300 : 2400, () => relogio.irPara(ate));
+}
+const valoresDosGrupos = () => grupos(P_TAMPINHA, e.n, e.semente + e.rodada);
+function trocarGrupos(mudar: () => void) { const antes = valoresDosGrupos(); mudar(); valoresAntes = antes; anima.tocar(1200); }
 const botoesMais = () => el('div', { class: 'numeros' }, ...[1, 10, 100].map((q) => botao(`+${q}`, () => mais(q), 'opcional')));
-const novaSerie = () => botao('Começar outra série', () => { e.semente++; relogio.voltar(); palco.atualizar(); }, 'opcional');
+const novaSerie = () => botao('Começar outra série', () => { anima.parar(); e.semente++; relogio.voltar(); palco.atualizar(); }, 'opcional');
 
 /* ---------- Painéis ---------- */
 palco.painel('tampinha').append(botoesMais(), novaSerie(), el('p', { class: 'explicacao' }, 'A tampinha deste modelo não é uma moeda: as duas posições podem não ter a mesma chance. Toque ▶ ou some lançamentos.'));
 
 const ctrlPalpite = () => deslizante('Meu palpite: bolas vermelhas', { min: 0, max: 10 }, (v) => `${v} de 10`, (v) => { e.palpite = v; palco.atualizar(); });
 const palpite = ctrlPalpite();
-palco.painel('sacola').append(botoesMais(), palpite.caixa, botao('Outra sacola', () => { e.misterio++; relogio.voltar(); palco.atualizar(); }, 'opcional'), el('p', { class: 'explicacao' }, 'Cada bola retirada volta para a sacola. Dê seu palpite antes de abrir.'));
+palco.painel('sacola').append(botoesMais(), palpite.caixa, botao('Outra sacola', () => { anima.parar(); e.misterio++; relogio.voltar(); palco.atualizar(); }, 'opcional'), el('p', { class: 'explicacao' }, 'Cada bola retirada volta para a sacola. Dê seu palpite antes de abrir.'));
 
-const ctrlVerdes = deslizante('Fatias verdes (de 8)', { min: 1, max: 7 }, (v) => `${v}`, (v) => { e.verdes = v; relogio.voltar(); palco.atualizar(); });
+const ctrlVerdes = deslizante('Fatias verdes (de 8)', { min: 1, max: 7 }, (v) => `${v}`, (v) => { anima.parar(); e.verdes = v; relogio.voltar(); palco.atualizar(); });
 palco.painel('roleta').append(ctrlVerdes.caixa, botoesMais(), novaSerie());
 
-const tamanhos = escolha<string>('Lançamentos por grupo', 'tamanho', [['10', '10'], ['50', '50'], ['200', '200'], ['1000', '1000']], (v) => { e.n = Number(v); palco.atualizar(); });
+const tamanhos = escolha<string>('Lançamentos por grupo', 'tamanho', [['10', '10'], ['50', '50'], ['200', '200'], ['1000', '1000']], (v) => trocarGrupos(() => { e.n = Number(v); }));
 tamanhos.grupo.classList.add('tamanhos');
-const repetir = () => { e.rodada++; palco.atualizar(); };
+const repetir = () => trocarGrupos(() => { e.rodada++; });
 palco.painel('grupos').append(tamanhos.grupo, botao('Repetir o experimento', repetir, 'observar'));
 
 const previsoes = {
   tampinha: { botao: 'Lançar 300 e observar', fazer: () => mais(300), p: { pergunta: 'Depois de centenas de lançamentos desta tampinha, o que esperar?', opcoes: ['Só o experimento pode dizer', 'Exatamente metade para cada lado', 'Sempre o mesmo lado'], certa: 0, explicacao: 'A tampinha não é igual dos dois lados, então não há motivo para 50%. A frequência em muitas repetições é a estimativa: compare o valor do gráfico.' } },
   sacola: { botao: 'Retirar 100 e observar', fazer: () => mais(100), p: { pergunta: 'Para descobrir a composição da sacola sem abrir, o que dá mais segurança?', opcoes: ['Muitas retiradas, devolvendo a bola', 'Três retiradas', 'A cor da primeira bola'], certa: 0, explicacao: 'Com muitas retiradas, a fração de vermelhas tende a se aproximar da fração que existe na sacola. Poucas retiradas podem enganar.' } },
   roleta: { botao: 'Girar 200 e observar', fazer: () => { e.verdes = 2; relogio.voltar(); mais(200); }, p: { pergunta: 'Com 2 fatias verdes em 8, em 200 giros o verde deve sair…', opcoes: ['perto de 50 vezes', 'exatamente 50 vezes', 'perto de 100 vezes'], certa: 0, explicacao: '2/8 = 25%, e 25% de 200 é 50. O resultado fica perto, mas raramente é exato: é um experimento aleatório.' } },
-  grupos: { botao: 'Fazer com 1000 e observar', fazer: () => { e.n = 1000; repetir(); }, p: { pergunta: 'Se cada grupo passar de 10 para 1000 lançamentos, os resultados dos grupos ficam…', opcoes: ['mais próximos uns dos outros', 'mais espalhados', 'exatamente iguais'], certa: 0, explicacao: 'Muitas repetições reduzem o efeito da sorte: as estimativas se juntam, sem ficarem idênticas. Ligue “Menor e maior” e compare com 10.' } },
+  grupos: { botao: 'Fazer com 1000 e observar', fazer: () => trocarGrupos(() => { e.n = 1000; e.rodada++; }), p: { pergunta: 'Se cada grupo passar de 10 para 1000 lançamentos, os resultados dos grupos ficam…', opcoes: ['mais próximos uns dos outros', 'mais espalhados', 'exatamente iguais'], certa: 0, explicacao: 'Muitas repetições reduzem o efeito da sorte: as estimativas se juntam, sem ficarem idênticas. Ligue “Menor e maior” e compare com 10.' } },
 };
 const poes = (Object.keys(previsoes) as Array<keyof typeof previsoes>).map((id) => {
   const c = preverObservarExplicar(previsoes[id].botao, previsoes[id].fazer);
@@ -97,6 +115,7 @@ const caixaD = el('div', { class: 'tela-painel' }, botoesMais(), palpiteD.caixa)
 let comSacola = true;
 let misterioD = 100;
 const preparar = (usa: boolean) => () => {
+  anima.parar();
   comSacola = usa;
   caixaD.hidden = !usa;
   if (usa) misterioD++;
@@ -128,7 +147,7 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   if (atual === 'tampinha') pintar(fundo, cenaTampinha(serie(P_TAMPINHA, MAXIMO, e.semente), t, mostrar));
   else if (atual === 'sacola') pintar(fundo, cenaSacola(sacola(e.misterio), serie(sacola(e.misterio) / 10, MAXIMO, e.misterio), t, mostrar));
   else if (atual === 'roleta') pintar(fundo, cenaRoleta(e.verdes, serie(e.verdes / 8, MAXIMO, e.semente + 7), t, mostrar));
-  else if (atual === 'grupos') pintar(fundo, cenaGrupos(grupos(P_TAMPINHA, e.n, e.semente + e.rodada), e.n, mostrar));
+  else if (atual === 'grupos') pintar(fundo, cenaGrupos(anima.ativo && valoresAntes.length ? valoresDosGrupos().map((v, i) => valoresAntes[i] + (v - valoresAntes[i]) * suave(anima.f)) : valoresDosGrupos(), e.n, mostrar));
   else {
     const v = sacola(misterioD);
     pintar(fundo, cenaSacola(v, serie(v / 10, MAXIMO, misterioD), comSacola ? t : 0, new Set(['fracao'])));

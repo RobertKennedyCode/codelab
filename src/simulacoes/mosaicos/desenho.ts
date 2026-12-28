@@ -13,15 +13,17 @@ const arco = (c: P, r: number, de: number, abre: number, cor: string) => {
   return `<path d="M${c.x} ${c.y}L${a.x} ${a.y}A${r} ${r} 0 ${abre > 180 ? 1 : 0} 1 ${b.x} ${b.y}z" fill="${cor}" stroke="#14182b" stroke-width="2"/>`;
 };
 
-export function cenaEncaixe(pecas: number[], mostrar: ReadonlySet<string>) {
+export function cenaEncaixe(pecas: number[], mostrar: ReadonlySet<string>, chega = 1) {
   const v = { x: 500, y: 300 };
   let s = fundo('#f1f3f5') + '<circle cx="500" cy="300" r="280" fill="#fff" stroke="#adb5bd" stroke-width="3" stroke-dasharray="8 8"/>';
   let inicio = 0;
   const rotulos: string[] = [];
   // Peças grandes pedem lado menor para caber no desenho.
   const lado = Math.max(3, ...pecas) >= 10 ? 68 : 100;
-  pecas.forEach((n) => {
-    s += poli(doLado(n, lado, v, inicio), COR[n], 'fill-opacity=".72"');
+  pecas.forEach((n, i) => {
+    const peca = poli(doLado(n, lado, v, inicio), COR[n], 'fill-opacity=".72"');
+    // A última peça chega girando e crescendo a partir do ponto.
+    s += i === pecas.length - 1 && chega < 1 ? `<g transform="translate(${v.x} ${v.y}) rotate(${(-70 * (1 - chega)).toFixed(1)}) scale(${(0.25 + 0.75 * chega).toFixed(3)}) translate(${-v.x} ${-v.y})">${peca}</g>` : peca;
     if (mostrar.has('angulos')) {
       const l = em(v, lado * 0.65, inicio + interno(n) / 2);
       rotulos.push(tx(`${interno(n)}°`, l.x, l.y + 6, 'p halo'));
@@ -77,7 +79,15 @@ export function cenaPiso(piso: Piso, t: number, mostrar: ReadonlySet<string>) {
   const visiveis = pecas.slice(0, Math.max(1, Math.ceil(t * pecas.length)));
   let s = fundo('#6b4f3a') + `<rect x="${JANELA.x0}" y="${JANELA.y0}" width="${JANELA.x1 - JANELA.x0}" height="${JANELA.y1 - JANELA.y0}" fill="#868e96"/>`;
   s += `<clipPath id="moldura-piso"><rect x="${JANELA.x0}" y="${JANELA.y0}" width="${JANELA.x1 - JANELA.x0}" height="${JANELA.y1 - JANELA.y0}"/></clipPath><g clip-path="url(#moldura-piso)">`;
-  s += visiveis.map((f, i) => poli(f, f.length === 4 && piso === '84' ? '#1c7ed6' : i % 2 ? COR[f.length] : '#fff3bf')).join('') + '</g>';
+  const ultimas = 7;
+  s += visiveis.map((f, i) => {
+    const c = centro(f);
+    // Cor pela posição: forma um desenho regular no piso.
+    const tom = Math.abs(Math.round((c.x - 500) / 58) + Math.round((c.y - 300) / 58) * 2) % 3;
+    const desenho = poli(f, f.length === 4 && piso === '84' ? '#1c7ed6' : [COR[f.length], '#fff3bf', '#ffe3e3'][tom]);
+    const k = t < 1 ? Math.min(1, (visiveis.length - i) / ultimas) : 1;
+    return k < 1 ? `<g transform="translate(${c.x.toFixed(1)} ${(c.y - 40 * (1 - k)).toFixed(1)}) scale(${(1.35 - 0.35 * k).toFixed(3)}) translate(${(-c.x).toFixed(1)} ${(-c.y).toFixed(1)})" opacity="${k.toFixed(2)}">${desenho}</g>` : desenho;
+  }).join('') + '</g>';
   if (mostrar.has('vertice')) {
     // Um vértice da primeira peça e os ângulos que se juntam ali.
     const v = pecas[0][0];
@@ -95,7 +105,7 @@ export function cenaPiso(piso: Piso, t: number, mostrar: ReadonlySet<string>) {
   return s;
 }
 
-export function cenaAngulos(n: number, mostrar: ReadonlySet<string>) {
+export function cenaAngulos(n: number, mostrar: ReadonlySet<string>, volta?: number) {
   const lado = 440 * Math.sin(Math.PI / n);
   const R = 220;
   const c = { x: 500, y: 290 };
@@ -120,6 +130,24 @@ export function cenaAngulos(n: number, mostrar: ReadonlySet<string>) {
     s += `<path d="M${f[1].x} ${f[1].y}L${fim.x} ${fim.y}" stroke="#c92a2a" stroke-width="4" stroke-dasharray="8 5"/>` + arco(f[1], 36, g, externo(n), '#ffa8a8');
     const l = em(f[1], 74, g + externo(n) / 2);
     s += tx(`${arredonda(externo(n))}°`, l.x, l.y + 6, 'halo', '#a61e1e');
+  }
+  if (volta !== undefined) {
+    // Quem anda pela borda gira o ângulo externo em cada canto: no fim, deu uma volta inteira.
+    const p = volta * n;
+    const i = Math.min(n - 1, Math.floor(p));
+    const q = volta >= 1 ? 1 : p - i;
+    const anda = Math.min(1, q / 0.65);
+    const gira = Math.max(0, (q - 0.65) / 0.35);
+    const [a, b] = [f[(i + 1) % n], f[(i + 2) % n]];
+    const [x, y] = [a.x + (b.x - a.x) * anda, a.y + (b.y - a.y) * anda];
+    for (let k = 0; k <= i; k++) {
+      const v = f[(k + 2) % n];
+      const abre = k < i ? externo(n) : externo(n) * gira;
+      if (abre > 0.5) s += arco(v, 44, dir(f[(k + 1) % n], v), abre, '#ffa8a8');
+    }
+    s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir(a, b) + externo(n) * gira).toFixed(1)})"><ellipse rx="13" ry="22" fill="#2b8a3e" stroke="#14182b" stroke-width="3"/><circle r="12" fill="#3b2314" stroke="#14182b" stroke-width="3"/><path d="M12-6l12 6-12 6z" fill="#ffd43b" stroke="#14182b" stroke-width="2"/></g>`;
+    const total = (i + gira) * externo(n);
+    s += placa(`girou ${Math.round(total)}° de 360°`, 300, volta >= 1 ? '#146c2e' : '#a61e1e', 280);
   }
   s += tx(`${NOMES[n]} regular · ${n} lados`, 500, 56);
   if (mostrar.has('soma')) s += placa(`soma: ${n - 2} × 180° = ${somaInternos(n)}°`, 556, '#6b21a8', 380);

@@ -27,7 +27,7 @@ export function cruzamentos(t: number, giro: number) {
   return [topo, { x, y: YS - k * (x - 500) }];
 }
 
-export function cenaParalelas(t: number, giro: number, par: Par | null, mostrar: ReadonlySet<string>) {
+export function cenaParalelas(t: number, giro: number, par: Par | null, mostrar: ReadonlySet<string>, leva?: number) {
   const [a, b] = cruzamentos(t, giro);
   const medidas = oitoAngulos(t, giro);
   let s = fundo('#e8f5e9') + `<rect x="150" y="30" width="700" height="540" rx="16" fill="#fffdf6" stroke="#5c7d5e" stroke-width="4"/>`;
@@ -47,11 +47,25 @@ export function cenaParalelas(t: number, giro: number, par: Par | null, mostrar:
     });
   });
   const dir = { x: Math.cos(rad(t)), y: -Math.sin(rad(t)) };
+  let viajante = '';
+  if (leva !== undefined && par) {
+    // O 1º ângulo do par vai até o 2º: desliza pela transversal e, se preciso, dá meia-volta.
+    const de = (n: number) => { const g = n > 4 ? giro : 0; const t2 = t - g; return ([[t, 180 - t2], [g, t2], [180 + g, t2], [t + 180, 180 - t2]] as Array<[number, number]>)[(n - 1) % 4]; };
+    const [n1, n2] = destaque;
+    const [c1, c2] = [n1 > 4 ? b : a, n2 > 4 ? b : a];
+    const vira = par === 'alternos' || par === 'opostos' ? 180 : 0;
+    const [d1, abre] = de(n1);
+    viajante = setor(c1.x + (c2.x - c1.x) * leva, c1.y + (c2.y - c1.y) * leva, 66, d1 + vira * leva, abre, '#ffd43b', 'fill-opacity=".8"');
+    if (leva >= 1) {
+      const igual = par === 'opostos' || !giro;
+      viajante += placa(par === 'colaterais' ? (igual ? 'juntos, formam 180°' : 'juntos, não dão 180°') : igual ? 'encaixou: ângulos iguais' : 'não encaixou: r e s não são paralelas', 508, igual ? '#146c2e' : '#a61e1e', 440);
+    }
+  }
   s += `<path d="M180 ${YR}H820" stroke="#14182b" stroke-width="6"/><path d="M180 ${YS + Math.tan(rad(giro)) * 320}L820 ${YS - Math.tan(rad(giro)) * 320}" stroke="#14182b" stroke-width="6"/>`;
   s += `<path d="M${a.x + dir.x * 130} ${a.y + dir.y * 130}L${b.x - dir.x * 130} ${b.y - dir.y * 130}" stroke="#c92a2a" stroke-width="6"/>`;
   s += tx('r', 184, YR - 12, '') + tx('s', 184, YS + Math.tan(rad(giro)) * 316 - 12, '') + tx('t', a.x + dir.x * 130 + 18, a.y + dir.y * 130 + 10, '', '#c92a2a');
   if (mostrar.has('paralelas')) s += giro ? placa('r e s não são paralelas', 555, '#a61e1e', 340) : placa('r ∥ s (paralelas)', 555, '#146c2e', 280) + `<path d="M230 ${YR - 9}l14 9-14 9M230 ${YS - 9}l14 9-14 9" fill="none" stroke="#146c2e" stroke-width="5"/>`;
-  return s;
+  return s + viajante;
 }
 
 /* ---------- Três palitos ---------- */
@@ -68,6 +82,7 @@ export function cenaLados(a: number, b: number, c: number, t: number, mostrar: R
   const pc = em(x1, y, c * CM, ac);
   let s = fundo('#fff4e6') + `<path d="M-2000 ${y + 16}H3000V3000H-2000z" fill="#d9a066"/>`;
   if (mostrar.has('arcos')) s += `<circle cx="${x0}" cy="${y}" r="${b * CM}" fill="none" stroke="#1c7ed6" stroke-width="3" stroke-dasharray="9 7"/><circle cx="${x1}" cy="${y}" r="${c * CM}" fill="none" stroke="#2f9e44" stroke-width="3" stroke-dasharray="9 7"/>`;
+  if (t >= 1 && situacao(a, b, c) === 'triangulo') s += `<path d="M${x0} ${y}L${x1} ${y}L${pb.x} ${pb.y}z" fill="#fff3bf"/>`;
   const barra = (x: number, yy: number, p: P, cor: string) => `<path d="M${x} ${yy}L${p.x} ${p.y}" stroke="#14182b" stroke-width="16" stroke-linecap="round"/><path d="M${x} ${yy}L${p.x} ${p.y}" stroke="${cor}" stroke-width="10" stroke-linecap="round"/>`;
   s += barra(x0, y, { x: x1, y }, '#ff6b6b') + barra(x0, y, pb, '#4dabf7') + barra(x1, y, pc, '#69db7c');
   s += `<circle cx="${x0}" cy="${y}" r="9" fill="#fff" stroke="#14182b" stroke-width="4"/><circle cx="${x1}" cy="${y}" r="9" fill="#fff" stroke="#14182b" stroke-width="4"/>`;
@@ -82,7 +97,7 @@ export function cenaLados(a: number, b: number, c: number, t: number, mostrar: R
         s += tx(`${A}°`, x0 + 48, y - 16, 'p halo') + tx(`${B}°`, x1 - 48, y - 16, 'p halo') + tx(`${C}°`, pb.x, pb.y + 38, 'p halo');
       }
     }
-    if (mostrar.has('resultado')) s += placa(sit === 'triangulo' ? 'Fechou: formou um triângulo' : sit === 'deitado' ? 'Encostam, mas ficam deitados: não há triângulo' : 'Não fecha: não há triângulo', 560, sit === 'triangulo' ? '#146c2e' : '#a61e1e');
+    if (mostrar.has('resultado')) s += placa(sit === 'triangulo' ? `Fechou: triângulo ${a === b && b === c ? 'equilátero' : a === b || b === c || a === c ? 'isósceles' : 'escaleno'}` : sit === 'deitado' ? 'Encostam, mas ficam deitados: não há triângulo' : 'Não fecha: não há triângulo', 560, sit === 'triangulo' ? '#146c2e' : '#a61e1e');
   }
   if (mostrar.has('soma')) {
     const maior = Math.max(a, b, c);
@@ -133,16 +148,18 @@ export function cenaRigidez(empurrao: number, diagonal: boolean, mostrar: Readon
   const dx = L * Math.sin(rad(g));
   const h = L * Math.cos(rad(g));
   const q = [{ x: 190, y: chao }, { x: 410, y: chao }, { x: 410 + dx, y: chao - h }, { x: 190 + dx, y: chao - h }];
-  const tri = [{ x: 590, y: chao }, { x: 810, y: chao }, { x: 700, y: chao - L * 0.866 }];
+  // O triângulo recebe a mesma força e só treme um pouquinho.
+  const treme = empurrao && !Number.isInteger(empurrao) ? empurrao * 0.05 : 0;
+  const tri = [{ x: 590, y: chao }, { x: 810, y: chao }, { x: 700 + treme, y: chao - L * 0.866 }];
   const barra = (a: P, b: P, cor: string) => `<path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="#14182b" stroke-width="18" stroke-linecap="round"/><path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="${cor}" stroke-width="11" stroke-linecap="round"/>`;
   const pino = (p: P) => `<circle cx="${p.x}" cy="${p.y}" r="9" fill="#dee2e6" stroke="#14182b" stroke-width="4"/>`;
-  let s = fundo('#f3f0ff') + `<path d="M-2000 ${chao + 12}H3000V3000H-2000z" fill="#a9744f"/>`;
+  let s = fundo('#d9ecff') + `<path d="M-2000 ${chao + 12}V400H-60q200-70 380-10t340-30 300 30 400-10V${chao + 12}z" fill="#b2dfb8"/><g stroke="#adb5bd" stroke-width="5" fill="none"><path d="M430 ${chao + 10}V230h24V${chao + 10}M430 ${chao - 10}l24-24m0-10l-24-24m0-10l24-24m0-10l-24-24m0-10l24-24m0-10l-24-24"/><path d="M380 230H590M442 200L400 230M442 200L570 230"/></g><path d="M-2000 ${chao + 12}H3000V3000H-2000z" fill="#a9744f"/>`;
   s += q.map((p, i) => barra(p, q[(i + 1) % 4], '#ffa94d')).join('') + (diagonal ? barra(q[0], q[2], '#ff6b6b') : '') + q.map(pino).join('');
   s += tri.map((p, i) => barra(p, tri[(i + 1) % 3], '#69db7c')).join('') + tri.map(pino).join('');
   // Mão que empurra o triângulo com a mesma força: ele não sai do lugar.
   if (empurrao) s += `<path d="M${tri[2].x - 100} ${tri[2].y}h70m-18-14l20 14-20 14" fill="none" stroke="#c92a2a" stroke-width="8"/>`;
   s += tx(diagonal ? 'Quadrado com diagonal' : 'Quadrado', 300, chao + 50, '', '#fff') + tx('Triângulo', 700, chao + 50, '', '#fff');
   if (mostrar.has('lados')) s += tx('4 lados de 4 cm', 310, 80, 'p halo') + tx('3 lados de 4 cm', 690, 80, 'p halo');
-  if (mostrar.has('angulos')) s += tx(`ângulos: ${90 - g}° e ${90 + g}°`, 300, 115, 'p halo', '#6b21a8') + tx('ângulos: 60°, 60°, 60°', 700, 115, 'p halo', '#6b21a8');
+  if (mostrar.has('angulos')) s += tx(`ângulos: ${Math.round(90 - g)}° e ${Math.round(90 + g)}°`, 300, 115, 'p halo', '#6b21a8') + tx('ângulos: 60°, 60°, 60°', 700, 115, 'p halo', '#6b21a8');
   return s;
 }

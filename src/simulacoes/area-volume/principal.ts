@@ -1,4 +1,5 @@
 /** Áreas e volumes (7º ano): empilhar cubos, recortar figuras e compor áreas. */
+import { animador, suave } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -15,7 +16,7 @@ const inicial = () => ({ c: 4, l: 3, a: 2, forma: 'paralelogramo' as Forma, b: 6
 let e = inicial();
 let aba: Id = 'cubos';
 
-const relogioCubos = () => ({ duracao: volume(e.c, e.l, e.a), porSegundo: volume(e.c, e.l, e.a) / 4, passo: e.c * e.l });
+const relogioCubos = () => ({ duracao: volume(e.c, e.l, e.a), porSegundo: Math.max(1.5, volume(e.c, e.l, e.a) / 7), passo: e.c * e.l });
 const abas: Aba<Id>[] = [
   { id: 'cubos', rotulo: 'Cubos', relogio: relogioCubos(), mostrar: [['medidas', 'Medidas'], ['camada', 'Uma camada'], ['volume', 'Contar cubos'], ['formula', 'Fórmula']] },
   { id: 'recortar', rotulo: 'Recortar', relogio: { duracao: 1, porSegundo: 0.4, passo: 0.25 }, mostrar: [['grade', 'Grade de 1 cm'], ['medidas', 'Medidas'], ['formula', 'Fórmula'], ['area', 'Área']] },
@@ -40,12 +41,14 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    anima.parar();
     aba = nova;
     if (nova === 'cubos') relogio.configurar(relogioCubos());
     if (nova === 'desafio') trilha.abrir();
     else novaPrevisao();
   },
   aoReiniciar: () => {
+    anima.parar();
     e = inicial();
     if (aba === 'cubos') relogio.configurar(relogioCubos());
     novaPrevisao();
@@ -54,6 +57,8 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { mundo, relogio } = palco;
+const anima = animador(() => palco.atualizar());
+let separaAntes = 0;
 const fundo = svg('g');
 mundo.append(fundo);
 
@@ -103,13 +108,14 @@ palco.painel('recortar').append(...forma.nos, botao('Recortar e encaixar', anima
 
 const figuras = escolha<string>('Figura', 'figura', FIGURAS.map((f, i) => [String(i), f.nome]), (v) => { e.figura = Number(v); palco.atualizar(); });
 figuras.grupo.classList.add('formas');
-const separa = deslizante('Separar as partes', { min: 0, max: 10 }, (v) => (v ? 'separadas' : 'juntas'), (v) => { e.separa = v / 10; palco.atualizar(); });
-palco.painel('compor').append(figuras.grupo, separa.caixa);
+const separa = deslizante('Separar as partes', { min: 0, max: 10 }, (v) => (v ? 'separadas' : 'juntas'), (v) => { anima.parar(); e.separa = v / 10; palco.atualizar(); });
+const separar = () => { separaAntes = e.separa; e.separa = e.separa ? 0 : 1; anima.tocar(1100); };
+palco.painel('compor').append(figuras.grupo, separa.caixa, botao('Separar ou juntar', separar));
 
 const previsoes = {
   cubos: { botao: 'Encher e observar', fazer: () => { Object.assign(e, { c: 4, l: 3, a: 2 }); relogio.configurar(relogioCubos()); animar(); }, p: { pergunta: 'Quantos cubos de 1 cm³ cabem numa caixa de 4 cm por 3 cm por 2 cm?', opcoes: ['24', '9', '12'], certa: 0, explicacao: 'O fundo recebe 4 × 3 = 12 cubos. São 2 camadas: 2 × 12 = 24 cm³.' } },
   recortar: { botao: 'Copiar e observar', fazer: () => { Object.assign(e, { forma: 'triangulo', b: 6, h: 4 }); relogio.voltar(); animar(); }, p: { pergunta: 'Um triângulo tem base 6 cm e altura 4 cm. Qual é a área?', opcoes: ['12 cm²', '24 cm²', '10 cm²'], certa: 0, explicacao: 'Com uma cópia girada, ele forma um paralelogramo de 6 × 4 = 24 cm². O triângulo é metade: 12 cm².' } },
-  compor: { botao: 'Dividir e observar', fazer: () => { e.figura = 0; e.separa = 1; palco.atualizar(); }, p: { pergunta: 'A “casa” é um retângulo de 6 cm × 4 cm com um telhado triangular de 3 cm de altura. Qual é a área total?', opcoes: ['33 cm²', '42 cm²', '24 cm²'], certa: 0, explicacao: 'Retângulo: 6 × 4 = 24. Telhado: 6 × 3 ÷ 2 = 9. Juntos, 33 cm².' } },
+  compor: { botao: 'Dividir e observar', fazer: () => { e.figura = 0; e.separa = 0; separar(); }, p: { pergunta: 'A “casa” é um retângulo de 6 cm × 4 cm com um telhado triangular de 3 cm de altura. Qual é a área total?', opcoes: ['33 cm²', '42 cm²', '24 cm²'], certa: 0, explicacao: 'Retângulo: 6 × 4 = 24. Telhado: 6 × 3 ÷ 2 = 9. Juntos, 33 cm².' } },
 };
 const poes = (Object.keys(previsoes) as Array<keyof typeof previsoes>).map((id) => {
   const c = preverObservarExplicar(previsoes[id].botao, previsoes[id].fazer);
@@ -153,9 +159,9 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   const qual = desafio ? e.cenaDesafio : atual;
   const ver = desafio ? new Set(['medidas', 'grade']) : mostrar;
   pintar(fundo,
-    qual === 'cubos' ? cenaCubos(e.c, e.l, e.a, desafio ? volume(e.c, e.l, e.a) : Math.floor(tempo), ver)
+    qual === 'cubos' ? cenaCubos(e.c, e.l, e.a, desafio ? volume(e.c, e.l, e.a) : tempo, ver)
     : qual === 'recortar' ? cenaRecorte(e.forma, e.b, e.h, e.t, desafio ? 0 : tempo, ver)
-    : cenaCompor(e.figura, e.separa, ver));
+    : cenaCompor(e.figura, anima.ativo ? separaAntes + (e.separa - separaAntes) * suave(anima.f) : e.separa, ver));
   for (const g of [bloco, blocoD]) [e.c, e.l, e.a].forEach((v, i) => g[i].definir(v));
   for (const g of [forma, formaD]) {
     g.formas.marcar(e.forma);

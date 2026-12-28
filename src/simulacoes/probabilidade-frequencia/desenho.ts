@@ -48,7 +48,7 @@ export function cenaTampinha(s: boolean[], tempo: number, mostrar: ReadonlySet<s
   // Queda com um pulinho no fim; a face só aparece quando a tampinha assenta.
   const y = n ? 140 + 280 * Math.min(1, f * 1.6) - (f > 0.62 ? Math.sin(((f - 0.62) / 0.38) * Math.PI) * 40 : 0) : 420;
   const virando = n > 0 && f < 0.6 ? Math.floor(f * 12) % 2 === 0 : cima;
-  let g = fundo('#fff4e6') + '<path d="M-2000 482H3000V3000H-2000z" fill="#a9744f"/><ellipse cx="260" cy="486" rx="80" ry="12" fill="#0003"/>';
+  let g = fundo('#fff4e6') + `${Array.from({ length: 24 }, (_, i) => `<path d="M${-460 + i * 90} -2000V482" stroke="#ffe8cc" stroke-width="30"/>`).join('')}` + '<path d="M-2000 482H3000V3000H-2000z" fill="#a9744f"/><ellipse cx="260" cy="486" rx="80" ry="12" fill="#0003"/>';
   g += tampinha(260, y, n ? Math.min(1, f * 1.6) * 360 : 0, virando);
   if (n && f >= 0.6) g += placa(cima ? 'boca para cima' : 'boca para baixo', 260, 70, 250, cima ? '#495057' : '#c92a2a');
   return g + grafico(s, Math.floor(tempo), 'boca para cima', 'para baixo', mostrar);
@@ -60,7 +60,7 @@ const bola = (x: number, y: number, vermelha: boolean, r = 24) =>
 export function cenaSacola(vermelhas: number, s: boolean[], tempo: number, mostrar: ReadonlySet<string>) {
   const n = Math.ceil(tempo);
   const f = fase(tempo);
-  let g = fundo('#e7f5ff') + '<path d="M-2000 500H3000V3000H-2000z" fill="#74c0fc" opacity=".4"/>';
+  let g = fundo('#e7f5ff') + `${Array.from({ length: 24 }, (_, i) => `<path d="M${-460 + i * 90} -2000V500" stroke="#d7ecff" stroke-width="30"/>`).join('')}` + '<path d="M-2000 500H3000V3000H-2000z" fill="#74c0fc" opacity=".4"/>';
   const aberta = mostrar.has('abrir');
   g += `<path d="M180 250q-40 130-20 210 14 40 100 40t100-40q20-80-20-210z" fill="${aberta ? '#f3d9fa' : '#7048e8'}" stroke="#3b2a8a" stroke-width="5" ${aberta ? 'fill-opacity=".9"' : ''}/><path d="M180 250q80 22 160 0l12-28q-92 24-184 0z" fill="#9775fa" stroke="#3b2a8a" stroke-width="5"/>`;
   if (aberta) for (let i = 0; i < 10; i++) g += bola(200 + (i % 3) * 58 + (i === 9 ? 58 : 0), 310 + Math.floor(i / 3) * 52, i < vermelhas);

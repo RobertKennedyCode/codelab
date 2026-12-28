@@ -1,4 +1,5 @@
 /** Ângulos e triângulos (7º ano): paralelas, condição de existência, soma 180° e rigidez. */
+import { animador, suave } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -47,11 +48,13 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    parar();
     aba = nova;
     if (nova === 'desafio') trilha.abrir();
     else novaPrevisao();
   },
   aoReiniciar: () => {
+    parar();
     e = inicial();
     novaPrevisao();
     trilha.reiniciar();
@@ -59,6 +62,10 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+const anima = animador(() => palco.atualizar());
+/** Um ângulo viajando até o outro, ou o quadrado balançando. */
+let acao: 'levar' | 'balancar' | null = null;
+function parar() { acao = null; anima.parar(); }
 const fundo = svg('g');
 const cenaAtual = (): Cena | 'rigidez' => (aba === 'desafio' ? e.cenaDesafio : aba);
 
@@ -70,6 +77,7 @@ function animar() {
 
 /* ---------- Arrastáveis ---------- */
 function mudarT(t: number) {
+  parar();
   e.t = Math.min(140, Math.max(40, Math.round(t / 5) * 5));
   palco.atualizar();
 }
@@ -100,6 +108,7 @@ const vertices = [0, 1, 2].map((i) => {
 });
 
 function empurrar(g: number) {
+  parar();
   e.empurrao = Math.min(35, Math.max(-35, Math.round(g)));
   palco.atualizar();
 }
@@ -113,10 +122,10 @@ mundo.append(fundo, alcaT, ...vertices.map((v) => v.g), alcaQ);
 
 /* ---------- Painéis ---------- */
 const ctrlT = deslizante('Inclinação da transversal', { min: 40, max: 140, passo: 5 }, (v) => `${v}°`, mudarT);
-const ctrlGiro = deslizante('Girar a reta s (0° = paralela a r)', { min: -15, max: 15, passo: 5 }, (v) => `${v}°`, (v) => { e.giro = v; palco.atualizar(); });
+const ctrlGiro = deslizante('Girar a reta s (0° = paralela a r)', { min: -15, max: 15, passo: 5 }, (v) => `${v}°`, (v) => { parar(); e.giro = v; palco.atualizar(); });
 const pares = escolha<Par | ''>('Destacar um par', 'par', [['', 'Nenhum'], ['correspondentes', 'Correspondentes'], ['alternos', 'Alternos internos'], ['colaterais', 'Colaterais internos'], ['opostos', 'Opostos pelo vértice']], (v) => { e.par = v; palco.atualizar(); });
 pares.grupo.classList.add('pares');
-palco.painel('paralelas').append(ctrlT.caixa, ctrlGiro.caixa, pares.grupo);
+palco.painel('paralelas').append(ctrlT.caixa, ctrlGiro.caixa, pares.grupo, botao('Levar um ângulo até o outro', () => { parar(); e.par ||= 'correspondentes'; acao = 'levar'; anima.tocar(2600); }));
 
 const ladoDe = (rotulo: string, k: 'a' | 'b' | 'c') => deslizante(rotulo, { min: 2, max: k === 'a' ? 10 : 9 }, (v) => `${v} cm`, (v) => {
   e[k] = v;
@@ -137,7 +146,7 @@ palco.painel('soma').append(botao('Juntar os cantos', animar, 'observar'), el('p
 const diagonal = el('input', { type: 'checkbox' });
 diagonal.addEventListener('change', () => { e.diagonal = diagonal.checked; palco.atualizar(); });
 const ctrlEmpurrao = deslizante('Empurrão no canto de cima', { min: -35, max: 35, passo: 5 }, (v) => (v === 0 ? 'sem força' : v > 0 ? 'para a direita' : 'para a esquerda'), empurrar);
-palco.painel('rigidez').append(ctrlEmpurrao.caixa, el('label', { class: 'opcao' }, diagonal, el('span', {}, 'Colocar uma barra na diagonal')));
+palco.painel('rigidez').append(ctrlEmpurrao.caixa, botao('Balançar as armações', () => { parar(); e.empurrao = 0; acao = 'balancar'; anima.tocar(4500, () => { acao = null; }); }), el('label', { class: 'opcao' }, diagonal, el('span', {}, 'Colocar uma barra na diagonal')));
 
 const previsoes = {
   paralelas: { botao: 'Observar', fazer: () => { e.t = 70; e.giro = 0; e.par = 'correspondentes'; palco.atualizar(); }, p: { pergunta: 'r e s são paralelas e o ângulo 2 mede 70°. Quanto mede o ângulo 6, na mesma posição na reta s?', opcoes: ['70°', '110°', '90°'], certa: 0, explicacao: '2 e 6 são correspondentes: como r e s são paralelas, a transversal chega às duas com a mesma inclinação. Ligue “Medidas” e gire a transversal.' } },
@@ -186,13 +195,14 @@ controlesDesafio();
 
 /* ---------- Desenho ---------- */
 function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
+  const empurraoAgora = acao === 'balancar' ? 32 * Math.sin(anima.f * 8 * Math.PI) * (1 - anima.f) : e.empurrao;
   const qual = cenaAtual();
   const desafio = atual === 'desafio';
   const ver = desafio ? new Set<string>() : mostrar;
-  if (qual === 'paralelas') pintar(fundo, cenaParalelas(e.t, e.giro, e.par || null, ver));
+  if (qual === 'paralelas') pintar(fundo, cenaParalelas(e.t, e.giro, e.par || null, ver, acao === 'levar' ? suave(anima.f) : undefined));
   else if (qual === 'lados') pintar(fundo, cenaLados(e.a, e.b, e.c, desafio ? 1 : tempo, ver));
   else if (qual === 'soma') pintar(fundo, cenaSoma(e.v, desafio ? 0 : tempo, ver));
-  else pintar(fundo, cenaRigidez(e.empurrao, e.diagonal, ver));
+  else pintar(fundo, cenaRigidez(empurraoAgora, e.diagonal, ver));
   alcaT.setAttribute('display', qual === 'paralelas' ? 'inline' : 'none');
   const [topo] = cruzamentos(e.t, e.giro);
   const rad = (e.t * Math.PI) / 180;
@@ -204,7 +214,7 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
     rotular(`Vértice ${'ABC'[i]} do triângulo. Arraste ou use as setas.`);
   });
   alcaQ.setAttribute('display', qual === 'rigidez' ? 'inline' : 'none');
-  const g = ((e.diagonal ? 0 : e.empurrao) * Math.PI) / 180;
+  const g = ((e.diagonal ? 0 : empurraoAgora) * Math.PI) / 180;
   alcaQ.setAttribute('transform', `translate(${300 + 220 * Math.sin(g)} ${470 - 220 * Math.cos(g)})`);
   rotularQ(`Empurrar o quadrado: inclinação de ${e.diagonal ? 0 : e.empurrao} graus. Arraste ou use as setas.`);
   ctrlT.definir(e.t);

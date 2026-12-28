@@ -1,4 +1,5 @@
 /** Média e gráficos de setores (7º ano): nivelar, equilibrar, montar setores e sortear amostras. */
+import { animador } from '../../base/animar';
 import { botao } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -6,7 +7,7 @@ import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
-import { amostra, media, METAS, populacao, TOTAL } from './calculos';
+import { amostra, media, METAS, populacao, tombo, TOTAL } from './calculos';
 import { cenaAmostra, cenaEquilibrio, cenaNivelar, cenaSetores, COL, ESPORTES, naReta, NOMES, RETA } from './desenho';
 import './estilo.css';
 
@@ -22,7 +23,7 @@ let aba: Id = 'nivelar';
 const pop = populacao();
 
 const abas: Aba<Id>[] = [
-  { id: 'nivelar', rotulo: 'Nivelar', relogio: { duracao: 1, porSegundo: 0.4, passo: 0.25 }, mostrar: [['valores', 'Valores'], ['linha', 'Linha da média'], ['conta', 'Conta']] },
+  { id: 'nivelar', rotulo: 'Nivelar', relogio: { duracao: 1, porSegundo: 0.16, passo: 0.125 }, mostrar: [['valores', 'Valores'], ['linha', 'Linha da média'], ['conta', 'Conta']] },
   { id: 'equilibrio', rotulo: 'Balança', mostrar: [['media', 'Média'], ['amplitude', 'Amplitude']] },
   { id: 'setores', rotulo: 'Setores', mostrar: [['porcento', 'Porcentagens'], ['graus', 'Ângulos'], ['barras', 'Gráfico de barras']] },
   { id: 'amostra', rotulo: 'Amostra', relogio: { duracao: 1, porSegundo: 0.5, passo: 0.25 }, mostrar: [['censo', 'Censo (perguntar a todos)']] },
@@ -46,11 +47,13 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    parar();
     aba = nova;
     if (nova === 'desafio') trilha.abrir();
     else novaPrevisao();
   },
   aoReiniciar: () => {
+    parar();
     e = inicial();
     noPonto.checked = false;
     novaPrevisao();
@@ -59,6 +62,27 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+const anima = animador(() => palco.atualizar());
+/** Votação chegando ou tábua mudando de inclinação. */
+let acao: 'votar' | 'tombo' | null = null;
+let cedulas: number[] = [];
+let tomboAntes = 0;
+function parar() {
+  if (acao === 'votar') e.votos = apurar(cedulas.length);
+  acao = null;
+  anima.parar();
+}
+const apurar = (n: number) => ESPORTES.map((_, i) => cedulas.slice(0, n).filter((v) => v === i).length);
+function inclinar(mudar: () => void) { const de = tombo(e.v, e.apoio); mudar(); tomboAntes = de; acao = 'tombo'; anima.tocar(900, () => { acao = null; }); }
+/** Trinta estudantes votam, um por vez, e o círculo se redivide. */
+function votar() {
+  parar();
+  const pesos = ESPORTES.map(() => 0.5 + Math.random());
+  const total = pesos.reduce((a, b) => a + b, 0);
+  cedulas = Array.from({ length: 30 }, () => { let r = Math.random() * total; const i = pesos.findIndex((p) => (r -= p) < 0); return Math.max(0, i); });
+  acao = 'votar';
+  anima.tocar(9000, () => { e.votos = apurar(30); acao = null; });
+}
 const fundo = svg('g');
 const cenaAtual = () => (aba === 'desafio' ? e.cenaDesafio : aba);
 
@@ -68,13 +92,14 @@ function animar() {
   else relogio.tocar();
 }
 function mudarValor(i: number, valor: number) {
+  parar();
   e.v = e.v.map((x, j) => (j === i ? Math.min(10, Math.max(0, Math.round(valor))) : x));
   if (aba === 'nivelar') relogio.voltar();
   palco.atualizar();
 }
 function mudarApoio(x: number) {
-  e.apoio = Math.min(10, Math.max(0, Math.round(x * 5) / 5));
-  palco.atualizar();
+  parar();
+  inclinar(() => { e.apoio = Math.min(10, Math.max(0, Math.round(x * 5) / 5)); });
 }
 
 /* ---------- Arrastáveis ---------- */
@@ -106,11 +131,12 @@ palco.painel('equilibrio').append(ctrlApoio.caixa);
 palco.rodape('equilibrio').append(secao('Mudar os pontos', false, el('div', { class: 'tela-painel' }, ...pontos.map((p) => p.caixa))));
 
 const controlesVotos = () => ESPORTES.map((nome, i) => deslizante(nome, { min: 0, max: 20 }, (v) => `${v} votos`, (v) => {
+  parar();
   e.votos = e.votos.map((x, j) => (j === i ? v : x));
   palco.atualizar();
 }));
 const votos = controlesVotos();
-palco.painel('setores').append(...votos.map((v) => v.caixa));
+palco.painel('setores').append(botao('Fazer a votação', votar), ...votos.map((v) => v.caixa));
 
 const ctrlN = deslizante('Tamanho da amostra', { min: 10, max: TOTAL, passo: 10 }, (v) => (v === TOTAL ? 'todos (censo)' : `${v} estudantes`), (v) => { e.n = v; e.escolhidos = []; e.historico = []; relogio.voltar(); palco.atualizar(); });
 const noPonto = el('input', { type: 'checkbox' });
@@ -125,7 +151,7 @@ palco.painel('amostra').append(ctrlN.caixa, el('label', { class: 'opcao' }, noPo
 const previsoes = {
   nivelar: { botao: 'Repartir e observar', fazer: () => { e.v = [7, 3, 9, 2, 4]; animar(); }, p: { pergunta: 'Ana leu 7 livros, Bia 3, Caio 9, Davi 2 e Edu 4. Repartindo igualmente, com quantos fica cada um?', opcoes: ['5', '4', '7'], certa: 0, explicacao: 'São 7 + 3 + 9 + 2 + 4 = 25 livros para 5 pessoas: 25 ÷ 5 = 5. Esse é o valor médio. O do meio da lista (4) é outra medida.' } },
   equilibrio: { botao: 'Apoiar e observar', fazer: () => { e.v = [2, 3, 4, 7, 9]; mudarApoio(5); }, p: { pergunta: 'Pontos em 2, 3, 4, 7 e 9. Onde colocar o apoio para a tábua equilibrar?', opcoes: ['No 5', 'No 4', 'No meio da tábua, quaisquer que sejam os pontos'], certa: 0, explicacao: 'A tábua equilibra na média: 25 ÷ 5 = 5. As distâncias à esquerda (3 + 2 + 1 = 6) se igualam às da direita (2 + 4 = 6).' } },
-  setores: { botao: 'Observar', fazer: () => { e.votos = [10, 5, 3, 2]; palco.atualizar(); }, p: { pergunta: 'De 20 estudantes, 5 preferem vôlei. Que ângulo terá o setor do vôlei?', opcoes: ['90°', '5°', '25°'], certa: 0, explicacao: '5 de 20 é um quarto, ou 25%. Um quarto da volta de 360° é 90°.' } },
+  setores: { botao: 'Observar', fazer: () => { parar(); e.votos = [10, 5, 3, 2]; palco.atualizar(); }, p: { pergunta: 'De 20 estudantes, 5 preferem vôlei. Que ângulo terá o setor do vôlei?', opcoes: ['90°', '5°', '25°'], certa: 0, explicacao: '5 de 20 é um quarto, ou 25%. Um quarto da volta de 360° é 90°.' } },
   amostra: { botao: 'Sortear e observar', fazer: () => { e.n = 60; e.noPonto = true; noPonto.checked = true; e.historico = []; sortear(); }, p: { pergunta: 'Para saber quantos estudantes vão de ônibus, alguém entrevista só quem está no ponto de ônibus. O resultado tende a ficar…', opcoes: ['acima do verdadeiro', 'igual ao verdadeiro', 'abaixo do verdadeiro'], certa: 0, explicacao: 'No ponto há muito mais usuários de ônibus que na escola toda. A amostra fica viciada, mesmo sendo grande. Ligue “Censo” e compare; depois desmarque o ponto e sorteie de novo.' } },
 };
 const poes = (Object.keys(previsoes) as Array<keyof typeof previsoes>).map((id) => {
@@ -167,17 +193,18 @@ palco.painel('desafio').append(trilha.caixa, caixaV, caixaS);
 controlesDesafio();
 
 function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
+  if (acao === 'votar') e.votos = apurar(Math.floor(anima.f * 30));
   const qual = cenaAtual();
   const ver = atual === 'desafio' ? new Set(qual === 'nivelar' ? ['valores'] : []) : mostrar;
   pintar(fundo,
     qual === 'nivelar' ? cenaNivelar(e.v, atual === 'desafio' ? 0 : tempo, ver)
-    : qual === 'equilibrio' ? cenaEquilibrio(e.v, e.apoio, ver)
+    : qual === 'equilibrio' ? cenaEquilibrio(e.v, e.apoio, ver, acao === 'tombo' ? { de: tomboAntes, f: anima.f } : undefined)
     : qual === 'setores' ? cenaSetores(e.votos, ver)
     : cenaAmostra(pop, e.escolhidos, tempo, e.historico, ver));
   alcas.forEach(({ g, rotular }, i) => {
     // A alça acompanha o alto da pilha, mesmo durante a repartição.
     const alto = e.v[i] + (media(e.v) - e.v[i]) * (atual === 'desafio' ? 0 : tempo);
-    g.setAttribute('display', qual === 'nivelar' ? 'inline' : 'none');
+    g.setAttribute('display', qual === 'nivelar' && !(tempo > 0 && tempo < 1 && atual !== 'desafio') ? 'inline' : 'none');
     g.setAttribute('transform', `translate(${COL.x0 + i * COL.passo + 46} ${COL.chao - alto * COL.u})`);
     rotular(`Livros de ${NOMES[i]}: ${e.v[i]}. Arraste ou use as setas.`);
   });

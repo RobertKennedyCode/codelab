@@ -7,13 +7,17 @@ const placa = (texto: string, y: number, cor = '#14182b', larg = 460) =>
 const poli = (pts: P[], cor: string, extra = '') => `<polygon points="${pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}" fill="${cor}" stroke="#14182b" stroke-width="3" stroke-linejoin="round" ${extra}/>`;
 
 /* ---------- Cubinhos em perspectiva ---------- */
-export function cenaCubos(c: number, l: number, a: number, quantos: number, mostrar: ReadonlySet<string>) {
+/** `cheios` pode ter parte fracionária: é o cubinho que ainda está caindo. */
+export function cenaCubos(c: number, l: number, a: number, cheios: number, mostrar: ReadonlySet<string>) {
+  const quantos = Math.floor(cheios + 1e-6);
+  const caindo = cheios - quantos;
   // O bloco cresce até onde couber no desenho.
   const U = Math.min(62, 640 / (c + l), 390 / ((c + l) / 2 + a));
   const k = U * 0.866;
   const ox = 500 - ((c - l) * k) / 2;
   const oy = 310 - ((c + l) * U * 0.5 - a * U) / 2;
   const p = (x: number, y: number, z: number): P => [ox + (x - y) * k, oy + (x + y) * U * 0.5 - z * U];
+  const q = (x: number, y: number, z: number, alto: number): P => { const [px, py] = p(x, y, z); return [px, py - alto * U]; };
   let s = fundo('#e5dbff') + `<path d="M-2000 500H3000V3000H-2000z" fill="#b197fc" opacity=".35"/>`;
   // Fundo e paredes de trás da caixa.
   s += poli([p(0, 0, 0), p(c, 0, 0), p(c, l, 0), p(0, l, 0)], '#fff') + poli([p(0, 0, 0), p(c, 0, 0), p(c, 0, a), p(0, 0, a)], '#fff', 'fill-opacity=".6"') + poli([p(0, 0, 0), p(0, l, 0), p(0, l, a), p(0, 0, a)], '#f1f3f5', 'fill-opacity=".6"');
@@ -21,11 +25,13 @@ export function cenaCubos(c: number, l: number, a: number, quantos: number, most
   for (let z = 0; z < a; z++)
     for (let y = 0; y < l; y++)
       for (let x = 0; x < c; x++) {
-        if (i++ >= quantos) continue;
+        const vez = i++;
+        if (vez > quantos || (vez === quantos && caindo < 0.02)) continue;
         const par = z % 2;
-        s += poli([p(x, y, z + 1), p(x + 1, y, z + 1), p(x + 1, y + 1, z + 1), p(x, y + 1, z + 1)], par ? '#ffe066' : '#a5d8ff')
-          + poli([p(x, y + 1, z), p(x + 1, y + 1, z), p(x + 1, y + 1, z + 1), p(x, y + 1, z + 1)], par ? '#fab005' : '#4dabf7')
-          + poli([p(x + 1, y, z), p(x + 1, y + 1, z), p(x + 1, y + 1, z + 1), p(x + 1, y, z + 1)], par ? '#e67700' : '#1c7ed6');
+        const alto = vez === quantos ? (1 - caindo * caindo) * 3.2 : 0;
+        s += poli([q(x, y, z + 1, alto), q(x + 1, y, z + 1, alto), q(x + 1, y + 1, z + 1, alto), q(x, y + 1, z + 1, alto)], par ? '#ffe066' : '#a5d8ff')
+          + poli([q(x, y + 1, z, alto), q(x + 1, y + 1, z, alto), q(x + 1, y + 1, z + 1, alto), q(x, y + 1, z + 1, alto)], par ? '#fab005' : '#4dabf7')
+          + poli([q(x + 1, y, z, alto), q(x + 1, y + 1, z, alto), q(x + 1, y + 1, z + 1, alto), q(x + 1, y, z + 1, alto)], par ? '#e67700' : '#1c7ed6');
       }
   // Arestas da frente, para ver o tamanho do bloco.
   const linha = (de: P, ate: P) => `<path d="M${de[0]} ${de[1]}L${ate[0]} ${ate[1]}" stroke="#5f3dc4" stroke-width="3" stroke-dasharray="7 5"/>`;
@@ -45,7 +51,11 @@ export function cenaCubos(c: number, l: number, a: number, quantos: number, most
 /* ---------- Recortar e encaixar ---------- */
 const CM = 44;
 const BASE = 430;
-export function cenaRecorte(forma: Forma, b: number, h: number, t: number, andamento: number, mostrar: ReadonlySet<string>) {
+export function cenaRecorte(forma: Forma, b: number, h: number, t: number, tempo: number, mostrar: ReadonlySet<string>) {
+  // Primeiro a tesoura corta; depois a parte (ou a cópia) se move.
+  const corta = forma === 'paralelogramo' || forma === 'losango';
+  const andamento = corta ? Math.max(0, (tempo - 0.3) / 0.7) : tempo;
+  const corte = corta && tempo > 0 && tempo < 0.3 ? tempo / 0.3 : null;
   const larg = forma === 'trapezio' ? b + t + 1 : forma === 'losango' ? b : b + 2;
   const x0 = 500 - (larg * CM) / 2;
   const P = (x: number, y: number): P => [x0 + x * CM, BASE - y * CM];
@@ -54,7 +64,7 @@ export function cenaRecorte(forma: Forma, b: number, h: number, t: number, andam
     return pts.map(([x, y]) => [c[0] + (x - c[0]) * Math.cos(r) - (y - c[1]) * Math.sin(r), c[1] + (x - c[0]) * Math.sin(r) + (y - c[1]) * Math.cos(r)]);
   };
   const move = (pts: P[], dx: number, dy: number): P[] => pts.map(([x, y]) => [x + dx * CM * andamento, y - dy * CM * andamento]);
-  let s = fundo('#fff4e6') + '<rect x="140" y="80" width="720" height="420" rx="16" fill="#fff" stroke="#e8590c" stroke-width="4"/>';
+  let s = fundo('#d9b88f') + `${Array.from({ length: 14 }, (_, i) => `<path d="M-2000 ${-20 + i * 50}H3000" stroke="#c9a070" stroke-width="3"/>`).join('')}` + '<rect x="140" y="80" width="720" height="420" rx="16" fill="#fff" stroke="#e8590c" stroke-width="4"/>';
   if (mostrar.has('grade')) {
     for (let x = x0 % CM; x < 1000; x += CM) if (x > 140 && x < 860) s += `<path d="M${x} 84V496" stroke="#d0d7de" stroke-width="1.5"/>`;
     for (let y = BASE + CM; y > 84; y -= CM) if (y < 496) s += `<path d="M144 ${y}H856" stroke="#d0d7de" stroke-width="1.5"/>`;
@@ -76,6 +86,12 @@ export function cenaRecorte(forma: Forma, b: number, h: number, t: number, andam
     const [e, d, c, baixo, o] = [P(0, h / 2), P(b, h / 2), P(b / 2, h), P(b / 2, 0), P(b / 2, h / 2)];
     s += poli([e, c, d, o], '#74c0fc') + poli(move([o, e, baixo], b / 2, h / 2), '#ffa94d') + poli(move([o, d, baixo], -b / 2, h / 2), '#8ce99a');
     s += `<path d="M${e[0]} ${e[1]}H${d[0]}M${c[0]} ${c[1]}V${o[1]}" stroke="#c92a2a" stroke-width="3" stroke-dasharray="8 5"/>`;
+  }
+  if (corte !== null) {
+    const [de, ate] = forma === 'losango' ? [P(0, h / 2), P(b, h / 2)] : [P(2, 0), P(2, h)];
+    const [x, y] = [de[0] + (ate[0] - de[0]) * corte, de[1] + (ate[1] - de[1]) * corte];
+    const abre = 22 + 12 * Math.sin(corte * 30);
+    s += `<path d="M${de[0]} ${de[1]}L${x} ${y}" stroke="#14182b" stroke-width="5"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${forma === 'losango' ? 0 : -90})" stroke-linecap="round">${[-1, 1].map((k) => `<g transform="rotate(${(k * abre).toFixed(1)})"><path d="M-40 0H34" stroke="#adb5bd" stroke-width="9"/><circle cx="-54" r="14" fill="none" stroke="#e03131" stroke-width="8"/></g>`).join('')}</g>`;
   }
   if (mostrar.has('medidas')) {
     if (forma === 'losango') s += tx(`diagonal maior ${b} cm`, 500, BASE + 34, 'halo') + tx(`diagonal menor ${h} cm`, x0 + (b / 2) * CM, BASE - h * CM - 14, 'halo', '#a61e1e');

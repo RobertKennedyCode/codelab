@@ -1,12 +1,13 @@
 /** Polígonos regulares e mosaicos (7º ano): encaixar, ladrilhar, medir ângulos e programar o desenho. */
+import { animador, suave } from '../../base/animar';
 import { botao, escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
-import { semMovimento } from '../../base/efeitos';
+import { confete, semMovimento } from '../../base/efeitos';
 import { deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
-import { interno, METAS, NOMES } from './calculos';
+import { encaixe, interno, METAS, NOMES } from './calculos';
 import { cenaAngulos, cenaEncaixe, cenaPiso, cenaRobo, COR, type Piso } from './desenho';
 import './estilo.css';
 
@@ -41,12 +42,14 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (nova) => {
+    parar();
     aba = nova;
     if (nova === 'construir') relogio.configurar(relogioRobo());
     if (nova === 'desafio') trilha.abrir();
     else novaPrevisao();
   },
   aoReiniciar: () => {
+    parar();
     e = inicial();
     if (aba === 'construir') relogio.configurar(relogioRobo());
     novaPrevisao();
@@ -55,6 +58,10 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { mundo, relogio } = palco;
+const anima = animador(() => palco.atualizar());
+/** Peça chegando ao ponto ou alguém dando a volta no polígono. */
+let acao: 'peca' | 'volta' | null = null;
+function parar() { acao = null; anima.parar(); }
 const fundo = svg('g');
 mundo.append(fundo);
 
@@ -66,8 +73,11 @@ function animar() {
 
 /* ---------- Encaixar ---------- */
 function por(n: number) {
-  if (e.pecas.length < 8) e.pecas = [...e.pecas, n];
-  palco.atualizar();
+  if (e.pecas.length >= 8) return;
+  e.pecas = [...e.pecas, n];
+  acao = 'peca';
+  anima.tocar(600, () => { acao = null; });
+  if (encaixe(e.pecas) === 'perfeito') confete();
 }
 function caixaDePecas() {
   const botoes = [3, 4, 5, 6, 8, 10, 12].map((n) => {
@@ -92,8 +102,8 @@ pisos.grupo.classList.add('pisos');
 palco.painel('ladrilhar').append(pisos.grupo, botao('Assentar o piso', animar, 'observar'));
 
 /* ---------- Ângulos ---------- */
-const ctrlN = deslizante('Número de lados', { min: 3, max: 12 }, (v) => `${v}`, (v) => { e.n = v; palco.atualizar(); });
-palco.painel('angulos').append(ctrlN.caixa);
+const ctrlN = deslizante('Número de lados', { min: 3, max: 12 }, (v) => `${v}`, (v) => { parar(); e.n = v; palco.atualizar(); });
+palco.painel('angulos').append(ctrlN.caixa, botao('Dar a volta no polígono', () => { parar(); acao = 'volta'; anima.tocar(1500 + e.n * 900); }));
 
 /* ---------- Programar ---------- */
 function mudarRobo(lados: number, giro: number) {
@@ -156,9 +166,9 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
   const qual = atual === 'desafio' ? e.cenaDesafio : atual;
   const ver = atual === 'desafio' ? new Set<string>() : mostrar;
   pintar(fundo,
-    qual === 'encaixar' ? cenaEncaixe(e.pecas, ver)
+    qual === 'encaixar' ? cenaEncaixe(e.pecas, ver, acao === 'peca' ? suave(anima.f) : 1)
     : qual === 'ladrilhar' ? cenaPiso(e.piso, tempo, ver)
-    : qual === 'angulos' ? cenaAngulos(e.n, ver)
+    : qual === 'angulos' ? cenaAngulos(e.n, ver, acao === 'volta' ? anima.f : undefined)
     : cenaRobo(e.lados, e.giro, atual === 'desafio' ? e.lados : tempo, ver));
   pisos.marcar(e.piso);
   ctrlN.definir(e.n);
