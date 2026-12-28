@@ -1,0 +1,3 @@
+.pega { fill: #ffffff; fill-opacity: 0.001; stroke: none; }
+.tela-painel .tres { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 0 0.6rem; }
+.tres .opcao { margin: 0; gap: 0.3rem; min-height: 2.5rem; font-size: 0.95rem; }

@@ -121,4 +121,8 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'solucoes', pagina: 'solucoes.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Soluções e concentração', resumo: 'Preparar, diluir e usar a curva de solubilidade.', habilidades: [] },
   { id: 'impulso-nervoso', pagina: 'impulso-nervoso.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Impulso nervoso', resumo: 'Disparar um neurônio, comparar fibras e atravessar a sinapse.', habilidades: [] },
   { id: 'geometria-analitica', pagina: 'geometria-analitica.html', ano: 'EM', componente: 'Matemática', titulo: 'Reta e circunferência no plano', resumo: 'Arrastar pontos, achar equações e descobrir a tangente.', habilidades: [] },
+  { id: 'lentes-espelhos', pagina: 'lentes-espelhos.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Lentes e espelhos', resumo: 'Mover a vela, seguir os raios e prever a imagem.', habilidades: [] },
+  { id: 'equilibrio-quimico', pagina: 'equilibrio-quimico.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Equilíbrio químico', resumo: 'Ver a reação ir e voltar e perturbar o equilíbrio.', habilidades: [] },
+  { id: 'fotossintese', pagina: 'fotossintese.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Fotossíntese e respiração', resumo: 'Mudar luz, CO₂ e temperatura e fazer o balanço do dia.', habilidades: [] },
+  { id: 'matrizes-transformacoes', pagina: 'matrizes-transformacoes.html', ano: 'EM', componente: 'Matemática', titulo: 'Matrizes e transformações', resumo: 'Girar, refletir e deformar uma figura com matrizes.', habilidades: [] },
 ];
