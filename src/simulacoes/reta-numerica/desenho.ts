@@ -129,11 +129,14 @@ export function cenaComparar(a: number, b: number, mostrar: ReadonlySet<string>,
     return (alto ? `<path d="M${x} ${y}v${-alto}" stroke="${escuro}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="5" fill="${escuro}"/>` : '') + sapo(x, y - alto, cor, escuro, 0.85, letra);
   };
   const fim = corrida === 1;
-  let s = regua(0, 0) + marca(a, 'A', '#69db7c', '#1b6b2c', 175, 0, 1000) + marca(b, 'B', '#ffa94d', '#a84300', 175, 0, 1000);
+  // Lagoa que ocupa a parte de baixo enquanto não há ampliação nem quadro.
+  const lagoa = `<ellipse cx="500" cy="475" rx="330" ry="82" fill="#4dabf7" stroke="#d9b98a" stroke-width="10"/><path d="M300 455q20-8 40 0m180-24q20-8 40 0m90 60q20-8 40 0m-300 30q20-8 40 0" fill="none" stroke="#e7f5ff" stroke-width="4" stroke-linecap="round"/>${[[345, 495, 1], [470, 470, 1.2], [600, 515, 0.9], [700, 452, 1.1]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0L34-5A36 14 0 1 0 34 5z" fill="#37b24d" stroke="#1b6b2c" stroke-width="3"/>${k > 1 ? '<path d="M-8-4l-7-13 9 5 4-13 5 13 9-5-7 13z" fill="#fcc2d7" stroke="#a61e4d" stroke-width="2"/>' : ''}</g>`).join('')}`;
+  const amplia = mostrar.has('zoom') && fim && mesma;
+  let s = (amplia || (mostrar.has('casas') && fim) ? '' : lagoa) + regua(0, 0) + marca(a, 'A', '#69db7c', '#1b6b2c', 175, 0, 1000) + marca(b, 'B', '#ffa94d', '#a84300', 175, 0, 1000);
   if (mostrar.has('zoom') && fim)
     s += mesma
       ? lupa(1, ini) + regua(1, ini) + marca(a, 'A', '#69db7c', '#1b6b2c', 355, ini, tam) + marca(b, 'B', '#ffa94d', '#a84300', 355, ini, tam)
-      : tx('Partes inteiras diferentes: a régua de cima já decide.', 500, 330, 'p halo');
+      : tx('Partes inteiras diferentes: a régua de cima já decide.', 500, 310, 'p halo');
   if (mostrar.has('casas') && fim) {
     const dif = primeiraCasaDiferente(a, b);
     const colunas = [['unidades', 'Unid.'], ['decimos', 'Déc.'], ['centesimos', 'Cent.']] as const;

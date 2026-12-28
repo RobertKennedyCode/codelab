@@ -112,7 +112,7 @@ const canto = redondo('#c2255c');
 let escala = 56;
 const rotularCanto = arrastavel(cena, canto, {
   rotulo: 'Largura do retângulo',
-  aoPegar: () => (escala = Math.min(56, AREA.w / Math.min(e.n, 12))),
+  aoPegar: () => (escala = Math.min(82, AREA.w / Math.min(e.n, 12))),
   aoArrastar: (p) => arranjar((p.x - AREA.x) / escala),
   aoMover: (dx, dy) => arranjar(e.colunas + dx - dy),
 });

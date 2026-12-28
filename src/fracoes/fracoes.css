@@ -115,7 +115,7 @@ button.palpite[aria-pressed='true'] { background: var(--destaque); color: var(--
   .avatar { width: min(5.5rem, 14cqh); }
   .comparar .inteiros .pizza { width: min(13rem, 46%, 32cqh); }
   .comparar .resultado p { margin-block: 0.25rem; }
-  .comparar .reta { max-width: min(36rem, 70cqh); }
+  .comparar .reta { max-width: min(36rem, 110cqh); }
   .tabuleiro { padding: 0.6rem; }
   .tabuleiro .pizza { width: min(24rem, 46cqh, 90%); }
 }

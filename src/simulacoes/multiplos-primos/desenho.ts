@@ -7,7 +7,7 @@ import { arrumar, classificar, divisores, multiplos, PASSOS_CRIVO, PRIMOS, retan
 export const AREA = { x: 180, y: 90, w: 640, h: 330 };
 export const lado = (n: number, colunas: number) => {
   const { linhas, sobra } = arrumar(n, colunas);
-  return Math.min(56, AREA.w / colunas, AREA.h / (linhas + (sobra ? 1 : 0) || 1));
+  return Math.min(82, AREA.w / colunas, AREA.h / (linhas + (sobra ? 1 : 0) || 1));
 };
 
 const fundoJardim = `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#d8f5a2"/>

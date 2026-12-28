@@ -102,7 +102,7 @@ function letras(n: number, valores: boolean, f: number) {
     const w = largo(q.letras);
     const cor = q.valor >= 900 ? TOM[0] : q.valor >= 90 ? TOM[1] : q.valor >= 9 ? TOM[2] : TOM[3];
     const cai = trecho(f, (i / l.length) * 0.7, (i / l.length) * 0.7 + 0.3);
-    const s = cai > 0 ? `<g transform="translate(0 ${(-26 * (1 - cai)).toFixed(1)})" opacity="${cai}"><rect x="${x}" y="200" width="${w}" height="66" rx="8" fill="${cor[0]}" stroke="${cor[1]}" stroke-width="${q.letras.length > 1 ? 5 : 3}"/>${tx(q.letras, x + w / 2, valores ? 230 : 243, 'g', cor[1])}${valores ? tx(q.valor, x + w / 2, 257, 'p', cor[1]) : ''}</g>` : '';
+    const s = cai > 0 ? `<g transform="translate(0 ${(-26 * (1 - cai)).toFixed(1)})" opacity="${cai}"><rect x="${x}" y="170" width="${w}" height="80" rx="8" fill="${cor[0]}" stroke="${cor[1]}" stroke-width="${q.letras.length > 1 ? 5 : 3}"/>${tx(q.letras, x + w / 2, valores ? 206 : 221, 'g', cor[1])}${valores ? tx(q.valor === 1000 ? 'mil' : q.valor, x + w / 2, 239, 'p', cor[1]) : ''}</g>` : '';
     x += w + 4;
     return s;
   }).join('');
@@ -112,15 +112,15 @@ function letras(n: number, valores: boolean, f: number) {
 export function cenaSistemas(n: number, mostrar: ReadonlySet<string>, f = 1) {
   let s = parede('#f5deb3') + Array.from({ length: 12 }, (_, i) => `<path d="M-2000 ${i * 55}H3000" stroke="#e8c98d" stroke-width="3"/>`).join('');
   const placa = (y: number, h: number, t: string) => `<rect x="150" y="${y}" width="700" height="${h}" rx="14" fill="#fffaf0" stroke="#8a5a22" stroke-width="4"/>${tx(t, 166, y + 30, '', '#5c3a12', 'start')}`;
-  s += placa(30, 110, 'Nosso sistema (base 10, posicional)') + tx(n.toLocaleString('pt-BR'), 500, 115, 'gg');
-  s += placa(164, 110, 'Romano (soma e subtrai letras)') + letras(n, mostrar.has('valores'), f);
-  s += placa(298, 190, 'Egípcio antigo (só soma)');
+  s += placa(16, 100, 'Nosso sistema (base 10, posicional)') + tx(n.toLocaleString('pt-BR'), 500, 98, 'gg');
+  s += placa(126, 134, 'Romano (soma e subtrai letras)') + letras(n, mostrar.has('valores'), f);
+  s += placa(270, 214, 'Egípcio antigo (só soma)');
   const grupos = egipcio(n).filter((g) => g.vezes);
   const simbolos = grupos.reduce((t, g) => t + g.vezes, 0);
   // Tamanho que faz tudo caber em até três fileiras.
   const w = simbolos > 24 ? 32 : 40;
   const fila = simbolos > 24 ? 46 : 52;
-  let [x, y, feitos] = [186, 352, 0];
+  let [x, y, feitos] = [186, 336, 0];
   grupos.forEach(({ valor, vezes }) => {
     if (x + vezes * w > 846) { x = 186; y += fila; }
     for (let k = 0; k < vezes; k++) if (feitos++ / simbolos <= f) s += `<g transform="translate(${x + k * w} ${y + 12}) scale(${w / 28})">${simbolo(valor, 0, 0)}</g>`;

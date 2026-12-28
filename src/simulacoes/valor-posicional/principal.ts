@@ -94,7 +94,7 @@ const alcas = ORDENS.map((o, i) => {
 /* ---------- Painéis ---------- */
 const somar = (rotulo: string, nome: string, ordem: number, sinal: 1 | -1) => {
   const b = botao(rotulo, () => contarUma(ordem, sinal));
-  b.setAttribute('aria-label', nome);
+  b.setAttribute('aria-label', `${rotulo}: ${nome.toLowerCase()}`);
   return b;
 };
 palco.painel('quadro').append(
