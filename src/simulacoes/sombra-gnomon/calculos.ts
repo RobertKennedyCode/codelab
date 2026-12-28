@@ -80,3 +80,6 @@ export function maiorSombra(latitude: number): 'junho' | 'dezembro' | 'iguais' {
   const d = sombraDoMeioDia(latitude, 172).comprimento - sombraDoMeioDia(latitude, 355).comprimento;
   return Math.abs(d) < 0.02 ? 'iguais' : d > 0 ? 'junho' : 'dezembro';
 }
+
+/** Estação no hemisfério sul (o norte tem a oposta), pelas datas usadas aqui. */
+export const estacaoNoSul = (dia: number) => (dia < 80 || dia >= 355 ? 'verão' : dia < 172 ? 'outono' : dia < 264 ? 'inverno' : 'primavera');

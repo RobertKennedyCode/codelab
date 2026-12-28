@@ -1,4 +1,5 @@
 /** Sombra do gnômon (6º ano) na base de palco: ao longo do dia, do ano e a órbita. */
+import { animador, suave } from '../../base/animar';
 import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -24,7 +25,7 @@ const opcoesDia: Array<[string, string]> = [
 ];
 const abas: Aba<Id>[] = [
   { id: 'dia', rotulo: 'Um dia', relogio: relogioDia, mostrar: opcoesDia },
-  { id: 'ano', rotulo: 'Um ano', relogio: relogioAno, mostrar: [...opcoesDia.filter(([id]) => id !== 'marcas'), ['grafico', 'Gráfico do ano']] },
+  { id: 'ano', rotulo: 'Um ano', relogio: relogioAno, mostrar: [...opcoesDia.filter(([id]) => id !== 'marcas'), ['rastro', 'Marcas de cada mês'], ['grafico', 'Gráfico do ano']] },
   { id: 'orbita', rotulo: 'Por quê?', relogio: relogioAno },
   { id: 'desafio', rotulo: 'Desafio', relogio: relogioDia, mostrar: opcoesDia },
 ];
@@ -46,10 +47,12 @@ const palco = montarPalco<Id>(document.body, {
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    anima.parar();
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    anima.parar();
     ({ cidade, diaFixo, horaBase, diaBase, horaDoAno } = inicial);
     novaPrevisao();
     poeDia.definir(PREVISAO_DIA);
@@ -58,6 +61,15 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { cena, mundo, relogio } = palco;
+/** Ao trocar de cidade ou de data, o Sol desliza até o novo lugar. */
+const anima = animador(() => palco.atualizar());
+let deOnde = { lat: 0, dia: 0 };
+function deslizar(mudar: () => void) {
+  const antes = { lat: latitude(), dia: diaFixo };
+  mudar();
+  deOnde = antes;
+  anima.tocar(1100);
+}
 
 const defs = svg('defs');
 defs.innerHTML = DEFS;
@@ -72,6 +84,7 @@ const diaDoAno = () => ((diaBase - 1 + relogio.tempo) % 365) + 1;
 const desenhoMundo = svg('g');
 const sol = svg('g', {}, svg('circle', { class: 'sol-pega', r: 34 }));
 function irParaHora(h: number) {
+  anima.parar();
   horaBase = Math.min(17.95, Math.max(6, h));
   relogio.voltar();
 }
@@ -94,17 +107,15 @@ mundo.append(desenhoMundo, sol);
 /* ---------- Painéis ---------- */
 const escolhasCidade = (['dia', 'ano'] as const).map((aba) => {
   const e = escolha<Cidade>('Cidade', `cidade-${aba}`, CIDADES.map((c) => [c.id, c.nome]), (v) => {
-    cidade = v;
+    deslizar(() => { cidade = v; });
     novaPrevisao();
-    palco.atualizar();
   });
   e.grupo.classList.add('cidade');
   palco.painel(aba).append(e.grupo);
   return e;
 });
 const escolhaData = escolha<string>('Data', 'data', DATAS.map((d) => [String(d.dia), d.nome]), (v) => {
-  diaFixo = Number(v);
-  palco.atualizar();
+  deslizar(() => { diaFixo = Number(v); });
 });
 escolhaData.grupo.classList.add('data');
 const leitura = el('p', { class: 'medida' });
@@ -158,6 +169,7 @@ palco.painel('orbita').append(
 
 /* ---------- Desafios ---------- */
 const comecar = (h: number, dia: number, c: Cidade = 'saopaulo') => () => {
+  anima.parar();
   cidade = c;
   diaFixo = dia;
   horaBase = h;
@@ -180,10 +192,11 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
   abaAtual = aba;
   const doDia = aba === 'dia' || aba === 'desafio';
   const hora = doDia ? horaAgora() : horaDoAno;
-  const dia = doDia ? diaFixo : Math.floor(diaDoAno());
-  const lat = latitude();
+  const g = anima.ativo ? suave(anima.f) : 1;
+  const dia = doDia ? Math.round(deOnde.dia + (diaFixo - deOnde.dia) * g) : Math.floor(diaDoAno());
+  const lat = deOnde.lat + (latitude() - deOnde.lat) * g;
   desenhoMundo.innerHTML = aba === 'orbita'
-    ? orbita(dia)
+    ? orbita(dia, latitude(), CIDADES.find((c) => c.id === cidade)!.nome.replace(/ \(.*/, ''))
     : cenaPatio({ latitude: lat, dia, hora, mostrar: doDia ? mostrar : new Set([...mostrar].filter((m) => m !== 'marcas')) }) + (aba === 'ano' && mostrar.has('grafico') ? grafico(lat, dia) : '');
   const [x, y] = noCeu(posicaoDoSol(lat, dia, hora));
   sol.setAttribute('display', doDia ? 'inline' : 'none');
@@ -194,7 +207,7 @@ function desenhar({ aba, mostrar }: Quadro<Id>) {
   escolhaData.marcar(String(diaFixo));
   ctrlHora.definir(horaDoAno);
   const s = sombra(posicaoDoSol(lat, dia, hora));
-  const para = Number.isFinite(s.comprimento) ? `sombra para ${rumo(s.leste, s.norte)}` : 'Sol no horizonte';
+  const para = Number.isFinite(s.comprimento) ? `sombra ${rumo(s.leste, s.norte).replace(/^(?!quase)/, 'para ')}` : 'Sol no horizonte';
   const marco = DATAS.find((d) => d.dia === diaFixo)!.marco;
   leitura.textContent = `${horaEscrita(hora)} · ${marco}`;
   leituraAno.textContent = `${dataDoDia(dia)} às ${horaDoAno}h · ${para}`;

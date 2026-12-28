@@ -1,4 +1,5 @@
 /** Rochas e fósseis (6º ano): fossilização, leitura de camadas e ciclo das rochas. */
+import { animador } from '../../base/animar';
 import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -6,7 +7,7 @@ import { arrastavel, preverObservarExplicar, trilhaDeDesafios, type Pergunta } f
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { COLUNA, DURACAO, faseEm, idadeEscrita, PROCESSOS, ROCHAS, type Destino, type Processo, type Rocha } from './calculos';
-import { amostra, cenaCiclo, cenaColuna, cenaLago, POSTOS } from './desenho';
+import { amostra, cenaCiclo, cenaColuna, cenaLago, mudanca, POSTOS } from './desenho';
 import './estilo.css';
 
 type Id = 'fossil' | 'camadas' | 'rochas' | 'desafio';
@@ -43,11 +44,13 @@ const palco = montarPalco<Id>(document.body, {
   ] satisfies Aba<Id>[],
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     onde = { ...INICIO };
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     destino = 'soterrado';
     picareta = 4;
     abertas.clear();
@@ -59,6 +62,12 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { mundo, relogio } = palco;
+const anima = animador(() => palco.atualizar());
+/** O que está em movimento: um golpe, as camadas chegando ou a rocha mudando. */
+let acao: 'golpe' | 'deposito' | 'rocha' | null = null;
+let mudando: { processo: Processo; antes: Rocha; de: { x: number; y: number } } | null = null;
+function parar() { acao = null; mudando = null; anima.parar(); }
+function fazer(qual: NonNullable<typeof acao>, ms: number) { anima.parar(); acao = qual; anima.tocar(ms, () => { acao = null; mudando = null; }); }
 
 /* ---------- Peças arrastáveis ---------- */
 const desenhoMundo = svg('g');
@@ -71,9 +80,13 @@ mundo.append(desenhoMundo, pedra, pica);
 
 const camadaEmY = (y: number) => Math.min(4, Math.max(0, Math.floor((570 - y) / 100)));
 function cavar(i: number) {
-  picareta = Math.min(4, Math.max(0, i));
+  const nova = Math.min(4, Math.max(0, i));
+  const jaVista = nova === picareta && abertas.has(COLUNA[nova].id);
+  if (acao === 'deposito') parar();
+  picareta = nova;
   abertas.add(COLUNA[picareta].id);
-  palco.atualizar();
+  if (jaVista) palco.atualizar();
+  else fazer('golpe', 750);
 }
 const rotularPica = arrastavel(palco.cena, pica, {
   rotulo: 'Picareta',
@@ -83,11 +96,14 @@ const rotularPica = arrastavel(palco.cena, pica, {
 });
 
 function transformar(p: Processo) {
+  mudando = { processo: p, antes: rocha, de: { ...onde } };
   rocha = PROCESSOS[p].resultado;
   onde = { ...INICIO };
-  palco.atualizar();
+  fazer('rocha', 3400);
 }
 function moverPedra(x: number, y: number) {
+  // Enquanto a rocha muda, ela não é arrastada.
+  if (acao === 'rocha') return;
   onde = { x: Math.min(780, Math.max(220, x)), y: Math.min(520, Math.max(90, y)) };
   const destinoDaPedra = (Object.keys(POSTOS) as Processo[]).find((k) => Math.hypot(onde.x - POSTOS[k].x, onde.y - POSTOS[k].y) < 95);
   if (destinoDaPedra) transformar(destinoDaPedra);
@@ -121,9 +137,12 @@ const P_FOSSIL: Pergunta = { pergunta: 'Em que situação o peixe tem mais chanc
 palco.rodape('fossil').append(secao('Investigar: prever e observar', false, poeFossil.caixa));
 
 /* ---------- Camadas ---------- */
+const depositar = el('button', { type: 'button' }, '▶ Ver as camadas se formarem');
+depositar.addEventListener('click', () => { abertas.clear(); picareta = 4; fazer('deposito', 7000); });
 const achado = el('p', { class: 'explicacao', 'aria-live': 'polite' });
-palco.painel('camadas').append(el('p', { class: 'observacao' }, 'Arraste a picareta (ou use ↑ ↓) para descobrir os fósseis.'), achado);
+palco.painel('camadas').append(el('p', { class: 'observacao' }, 'Arraste a picareta (ou use ↑ ↓) para descobrir os fósseis.'), depositar, achado);
 const poeCamadas = preverObservarExplicar('▶ Cavar tudo e observar', () => {
+  parar();
   COLUNA.forEach((c) => abertas.add(c.id));
   picareta = 0;
   palco.atualizar();
@@ -150,6 +169,7 @@ function novasPrevisoes() {
 
 /* ---------- Desafios ---------- */
 const vista = (v: typeof desafioVista) => () => {
+  parar();
   desafioVista = v;
   destino = 'soterrado';
   abertas.clear();
@@ -177,10 +197,11 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   abaAtual = aba;
   const v = aba === 'desafio' ? desafioVista : aba;
   passarDesafio.hidden = desafioVista !== 'fossil';
-  desenhoMundo.innerHTML = v === 'fossil' ? cenaLago(destino, tempo, mostrar) : v === 'camadas' ? cenaColuna(picareta, abertas, mostrar) : cenaCiclo(tempo, mostrar, rocha);
-  pica.setAttribute('display', v === 'camadas' ? 'inline' : 'none');
-  pica.setAttribute('transform', `translate(770 ${520 - picareta * 100})`);
-  pedra.setAttribute('display', v === 'rochas' ? 'inline' : 'none');
+  desenhoMundo.innerHTML = v === 'fossil' ? cenaLago(destino, tempo, mostrar) : v === 'camadas' ? cenaColuna(picareta, abertas, mostrar, { golpe: acao === 'golpe' ? anima.f : 1, deposito: acao === 'deposito' ? anima.f : 1 })
+    : cenaCiclo(tempo, mostrar, rocha) + (acao === 'rocha' && mudando ? mudanca(mudando.processo, mudando.antes, rocha, mudando.de, anima.f, anima.f * 6) : '');
+  pica.setAttribute('display', v === 'camadas' && acao !== 'deposito' ? 'inline' : 'none');
+  pica.setAttribute('transform', `translate(${acao === 'golpe' ? 770 - 40 * Math.sin(Math.PI * Math.min(1, anima.f * 2)) : 770} ${520 - picareta * 100}) rotate(${acao === 'golpe' ? -55 * Math.sin(Math.PI * Math.min(1, anima.f * 2)) : 0})`);
+  pedra.setAttribute('display', v === 'rochas' && acao !== 'rocha' ? 'inline' : 'none');
   pedra.setAttribute('transform', `translate(${onde.x} ${onde.y})`);
   if (figura.dataset.r !== rocha) {
     figura.dataset.r = rocha;

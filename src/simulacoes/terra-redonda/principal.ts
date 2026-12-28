@@ -1,4 +1,5 @@
 /** Terra redonda (6º ano): navio no horizonte, eclipse da Lua e sombras em duas cidades. */
+import { animador, suave } from '../../base/animar';
 import { escolha } from '../../base/controles';
 import { el, svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
@@ -33,18 +34,20 @@ const palco = montarPalco<Id>(document.body, {
     atividade: 'Os grupos escolhem duas evidências e montam um argumento: o que se observa, o que se esperaria em uma Terra plana e o que se esperaria em uma Terra esférica. Ressalvas: a curvatura do desenho é exagerada; a atmosfera curva um pouco a luz e muda a distância em que o navio some; a Terra é levemente achatada nos polos; duas sombras sozinhas também poderiam ser explicadas por um Sol próximo, por isso os cientistas juntam várias evidências (inclusive fotos do espaço).',
   },
   abas: [
-    { id: 'navio', rotulo: 'Navio', relogio: relogio3, mostrar: [['visao', 'Linha de visão'], ['medidas', 'Medidas']] },
+    { id: 'navio', rotulo: 'Navio', relogio: relogio3, mostrar: [['comparar', 'Comparar as duas Terras'], ['visao', 'Linha de visão'], ['medidas', 'Medidas']] },
     { id: 'eclipse', rotulo: 'Eclipse', relogio: relogio3, mostrar: [['nomes', 'Nomes'], ['contorno', 'Contorno da sombra']] },
     { id: 'sombras', rotulo: 'Sombras', mostrar: [['nomes', 'Nomes'], ['medidas', 'Medidas']] },
     { id: 'desafio', rotulo: 'Desafio', relogio: relogio3, mostrar: [['nomes', 'Nomes'], ['medidas', 'Medidas']] },
   ] satisfies Aba<Id>[],
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
+    parar();
     abaAtual = aba;
     navegando = false;
     if (aba === 'desafio') trilha.abrir();
   },
   aoReiniciar: () => {
+    parar();
     ({ forma, km, olho, inclinacao, cidade } = INICIO);
     navegando = false;
     novasPrevisoes();
@@ -53,6 +56,10 @@ const palco = montarPalco<Id>(document.body, {
   },
 });
 const { mundo, relogio } = palco;
+const anima = animador(() => palco.atualizar());
+/** Disco girando ou a conta de Eratóstenes, que continua à vista depois de pronta. */
+let acao: 'girar' | 'conta' | null = null;
+function parar() { acao = null; anima.parar(); }
 
 /* ---------- Arrastáveis ---------- */
 const desenhoMundo = svg('g');
@@ -67,6 +74,7 @@ function moverNavio(d: number) {
 }
 const rotularNavio = arrastavel(palco.cena, barco, { rotulo: 'Navio', aoArrastar: (p) => moverNavio(kmDoX(p.x)), aoMover: (dx, dy) => moverNavio(km + (dx - dy)) });
 function moverCidade(d: number) {
+  parar();
   cidade = Math.min(900, Math.max(200, Math.round(d / 50) * 50));
   palco.atualizar();
 }
@@ -76,6 +84,7 @@ const rotularCidade = arrastavel(palco.cena, estacaB, { rotulo: 'Cidade B', aoAr
 const menus: Array<{ marcar: (f: Forma) => void }> = [];
 const menuForma = (aba: Id) => {
   const m = escolha<Forma>('Modelo de Terra', `forma-${aba}`, [['esfera', 'Redonda'], ['disco', 'Plana']], (f) => {
+    parar();
     forma = f;
     palco.atualizar();
   });
@@ -111,6 +120,7 @@ function eclipsar() {
   else relogio.tocar();
 }
 const novaInclinacao = () => deslizante('Girar a Terra', { min: 0, max: 85, passo: 5 }, (v) => `${v}°`, (v) => {
+  parar();
   inclinacao = v;
   palco.atualizar();
 });
@@ -119,8 +129,11 @@ const ctrlGiroDesafio = novaInclinacao();
 const botaoEclipse = el('button', { type: 'button' }, 'Passar a Lua na sombra');
 botaoEclipse.addEventListener('click', eclipsar);
 const notaEclipse = el('p', { class: 'explicacao', 'aria-live': 'polite' });
-palco.painel('eclipse').append(menuForma('eclipse'), ctrlGiro.caixa, botaoEclipse, notaEclipse);
+const botaoGirar = el('button', { type: 'button' }, 'Girar o disco sozinho');
+botaoGirar.addEventListener('click', () => { parar(); inclinacao = 0; relogio.irPara(VIAGEM / 2); acao = 'girar'; anima.tocar(6000, () => { acao = null; }); });
+palco.painel('eclipse').append(menuForma('eclipse'), ctrlGiro.caixa, botaoGirar, botaoEclipse, notaEclipse);
 const poeEclipse = preverObservarExplicar('▶ Girar o disco e observar', () => {
+  parar();
   forma = 'disco';
   inclinacao = 75;
   relogio.irPara(VIAGEM / 2);
@@ -129,8 +142,10 @@ const P_ECLIPSE: Pergunta = { pergunta: 'Se a Terra fosse um disco virado de lad
 palco.rodape('eclipse').append(secao('Investigar: prever e observar', false, poeEclipse.caixa));
 
 const ctrlCidade = deslizante('Distância entre A e B', { min: 200, max: 900, passo: 50 }, (v) => `${v} km`, moverCidade);
+const botaoConta = el('button', { type: 'button' }, '▶ Dar a volta na Terra');
+botaoConta.addEventListener('click', () => { parar(); forma = 'esfera'; acao = 'conta'; anima.tocar(7000); });
 const notaSombras = el('p', { class: 'explicacao' }, 'Meio-dia nas duas cidades. Os raios do Sol chegam praticamente paralelos. Há mais de 2 mil anos, Eratóstenes usou essa ideia para calcular o tamanho da Terra.');
-palco.painel('sombras').append(menuForma('sombras'), ctrlCidade.caixa, notaSombras);
+palco.painel('sombras').append(menuForma('sombras'), ctrlCidade.caixa, botaoConta, notaSombras);
 const poeSombras = preverObservarExplicar('▶ Medir e observar', () => {
   forma = 'esfera';
   const caixa = [...document.querySelectorAll<HTMLInputElement>('.tela-mostrar input')][1];
@@ -147,6 +162,7 @@ function novasPrevisoes() {
 
 /* ---------- Desafios ---------- */
 const vista = (v: typeof desafioVista, f: Forma = 'esfera') => () => {
+  parar();
   desafioVista = v;
   forma = f;
   km = 4;
@@ -175,7 +191,8 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   if (navegando && v === 'navio') km = Math.round((3 + (21 * tempo) / VIAGEM) * 10) / 10;
   // A sombra atravessa a Lua conforme o tempo.
   const passagem = tempo / VIAGEM;
-  desenhoMundo.innerHTML = v === 'navio' ? cenaNavio(forma, km, olho, tempo, mostrar) : v === 'eclipse' ? cenaEclipse(forma, inclinacao, passagem, mostrar) : cenaSombras(forma, cidade, mostrar);
+  const giroAgora = acao === 'girar' ? 85 * suave(1 - Math.abs(1 - 2 * anima.f)) : inclinacao;
+  desenhoMundo.innerHTML = v === 'navio' ? cenaNavio(forma, km, olho, tempo, mostrar) : v === 'eclipse' ? cenaEclipse(forma, giroAgora, passagem, mostrar) : cenaSombras(forma, cidade, mostrar, acao === 'conta' && v === 'sombras' ? anima.f : undefined);
   barco.setAttribute('display', v === 'navio' ? 'inline' : 'none');
   barco.setAttribute('transform', `translate(${xDoKm(km)} ${marY(xDoKm(km), forma)})`);
   estacaB.setAttribute('display', v === 'sombras' ? 'inline' : 'none');
@@ -188,13 +205,13 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   desafioKm.caixa.hidden = desafioVista !== 'navio';
   ctrlGiroDesafio.caixa.hidden = desafioVista !== 'eclipse';
   ctrlOlho.definir(olho);
-  ctrlGiro.definir(inclinacao);
+  ctrlGiro.definir(Math.round(giroAgora / 5) * 5);
   ctrlGiroDesafio.definir(inclinacao);
-  ctrlGiro.caixa.hidden = forma === 'esfera';
+  ctrlGiro.caixa.hidden = botaoGirar.hidden = forma === 'esfera';
   ctrlCidade.definir(cidade);
   const some = forma === 'esfera' ? escondido(km, olho) : 0;
   escrever(notaNavio, some <= 0 ? 'O navio aparece inteiro.' : some < ALTURA_NAVIO ? 'A parte de baixo do navio está escondida.' : 'O navio sumiu atrás da curva do mar.');
-  escrever(notaEclipse, forma === 'esfera' ? 'Observe o contorno da sombra na Lua.' : achatamentoDaSombra(forma, inclinacao) > 0.95 ? 'De frente, o disco também faz sombra redonda. Gire-o!' : 'Girado, o disco faz sombra achatada.');
+  escrever(notaEclipse, forma === 'esfera' ? 'Observe o contorno da sombra na Lua.' : achatamentoDaSombra(forma, giroAgora) > 0.95 ? 'De frente, o disco também faz sombra redonda. Gire-o!' : 'Girado, o disco faz sombra achatada.');
 }
 
 novasPrevisoes();

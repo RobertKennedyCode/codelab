@@ -1,5 +1,5 @@
 /** Pátio em vista oblíqua, caminho do Sol no céu, órbita da Terra e gráfico do ano. */
-import { dataDoDia, declinacao, horaEscrita, posicaoDoSol, sombra, sombraDoMeioDia, type Sol } from './calculos';
+import { dataDoDia, declinacao, estacaoNoSul, horaEscrita, posicaoDoSol, sombra, sombraDoMeioDia, type Sol } from './calculos';
 
 const C = { x: 500, y: 430 };
 /** Raio da cúpula do céu e do chão, em unidades do desenho. */
@@ -48,6 +48,13 @@ function ponta(sol: Sol): [number, number] | null {
   return projetar(s.leste * METRO * k, s.norte * METRO * k);
 }
 
+/** Escola, árvores e pássaros ao fundo, longe do pátio. */
+const paisagem = (y: number, hora: number) => `<g stroke="#14182b" stroke-width="2.5"><rect x="690" y="${y - 46}" width="130" height="46" fill="#ffe8cc"/><path d="M680 ${y - 46}L755 ${y - 78} 830 ${y - 46}z" fill="#e8590c"/>${[704, 732, 776, 800].map((x) => `<rect x="${x}" y="${y - 34}" width="14" height="16" fill="#a5d8ff"/>`).join('')}<rect x="750" y="${y - 28}" width="16" height="28" fill="#8d6e47"/></g>
+  ${[170, 208, 250, 868].map((x, i) => `<path d="M${x} ${y + 3}v-22" stroke="#7a4a21" stroke-width="6"/><circle cx="${x}" cy="${y - 32}" r="${19 + (i % 2) * 5}" fill="#37b24d" stroke="#1b6b2c" stroke-width="2.5"/>`).join('')}
+  ${[0, 1, 2].map((i) => { const b = 8 + 5 * Math.sin(hora * 40 + i); return `<path d="M${((hora * 60 + i * 38) % 1100) - 50} ${150 + i * 14}q9 ${-b} 16 0q7 ${-b} 16 0" fill="none" stroke="#343a40" stroke-width="3.5" stroke-linecap="round"/>`; }).join('')}`;
+/** Estudante que acompanha a sombra, fora do pátio. */
+const estudante = `<g transform="translate(180 520)" stroke="#14182b" stroke-width="3" stroke-linejoin="round"><path d="M-10 40V0M10 40V0" stroke="#343a40" stroke-width="13" stroke-linecap="round"/><path d="M-20 6q0-50 20-50t20 50z" fill="#4263eb"/><path d="M16-32L46-14" stroke="#8d5a3b" stroke-width="10" stroke-linecap="round"/><rect x="38" y="-34" width="30" height="36" rx="3" fill="#fff"/><path d="M44-24h18M44-16h18M44-8h12" stroke-width="2"/><circle cy="-62" r="19" fill="#8d5a3b"/><path d="M-19-64q0-24 19-23t19 23q-10-10-20-8t-18 8z" fill="#111"/><circle cx="7" cy="-61" r="2" fill="#111"/></g>`;
+
 export interface Cena {
   latitude: number;
   dia: number;
@@ -84,6 +91,14 @@ export function cenaPatio({ latitude, dia, hora, mostrar }: Cena) {
         return texto(String(t), x, y + 7, 'style="font-size:26px"');
       }).join('')
     : '';
+  // Ponta da sombra no dia 21 de cada mês, sempre na mesma hora.
+  const rastro = mostrar.has('rastro')
+    ? [21, 52, 80, 111, 141, 172, 202, 233, 264, 294, 325, 355].map((d) => {
+        const q = ponta(posicaoDoSol(latitude, d, hora));
+        const nome = d === 172 ? 'jun' : d === 355 ? 'dez' : '';
+        return q ? `<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="${d <= dia ? '#e8590c' : '#fff'}" stroke="#a84300" stroke-width="2.5"/>${nome ? texto(nome, q[0] + 38, q[1] + 7) : ''}` : '';
+      }).join('')
+    : '';
   let angulo = '';
   if (mostrar.has('angulo') && p && sol.altura > 0) {
     const topo = projetar(0, 0, METRO);
@@ -94,11 +109,11 @@ export function cenaPatio({ latitude, dia, hora, mostrar }: Cena) {
   return `<rect x="-2000" y="-2000" width="5000" height="${chaoY + 2000}" fill="${ceu}"/><rect x="-2000" y="${chaoY - 70}" width="5000" height="70" fill="${horizonte}" opacity=".7"/>
     ${nuvem(100, 70)}${nuvem(620, 130)}
     <rect x="-2000" y="${chaoY}" width="5000" height="3000" fill="#7cb342"/>
-    <path d="M-2000 ${chaoY}H150q60-46 130 0 80-30 150 0 100-52 180 0 90-24 160 0 60-40 110 0H3000z" fill="#5c8d2f"/>
+    <path d="M-2000 ${chaoY}H150q60-46 130 0 80-30 150 0 100-52 180 0 90-24 160 0 60-40 110 0H3000z" fill="#5c8d2f"/>${paisagem(chaoY, hora)}${estudante}
     <ellipse cx="${C.x}" cy="${C.y}" rx="${R}" ry="${R * 0.45}" fill="#e9d8a6" stroke="#a98f55" stroke-width="6"/>
     <path d="M${projetar(-R, 0)}L${projetar(R, 0)}M${projetar(0, -R)}L${projetar(0, R)}" stroke="#a98f55" stroke-width="2" stroke-dasharray="6 8"/>
     <ellipse cx="${C.x}" cy="${C.y}" rx="${METRO}" ry="${METRO * 0.45}" fill="none" stroke="#a98f55" stroke-width="2"/>
-    ${comparar}${trajetoria}${cardeais}${sombraSvg}${marcas}
+    ${comparar}${trajetoria}${cardeais}${sombraSvg}${marcas}${rastro}
     <rect x="${C.x - 7}" y="${C.y - METRO * 0.9}" width="14" height="${METRO * 0.9}" fill="url(#g-vara)" stroke="#3b2510" stroke-width="2"/><ellipse cx="${C.x}" cy="${C.y - METRO * 0.9}" rx="7" ry="3.5" fill="#e6c08c" stroke="#3b2510"/>
     ${angulo}
     ${sol.altura > -3 ? `<circle cx="${sx}" cy="${sy}" r="52" fill="url(#g-sol)"/>${raios}<circle cx="${sx}" cy="${sy}" r="20" fill="#ffd43b" stroke="#f08c00" stroke-width="3"/>` : ''}
@@ -107,7 +122,17 @@ export function cenaPatio({ latitude, dia, hora, mostrar }: Cena) {
 }
 
 /** Terra em quatro posições da órbita, vista de cima e um pouco de lado; o eixo não muda de direção. */
-export function orbita(dia: number) {
+export function orbita(dia: number, latitude: number, cidade: string) {
+  // De perto: o Sol à esquerda, a Terra inclinada e a vara da cidade ao meio-dia.
+  const decl = declinacao(dia);
+  const [gx, gy, gr] = [252, 142, 56];
+  const f = latitude * rad;
+  const [vx, vy] = [-Math.cos(f), -Math.sin(f)];
+  const perto = `<g transform="translate(0 -44)"><rect x="142" y="58" width="196" height="196" rx="14" fill="#14182b" stroke="#748ffc" stroke-width="3"/>${[-40, -14, 12, 38].map((d) => `<path d="M150 ${gy + d}h36m-9-6l9 6-9 6" fill="none" stroke="#ffd43b" stroke-width="4"/>`).join('')}
+    <circle cx="${gx}" cy="${gy}" r="${gr}" fill="#1c3d6e"/><path d="M${gx} ${gy - gr}A${gr} ${gr} 0 0 0 ${gx} ${gy + gr}z" fill="#74c0fc"/>
+    <g transform="translate(${gx} ${gy}) rotate(${(-decl).toFixed(2)})"><path d="M0-72V72" stroke="#fff" stroke-width="3"/><path d="M${-gr} 0H${gr}" stroke="#ffd43b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M${vx * gr} ${vy * gr}l${vx * 24} ${vy * 24}" stroke="#ff6b6b" stroke-width="7" stroke-linecap="round"/></g>
+    <text x="240" y="240" text-anchor="middle" fill="#fff">${cidade}, 12h</text></g>`;
+  const estacao = `<text x="752" y="92" text-anchor="middle" fill="#bac8ff">no hemisfério sul</text><text x="752" y="126" text-anchor="middle" fill="#fff" style="font-size:28px">${estacaoNoSul(dia)}</text>`;
   const onde = (d: number): [number, number] => {
     const a = (2 * Math.PI * (d - 172)) / 365;
     return [500 - 250 * Math.cos(a), 300 + 140 * Math.sin(a)];
@@ -116,7 +141,7 @@ export function orbita(dia: number) {
     // Metade voltada para o Sol iluminada.
     const rumoSol = (Math.atan2(300 - y, 500 - x) * 180) / Math.PI;
     return `<g opacity="${opacidade}"><circle cx="${x}" cy="${y}" r="${r}" fill="#1c3d6e"/><path transform="rotate(${rumoSol} ${x} ${y})" d="M${x} ${y - r}A${r} ${r} 0 0 1 ${x} ${y + r}Z" fill="#74c0fc"/>
-      <g transform="rotate(${23.44} ${x} ${y})"><path d="M${x} ${y - r - 18}V${y + r + 18}" stroke="#fff" stroke-width="4"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.3}" fill="none" stroke="#ffd43b" stroke-width="2"/><text x="${x}" y="${y - r - 22}" text-anchor="middle" fill="#fff" style="font-size:16px">N</text></g></g>`;
+      <g transform="rotate(${23.44} ${x} ${y})"><path d="M${x} ${y - r - 18}V${y + r + 18}" stroke="#fff" stroke-width="4"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.3}" fill="none" stroke="#ffd43b" stroke-width="2"/><text x="${x}" y="${y - r - 22}" text-anchor="middle" fill="#fff">N</text></g></g>`;
   };
   const [x, y] = onde(dia);
   const estrelas = Array.from({ length: 60 }, (_, i) => `<circle cx="${((i * 173) % 1200) - 100}" cy="${(i * 89) % 600}" r="1.4" fill="#fff" opacity=".6"/>`).join('');
@@ -128,9 +153,9 @@ export function orbita(dia: number) {
       return terra(a, b, 22, 0.35) + `<text x="${a}" y="${b + 62}" text-anchor="middle" fill="#fff">${n}</text>`;
     }).join('')}
     ${terra(x, y, 34, 1)}
-    <text x="500" y="40" text-anchor="middle" fill="#fff" style="font-size:24px">${dataDoDia(dia)}</text>
+    ${perto}${estacao}<text x="500" y="40" text-anchor="middle" fill="#fff" style="font-size:24px">${dataDoDia(dia)}</text>
     <text x="500" y="540" text-anchor="middle" fill="#ffd43b">Sol na vertical ao meio-dia na latitude ${Math.abs(declinacao(dia)).toFixed(0)}° ${declinacao(dia) >= 0 ? 'N' : 'S'}</text>
-    <text x="500" y="575" text-anchor="middle" fill="#bac8ff" style="font-size:15px">fora de escala: a distância ao Sol quase não muda</text>`;
+    <text x="500" y="575" text-anchor="middle" fill="#bac8ff">fora de escala: a distância ao Sol quase não muda</text>`;
 }
 
 /** Gráfico do comprimento da sombra do meio-dia ao longo do ano. */

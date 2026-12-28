@@ -1,3 +1,4 @@
+import { estacaoNoSul } from './calculos';
 import { describe, expect, it } from 'vitest';
 import { dataDoDia, declinacao, horaEscrita, maiorSombra, posicaoDoSol, rumo, sombra, sombraDoMeioDia } from './calculos';
 
@@ -41,4 +42,8 @@ describe('Sol e gnômon', () => {
     expect([dataDoDia(1), dataDoDia(172), dataDoDia(355), dataDoDia(366)]).toEqual(['1 de jan', '21 de jun', '21 de dez', '1 de jan']);
     expect(horaEscrita(9.5)).toBe('9h30');
   });
+});
+
+it('estações no hemisfério sul', () => {
+  expect([10, 100, 200, 300, 360].map(estacaoNoSul)).toEqual(['verão', 'outono', 'inverno', 'primavera', 'verão']);
 });
