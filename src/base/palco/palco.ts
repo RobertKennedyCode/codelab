@@ -202,6 +202,15 @@ export function montarPalco<A extends string>(raiz: HTMLElement, opcoes: Opcoes<
     painel: (aba: A) => paineis.get(aba)!,
     /** Área abaixo do painel "Mostrar": investigação, leituras e textos. */
     rodape: (aba: A) => rodapes.get(aba)!,
+    /** Troca de aba pelo código, como se a turma tivesse tocado nela. */
+    irPara: trocarAba,
+    /** Marca ou desmarca uma opção do painel "Mostrar". */
+    marcar(id: string, ligada = true) {
+      if (ligada) marcadas.add(id);
+      else marcadas.delete(id);
+      montarCaixas();
+      desenhar();
+    },
     /** Começa a simulação; chame depois de montar os painéis. */
     iniciar() {
       pronto = true;

@@ -56,6 +56,8 @@ palco.iniciar(); // sempre por último
 | `palco.relogio` | `tocar`, `pausar`, `passo`, `voltar`, `irPara(t)`, `tempo`. |
 | `palco.painel(aba)` | Controles daquela aba, acima do painel "Mostrar". |
 | `palco.rodape(aba)` | Abaixo do "Mostrar": investigação, leituras e textos. |
+| `palco.irPara(aba)` | Troca de aba pelo código. |
+| `palco.marcar(id, ligada)` | Marca ou desmarca uma opção do painel "Mostrar". |
 | `palco.atualizar()` | Redesenha depois de mudar o estado próprio. |
 | `secao(título, aberta, …)` | Bloco recolhível para o painel. |
 

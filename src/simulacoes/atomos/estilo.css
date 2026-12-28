@@ -8,3 +8,10 @@
 .contador button { min-height: 2.75rem; padding: 0; font-size: 1.3rem; }
 .contador output { text-align: center; font-weight: 700; }
 .contadores[hidden] { display: none; }
+.casa { cursor: pointer; }
+.casa:focus { outline: none; }
+.casa:focus-visible { outline: 4px solid #a84300; outline-offset: 1px; }
+.placa-modelo { cursor: pointer; }
+.duas.tabela { display: grid; grid-template-columns: 1fr 1fr; }
+/* No celular o número de cada casa ficaria ilegível: ele aparece no detalhe. */
+@media (max-width: 48rem) { .miudo { display: none; } }
