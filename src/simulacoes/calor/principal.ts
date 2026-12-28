@@ -7,9 +7,11 @@ import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palc
 import { misturar } from '../desafios';
 import { AMBIENTE, aproximar, aquecer, calorRecebido, CONDUTORES, equilibrio, MATERIAIS, temperaturaNaGarrafa, type Barra, type Garrafa, type Material } from './calculos';
 import { cenaAquecer, cenaConducao, cenaConveccao, cenaEquilibrio, cenaGarrafa, cenaIrradiacao, DEFS } from './desenho';
+import { previsao as prever } from '../mat8/ui';
+import { criarMoleculas } from './moleculas';
 import './estilo.css';
 
-type Id = 'aquecer' | 'equilibrio' | 'propagacao' | 'garrafa' | 'desafio';
+type Id = 'moleculas' | 'aquecer' | 'equilibrio' | 'propagacao' | 'garrafa' | 'desafio';
 type Forma = 'conducao' | 'conveccao' | 'irradiacao';
 const inicial = () => ({
   a: 'agua' as Material,
@@ -25,10 +27,11 @@ const inicial = () => ({
   garrafa: { vacuo: false, espelhada: false, tampa: false } as Garrafa,
 });
 let s = inicial();
-let abaAtual: Id = 'aquecer';
+let abaAtual: Id = 'moleculas';
 
 const partes: Array<[string, string]> = [['fluxo', 'Caminho do calor']];
 const abas: Aba<Id>[] = [
+  { id: 'moleculas', rotulo: 'Moléculas', relogio: { duracao: 1e6, porSegundo: 1, passo: 0.1 }, mostrar: [['cores', 'Cor pela rapidez'], ['histograma', 'Gráfico da rapidez'], ['seguir', 'Seguir uma molécula'], ['batidas', 'Batidas nas paredes']] },
   { id: 'aquecer', rotulo: 'Aquecer', relogio: { duracao: 120, porSegundo: 8, passo: 10 }, mostrar: [['temperatura', 'Temperatura'], ['particulas', 'Partículas'], ['energia', 'Energia fornecida']], cronometro: (t) => `${t.toFixed(0)} s` },
   { id: 'equilibrio', rotulo: 'Equilíbrio', relogio: { duracao: 40, porSegundo: 3, passo: 2 }, mostrar: [['particulas', 'Partículas'], ...partes] },
   { id: 'propagacao', rotulo: 'Propagação', relogio: { duracao: 200, porSegundo: 4, passo: 2 }, mostrar: partes, cronometro: (t) => `${t.toFixed(0)} s` },
@@ -43,24 +46,31 @@ const palco = montarPalco<Id>(document.body, {
   roteiro: {
     objetivo: 'Diferenciar temperatura, calor e sensação térmica; reconhecer condução, convecção e irradiação; explicar o equilíbrio térmico e o funcionamento da garrafa térmica.',
     perguntas: [
+      'O que muda nas moléculas quando o gás esquenta: o tamanho, a quantidade ou a rapidez?',
+      'Por que uma lata de aerossol fechada pode estourar perto do fogo?',
       'Recebendo a mesma energia, por que a areia esquenta mais que a água?',
       'Por que o chão de cerâmica parece mais frio que o tapete, se ambos estão à mesma temperatura?',
       'Em que situação o calor deixa de passar de um corpo para outro?',
       'Que caminhos de perda de calor cada parte da garrafa térmica reduz?',
     ],
-    atividade: 'Em grupos, projetar um recipiente que conserve gelo (ou café) com materiais da sala, justificando cada camada. Comparar com um coletor solar: por que fundo preto e tampa de vidro? Relacionar o equilíbrio térmico com a manutenção da temperatura do corpo e dos oceanos. Simplificações: aquecimento sem perdas, tempos da cera e da garrafa em escala ilustrativa, valores arredondados. Cuidado com fogo e líquidos quentes em experimentos reais.',
+    atividade: 'Em grupos, projetar um recipiente que conserve gelo (ou café) com materiais da sala, justificando cada camada. Comparar com um coletor solar: por que fundo preto e tampa de vidro? Relacionar o equilíbrio térmico com a manutenção da temperatura do corpo e dos oceanos. Simplificações: aquecimento sem perdas, tempos da cera e da garrafa em escala ilustrativa, valores arredondados. Cuidado com fogo e líquidos quentes em experimentos reais. Na aba Moléculas, o recipiente tem só algumas dezenas de moléculas, enormes e lentas: em um copo de ar real há mais de um sextilhão, a centenas de metros por segundo. A pressão é relativa, e as moléculas não viram líquido nem quando esfriam muito.',
   },
   abas,
   aoDesenhar: desenhar,
   aoTrocarAba: (aba) => {
     abaAtual = aba;
     if (aba === 'desafio') trilha.abrir();
+    if (aba === 'moleculas' && !semMovimento()) palco.relogio.tocar();
   },
   aoReiniciar: () => {
     s = inicial();
+    moleculas.reiniciar();
+    marcarMoleculas();
+    preverMoleculas.reiniciar();
     for (const p of previsoes) p();
     trilha.reiniciar();
     if (abaAtual === 'desafio') trilha.abrir();
+    if (abaAtual === 'moleculas' && !semMovimento()) palco.relogio.tocar();
   },
 });
 const { cena, mundo } = palco;
@@ -83,6 +93,19 @@ const grupo = <T extends string>(titulo: string, nome: string, itens: Array<[T, 
     mudar();
   });
 const nota = () => el('p', { class: 'medida', 'aria-live': 'polite' });
+
+/* ---------- Moléculas ---------- */
+const grupoMoleculas = svg('g');
+const moleculas = criarMoleculas(cena, grupoMoleculas, () => palco.atualizar(), () => { if (!semMovimento()) palco.relogio.tocar(); });
+palco.painel('moleculas').append(...moleculas.nos);
+const marcarMoleculas = () => { for (const o of ['cores', 'histograma']) palco.marcar(o); };
+const preverMoleculas = prever({ pergunta: 'O recipiente fechado é aquecido. O que acontece com as moléculas?', opcoes: ['Ficam maiores', 'Ficam mais rápidas', 'Aumentam em número'], certa: 1, explicacao: 'Aquecer é dar energia de movimento. As moléculas não crescem nem se multiplicam: correm mais, batem mais vezes e com mais força, e a pressão sobe.' }, () => {
+  moleculas.preparar({ fonte: 1 });
+  marcarMoleculas();
+  mudar();
+  if (!semMovimento()) palco.relogio.tocar();
+}, 'Aquecer e observar');
+palco.rodape('moleculas').append(preverMoleculas.caixa);
 
 /* ---------- Aquecer ---------- */
 const escA = grupo('Recipiente da esquerda', 'mat-a', materiais, (v) => (s.a = v));
@@ -167,13 +190,15 @@ palco.painel('desafio').append(trilha.caixa, protDesafio.caixa);
 
 /* ---------- Desenho ---------- */
 const desenhoMundo = svg('g');
-mundo.append(desenhoMundo);
+mundo.append(desenhoMundo, grupoMoleculas);
 const n1 = (v: number) => v.toFixed(1).replace('.', ',');
 
 function desenhar({ aba, tempo, tocando, mostrar }: Quadro<Id>) {
   abaAtual = aba;
   let html = '';
-  if (aba === 'aquecer') {
+  moleculas.mostrar(aba === 'moleculas');
+  if (aba === 'moleculas') moleculas.desenhar(tempo, mostrar);
+  else if (aba === 'aquecer') {
     const amostras = [{ material: s.a, massa: s.massaA, temp: aquecer(s.a, s.massaA, tempo) }, { material: s.b, massa: s.massaB, temp: aquecer(s.b, s.massaB, tempo) }];
     html = cenaAquecer({ amostras, tempo: tempo / 4, ligado: tocando, mostrar });
     const frase = mostrar.has('energia') ? `Cada recipiente recebeu ${(calorRecebido(tempo) / 1000).toFixed(1).replace('.', ',')} kJ.` : tempo ? 'As chamas são iguais.' : 'Toque ▶ para aquecer.';
@@ -207,5 +232,7 @@ function desenhar({ aba, tempo, tocando, mostrar }: Quadro<Id>) {
 }
 
 palco.rodape('garrafa').append(el('p', { class: 'explicacao' }, 'A garrafa térmica não “produz” calor nem frio: ela só dificulta a troca com o ambiente. Por isso também conserva bebidas geladas.'));
+marcarMoleculas();
 palco.iniciar();
-palco.relogio.pausar();
+if (semMovimento()) palco.relogio.pausar();
+else palco.relogio.tocar();

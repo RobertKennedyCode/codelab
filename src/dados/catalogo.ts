@@ -53,7 +53,7 @@ export const CATALOGO: ItemCatalogo[] = [
   // 7º ano: Ciências
   { id: 'placas-tectonicas', ano: 7, componente: 'Ciências', titulo: 'Placas tectônicas', resumo: 'Mover placas e continentes e ver o que provocam.', habilidades: ['EF07CI15', 'EF07CI16'], pagina: 'placas-tectonicas.html' },
   { id: 'maquinas-simples', pagina: 'maquinas-simples.html', ano: 7, componente: 'Ciências', titulo: 'Máquinas simples', resumo: 'Testar alavancas, roldanas e planos inclinados.', habilidades: ['EF07CI01'] },
-  { id: 'calor', pagina: 'calor.html', ano: 7, componente: 'Ciências', titulo: 'Calor e temperatura', resumo: 'Aquecer materiais e acompanhar a propagação do calor.', habilidades: ['EF07CI02', 'EF07CI03', 'EF07CI04'] },
+  { id: 'calor', pagina: 'calor.html', ano: 7, componente: 'Ciências', titulo: 'Calor e temperatura', resumo: 'Ver as moléculas acelerarem, aquecer materiais e acompanhar o calor.', habilidades: ['EF07CI02', 'EF07CI03', 'EF07CI04'] },
   { id: 'maquinas-termicas', pagina: 'maquinas-termicas.html', ano: 7, componente: 'Ciências', titulo: 'Combustíveis e máquinas térmicas', resumo: 'Comparar máquinas e combustíveis ao longo da história.', habilidades: ['EF07CI05'] },
   { id: 'ecossistemas', pagina: 'ecossistemas.html', ano: 7, componente: 'Ciências', titulo: 'Ecossistemas brasileiros', resumo: 'Explorar os biomas e simular impactos sobre as populações.', habilidades: ['EF07CI07', 'EF07CI08'] },
   { id: 'vacinas', pagina: 'vacinas.html', ano: 7, componente: 'Ciências', titulo: 'Vacinas e saúde pública', resumo: 'Acompanhar a defesa do corpo e o contágio em uma população.', habilidades: ['EF07CI09', 'EF07CI10'] },
@@ -125,4 +125,8 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'equilibrio-quimico', pagina: 'equilibrio-quimico.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Equilíbrio químico', resumo: 'Ver a reação ir e voltar e perturbar o equilíbrio.', habilidades: [] },
   { id: 'fotossintese', pagina: 'fotossintese.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Fotossíntese e respiração', resumo: 'Mudar luz, CO₂ e temperatura e fazer o balanço do dia.', habilidades: [] },
   { id: 'matrizes-transformacoes', pagina: 'matrizes-transformacoes.html', ano: 'EM', componente: 'Matemática', titulo: 'Matrizes e transformações', resumo: 'Girar, refletir e deformar uma figura com matrizes.', habilidades: [] },
+  { id: 'inducao', pagina: 'inducao.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Indução eletromagnética', resumo: 'Mover o ímã, girar o gerador e ajustar o transformador.', habilidades: [] },
+  { id: 'moleculas', pagina: 'moleculas.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Ligações e forma das moléculas', resumo: 'Ligar átomos, girar moléculas e descobrir as polares.', habilidades: [] },
+  { id: 'imunidade', pagina: 'imunidade.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Anticorpos e memória', resumo: 'Encaixar anticorpos e comparar infecção, vacina e soro.', habilidades: [] },
+  { id: 'corpos-redondos', pagina: 'corpos-redondos.html', ano: 'EM', componente: 'Matemática', titulo: 'Cone, cilindro e esfera', resumo: 'Despejar volumes, comparar cortes e achar as cônicas.', habilidades: [] },
 ];
