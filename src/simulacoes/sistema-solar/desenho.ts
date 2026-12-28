@@ -38,7 +38,7 @@ export function orbitas(anos: number, escolhido: string, c: Camera, ver: Readonl
   if (ver.has('orbitas')) g += lista.map((p) => {
     const r = orbita(p.a, c);
     const forte = p.id === escolhido;
-    return `<ellipse cx="${SOL.x}" cy="${SOL.y}" rx="${r.toFixed(1)}" ry="${(r * k).toFixed(1)}" fill="none" stroke="${forte ? '#ffd43b' : '#7f93e6'}" stroke-width="${forte ? 2.5 : 1.3}" opacity="${forte ? 0.9 : 0.55}"/>`;
+    return `<ellipse cx="${SOL.x}" cy="${SOL.y}" rx="${r.toFixed(1)}" ry="${(r * k).toFixed(1)}" fill="none" stroke="${forte ? '#ffd43b' : '#a5b4ff'}" stroke-width="${forte ? 3.5 : 2.2}" opacity="${forte ? 1 : 0.85}"/>`;
   }).join('');
   if (ver.has('cinturao')) {
     const anel = (n: number, a0: number, a1: number, cor: string) => Array.from({ length: n }, (_, i) => {
