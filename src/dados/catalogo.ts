@@ -109,4 +109,8 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'estequiometria', pagina: 'estequiometria.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Estequiometria', resumo: 'Achar o reagente limitante com sanduíches, moléculas e massas.', habilidades: [] },
   { id: 'populacoes', pagina: 'populacoes.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Populações: predador e presa', resumo: 'Acompanhar o crescimento e o ciclo entre preás e jaguatiricas.', habilidades: [] },
   { id: 'exponencial', pagina: 'exponencial.html', ano: 'EM', componente: 'Matemática', titulo: 'Exponencial, logaritmo e juros', resumo: 'Comparar juros, inverter funções e calcular meia-vida.', habilidades: [] },
+  { id: 'orbitas', pagina: 'orbitas.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Gravitação e órbitas', resumo: 'Lançar um satélite e explorar as leis de Kepler.', habilidades: [] },
+  { id: 'cinetica', pagina: 'cinetica.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Velocidade das reações', resumo: 'Testar temperatura, superfície, concentração e catalisador.', habilidades: [] },
+  { id: 'divisao-celular', pagina: 'divisao-celular.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Mitose e meiose', resumo: 'Acompanhar os cromossomos fase a fase e comparar as divisões.', habilidades: [] },
+  { id: 'funcao-quadratica', pagina: 'funcao-quadratica.html', ano: 'EM', componente: 'Matemática', titulo: 'Função quadrática', resumo: 'Mexer nos coeficientes, no vértice e achar a área máxima.', habilidades: [] },
 ];
