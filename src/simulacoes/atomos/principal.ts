@@ -5,8 +5,9 @@ import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
+import { letra } from '../laboratorio';
 import { alcancaveis, descrever, MAX, MOLECULAS, reconhecer, substanciaSimples, VAZIA, type Atomo, type Composicao, type Particula, type Simbolo } from './calculos';
-import { album, atomo, atomoSolto, celula, cenario, detalhe, ficha, galeria, letra, ligada, modelo, particula, PLACA, posicaoDaCasa, soltosNaLente, type Modelo } from './desenho';
+import { album, atomo, atomoSolto, celula, cenario, detalhe, ficha, galeria, ligada, modelo, particula, PLACA, posicaoDaCasa, soltosNaLente, type Modelo } from './desenho';
 import { casa, lugar, MONTAVEIS, NEUTRONS_COMUNS, TABELA, TOTAL } from './elementos';
 import './estilo.css';
 
@@ -89,8 +90,10 @@ function juntarAtomo(s: Simbolo, d: number) {
 /* ---------- Fontes arrastáveis (partículas e átomos) ---------- */
 const parado = svg('g');
 const fundo = svg('g');
+/** Placas da galeria: camada própria, refeita só quando o modelo muda, para o toque não se perder. */
+const placas = svg('g');
 const celulas = svg('g', { role: 'group', 'aria-label': 'Tabela periódica' });
-mundo.append(parado, fundo, celulas);
+mundo.append(parado, fundo, placas, celulas);
 function fonte(x: number, y: number, figura: string, rotulo: string, somar: (d: number) => void) {
   const g = svg('g');
   const movel = svg('g');
@@ -250,18 +253,18 @@ const MODELOS: Array<[Modelo, string, string]> = [
   ['bohr', 'Bohr (1913)', 'Elétrons em níveis de energia; ao descer de nível, emitem luz de cor definida. Funciona bem só para o hidrogênio.'],
   ['quantico', 'Quântico (1926 em diante)', 'Não há trajetória: calcula-se a probabilidade de achar o elétron. É o modelo usado hoje; o nêutron entrou em 1932.'],
 ];
-const menuModelo = escolha<Modelo>('Modelo', 'modelo', MODELOS.map(([id, nome]) => [id, nome]), (id) => {
-  qualModelo = id;
+function trocarModelo(novo: Modelo) {
+  qualModelo = novo;
   r.voltar();
-});
+  if (!semMovimento()) r.tocar();
+}
+const menuModelo = escolha<Modelo>('Modelo', 'modelo', MODELOS.map(([id, nome]) => [id, nome]), (id) => trocarModelo(id));
 const explica = el('p', { class: 'explicacao', 'aria-live': 'polite' });
 palco.painel('modelos').append(menuModelo.grupo, explica);
 // As placas da galeria repetem o menu ao lado, para tocar direto na cena.
-fundo.addEventListener('click', (e) => {
+placas.addEventListener('click', (e) => {
   const id = (e.target as Element).closest('[data-modelo]')?.getAttribute('data-modelo');
-  if (!id) return;
-  qualModelo = id as Modelo;
-  r.voltar();
+  if (id) trocarModelo(id as Modelo);
 });
 const poe = preverObservarExplicar('Disparar e observar', () => {
   qualModelo = 'rutherford';
@@ -310,6 +313,7 @@ function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
   for (const f of fontesAtomo) f.setAttribute('display', vista === 'atomo' ? 'inline' : 'none');
   for (const f of fontesMolecula) f.setAttribute('display', vista === 'moleculas' ? 'inline' : 'none');
   celulas.setAttribute('display', vista === 'tabela' ? 'inline' : 'none');
+  placas.setAttribute('display', vista === 'modelos' ? 'inline' : 'none');
 
   const m = reconhecer(comp);
   if (m) achadas.add(m.formula);
@@ -326,7 +330,11 @@ function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
     desenharTabela(mostrar);
     fundo.innerHTML = detalhe(z, completa, { classes: mostrar.has('classes'), camadas: mostrar.has('camadas') });
   } else if (vista === 'modelos') {
-    fundo.innerHTML = modelo(qualModelo, tempo) + galeria(MODELOS.map(([id, nome]) => [id, nome.split(' (')[0], nome.match(/\d{4}/)![0]]), qualModelo);
+    fundo.innerHTML = modelo(qualModelo, tempo);
+    if (placas.dataset.atual !== qualModelo) {
+      placas.dataset.atual = qualModelo;
+      placas.innerHTML = galeria(MODELOS.map(([id, nome]) => [id, nome.split(' (')[0], nome.match(/\d{4}/)![0]]), qualModelo);
+    }
   } else {
     const soltosNaCena = SIMBOLOS.flatMap((s) => Array.from({ length: comp[s] }, () => s));
     fundo.innerHTML = (m ? ligada(m, tempo) : soltosNaLente(soltosNaCena, tempo, mostrar.has('bracos')))

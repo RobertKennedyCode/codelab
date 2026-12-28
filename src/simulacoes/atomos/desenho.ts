@@ -1,5 +1,6 @@
 /** Átomo, modelos históricos e moléculas, em SVG (texto). */
 import { camadas, LIGACOES, type Atomo, type Molecula, type Simbolo } from './calculos';
+import { bancadaDeMadeira, frasco, letra, livros, parede, placa, tubos } from '../laboratorio';
 import { casa, classe, lugar, MONTAVEIS, NOME_CLASSE, ONDE, TABELA, type Classe } from './elementos';
 
 export const txt = (t: string, x: number, y: number, extra = '') =>
@@ -49,20 +50,6 @@ export function atomo(a: Atomo, t: number, { camadas: comCamadas = false, instav
 
 /* ---------- Laboratório ---------- */
 
-/** Texto liso, com tamanho igual em qualquer tela. */
-export const letra = (t: string, x: number, y: number, tam: number, cor = '#14182b', ancora = 'middle') =>
-  `<text x="${x}" y="${y}" text-anchor="${ancora}" fill="${cor}" style="font-size:${tam}px">${t}</text>`;
-
-const parede = () =>
-  `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#e3ecf7"/><path d="${Array.from({ length: 41 }, (_, i) => `M${-1000 + i * 75} -1000V2000`).join('')}${Array.from({ length: 30 }, (_, i) => `M-2000 ${-995 + i * 75}H3000`).join('')}" stroke="#d2dff0" stroke-width="2"/>`;
-const bancadaDeMadeira = (y = 532) => `<rect x="-2000" y="${y}" width="5000" height="2000" fill="#b77f48"/><rect x="-2000" y="${y}" width="5000" height="12" fill="#d9a066"/>`;
-const frasco = (x: number, base: number, cor: string, nivel = 34) =>
-  `<path d="M${x - 11 - nivel * 0.5} ${base - nivel}h${22 + nivel}l${(52 - nivel) * 0.32} ${nivel - 6}q4 6-5 6H${x - 32}q-9 0-5-6z" fill="${cor}"/><path d="M${x - 10} ${base - 84}v30L${x - 38} ${base - 8}q-4 8 6 8h64q10 0 6-8L${x + 10} ${base - 54}v-30" fill="#fff" fill-opacity=".35" stroke="#5c7c99" stroke-width="3" stroke-linejoin="round"/><path d="M${x - 15} ${base - 85}h30" stroke="#5c7c99" stroke-width="5" stroke-linecap="round"/>`;
-const tubos = (x: number, base: number) =>
-  ['#e8590c', '#2f9e44', '#1c7ed6'].map((cor, i) => `<rect x="${x + i * 26}" y="${base - 50}" width="14" height="44" rx="7" fill="${cor}"/><rect x="${x + i * 26}" y="${base - 82}" width="14" height="76" rx="7" fill="#fff" fill-opacity=".35" stroke="#5c7c99" stroke-width="2.5"/>`).join('')
-  + `<path d="M${x - 14} ${base - 58}h94M${x - 14} ${base - 4}h94M${x - 10} ${base - 58}v54M${x + 76} ${base - 58}v54" stroke="#7a4a21" stroke-width="7" stroke-linecap="round"/>`;
-const livros = (x: number, base: number) =>
-  [['#a51111', 104], ['#2b3fb8', 92], ['#2b8a3e', 112]].map(([cor, l], i) => `<rect x="${x - Number(l) / 2}" y="${base - 22 * (i + 1)}" width="${l}" height="22" rx="3" fill="${cor}" stroke="#14182b" stroke-width="2"/><path d="M${x - Number(l) / 2 + 12} ${base - 22 * i - 11}h${Number(l) * 0.4}" stroke="#fff" stroke-width="3" opacity=".7"/>`).join('');
 const prateleira = (y: number, nome: string) =>
   `<rect x="-60" y="${y}" width="328" height="28" fill="#9a6534"/><rect x="-60" y="${y}" width="328" height="5" fill="#d9a066"/>${letra(nome, 200, y + 22, 21, '#fff')}`;
 const jarro = (y: number, tipo: 'p' | 'n' | 'e') => {
@@ -75,7 +62,6 @@ const jarro = (y: number, tipo: 'p' | 'n' | 'e') => {
 };
 const lente = () =>
   `<path d="M${CENTRO.x - 95} 540l28-44h134l28 44z" fill="#495057" stroke="#14182b" stroke-width="3"/><circle cx="${CENTRO.x}" cy="${CENTRO.y}" r="${RAIO_LENTE + 8}" fill="#adb5bd" stroke="#14182b" stroke-width="4"/><circle cx="${CENTRO.x}" cy="${CENTRO.y}" r="${RAIO_LENTE - 4}" fill="#0b2545" stroke="#14182b" stroke-width="3"/>`;
-const placa = (x: number, y: number, l: number, h: number) => `<rect x="${x}" y="${y}" width="${l}" height="${h}" rx="8" fill="#fff" stroke="#495057" stroke-width="3"/>`;
 export const PLACA = { x: 360, y: 536, l: 300, h: 58 };
 
 /** Partes paradas de cada cena: desenhadas uma vez, quando a cena troca. */
