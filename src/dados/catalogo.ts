@@ -100,4 +100,9 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'hereditariedade', pagina: 'hereditariedade.html', disciplina: 'Biologia', ano: 9, componente: 'Ciências', titulo: 'Hereditariedade', resumo: 'Cruzar características como nos experimentos de Mendel.', habilidades: ['EF09CI08', 'EF09CI09'] },
   { id: 'evolucao', pagina: 'evolucao.html', disciplina: 'Biologia', ano: 9, componente: 'Ciências', titulo: 'Seleção natural', resumo: 'Acompanhar uma população ao longo das gerações.', habilidades: ['EF09CI10', 'EF09CI11'] },
   { id: 'sistema-solar', pagina: 'sistema-solar.html', disciplina: 'Física', ano: 9, componente: 'Ciências', titulo: 'Sistema Solar e estrelas', resumo: 'Comparar distâncias, planetas e a vida das estrelas.', habilidades: ['EF09CI14', 'EF09CI16', 'EF09CI17'] },
+  // Ensino Médio: habilidades a conferir no documento oficial da BNCC.
+  { id: 'projeteis', pagina: 'projeteis.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Lançamento de projéteis', resumo: 'Lançar, medir o alcance e separar os movimentos horizontal e vertical.', habilidades: [] },
+  { id: 'ph', pagina: 'ph.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'pH, diluição e neutralização', resumo: 'Medir o pH, diluir um ácido e acompanhar uma titulação.', habilidades: [] },
+  { id: 'dna-proteina', pagina: 'dna-proteina.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Do DNA à proteína', resumo: 'Transcrever, traduzir e ver o efeito de uma mutação.', habilidades: [] },
+  { id: 'ciclo-trigonometrico', pagina: 'ciclo-trigonometrico.html', ano: 'EM', componente: 'Matemática', titulo: 'Ciclo trigonométrico', resumo: 'Girar um ponto no ciclo e formar os gráficos de seno e cosseno.', habilidades: [] },
 ];

@@ -5,7 +5,8 @@ export type Materia = Componente | Disciplina;
 /** O nome que aparece na tela: no 9º ano, a disciplina no lugar de Ciências. */
 export const materia = (item: ItemCatalogo): Materia => item.disciplina ?? item.componente;
 
-export const ANOS: Ano[] = [6, 7, 8, 9];
+export const ANOS: Ano[] = [6, 7, 8, 9, 'EM'];
+export const nomeDoAno = (ano: Ano) => (ano === 'EM' ? 'Ensino Médio' : `${ano}º ano`);
 
 /** Minúsculas e sem acentos, para a busca. */
 export const normalizar = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();

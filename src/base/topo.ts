@@ -10,10 +10,10 @@ export function criarTopo(titulo: string, roteiro: Roteiro, ficha: FichaBncc) {
     el('h3', {}, 'Objetivo'), el('p', {}, roteiro.objetivo),
     el('h3', {}, 'Perguntas para a turma'), el('ol', {}, ...roteiro.perguntas.map((p) => el('li', {}, p))),
     el('h3', {}, 'Atividade'), el('p', {}, roteiro.atividade),
-    el('h3', {}, `BNCC: ${ficha.habilidades.map((h) => h.codigo).join(', ')}`),
-    el('p', {}, `${ficha.etapa} · ${ficha.ano} · ${ficha.componente}`),
-    el('p', {}, `Unidade temática: ${ficha.unidadeTematica}`),
-    el('p', {}, `Objeto de conhecimento: ${ficha.objeto}`),
+    el('h3', {}, `BNCC: ${ficha.habilidades.map((h) => h.codigo).join(', ') || 'habilidades em conferência'}`),
+    el('p', {}, [ficha.etapa, ficha.ano, ficha.componente].filter(Boolean).join(' · ')),
+    ...(ficha.habilidades.length ? [] : [el('p', {}, 'Os códigos serão incluídos depois de conferidos no documento oficial.')]),
+    ...(ficha.unidadeTematica ? [el('p', {}, `Unidade temática: ${ficha.unidadeTematica}`), el('p', {}, `Objeto de conhecimento: ${ficha.objeto}`)] : []),
     ...ficha.habilidades.map((h) => el('p', {}, el('strong', {}, `(${h.codigo}) `), h.texto)));
   professor.append(botao('Fechar', () => professor.close()));
 

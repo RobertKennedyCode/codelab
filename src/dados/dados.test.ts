@@ -38,7 +38,7 @@ describe('catálogo', () => {
 
   it('aponta só para habilidades do mesmo ano e componente', () => {
     for (const item of CATALOGO) {
-      expect(item.habilidades.length, item.id).toBeGreaterThan(0);
+      if (item.ano !== 'EM') expect(item.habilidades.length, item.id).toBeGreaterThan(0);
       unicos(item.habilidades);
       for (const codigo of item.habilidades) {
         const h = porCodigo.get(codigo);
@@ -66,7 +66,7 @@ describe('catálogo', () => {
 
 describe('9º ano', () => {
   it('toda simulação de Ciências tem disciplina, e só ela', () => {
-    for (const i of CATALOGO) expect(Boolean(i.disciplina)).toBe(i.ano === 9 && i.componente === 'Ciências');
+    for (const i of CATALOGO) expect(Boolean(i.disciplina)).toBe((i.ano === 9 || i.ano === 'EM') && i.componente === 'Ciências');
   });
 });
 

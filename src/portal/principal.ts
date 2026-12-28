@@ -3,7 +3,7 @@ import { el } from '../base/dom';
 import { linkPular } from '../base/marca';
 import { CATALOGO } from '../dados/catalogo';
 import type { Ano, ItemCatalogo } from '../dados/tipos';
-import { ANOS, filtrar, materia, type Materia } from './filtro';
+import { ANOS, filtrar, materia, nomeDoAno, type Materia } from './filtro';
 import { MINIATURAS } from './miniaturas';
 import { sistemaSolar } from './solar';
 import './portal.css';
@@ -53,7 +53,7 @@ const abertura = el(
       'div',
       {},
       el('h1', {}, 'Laboratório virtual de ensino'),
-      el('p', {}, 'Simulações de Matemática, Ciências, Física, Química e Biologia para demonstrar conteúdos em sala de aula, do 6º ao 9º ano, cada uma ligada a habilidades da Base Nacional Comum Curricular.'),
+      el('p', {}, 'Simulações de Matemática, Ciências, Física, Química e Biologia para demonstrar conteúdos em sala de aula, do 6º ano ao Ensino Médio, organizadas pela Base Nacional Comum Curricular.'),
       el('p', { class: 'acoes' }, el('a', { class: 'botao', href: '#catalogo' }, 'Ver simulações'), el('a', { class: 'botao claro', href: '#professor' }, 'Orientações ao professor')),
     ),
     sistemaSolar(),
@@ -69,17 +69,17 @@ function cartao(item: ItemCatalogo, comAno: boolean) {
     el(
       'div',
       {},
-      el('p', { class: 'materia' }, comAno ? `${materia(item)} · ${item.ano}º ano` : materia(item)),
+      el('p', { class: 'materia' }, comAno ? `${materia(item)} · ${nomeDoAno(item.ano)}` : materia(item)),
       el('h3', {}, el('a', { href: `./${item.pagina}` }, item.titulo)),
       el('p', {}, item.resumo),
-      el('p', { class: 'codigos' }, item.habilidades.join(' · ')),
+      el('p', { class: 'codigos' }, item.habilidades.join(' · ') || 'Habilidades da BNCC em conferência'),
     ),
   );
 }
 
 const abasAno = el('div', { class: 'anos', role: 'group', 'aria-label': 'Ano escolar' });
 const botoesAno = ANOS.map((n) => {
-  const b = el('button', { type: 'button' }, `${n}º ano`);
+  const b = el('button', { type: 'button' }, nomeDoAno(n));
   b.addEventListener('click', () => {
     ano = n;
     escolhida = 'Todos';
@@ -101,7 +101,7 @@ const lista = el('div');
 
 function desenhar() {
   const doAno = CATALOGO.filter((i) => i.ano === ano);
-  // A busca olha os quatro anos; sem busca, mostra o ano escolhido.
+  // A busca olha todos os anos; sem busca, mostra o ano escolhido.
   const buscando = busca.value.trim() !== '';
   const base = buscando ? CATALOGO : doAno;
   const nomes = [...new Set(base.map(materia))];
@@ -117,7 +117,7 @@ function desenhar() {
   const onde = escolhida === 'Todos' ? '' : ` em ${escolhida}`;
   contagem.textContent = !disponiveis.length
     ? `Nenhuma simulação encontrada${onde}. Confira a grafia ou tente outro termo.`
-    : `${quantas}${onde}, ${buscando ? 'em todos os anos' : `no ${ano}º ano`}`;
+    : `${quantas}${onde}, ${buscando ? 'em todos os anos' : `no ${nomeDoAno(ano)}`}`;
   // O filtro de matéria pode estar escondendo o que a pessoa procura.
   const fora = escolhida === 'Todos' ? 0 : filtrar(base, 'Todos', busca.value).length - achados.length;
   verTodas.hidden = !(buscando && fora > 0);
@@ -130,7 +130,7 @@ function desenhar() {
             'details',
             { class: 'preparo' },
             el('summary', {}, `Em preparação (${emPreparo.length})`),
-            el('ul', {}, ...emPreparo.map((i) => el('li', {}, `${i.titulo} (${materia(i)}, ${i.ano}º ano) · ${i.habilidades.join(', ')}`))),
+            el('ul', {}, ...emPreparo.map((i) => el('li', {}, `${i.titulo} (${materia(i)}, ${nomeDoAno(i.ano)}) · ${i.habilidades.join(', ')}`))),
           ),
         ]
       : []),

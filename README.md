@@ -17,7 +17,7 @@ Outros comandos: `npm test` (testes), `npm run build` (gera a pasta `dist/`) e `
 
 ## Páginas
 
-`index.html` é o portal, com as áreas do 6º ao 9º ano, busca por título ou código da BNCC e filtro por componente. Itens do catálogo sem `pagina` aparecem como "em construção".
+`index.html` é o portal, com as áreas do 6º ao 9º ano e do Ensino Médio, busca por título ou código da BNCC e filtro por componente. Itens do catálogo sem `pagina` aparecem como "em construção".
 
 | Página | Simulação | Ano | Código em |
 |---|---|---|---|
