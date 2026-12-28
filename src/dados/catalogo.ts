@@ -117,4 +117,8 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'pilhas', pagina: 'pilhas.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Pilhas e eletrólise', resumo: 'Combinar metais, medir a tensão e cobrir uma colher com metal.', habilidades: [] },
   { id: 'genetica-populacoes', pagina: 'genetica-populacoes.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Genética de populações', resumo: 'Calcular genótipos e ver a deriva e a seleção mudarem os alelos.', habilidades: [] },
   { id: 'distribuicao-normal', pagina: 'distribuicao-normal.html', ano: 'EM', componente: 'Matemática', titulo: 'Distribuição normal', resumo: 'Soltar bolinhas, medir áreas da curva e comparar notas.', habilidades: [] },
+  { id: 'som', pagina: 'som.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Som e efeito Doppler', resumo: 'Ver o ar vibrar, ouvir a sirene mudar e medir decibéis.', habilidades: [] },
+  { id: 'solucoes', pagina: 'solucoes.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Soluções e concentração', resumo: 'Preparar, diluir e usar a curva de solubilidade.', habilidades: [] },
+  { id: 'impulso-nervoso', pagina: 'impulso-nervoso.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Impulso nervoso', resumo: 'Disparar um neurônio, comparar fibras e atravessar a sinapse.', habilidades: [] },
+  { id: 'geometria-analitica', pagina: 'geometria-analitica.html', ano: 'EM', componente: 'Matemática', titulo: 'Reta e circunferência no plano', resumo: 'Arrastar pontos, achar equações e descobrir a tangente.', habilidades: [] },
 ];
