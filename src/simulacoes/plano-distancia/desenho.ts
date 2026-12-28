@@ -40,7 +40,7 @@ export function cenaDistancia(a: P, b: P, mostrar: ReadonlySet<string>) {
   s += `<path d="M${xy(a)}L${xy(b)}" stroke="#5f3dc4" stroke-width="6"/>`;
   s += rotulo('A', a, mostrar.has('pares'), '#a61e1e') + rotulo('B', b, mostrar.has('pares'), '#1864ab');
   const { h, v } = catetos(a, b);
-  if (mostrar.has('conta')) s += cartao(180, 556, 640, 40, '#5f3dc4') + tx(`d² = ${h}² + ${v}² = ${h * h + v * v}   d = ${escreverDistancia(a, b)}`, 500, 583, '', '#5f3dc4');
+  if (mostrar.has('conta')) s += cartao(180, 556, 640, 40, '#5f3dc4') + tx(`d² = ${h}² + ${v}² = ${h * h + v * v} · d = ${escreverDistancia(a, b)}`, 500, 583, '', '#5f3dc4');
   return s;
 }
 
@@ -60,7 +60,7 @@ export function cenaMeio(a: P, b: P, palpite: P, t: number, mostrar: ReadonlySet
   if (mostrar.has('medio')) s += `<circle cx="${tela(m).x}" cy="${tela(m).y}" r="10" fill="#2b8a3e" stroke="#fff" stroke-width="3"/>` + rotulo('M', m, true, '#1e6b30');
   if (mostrar.has('conta')) {
     const par = (i: 0 | 1) => `(${num(a[i])} + ${num(b[i])}) ÷ 2 = ${num(m[i])}`.replace('+ −', '− ');
-    s += cartao(180, 556, 640, 40, '#2b8a3e') + tx(`x: ${par(0)}     y: ${par(1)}`, 500, 583, 'p', '#1e6b30');
+    s += cartao(180, 556, 640, 40, '#2b8a3e') + tx(`x: ${par(0)} · y: ${par(1)}`, 500, 583, 'p', '#1e6b30');
   }
   return s;
 }

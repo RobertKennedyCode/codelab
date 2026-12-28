@@ -203,7 +203,7 @@ export function trilhaDeDesafios(lista: Desafio[]) {
     placar();
     if (preparando) d.preparar?.();
   };
-  const proximo = botao('Próximo desafio ➡️', () => mostrar((indice + 1) % lista.length), 'proximo');
+  const proximo = botao('Próximo desafio', () => mostrar((indice + 1) % lista.length), 'proximo');
 
   return {
     caixa: el('section', { class: 'trilha', 'aria-label': 'Desafios' }, estrelas, enunciado, respostas, retorno, proximo),

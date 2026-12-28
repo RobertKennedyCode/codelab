@@ -132,6 +132,7 @@ function previsao(aba: Id, pergunta: Pergunta, preparar: () => void) {
   const poe = preverObservarExplicar('▶ Observar', () => {
     preparar();
     mudar();
+    for (const c of document.querySelectorAll<HTMLInputElement>('.tela-mostrar input')) if (!c.checked) c.click();
     palco.relogio.tocar();
   });
   poe.definir(pergunta);

@@ -49,7 +49,7 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'mosaicos', pagina: 'mosaicos.html', ano: 7, componente: 'Matemática', titulo: 'Polígonos regulares e mosaicos', resumo: 'Ladrilhar o plano e medir os ângulos dos polígonos.', habilidades: ['EF07MA27', 'EF07MA28'] },
   { id: 'area-volume', pagina: 'area-volume.html', ano: 7, componente: 'Matemática', titulo: 'Áreas e volumes', resumo: 'Decompor figuras e empilhar cubos para calcular medidas.', habilidades: ['EF07MA30', 'EF07MA31', 'EF07MA32'] },
   { id: 'estatistica-7', pagina: 'estatistica-7.html', ano: 7, componente: 'Matemática', titulo: 'Média e gráficos de setores', resumo: 'Coletar dados, calcular a média e montar gráficos.', habilidades: ['EF07MA35', 'EF07MA36', 'EF07MA37'] },
-  { id: 'probabilidade-frequencia', ano: 7, componente: 'Matemática', titulo: 'Probabilidade por frequência', resumo: 'Repetir experimentos e estimar chances.', habilidades: ['EF07MA34'] },
+  { id: 'probabilidade-frequencia', pagina: 'probabilidade-frequencia.html', ano: 7, componente: 'Matemática', titulo: 'Probabilidade por frequência', resumo: 'Repetir experimentos e estimar chances.', habilidades: ['EF07MA34'] },
   // 7º ano: Ciências
   { id: 'placas-tectonicas', ano: 7, componente: 'Ciências', titulo: 'Placas tectônicas', resumo: 'Mover placas e continentes e ver o que provocam.', habilidades: ['EF07CI15', 'EF07CI16'], pagina: 'placas-tectonicas.html' },
   { id: 'maquinas-simples', pagina: 'maquinas-simples.html', ano: 7, componente: 'Ciências', titulo: 'Máquinas simples', resumo: 'Testar alavancas, roldanas e planos inclinados.', habilidades: ['EF07CI01'] },
@@ -57,7 +57,7 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'maquinas-termicas', pagina: 'maquinas-termicas.html', ano: 7, componente: 'Ciências', titulo: 'Combustíveis e máquinas térmicas', resumo: 'Comparar máquinas e combustíveis ao longo da história.', habilidades: ['EF07CI05'] },
   { id: 'ecossistemas', pagina: 'ecossistemas.html', ano: 7, componente: 'Ciências', titulo: 'Ecossistemas brasileiros', resumo: 'Explorar os biomas e simular impactos sobre as populações.', habilidades: ['EF07CI07', 'EF07CI08'] },
   { id: 'vacinas', pagina: 'vacinas.html', ano: 7, componente: 'Ciências', titulo: 'Vacinas e saúde pública', resumo: 'Acompanhar a defesa do corpo e o contágio em uma população.', habilidades: ['EF07CI09', 'EF07CI10'] },
-  { id: 'atmosfera', ano: 7, componente: 'Ciências', titulo: 'Ar, efeito estufa e ozônio', resumo: 'Alterar gases da atmosfera e observar os efeitos.', habilidades: ['EF07CI12', 'EF07CI13', 'EF07CI14'] },
+  { id: 'atmosfera', pagina: 'atmosfera.html', ano: 7, componente: 'Ciências', titulo: 'Ar, efeito estufa e ozônio', resumo: 'Alterar gases da atmosfera e observar os efeitos.', habilidades: ['EF07CI12', 'EF07CI13', 'EF07CI14'] },
   // 8º ano: Matemática
   { id: 'reta-equacao', ano: 8, componente: 'Matemática', titulo: 'Equação e reta no plano', resumo: 'Mudar os coeficientes e ver a reta se mover.', habilidades: ['EF08MA07'], pagina: 'reta-equacao.html' },
   { id: 'potencias', pagina: 'potencias.html', ano: 8, componente: 'Matemática', titulo: 'Potências, raízes e notação científica', resumo: 'Escrever números muito grandes ou pequenos e relacionar raízes e potências.', habilidades: ['EF08MA01', 'EF08MA02'] },
@@ -88,8 +88,8 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'circulo-angulos', pagina: 'circulo-angulos.html', ano: 9, componente: 'Matemática', titulo: 'Ângulos e circunferência', resumo: 'Arrastar pontos e comparar ângulos centrais e inscritos.', habilidades: ['EF09MA10', 'EF09MA11'] },
   { id: 'semelhanca', pagina: 'semelhanca.html', ano: 9, componente: 'Matemática', titulo: 'Semelhança de triângulos', resumo: 'Ampliar e reduzir triângulos mantendo os ângulos.', habilidades: ['EF09MA12'] },
   { id: 'plano-distancia', pagina: 'plano-distancia.html', ano: 9, componente: 'Matemática', titulo: 'Distância no plano', resumo: 'Achar ponto médio e distância entre dois pontos.', habilidades: ['EF09MA16'] },
-  { id: 'vistas-volumes', ano: 9, componente: 'Matemática', titulo: 'Vistas e volumes', resumo: 'Girar sólidos, ver as vistas e calcular o volume.', habilidades: ['EF09MA17', 'EF09MA19'] },
-  { id: 'estatistica-9', ano: 9, componente: 'Matemática', titulo: 'Gráficos e probabilidade', resumo: 'Flagrar gráficos enganosos e analisar eventos dependentes.', habilidades: ['EF09MA20', 'EF09MA21', 'EF09MA22', 'EF09MA23'] },
+  { id: 'vistas-volumes', pagina: 'vistas-volumes.html', ano: 9, componente: 'Matemática', titulo: 'Vistas e volumes', resumo: 'Girar sólidos, ver as vistas e calcular o volume.', habilidades: ['EF09MA17', 'EF09MA19'] },
+  { id: 'estatistica-9', pagina: 'estatistica-9.html', ano: 9, componente: 'Matemática', titulo: 'Gráficos e probabilidade', resumo: 'Flagrar gráficos enganosos e analisar eventos dependentes.', habilidades: ['EF09MA20', 'EF09MA21', 'EF09MA22', 'EF09MA23'] },
   // 9º ano: Ciências
   { id: 'luz-cores', disciplina: 'Física', ano: 9, componente: 'Ciências', titulo: 'Luz e cores', resumo: 'Misturar luzes vermelha, verde e azul e iluminar objetos.', habilidades: ['EF09CI04'], pagina: 'luz-cores.html' },
   { id: 'estados-fisicos', pagina: 'estados-fisicos.html', disciplina: 'Química', ano: 9, componente: 'Ciências', titulo: 'Estados físicos', resumo: 'Aquecer e resfriar e ver o movimento das partículas.', habilidades: ['EF09CI01'] },
@@ -97,6 +97,6 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'atomos', pagina: 'atomos.html', disciplina: 'Química', ano: 9, componente: 'Ciências', titulo: 'Átomos e moléculas', resumo: 'Montar átomos e moléculas e comparar os modelos.', habilidades: ['EF09CI03'] },
   { id: 'ondas', pagina: 'ondas.html', disciplina: 'Física', ano: 9, componente: 'Ciências', titulo: 'Ondas e radiações', resumo: 'Percorrer o espectro e ver onde cada radiação é usada.', habilidades: ['EF09CI05', 'EF09CI06', 'EF09CI07'] },
   { id: 'hereditariedade', pagina: 'hereditariedade.html', disciplina: 'Biologia', ano: 9, componente: 'Ciências', titulo: 'Hereditariedade', resumo: 'Cruzar características como nos experimentos de Mendel.', habilidades: ['EF09CI08', 'EF09CI09'] },
-  { id: 'evolucao', disciplina: 'Biologia', ano: 9, componente: 'Ciências', titulo: 'Seleção natural', resumo: 'Acompanhar uma população ao longo das gerações.', habilidades: ['EF09CI10', 'EF09CI11'] },
+  { id: 'evolucao', pagina: 'evolucao.html', disciplina: 'Biologia', ano: 9, componente: 'Ciências', titulo: 'Seleção natural', resumo: 'Acompanhar uma população ao longo das gerações.', habilidades: ['EF09CI10', 'EF09CI11'] },
   { id: 'sistema-solar', pagina: 'sistema-solar.html', disciplina: 'Física', ano: 9, componente: 'Ciências', titulo: 'Sistema Solar e estrelas', resumo: 'Comparar distâncias, planetas e a vida das estrelas.', habilidades: ['EF09CI14', 'EF09CI16', 'EF09CI17'] },
 ];

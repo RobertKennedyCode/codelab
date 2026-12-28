@@ -95,7 +95,7 @@ function programar(comandos: Comando[]) {
 function editorDePrograma() {
   const conta = el('p', { class: 'observacao', 'aria-live': 'polite' });
   const botoes = el('div', { class: 'numeros' },
-    ...(Object.keys(NOMES) as Comando[]).map((c) => botao({ andar: '⬆️ Avançar 1', direita: '↪️ Virar à direita', esquerda: '↩️ Virar à esquerda' }[c], () => programar([...e.comandos, c]), 'opcional')),
+    ...(Object.keys(NOMES) as Comando[]).map((c) => botao({ andar: '↑ Avançar 1', direita: '↱ Virar à direita', esquerda: '↰ Virar à esquerda' }[c], () => programar([...e.comandos, c]), 'opcional')),
     botao('⌫ Apagar último', () => programar(e.comandos.slice(0, -1)), 'opcional'),
     botao('Limpar', () => programar([]), 'opcional'),
     botao('▶ Executar', () => { if (semMovimento()) relogio.irPara(e.comandos.length); else { relogio.voltar(); relogio.tocar(); } }, 'observar'));

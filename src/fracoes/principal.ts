@@ -277,7 +277,7 @@ function desenharPartilha(partilha: Partilha, sabor: Sabor, servido: boolean, al
 
   valoresPizza.pizzas.textContent = String(pizzas);
   valoresPizza.amigos.textContent = String(amigos);
-  servir.textContent = servido ? '↩️ Juntar de novo' : 'Servir os pedaços';
+  servir.textContent = servido ? 'Juntar de novo' : 'Servir os pedaços';
   // Bandeja vazia não ensina nada: some quando tudo foi servido.
   forno.hidden = servido && sobra === 0;
 }
@@ -466,7 +466,7 @@ const entregar = botao('Entregar', () => {
     tabuleiro.animate([{ transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'none' }], { duration: 120, iterations: 3 });
   }
 }, 'grande');
-const proximo = botao('➡️ Próximo pedido', () => {
+const proximo = botao('Próximo pedido', () => {
   const { pedido } = estado.ler();
   estado.mudar({ entregue: false, pedido: (pedido + 1) % PEDIDOS.length });
   entregar.focus();
@@ -491,7 +491,7 @@ function desenharDesafio(indice: number, entregue: boolean) {
   );
   entregar.hidden = entregue;
   proximo.hidden = !entregue;
-  proximo.textContent = prontos === PEDIDOS.length ? 'Jogar de novo' : '➡️ Próximo pedido';
+  proximo.textContent = prontos === PEDIDOS.length ? 'Jogar de novo' : 'Próximo pedido';
   if (entregue) {
     const fim = prontos === PEDIDOS.length ? ' Todos os pedidos entregues!' : '';
     recado.replaceChildren('Pedido certo! ', escrita({ num: escolhidas.size, den: pedido.fatias }), ' é equivalente a ', escrita(pedido), `.${fim}`);

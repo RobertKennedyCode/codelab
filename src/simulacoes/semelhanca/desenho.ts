@@ -98,6 +98,6 @@ export function cenaSombra(sol: number, mostrar: ReadonlySet<string>) {
   const [sx, sy] = [500 - 330 * Math.cos(ang), 300 - 260 * Math.sin(ang)];
   s += `<circle cx="${sx}" cy="${sy}" r="30" fill="#ffd43b" stroke="#e8590c" stroke-width="3"/>`;
   s += tx(mostrar.has('sombras') ? 'pessoa: 1,6 m' : '1,6 m', PESSOA.x, CHAO - h - 14, 'p halo') + tx(mostrar.has('altura') ? 'árvore: 6 m' : 'árvore: ? m', ARVORE.x + 90, CHAO - 6 * METRO + 10, 'halo');
-  if (mostrar.has('conta')) s += cartao(430, 120, 420, 90, '#5f3dc4') + tx(`altura ÷ 1,6 = ${num(sombraDe(6, sol), 1)} ÷ ${num(sombraDe(1.6, sol), 1)}`, 640, 156, 'p', '#5f3dc4') + tx('razão entre as sombras = razão entre as alturas', 640, 188, 'p', '#495057');
+  if (mostrar.has('conta')) s += cartao(430, 40, 420, 90, '#5f3dc4') + tx(`altura ÷ 1,6 = ${num(sombraDe(6, sol), 1)} ÷ ${num(sombraDe(1.6, sol), 1)}`, 640, 76, 'p', '#5f3dc4') + tx('sombras e alturas: mesma razão', 640, 108, 'p', '#495057');
   return s;
 }

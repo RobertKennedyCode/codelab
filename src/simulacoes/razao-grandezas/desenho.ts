@@ -86,7 +86,7 @@ export function cenaMapa(a: { x: number; y: number }, b: { x: number; y: number 
   s += `<path d="M230 120Q330 250 470 260T640 420T780 480" fill="none" stroke="#4dabf7" stroke-width="10" stroke-linecap="round"/>`;
   s += [[300, 390], [345, 420], [610, 170], [660, 200], [520, 380]].map(([x, y]) => `<path d="M${x - 26} ${y}l26-40 26 40z" fill="#8ce99a" stroke="#2b8a3e" stroke-width="2"/>`).join('');
   s += `<path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="#14182b" stroke-width="3" stroke-dasharray="10 7"/>`;
-  s += tx('Porto Azul', a.x, a.y - 30, '', '#14182b') + tx('Serra Alta', b.x, b.y - 30, '', '#14182b');
+  s += tx('Porto Azul', a.x, a.y - 30, '', '#14182b') + tx('Serra Alta', b.x, Math.abs(a.x - b.x) < 170 && Math.abs(a.y - b.y) < 45 ? b.y + 44 : b.y - 30, '', '#14182b');
   s += cartao(170, 522, 250, 68, '#495057') + `<path d="M255 556h${CM}M255 548v16M${255 + CM} 548v16" stroke="#14182b" stroke-width="4"/>` + tx('1 cm', 275, 544, 'p') + tx(`Escala 1 : ${n.toLocaleString('pt-BR')}`, 295, 583, 'p');
   const cm = distanciaNoMapa(a, b);
   if (mostrar.has('mapa')) s += cartao(440, 522, 180, 68, '#495057') + tx('no mapa', 530, 548, 'p') + tx(`${num(cm, 1)} cm`, 530, 578);

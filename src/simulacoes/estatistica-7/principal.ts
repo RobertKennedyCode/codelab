@@ -6,7 +6,7 @@ import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
-import { amostra, METAS, populacao, TOTAL } from './calculos';
+import { amostra, media, METAS, populacao, TOTAL } from './calculos';
 import { cenaAmostra, cenaEquilibrio, cenaNivelar, cenaSetores, COL, ESPORTES, naReta, NOMES, RETA } from './desenho';
 import './estilo.css';
 
@@ -175,8 +175,10 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
     : qual === 'setores' ? cenaSetores(e.votos, ver)
     : cenaAmostra(pop, e.escolhidos, tempo, e.historico, ver));
   alcas.forEach(({ g, rotular }, i) => {
-    g.setAttribute('display', qual === 'nivelar' && (atual === 'desafio' || tempo === 0) ? 'inline' : 'none');
-    g.setAttribute('transform', `translate(${COL.x0 + i * COL.passo + 46} ${COL.chao - e.v[i] * COL.u})`);
+    // A alça acompanha o alto da pilha, mesmo durante a repartição.
+    const alto = e.v[i] + (media(e.v) - e.v[i]) * (atual === 'desafio' ? 0 : tempo);
+    g.setAttribute('display', qual === 'nivelar' ? 'inline' : 'none');
+    g.setAttribute('transform', `translate(${COL.x0 + i * COL.passo + 46} ${COL.chao - alto * COL.u})`);
     rotular(`Livros de ${NOMES[i]}: ${e.v[i]}. Arraste ou use as setas.`);
   });
   apoio.setAttribute('display', qual === 'equilibrio' ? 'inline' : 'none');

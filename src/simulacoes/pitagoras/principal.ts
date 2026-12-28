@@ -188,7 +188,7 @@ estado.observar(({ modo, a, b, t, contar }) => {
   trilha.caixa.hidden = modo !== 'desafio';
   desenharQuadrados(a, b, contar);
   desenharProva(a, b, t);
-  mover.textContent = t < 1 ? '▶️ Mover os triângulos' : '↩️ Voltar os triângulos';
+  mover.textContent = t < 1 ? 'Mover os triângulos' : 'Voltar os triângulos';
   leitura.textContent = contar ? `${a}² + ${b}² = ${a * a + b * b}, então c ${escreverHipotenusa(a, b)}` : modo === 'desafio' ? 'a² + b² = c²' : `a = ${decimal(a)}, b = ${decimal(b)}, c = ?`;
   rotularA(`Vértice do cateto a, medida ${a}. Setas para cima e para baixo.`);
   rotularB(`Vértice do cateto b, medida ${b}. Setas para os lados.`);

@@ -147,7 +147,7 @@ palco.painel('resolver').append(
       palco.atualizar();
     }),
     botao('↶ Recomeçar', () => carregar(e.qual)),
-    botao('➡️ Outra equação', () => carregar(e.qual + 1))),
+    botao('Outra equação', () => carregar(e.qual + 1))),
 );
 
 const poes = {

@@ -96,7 +96,7 @@ const botoesMetodo = METODOS.map(([metodo, rotulo]) => {
   metodos.append(b);
   return [metodo, b] as const;
 });
-const proximo = botao('➡️ Próxima mistura', () => estado.mudar({ metodo: null, desafio: (estado.ler().desafio + 1) % DESAFIOS.length }), 'grande');
+const proximo = botao('Próxima mistura', () => estado.mudar({ metodo: null, desafio: (estado.ler().desafio + 1) % DESAFIOS.length }), 'grande');
 const painelSeparar = el('div', {}, metodos, proximo);
 
 palco.append(telaMisturar, telaSeparar);
@@ -116,7 +116,7 @@ estado.observar(({ modo, a, b, misturado, palpite, desafio, metodo }) => {
   // O mesmo material não pode ser escolhido duas vezes.
   escolhaA.grupo.querySelectorAll('input').forEach((i) => (i.disabled = i.value === b));
   escolhaB.grupo.querySelectorAll('input').forEach((i) => (i.disabled = i.value === a));
-  misturar.textContent = misturado ? '↩️ Separar os potes' : 'Misturar';
+  misturar.textContent = misturado ? 'Separar os potes' : 'Misturar';
   etapas.querySelectorAll('li').forEach((li, i) => li.toggleAttribute('data-atual', i === (misturado ? 2 : 0)));
   pergunta.textContent = `${MATERIAIS[a].nome} + ${MATERIAIS[b].nome}: ${misturado ? 'o que aconteceu?' : 'a mistura será homogênea ou heterogênea?'}`;
   palpites.hidden = misturado;
@@ -149,7 +149,7 @@ estado.observar(({ modo, a, b, misturado, palpite, desafio, metodo }) => {
     botaoMetodo.disabled = acertou;
   });
   proximo.hidden = !acertou;
-  proximo.textContent = desafio === DESAFIOS.length - 1 ? 'Jogar de novo' : '➡️ Próxima mistura';
+  proximo.textContent = desafio === DESAFIOS.length - 1 ? 'Jogar de novo' : 'Próxima mistura';
 
   const chaveSep = `${desafio}-${metodo}`;
   if (chaveSep === desenhoSeparacao) return;

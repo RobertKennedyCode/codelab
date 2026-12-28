@@ -1,0 +1,4 @@
+.tela-painel .planta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tela-painel .planta button { min-width: 0; min-height: 2.75rem; padding: 0; font-weight: 700; background: #fff; color: #14182b; }
+.tela-painel .planta button:not([data-h='0']) { background: #ffd8a8; }
+.giravel { cursor: grab; touch-action: none; }

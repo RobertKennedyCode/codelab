@@ -123,7 +123,7 @@ const previsoes = [p1, p2, p3];
 /* ---------- Desafios ---------- */
 const em = (c: Cena, preparar: () => void) => () => { cenaDesafio = c; relogio.voltar(); preparar(); palco.atualizar(); };
 const trilha = trilhaDeDesafios(misturar([
-  { enunciado: 'deixe A e B a 5 unidades, num segmento inclinado.', explicacao: 'Catetos 3 e 4 (ou 4 e 3): √(9 + 16) = 5.', conferir: () => distancia(s.a, s.b) === 5 && s.a[0] !== s.b[0] && s.a[1] !== s.b[1], preparar: em('distancia', () => { s.a = [-4, -1]; s.b = [2, 1]; }) },
+  { enunciado: 'deixe A e B a 5 unidades, num segmento inclinado.', explicacao: 'Catetos 3 e 4 (ou 4 e 3): √(9 + 16) = 5.', conferir: () => distancia(s.a, s.b) === 5 && s.a[0] !== s.b[0] && s.a[1] !== s.b[1], preparar: em('distancia', () => { s.a = [-4, -2]; s.b = [2, 0]; }) },
   { enunciado: 'A está em (−6; −3). Posicione B para o ponto médio ser (−1; 0).', explicacao: 'Do A ao meio são +5 em x e +3 em y; repetindo, B = (4; 3).', conferir: () => mesmo(s.a, [-6, -3]) && mesmo(s.b, [4, 3]), preparar: em('distancia', () => { s.a = [-6, -3]; s.b = [0, 0]; }) },
   { enunciado: 'forme um triângulo retângulo e isósceles.', explicacao: 'Dois lados de mesmo comprimento e perpendiculares, por exemplo (0; 0), (3; 0) e (0; 3).', conferir: () => { const k = classificar(s.a, s.b, s.c); return k.retangulo && k.lados === 'isósceles'; }, preparar: em('figuras', () => { s.a = [-4, -2]; s.b = [3, -2]; s.c = [1, 3]; }) },
   { enunciado: 'qual ponto está mais longe da origem?', opcoes: ['(5; 5)', '(0; 7)', '(−6; 3)'], certa: 0, explicacao: '√50 ≈ 7,07 é maior que 7 e que √45 ≈ 6,71.', preparar: em('distancia', () => {}) },
