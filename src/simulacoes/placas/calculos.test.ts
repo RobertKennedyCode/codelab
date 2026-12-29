@@ -3,8 +3,8 @@ import { deslocamento, deslocamentoKm, falha, haQuanto, idadeDaCrosta, profundid
 import { FOSSEIS } from './fatos';
 import { aplicar, distanciaKm, girar, limiteMaisProximo, PLACAS, placaEm, ponto, projetar, desprojetar, velocidadeEm, vizinhas, type Vista } from './geo';
 import { posicoes } from './mapa';
-import { balanco, chegada, dano, deslizeM, distanciaPeloAtraso, intensidade, rupturaKm, VP, VS, type Tremor } from './terremoto';
-import { alturaEm, kmPorHora, PESSOAS, propagar, seguras, type Mar } from './tsunami';
+import { balanco, chegada, dano, deslizeM, distanciaPeloAtraso, EMPURRA, fases, intensidade, rupturaKm, VP, VS, type Tremor } from './terremoto';
+import { alturaEm, DURA_MAR, EMPURRA_MAR, kmPorHora, minutoDe, MINUTOS, PESSOAS, QUANDO, propagar, seguras, type Mar } from './tsunami';
 import { afastamento, altura, estadoEm, explosao } from './vulcao';
 
 describe('tectônica', () => {
@@ -111,6 +111,11 @@ describe('terremoto', () => {
     expect(rupturaKm(7)).toBeLessThan(70);
     expect(deslizeM(7)).toBeCloseTo(1.07, 1);
   });
+  it('primeiro as placas se empurram; só depois vem o tremor', () => {
+    expect(fases(0)).toEqual({ aperto: 0, s: 0 });
+    expect(fases(EMPURRA / 2)).toEqual({ aperto: 0.5, s: 0 });
+    expect(fases(EMPURRA + 10)).toEqual({ aperto: 1, s: 10 });
+  });
   it('nada balança antes de a onda chegar', () => expect(balanco(base, 700, 1)).toMatchObject({ p: 0, s: 0 }));
 });
 
@@ -138,6 +143,11 @@ describe('tsunami', () => {
   it('magnitude maior, onda maior; falha de lado não faz tsunami', () => {
     expect(propagar({ ...mar, magnitude: 8 }).maximo).toBeLessThan(o.maximo / 2);
     expect(propagar({ ...mar, falha: 'lado' }).maximo).toBe(0);
+  });
+  it('o relógio mostra o choque das placas antes do terremoto', () => {
+    expect(minutoDe(0)).toBe(0);
+    expect(minutoDe(EMPURRA_MAR)).toBe(QUANDO);
+    expect(minutoDe(DURA_MAR)).toBe(MINUTOS);
   });
   it('alarme cedo salva todos; sem alarme, ninguém', () => {
     expect(seguras(o, 2.5, false)).toBe(PESSOAS);

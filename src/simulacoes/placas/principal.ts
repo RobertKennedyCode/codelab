@@ -9,8 +9,8 @@ import { ANOS, CICLO, deslocamentoKm, DURACAO, HISTORIA, KM_POR_UNIDADE, LIMITES
 import { cenaCorte, DEFS } from './cortes';
 import { FOSSEIS, SISMOS, SISMOS_DO_BRASIL, VULCOES, type Sismo } from './fatos';
 import { desprojetar, limiteMaisProximo, lonLat, placa, placaEm, PLACAS, ponto, projetar, rumo, velocidadeEm, vizinhas, type Codigo, type V3, type Vista } from './geo';
-import { cenaTerremoto, chegada, dano, deslizeM, distancia, distanciaPeloAtraso, DURA, EFEITOS, ESTACOES, intensidade, KM, rupturaKm, T, VP, VS, type Obra, type Solo, type Tremor } from './terremoto';
-import { cenaTsunami, kmPorHora, MINUTOS, MURO, PESSOAS, propagar, type Camera, QUANDO, seguras, subida, type Falha, type Mar, type Onda } from './tsunami';
+import { cenaTerremoto, chegada, dano, deslizeM, distancia, distanciaPeloAtraso, DURA, EFEITOS, EMPURRA, fases, ESTACOES, intensidade, KM, rupturaKm, T, VP, VS, type Obra, type Solo, type Tremor } from './terremoto';
+import { cenaTsunami, DURA_MAR, EMPURRA_MAR, kmPorHora, minutoDe, MURO, PESSOAS, propagar, type Camera, QUANDO, seguras, subida, type Falha, type Mar, type Onda } from './tsunami';
 import { cenaVulcao, CICLO_V, ENCHE, estadoEm, explosao, ORIGENS, TIPOS_V, VEZES, type Magma, type Origem } from './vulcao';
 import { alfinete, cenaMundo, cenaPangeia, centroDe, CURIOSIDADES, legenda, nomeCompleto, nomeCurto, TIPOS } from './mapa';
 import './estilo.css';
@@ -34,8 +34,8 @@ let marca = '';
 type Lab = 'terremoto' | 'tsunami' | 'vulcao';
 let cenaDoDesafio: 'mapa' | Lab = 'mapa';
 const relogios = {
-  terremoto: { duracao: DURA, porSegundo: 4, passo: 1 },
-  tsunami: { duracao: MINUTOS, porSegundo: 3, passo: 1 },
+  terremoto: { duracao: EMPURRA + DURA, porSegundo: 4, passo: 1 },
+  tsunami: { duracao: DURA_MAR, porSegundo: 3, passo: 1 },
   vulcao: { duracao: CICLO_V * VEZES, porSegundo: 1.6, passo: 1 },
 };
 
@@ -341,12 +341,12 @@ const ctrlProf = deslizante('Profundidade do foco', { min: 5, max: 62 }, (v) => 
 const solos = escolha<Solo>('Solo da cidade', 'solo', [['rocha', 'Rocha firme'], ['mole', 'Areia e lama']], (v) => mudarTremor({ solo: v }));
 const obras = escolha<Obra>('Prédios', 'obra', [['comum', 'Comuns'], ['reforcada', 'Reforçados']], (v) => mudarTremor({ obra: v }));
 for (const g of [solos, obras]) g.grupo.classList.add('modo');
-const provocar = botao('▶ Provocar o terremoto', doComeco);
+const provocar = botao('▶ Chocar as placas', doComeco);
 const lidoTremor = el('div', { class: 'ficha', 'aria-live': 'polite' });
 palco.painel('terremoto').append(provocar, ctrlMagnitude.caixa, ctrlProf.caixa, solos.grupo, obras.grupo);
 const poeTremor = preverObservarExplicar('▶ Testar com o foco a 60 km', () => { Object.assign(E.tremor, { magnitude: 7, prof: 60, solo: 'rocha', obra: 'comum' }); doComeco(); });
 palco.rodape('terremoto').append(lidoTremor, secao('Investigar: prever e observar', false, poeTremor.caixa),
-  el('p', { class: 'explicacao' }, 'As placas empurram a rocha durante anos. A falha segura até não aguentar e desliza de repente. A energia sai do foco em ondas: a P chega primeiro e avisa; a S vem depois e derruba.'),
+  el('p', { class: 'explicacao' }, 'As placas se empurram durante anos. A falha segura até não aguentar e desliza de repente: uma placa sobe sobre a outra. A energia sai do foco em ondas: a P chega primeiro e avisa; a S vem depois e derruba.'),
   el('p', { class: 'observacao' }, 'Arraste a estrela para mudar o foco. O deslize da falha e o balanço dos prédios estão exagerados. Intensidade estimada por fórmula média (Musson).'));
 
 /* ---------- Laboratório: tsunami ---------- */
@@ -362,8 +362,8 @@ function mudarMar(novo: Partial<Mar>) {
   E.alarme = null;
   relogio.voltar();
 }
-const provocarMar = botao('▶ Provocar o terremoto no mar', () => { E.alarme = null; doComeco(); });
-const alarme = botao('🔔 Tocar o alarme', () => { if (E.alarme === null) { E.alarme = relogio.tempo; palco.atualizar(); } });
+const provocarMar = botao('▶ Chocar as placas no mar', () => { E.alarme = null; doComeco(); });
+const alarme = botao('🔔 Tocar o alarme', () => { if (E.alarme === null) { E.alarme = minutoDe(relogio.tempo); palco.atualizar(); } });
 const ctrlMagMar = deslizante('Magnitude', { min: 6.5, max: 9.5, passo: 0.5 }, (v) => numero(v, 1), (v) => mudarMar({ magnitude: v }));
 const ctrlFundo = deslizante('Profundidade do oceano', { min: 2000, max: 6000, passo: 500 }, (v) => `${numero(v)} m`, (v) => mudarMar({ fundo: v }));
 const falhas = escolha<Falha>('Como a falha se move', 'falha-mar', [['sobe', 'Uma placa sobe'], ['lado', 'Deslizam de lado']], (v) => mudarMar({ falha: v }));
@@ -467,7 +467,7 @@ const trilha = trilhaDeDesafios([
   { enunciado: 'Duas placas se aproximam 7 cm por ano. Quanto se aproximam em 10 milhões de anos?', opcoes: ['70 km', '700 km', '7 km'], certa: 1, explicacao: '7 cm × 10 000 000 = 70 000 000 cm = 700 km.', preparar: mundoTodo },
   { enunciado: 'Prepare a cidade: num terremoto de magnitude 7 com foco a 10 km, nenhum prédio pode desabar.', explicacao: 'Não dá para impedir o terremoto. Solo firme e prédios reforçados é que salvam vidas.', conferir: () => E.tremor.magnitude === 7 && E.tremor.prof <= 10 && danos().every((i) => dano(i, E.tremor.obra) !== 'caido'), preparar: noLab('terremoto', () => Object.assign(E.tremor, { magnitude: 7, x: 400, prof: 10, solo: 'mole', obra: 'comum' })) },
   { enunciado: 'No sismógrafo, a onda S chegou 10 segundos depois da P. A que distância foi o terremoto?', opcoes: ['10 km', 'uns 84 km', 'uns 500 km'], certa: 1, explicacao: 'Cada segundo de atraso vale cerca de 8,4 km: 10 × 8,4 = 84 km. Com três estações, dá para achar o lugar exato.', preparar: noLab('terremoto', () => Object.assign(E.tremor, { magnitude: 7, x: 400, prof: 20, solo: 'rocha', obra: 'comum' })) },
-  { enunciado: 'Provoque o terremoto no mar e toque o alarme a tempo de salvar todas as pessoas.', explicacao: 'O melhor aviso é o próprio terremoto. A onda leva minutos para chegar: é o tempo de subir o morro.', conferir: () => E.mar.magnitude >= 8.5 && E.mar.falha === 'sobe' && E.alarme !== null && E.alarme >= QUANDO && seguras(ondaDeAgora(), E.alarme, E.mar.muro) === PESSOAS, preparar: noLab('tsunami', () => Object.assign(E.mar, { magnitude: 9, fundo: 4000, falha: 'sobe', muro: false })) },
+  { enunciado: 'Choque as placas no mar e, depois do terremoto, toque o alarme a tempo de salvar todas as pessoas.', explicacao: 'O melhor aviso é o próprio terremoto. A onda leva minutos para chegar: é o tempo de subir o morro.', conferir: () => E.mar.magnitude >= 8.5 && E.mar.falha === 'sobe' && E.alarme !== null && E.alarme >= QUANDO && seguras(ondaDeAgora(), E.alarme, E.mar.muro) === PESSOAS, preparar: noLab('tsunami', () => Object.assign(E.mar, { magnitude: 9, fundo: 4000, falha: 'sobe', muro: false })) },
   { enunciado: 'Por que o terremoto de uma falha que desliza de lado quase nunca causa tsunami?', opcoes: ['Porque é sempre fraco', 'Porque não ergue o fundo do mar', 'Porque só acontece em terra'], certa: 1, explicacao: 'Sem o fundo subir ou descer, a água não é empurrada.', preparar: noLab('tsunami', () => Object.assign(E.mar, { magnitude: 8, fundo: 4000, falha: 'lado', muro: false })) },
   { enunciado: 'Monte um vulcão como os do Havaí: erupção calma, sem explosão.', explicacao: 'Magma fluido com pouco gás: a lava escorre longe e forma um vulcão largo e baixo, em escudo.', conferir: () => E.magma.origem !== 'dorsal' && explosao(E.magma) === 0, preparar: noLab('vulcao', () => Object.assign(E.magma, { origem: 'subducao', espesso: 2, gas: 2 })) },
   { enunciado: 'Em qual limite não se cria nem se destrói crosta?', opcoes: ['Divergente', 'Convergente', 'Transformante'], certa: 2, explicacao: 'No limite transformante as placas só deslizam uma ao lado da outra.', preparar: mundoTodo },
@@ -498,29 +498,36 @@ function desenharLab(lab: Lab, tempo: number, mostrar: ReadonlySet<string>) {
     const km = distancia(t, perto.x);
     const [tp, ts] = [chegada(km, VP), chegada(km, VS)];
     const i = Math.round(intensidade(t.magnitude, distancia(t, t.x), t.solo));
-    linhas(lidoTremor, [
+    const { s, aperto } = fases(tempo);
+    linhas(lidoTremor, tempo < EMPURRA ? [
+      aperto < 0.04 ? 'Duas placas, uma contra a outra' : 'As placas se empurram',
+      'Elas não param de andar, alguns centímetros por ano. Mas o atrito trava a falha: a rocha é espremida, dobra e guarda energia, como uma mola.',
+      'Toque em ▶ Chocar as placas e observe as camadas e as marcas perto da falha.',
+    ] : [
       `Magnitude ${numero(t.magnitude, 1)}: a falha desliza ${deslizeM(t.magnitude) < 1 ? `${numero(Math.max(1, Math.round(deslizeM(t.magnitude) * 100)))} cm` : `uns ${numero(Math.round(deslizeM(t.magnitude)))} m`}`,
       `Rasga cerca de ${numero(Math.max(1, Math.round(rupturaKm(t.magnitude))))} km de rocha.${t.magnitude > 4 ? ` Libera cerca de ${porExtenso(vezesMaisEnergia(t.magnitude, 4))} vezes a energia de um tremor de magnitude 4.` : ''}`,
-      ...(tempo > ts ? [`No epicentro, intensidade ${i} de 12: ${EFEITOS[i]}.`, `Estação ${perto.nome}: a onda S chegou ${numero(ts - tp, 1)} s depois da P. Distância: ${numero(ts - tp, 1)} × 8,4 = ${numero(Math.round(distanciaPeloAtraso(ts - tp)))} km.`] : [`A onda P anda ${VP} km por segundo; a S, ${numero(VS, 1)} km por segundo.`]),
+      ...(s > ts ? [`No epicentro, intensidade ${i} de 12: ${EFEITOS[i]}.`, `Estação ${perto.nome}: a onda S chegou ${numero(ts - tp, 1)} s depois da P. Distância: ${numero(ts - tp, 1)} × 8,4 = ${numero(Math.round(distanciaPeloAtraso(ts - tp)))} km.`] : [`A onda P anda ${VP} km por segundo; a S, ${numero(VS, 1)} km por segundo.`]),
     ]);
     return cenaTerremoto(t, tempo, mostrar);
   }
   if (lab === 'tsunami') {
     const o = ondaDeAgora();
+    const minuto = minutoDe(tempo);
     ctrlMagMar.definir(E.mar.magnitude);
     ctrlFundo.definir(E.mar.fundo);
     falhas.marcar(E.mar.falha);
     caixaMuro.checked = E.mar.muro;
     cameras.marcar(E.camera);
     alarme.disabled = E.alarme !== null;
-    const chegou = o.chegada !== null && tempo > o.chegada + 3;
+    const chegou = o.chegada !== null && minuto > o.chegada + 3;
     linhas(lidoMar, [
-      tempo < QUANDO ? 'As placas estão travadas e entortam o fundo' : `O fundo do mar subiu ${numero(subida(E.mar), 1)} m`,
+      tempo < EMPURRA_MAR ? (E.mar.falha === 'lado' ? 'As placas se esfregam de lado' : 'As placas se chocam no fundo do mar') : `O fundo do mar subiu ${numero(subida(E.mar), 1)} m`,
+      ...(tempo < EMPURRA_MAR && E.mar.falha === 'sobe' ? ['A placa de baixo mergulha e, presa pelo atrito, arrasta a borda da placa de cima. O fundo entorta e guarda energia. Quando solta, ele salta para cima e empurra a água.'] : []),
       `No mar de ${numero(E.mar.fundo)} m, a onda anda a ${numero(Math.round(kmPorHora(E.mar.fundo) / 10) * 10)} km/h, como um avião. Perto da praia, com 10 m de água, cai para ${numero(Math.round(kmPorHora(10)))} km/h.`,
       ...(E.alarme !== null ? [`Alarme aos ${numero(Math.round(E.alarme))} minutos.`] : []),
-      ...(chegou ? [`A onda chegou aos ${numero(Math.round(o.chegada!))} minutos e passou de ${numero(Math.floor(o.maximo))} m no porto.`, `Pessoas em segurança: ${seguras(o, E.alarme, E.mar.muro)} de ${PESSOAS}.${seguras(o, E.alarme, E.mar.muro) < PESSOAS ? ' Tente tocar o alarme mais cedo.' : ''}`] : tempo > QUANDO + 25 && o.maximo < 0.5 ? ['O mar mal se mexeu no porto.'] : []),
+      ...(chegou ? [`A onda chegou aos ${numero(Math.round(o.chegada!))} minutos e passou de ${numero(Math.floor(o.maximo))} m no porto.`, `Pessoas em segurança: ${seguras(o, E.alarme, E.mar.muro)} de ${PESSOAS}.${seguras(o, E.alarme, E.mar.muro) < PESSOAS ? ' Tente tocar o alarme mais cedo.' : ''}`] : minuto > QUANDO + 25 && o.maximo < 0.5 ? ['O mar mal se mexeu no porto.'] : []),
     ]);
-    return cenaTsunami(E.mar, o, tempo, E.alarme, mostrar, E.camera);
+    return cenaTsunami(E.mar, o, minuto, E.alarme, mostrar, E.camera);
   }
   const { espesso, gas, origem } = E.magma;
   origens.value = origem;

@@ -6,6 +6,11 @@ export const G = 9.8;
 export const MINUTOS = 60;
 /** O terremoto acontece aos 2 minutos. */
 export const QUANDO = 2;
+/** Antes disso, o relógio mostra as placas se empurrando por séculos. */
+export const EMPURRA_MAR = 20;
+/** Minuto da cena para cada tempo do relógio: a parte do empurrão é esticada. */
+export const minutoDe = (tempo: number) => (tempo < EMPURRA_MAR ? (QUANDO * tempo) / EMPURRA_MAR : tempo - EMPURRA_MAR + QUANDO);
+export const DURA_MAR = EMPURRA_MAR + MINUTOS - QUANDO;
 export type Falha = 'sobe' | 'lado';
 export interface Mar { magnitude: number; /** metros de água no mar aberto */ fundo: number; falha: Falha; muro: boolean }
 /** Velocidade da onda, em m/s: só depende da profundidade. */
@@ -139,7 +144,10 @@ export function cenaTsunami(m: Mar, o: Onda, min: number, alarme: number | null,
   const chaoTerra = (x: number) => NIVEL - alto(terreno(x));
   // O fundo entortado pela placa que mergulha se solta no terremoto.
   const solto = min < QUANDO ? 0 : 1;
-  const mexe = (km: number) => { const a = m.falha === 'lado' ? 0 : 3.2 * (m.magnitude - 5.5); const b = Math.exp(-(((km - FOSSA - 26) / 24) ** 2)); return solto ? -a * b : a * 0.7 * b * Math.min(1, min / QUANDO); };
+  const aperto = Math.min(1, min / QUANDO);
+  const alivio = min < QUANDO ? 0 : 1 - Math.exp(-(min - QUANDO) * 3) * Math.cos((min - QUANDO) * 9);
+  const empurra = m.falha === 'lado' ? 0 : 1;
+  const mexe = (km: number) => { const a = m.falha === 'lado' ? 0 : 3.2 * (m.magnitude - 5.5); const b = Math.exp(-(((km - FOSSA - 26) / 24) ** 2)); const borda = Math.exp(-(((km - FOSSA - 14) / 24) ** 2)); const costas = Math.exp(-(((km - FOSSA - 74) / 34) ** 2)); return empurra * (34 * borda - 19 * costas) * aperto * (1 - alivio) - (solto ? a * b * alivio : 0); };
   const chao = (x: number) => (x <= PRAIA ? fundoY(kmDe(x), m.fundo) + mexe(kmDe(x)) : chaoTerra(x));
   /** Pessoas na praia e na rua; com o alarme, sobem o morro. */
   const pessoas = (k: number) => {
@@ -201,19 +209,42 @@ export function cenaTsunami(m: Mar, o: Onda, min: number, alarme: number | null,
     <path d="M-602 ${f1(chao(-602) + 66)}L${f1(fx - 20)} ${f1(fy + 74)}L${f1(fx + 2400)} ${f1(fy + 2040)}V3000H-602z" fill="url(#t-manto)"/>
     <path d="M${f1(fx)} ${f1(fy)}L${f1(fx + 60)} ${f1(fy + 40)}L${f1(fx + 2560)} ${f1(fy + 2040)}" fill="none" stroke="${min >= QUANDO && min < QUANDO + 2 ? '#ffd43b' : '#14182b'}" stroke-width="${min >= QUANDO && min < QUANDO + 2 ? 9 : 4}"/>
     <path d="M${leito.join('L')}" fill="none" stroke="#6b4f2f" stroke-width="3"/>`;
+  // Marcas na placa que mergulha: mostram que ela não para de empurrar.
+  const andou = empurra * (84 * aperto + 16 * alivio + Math.max(0, min - QUANDO) * 0.4);
+  const dorso = `M-602 ${f1(chao(-602) + 24)}${frente.filter((x) => x <= fx - 14).map((x) => `L${x} ${f1(chao(x) + 24)}`).join('')}L${f1(fx + 36)} ${f1(fy + 56)}L${f1(fx + 1500)} ${f1(fy + 1226)}`;
+  s += `<path d="${dorso}" fill="none" stroke="#aeb8c6" stroke-width="7" stroke-dasharray="26 30" stroke-dashoffset="${f1(-andou)}" stroke-linejoin="round"/>`;
+  // Camadas da placa de cima: espremidas e entortadas, depois voltam de repente.
+  const aperta = (x: number) => empurra * 34 * aperto * (1 - alivio) * Math.exp(-Math.max(0, x - fx) / 80);
+  const naPlacaDeCima = (x: number, d: number) => x > fx + 8 + d * 1.27;
+  for (const d of [22, 50, 82]) {
+    const linha = Array.from({ length: 170 }, (_, i) => fx + i * 8).filter((x) => naPlacaDeCima(x, d)).map((x) => `${f1(x + aperta(x))} ${f1((x <= PRAIA ? chao(x) : NIVEL + 6) + d + Math.min(9, Math.max(0, x - PRAIA + 60) * 0.05))}`);
+    s += `<path d="M${linha.join('L')}" fill="none" stroke="${d === 50 ? '#e6cda4' : '#a27a48'}" stroke-width="7"/>`;
+  }
+  for (let x = Math.ceil(fx / 34) * 34; x < PRAIA; x += 34) { const pts = [4, 24, 48, 74, 98].filter((d) => naPlacaDeCima(x, d)); if (pts.length > 1) s += `<path d="M${pts.map((d) => `${f1(x + aperta(x) * (1 - d / 160))} ${f1(chao(x) + d)}`).join('L')}" fill="none" stroke="#7d5a30" stroke-width="2" opacity=".7"/>`; }
+  if (min < QUANDO && empurra) s += `<path d="M${f1(fx + 6)} ${f1(fy + 5)}L${f1(fx + 60)} ${f1(fy + 40)}L${f1(fx + 130)} ${f1(fy + 96)}" fill="none" stroke="#e03131" stroke-width="${f1(4 + 9 * aperto)}" stroke-linecap="round" opacity="${f1(0.25 + 0.75 * aperto)}"/>`;
+  // Setas do choque: sempre à vista enquanto as placas se empurram.
+  if (empurra && min < QUANDO + 6) {
+    const bate = min < QUANDO ? 5 * Math.sin(min * 16) : 0;
+    s += `<g stroke="#14182b" stroke-width="3" stroke-linejoin="round"><path transform="translate(${f1(fx - 86 + bate)} ${f1(chao(fx - 86) + 40)})" d="M-40-12H8v-15L46 0 8 27V12h-48z" fill="#fff"/>${min < QUANDO ? `<path transform="translate(${f1(fx + 176 - bate)} ${f1(chao(fx + 176) + 62)}) scale(-1 1)" d="M-40-12H8v-15L46 0 8 27V12h-48z" fill="#fff"/>` : `<path transform="translate(${f1(fx + 84)} ${f1(chao(fx + 84) + 58)}) rotate(-118)" d="M-40-12H8v-15L46 0 8 27V12h-48z" fill="#ffe066"/>`}</g>`;
+  }
   if (min >= QUANDO && min < QUANDO + 5) s += [0, 1, 2].map((i) => { const r = (min - QUANDO) * 70 - i * 26; return r > 0 ? `<circle cx="${f1(fx + 60)}" cy="${f1(fy + 40)}" r="${f1(r)}" fill="none" stroke="#fff" stroke-width="5" opacity="${f1(Math.max(0, 1 - r / 260))}"/>` : ''; }).join('');
-  if (mostrar.has('setas')) s += `<g fill="#fff" stroke="#14182b" stroke-width="2.500">${m.falha === 'sobe' ? `<path transform="translate(${f1(fx - 96)} ${f1(fy + 2)})" d="M-30-7H8v-11L32 0 8 18V7h-38z"/>` : `<circle cx="${f1(fx - 60)}" cy="${f1(fy + 14)}" r="13"/><path d="M${f1(fx - 68)} ${f1(fy + 6)}l16 16m0-16l-16 16"/>`}${solto && m.falha === 'sobe' ? `<path transform="translate(${f1(xDe(FOSSA + 26))} ${f1(chao(xDe(FOSSA + 26)) + 46)}) rotate(-90)" d="M-26-7H4v-11L28 0 4 18V7h-30z"/>` : ''}${m.falha === 'lado' ? `<circle cx="${f1(fx + 96)}" cy="${f1(fy - 18)}" r="13"/><circle cx="${f1(fx + 96)}" cy="${f1(fy - 18)}" r="4" fill="#14182b"/>` : ''}</g>`;
+  if (mostrar.has('setas') || (m.falha === 'lado' && min < QUANDO + 6)) s += `<g fill="#fff" stroke="#14182b" stroke-width="2.500">${m.falha === 'sobe' ? '' : `<circle cx="${f1(fx - 60)}" cy="${f1(fy + 14)}" r="13"/><path d="M${f1(fx - 68)} ${f1(fy + 6)}l16 16m0-16l-16 16"/>`}${solto && m.falha === 'sobe' ? `<path transform="translate(${f1(xDe(FOSSA + 26))} ${f1(chao(xDe(FOSSA + 26)) - 34)}) rotate(-90)" d="M-26-7H4v-11L28 0 4 18V7h-30z"/>` : ''}${m.falha === 'lado' ? `<circle cx="${f1(fx + 96)}" cy="${f1(fy - 18)}" r="13"/><circle cx="${f1(fx + 96)}" cy="${f1(fy - 18)}" r="4" fill="#14182b"/>` : ''}</g>`;
   // Barco no mar fundo e boia de alerta: mal sobem.
   const barco = xDe(70);
   s += `<g transform="translate(${f1(barco + 36)} ${f1(agua(barco) - 30)})"><path d="M-30-6H30L21 9h-42z" fill="#e8590c" stroke="#14182b" stroke-width="2.500"/><path d="M-14-6v-13h22v13" fill="#fff" stroke="#14182b" stroke-width="2.500"/><path d="M-3-19v-11h8v11" fill="#343a40"/></g>`;
   const boia = xDe(262);
   s += `<g transform="translate(${f1(boia + 30)} ${f1(agua(boia) - 26)})"><path d="M-9 0h18l-4-24h-10z" fill="#ffd43b" stroke="#14182b" stroke-width="2.500"/><circle cy="-29" r="5" fill="${o.maximo > 0.5 && min > QUANDO + 5 ? '#e03131' : '#2b8a3e'}" stroke="#14182b" stroke-width="2"/></g>`;
   // Alturas e velocidade.
-  if (mostrar.has('velocidade') && zoom(o, min, camera) < 0.4) for (const km of [70, 250, 338]) { const h = profundidade(km, m.fundo); s += texto(`${Math.round(kmPorHora(h) / 10) * 10} km/h`, xDe(km), Math.min(fundoY(km, m.fundo) - 14, NIVEL + 74)); }
-  if (mostrar.has('nomes') && zoom(o, min, camera) < 0.4) s += (m.falha === 'sobe' ? texto('fossa', fx - 4, fy - 40) : '') + texto(m.falha === 'sobe' ? 'placa que mergulha' : 'uma placa', m.falha === 'sobe' ? 240 : 186, fundoY(20, m.fundo) + (m.falha === 'sobe' ? 82 : 40)) + texto(m.falha === 'sobe' ? 'placa de cima' : 'outra placa', xDe(262) + 30, 500) + texto('boia', boia + 30, agua(boia) - 68);
+  if (mostrar.has('velocidade') && min > QUANDO + 3 && zoom(o, min, camera) < 0.4) for (const km of [70, 250, 338]) { const h = profundidade(km, m.fundo); s += texto(`${Math.round(kmPorHora(h) / 10) * 10} km/h`, xDe(km), Math.min(fundoY(km, m.fundo) - 14, NIVEL + 74)); }
+  if (mostrar.has('nomes') && zoom(o, min, camera) < 0.4) s += (m.falha === 'sobe' ? texto('fossa', fx - 4, fy - 40) : '') + texto(m.falha === 'sobe' ? 'placa de baixo' : 'uma placa', m.falha === 'sobe' ? (min < QUANDO + 3 ? 264 : 246) : 186, fundoY(20, m.fundo) + (m.falha === 'sobe' ? 88 : 40)) + texto(m.falha === 'sobe' ? 'placa de cima' : 'outra placa', xDe(262) + 30, 500) + texto('boia', boia + 30, agua(boia) - 68);
   // Câmera: aproxima da cidade sem mexer nos painéis.
   const z = zoom(o, min, camera);
   const e = 1 + 1.15 * z;
+  // No começo, a câmera mostra o choque de perto e depois abre.
+  const perto = camera === 'auto' ? Math.min(1, Math.max(0, 1 - (min - QUANDO - 1.5) / 3)) : 0;
+  const c = perto * perto * (3 - 2 * perto);
+  const ec = 1 + 0.75 * c;
+  s = `<g transform="translate(${f1((500 - (fx + 70) * ec) * c)} ${f1((372 - 478 * ec) * c)}) scale(${ec.toFixed(3)})">${s}</g>`;
   s = `<g transform="translate(${f1((500 - 712 * e) * z)} ${f1((412 - 268 * e) * z)}) scale(${e.toFixed(3)})">${s}</g>`;
   // Painel: registros da boia e do porto.
   const grafico = (y: number, nome: string, cor: string, valor: (q: number) => number, escala: number) => {
@@ -223,8 +254,11 @@ export function cenaTsunami(m: Mar, o: Onda, min: number, alarme: number | null,
     return `<path d="M262 ${y}H662" stroke="#e3e7f2" stroke-width="2"/><path d="${d || `M262 ${y}`}" fill="none" stroke="${cor}" stroke-width="3" stroke-linejoin="round"/><text x="162" y="${y + 6}" class="miudo">${nome}</text><text x="762" y="${y + 7}" text-anchor="end">${(Math.abs(agora) < 0.05 ? 0 : agora).toFixed(1).replace('.', ',').replace('-', '−')} m</text>`;
   };
   const maior = Math.max(1, o.maximo, -o.recuo);
-  s += `<rect x="146" y="6" width="630" height="104" rx="12" fill="#fff" fill-opacity=".95" stroke="#c5cee8" stroke-width="2"/>${grafico(36, 'boia', '#d08700', (q) => alturaEm(o, 262, q), 23 / maior)}${grafico(88, 'porto', '#1c7ed6', (q) => naCosta(o, q), 23 / maior)}`;
-  const fase = min < QUANDO ? 'As placas estão travadas: o fundo entorta' : min < QUANDO + 2 ? 'TERREMOTO!' : m.muro && o.maximo >= 1.5 && o.maximo <= MURO && o.chegada !== null && min >= o.chegada ? 'O muro segurou a onda desta vez' : m.falha === 'lado' || o.maximo < 0.5 ? 'O fundo quase não subiu: sem tsunami perigoso' : nivelCosta < -0.4 && min < (o.chegada ?? 99) ? 'O mar recua! Hora de correr para o alto' : o.chegada !== null && min < o.chegada ? 'A onda cruza o mar, rápida e baixa' : naTerra > 1.5 ? 'A onda chegou e invade a cidade' : 'Outras ondas ainda podem chegar';
+  if (c > 0.5 && empurra) {
+    const nivel = min < QUANDO ? aperto : Math.max(0, 1 - (min - QUANDO) * 2.5);
+    s += `<rect x="226" y="10" width="548" height="78" rx="13" fill="#fff" fill-opacity=".97" stroke="#c5cee8" stroke-width="2"/><text x="244" y="36">tensão entre as placas</text><text x="756" y="36" text-anchor="end" class="miudo">${min < QUANDO ? `${Math.round(aperto * 300)} anos` : 'soltou!'}</text><rect x="244" y="50" width="512" height="24" rx="12" fill="#e9ecf5"/><rect x="244" y="50" width="${f1(Math.max(8, 512 * nivel))}" height="24" rx="12" fill="${nivel < 0.5 ? '#37b24d' : nivel < 0.8 ? '#f59f00' : '#e03131'}"/>`;
+  } else s += `<rect x="146" y="6" width="630" height="104" rx="12" fill="#fff" fill-opacity=".95" stroke="#c5cee8" stroke-width="2"/>${grafico(36, 'boia', '#d08700', (q) => alturaEm(o, 262, q), 23 / maior)}${grafico(88, 'porto', '#1c7ed6', (q) => naCosta(o, q), 23 / maior)}`;
+  const fase = min < QUANDO ? (m.falha === 'lado' ? 'As placas se esfregam de lado' : aperto < 0.55 ? 'As placas se chocam: uma mergulha' : 'Travadas! A de cima entorta como uma mola') : min < QUANDO + 2 ? 'TERREMOTO!' : m.muro && o.maximo >= 1.5 && o.maximo <= MURO && o.chegada !== null && min >= o.chegada ? 'O muro segurou a onda desta vez' : m.falha === 'lado' || o.maximo < 0.5 ? 'O fundo quase não subiu: sem tsunami perigoso' : nivelCosta < -0.4 && min < (o.chegada ?? 99) ? 'O mar recua! Hora de correr para o alto' : o.chegada !== null && min < o.chegada ? 'A onda cruza o mar, rápida e baixa' : naTerra > 1.5 ? 'A onda chegou e invade a cidade' : 'Outras ondas ainda podem chegar';
   s += `<rect x="200" y="552" width="600" height="42" rx="13" fill="#fff" stroke="#c5cee8" stroke-width="2"/><text x="500" y="580" text-anchor="middle">${fase}</text>`;
   return `<g transform="translate(${f1(treme)} 0)">${s}</g>`;
 }
