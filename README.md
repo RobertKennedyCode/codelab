@@ -56,6 +56,10 @@ As telas seguem boas práticas alinhadas à ABNT NBR 17225 e à WCAG 2.1 AA: idi
 
 O CodeLab não tem login e não coleta dados de alunos.
 
+## Fontes dos dados
+
+O mapa das placas tectônicas usa o modelo PB2002, de Peter Bird (2003, doi:10.1029/2001GC000252), digitalizado por Hugo Ahlenius (Nordpil) sob a Open Data Commons Attribution License 1.0, e os litorais do Natural Earth (domínio público), via world-atlas.
+
 ## Publicar na internet
 
 O arquivo `.github/workflows/publicar.yml` testa, gera e publica o site no GitHub Pages a cada mudança.

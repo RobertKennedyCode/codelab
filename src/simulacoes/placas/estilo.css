@@ -1,13 +1,33 @@
 .medida { margin: 0; text-align: center; font-weight: 700; }
 .tela-painel .explicacao, .tela-painel .observacao { margin: 0; }
-.tela-painel .limite { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; padding: 0.25rem 0.5rem; }
-.limite .opcao { display: flex; margin: 0; gap: 0.35rem; min-height: 2.75rem; font-size: 0.95rem; line-height: 1.2; }
-.limite .opcao input { flex: none; width: 1.35rem; height: 1.35rem; }
-.tela-painel .limite legend { position: absolute; clip-path: inset(50%); }
-.placa .area-placa { fill: #ffffff; fill-opacity: 0; }
-.placa:focus-visible .area-placa { stroke: #a84300; stroke-width: 6; stroke-dasharray: 14 8; }
-.placa:hover .area-placa { fill-opacity: 0.08; }
+.tela-painel fieldset.modo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; padding: 0.25rem 0.5rem; }
+.modo .opcao { display: flex; margin: 0; gap: 0.35rem; min-height: 2.5rem; }
+.modo .opcao input { flex: none; width: 1.35rem; height: 1.35rem; }
+.ficha p { margin: 0 0 0.35rem; font-size: 0.95rem; line-height: 1.35; }
+.ficha ul, .fosseis { margin: 0; padding: 0; list-style: none; font-size: 0.92rem; }
+.ficha li, .fosseis li { display: flex; align-items: center; gap: 0.5rem; padding: 0.15rem 0; }
+.ficha i, .fosseis i { flex: none; width: 1.1rem; height: 0.6rem; border-radius: 0.2rem; }
+.fosseis i { height: 1.1rem; border-radius: 50%; }
+.tela-desenho text.miudo { font-size: 17px; font-weight: 600; }
+.tela-desenho text.nome-placa { font-size: 16px; }
+.chao rect { fill: #ffffff; fill-opacity: 0; }
+.chao { cursor: grab; touch-action: none; }
+.chao:focus-visible rect { stroke: #a84300; stroke-width: 8; x: 4px; y: 4px; width: 992px; height: 592px; }
+.pino path { fill: #e8590c; stroke: #14182b; stroke-width: 3; }
+.pino circle { fill: #ffffff; }
+.pino .area { fill-opacity: 0; }
 .sismica { fill: none; stroke: #fff; stroke-width: 6; pointer-events: none; animation: onda 1.8s ease-out both; transform-box: fill-box; transform-origin: center; }
 .tsunami { fill: #4dabf7; stroke: #fff; stroke-width: 4; pointer-events: none; animation: avancar 3.5s ease-in forwards; }
+.tsunami.volta { animation-name: recuar; animation-duration: 1.2s; }
 @keyframes onda { from { opacity: 1; } to { transform: scale(5); opacity: 0; } }
-@keyframes avancar { to { transform: translate(-460px, 0); opacity: 0.3; } }
+@keyframes avancar { to { transform: translate(-240px, 0); opacity: 0.2; } }
+@keyframes recuar { to { transform: translate(46px, 0) scale(1, 1.5); opacity: 0.2; } }
+@media (max-width: 48rem) {
+  .tela-desenho text.nome-placa { font-size: 20px; }
+  .tela-desenho text.miudo { font-size: 19px; }
+}
+
+.tela-painel .campo { display: grid; gap: 0.25rem; font-weight: 600; }
+.tela-painel .campo select { min-height: 2.75rem; width: 100%; border: 2px solid var(--borda, #2b3fb8); border-radius: 0.6rem; background: #ffffff; font: inherit; font-weight: 400; padding: 0 0.5rem; }
+.tela-painel .numeros { display: flex; gap: 0.4rem; }
+.tela-painel .numeros button { flex: 1; }
