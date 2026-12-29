@@ -28,11 +28,11 @@ export const TIPOS_V = [
 ];
 
 /* ---------- Forma da montanha ---------- */
-const CX = 440;
+const CX = 412;
 const BASE = 408;
 const MAR_V = 262;
 /** Largura e altura ganhas por erupção: lava fluida espalha, magma espesso empilha. */
-const FORMA = [{ larg: 340, por: 15, base: 52, p: 0.95 }, { larg: 262, por: 23, base: 88, p: 1.12 }, { larg: 226, por: 25, base: 112, p: 1.3 }];
+const FORMA = [{ larg: 282, por: 15, base: 52, p: 0.95 }, { larg: 262, por: 23, base: 88, p: 1.12 }, { larg: 226, por: 25, base: 112, p: 1.3 }];
 export function altura(m: Magma, erupcoes: number) {
   const f = FORMA[m.espesso];
   return (m.origem === 'dorsal' ? 20 + 44 * erupcoes : f.base + f.por * erupcoes);
@@ -60,7 +60,7 @@ export function cenaVulcao(m: Magma, t: number, mostrar: ReadonlySet<string>) {
   const treme = enchendo ? (pressao > 0.75 ? (pressao - 0.75) * 7 * Math.sin(t * 40) : 0) : forca * (1 + e) * 1.1 * Math.sin(t * 47);
   const cinzaNoCeu = !mar && e >= 3 ? (enchendo ? Math.max(0, feitas ? 0.6 - pressao * 2 : 0) : Math.min(1, f * 1.6)) : 0;
   let s = `<rect x="-2000" y="-2000" width="5000" height="5000" fill="url(#t-ceu)"/><rect x="-2000" y="-2000" width="5000" height="2600" fill="#4a4f5c" opacity="${f1(cinzaNoCeu * 0.6)}"/>`;
-  s += `<path d="M-300 ${BASE}V330Q60 270 260 330T760 320T1300 330V${BASE}z" fill="${mar ? '#7cb9e8' : '#a8c99a'}" opacity="${mar ? 0 : 0.8}"/>`;
+  s += `<path d="M-800 ${BASE}V330Q60 270 260 330T760 320T1300 330V${BASE}z" fill="${mar ? '#7cb9e8' : '#a8c99a'}" opacity="${mar ? 0 : 0.8}"/>`;
   // Coluna de cinzas, atrás da montanha.
   if (e >= 2 && !mar && !enchendo) {
     const alto = Math.min(1, f * 3.2) * [0, 0, 90, 190, 330][e];
@@ -82,25 +82,26 @@ export function cenaVulcao(m: Magma, t: number, mostrar: ReadonlySet<string>) {
   }
   // Montanha: fatias do fundo para a frente.
   const xs = Array.from({ length: 121 }, (_, i) => -360 + i * 6);
+  s += `<rect x="-800" y="${BASE - 50}" width="2600" height="60" fill="${mar ? '#4a5563' : '#9cc07f'}"/><path d="M-800 ${BASE - 50}H1800" stroke="${mar ? '#5d6979' : '#86ad6a'}" stroke-width="2"/>`;
   for (let k = 7; k >= 1; k--) {
-    const linha = xs.map((d) => `${CX + d + k * 8} ${f1(BASE - topo(d, k) - k * 7 + Math.min(1, topo(d, k) / 20) * 3 * Math.sin(d * 0.11 + k * 2))}`).join('L');
-    s += `<path d="M-300 ${BASE - k * 7}L${linha}L1300 ${BASE - k * 7}V640H-300z" fill="${mar ? ['#46505e', '#4d5867'][k % 2] : e >= 3 ? ['#8b8478', '#968f82'][k % 2] : ['#7f8a5c', '#889465'][k % 2]}"/>`;
+    const linha = xs.filter((d) => topo(d, k) > 0.4).map((d) => `${CX + d + k * 8} ${f1(BASE - topo(d, k) - k * 7 + Math.min(1, topo(d, k) / 20) * 3 * Math.sin(d * 0.11 + k * 2))}`).join('L');
+    s += `<path d="M${linha}z" fill="${mar ? ['#46505e', '#495463'][k % 2] : e >= 3 ? ['#8b8478', '#8f887c'][k % 2] : ['#7f8a5c', '#838e60'][k % 2]}"/>`;
   }
   // Corte: subsolo, câmara e camadas das erupções anteriores.
-  s += `<rect x="-300" y="${BASE}" width="1700" height="400" fill="#b98f63"/><path d="M-300 ${BASE + 48}H1400M-300 ${BASE + 104}H1400" stroke="#a2794f" stroke-width="20"/><rect x="-300" y="560" width="1700" height="100" fill="url(#t-manto)"/>`;
+  s += `<rect x="-800" y="${BASE}" width="2600" height="400" fill="#b98f63"/><path d="M-800 ${BASE + 48}H1800M-800 ${BASE + 104}H1800" stroke="#a2794f" stroke-width="20"/><rect x="-800" y="560" width="2600" height="3000" fill="#a8320e"/>`;
   const camadas = feitas + (enchendo ? 0 : 1);
   for (let c = camadas; c >= 0; c--) {
     const hc = c > feitas ? h : altura(m, c);
-    const linha = xs.map((d) => `${CX + d} ${f1(BASE - Math.min(perfil(m, hc, d, larg), topo(d)))}`);
-    s += `<path d="M${linha.join('L')}L${CX + 360} ${BASE + 1}H${CX - 360}z" fill="${mar ? ['#5b6675', '#6a7686'][c % 2] : m.espesso === 0 ? ['#6f6259', '#81736a'][c % 2] : c % 2 ? '#c9b79c' : '#7d6e63'}" stroke="#3b2f27" stroke-width="1.200"/>`;
+    const linha = xs.filter((d) => Math.abs(d) <= larg).map((d) => `${CX + d} ${f1(BASE - Math.min(perfil(m, hc, d, larg), topo(d)))}`);
+    s += `<path d="M${linha.join('L')}z" fill="${mar ? ['#5b6675', '#6a7686'][c % 2] : m.espesso === 0 ? ['#6f6259', '#81736a'][c % 2] : c % 2 ? '#c9b79c' : '#7d6e63'}" stroke="#3b2f27" stroke-width="1.200"/>`;
   }
   // Câmara de magma: incha quando enche.
   const cheia = enchendo ? pressao : 1 - f * 0.75;
   const [rx, ry] = [66 + 22 * cheia, 26 + 12 * cheia];
   const cy = 512;
-  if (m.origem === 'subducao') s += `<path d="M-40 560L300 660H60L-40 620z" fill="#4b5563"/><path d="M-40 560L300 660" stroke="#8fd0ff" stroke-width="5" stroke-dasharray="4 14" stroke-dashoffset="${f1(-t * 9)}"/>`;
+  if (m.origem === 'subducao') s += `<path d="M-300 484L300 660L700 778H420L-300 566z" fill="#4b5563"/><path d="M-300 484L300 660" stroke="#8fd0ff" stroke-width="5" stroke-dasharray="4 14" stroke-dashoffset="${f1(-t * 9)}"/>`;
   if (m.origem === 'quente') s += `<path d="M${CX - 46} 660Q${CX - 24} 600 ${CX - 60} 552h120Q${CX + 24} 600 ${CX + 46} 660z" fill="#ffb347"/>`;
-  if (mar) s += `<path d="M-300 ${BASE + 60}H${CX - 40}L${CX - 90} 560H-300zM1400 ${BASE + 60}H${CX + 40}L${CX + 90} 560H1400z" fill="#4b5563" opacity=".75"/>`;
+  if (mar) s += `<path d="M-800 ${BASE + 60}H${CX - 40}L${CX - 90} 560H-300zM1400 ${BASE + 60}H${CX + 40}L${CX + 90} 560H1800z" fill="#4b5563" opacity=".75"/>`;
   const larguraTubo = 9 + 3 * m.espesso;
   s += `<ellipse cx="${CX}" cy="${cy}" rx="${f1(rx + 9)}" ry="${f1(ry + 8)}" fill="#7a2e0b"/><ellipse cx="${CX}" cy="${cy}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${lava}"/><ellipse cx="${CX - 12}" cy="${cy - 5}" rx="${f1(rx * 0.6)}" ry="${f1(ry * 0.5)}" fill="${brilho}" opacity=".7"/>`;
   const sobeAte = enchendo ? cy - ry - (cy - ry - yBoca - 34) * Math.max(0, pressao - 0.25) / 0.75 : yBoca + 5;
@@ -114,7 +115,7 @@ export function cenaVulcao(m: Magma, t: number, mostrar: ReadonlySet<string>) {
   }
   // Lava que escorre na frente.
   if (e <= 2 || mar) {
-    const ate = enchendo ? 0 : Math.min(1, f * 1.5) * (m.espesso === 0 ? larg * 1.02 : larg * 0.72);
+    const ate = enchendo ? 0 : Math.min(1, f * 1.5) * (m.espesso === 0 ? larg * 0.97 : larg * 0.72);
     for (const lado of [-1, 1]) {
       const pts = xs.filter((d) => d * lado >= boca - 3 && d * lado <= ate).map((d) => `${CX + d} ${f1(BASE - topo(d) - 2)}`);
       if (pts.length > 1) { const d = `M${(lado < 0 ? pts.reverse() : pts).join('L')}`; const o = f > 0.85 ? (1 - f) / 0.15 : 1; s += `<path d="${d}" fill="none" stroke="#4a2417" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${lava}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="${f1(o)}"/><path d="${d}" fill="none" stroke="${brilho}" stroke-width="4" stroke-dasharray="16 12" stroke-dashoffset="${f1(-t * (m.espesso ? 12 : 34))}" opacity="${f1(o)}"/>`; }
@@ -146,15 +147,15 @@ export function cenaVulcao(m: Magma, t: number, mostrar: ReadonlySet<string>) {
     const ilha = xs.filter((d) => topo(d) > BASE - MAR_V);
     const esq = ilha.length ? CX + ilha[0] : null;
     const dir = ilha.length ? CX + ilha[ilha.length - 1] : null;
-    const onda = `M-300 ${MAR_V}H1400V${BASE}H-300z`;
-    s += `<path d="${onda}" fill="#2f8fd6" fill-opacity=".5"/>${esq !== null ? `<path d="M${xs.filter((d) => topo(d) > BASE - MAR_V - 4).map((d) => `${CX + d} ${f1(BASE - topo(d))}`).join('L')}z" fill="#5b6675" stroke="#3b2f27" stroke-width="2"/>` : ''}<path d="M-300 ${MAR_V}H${esq ?? 1400}${dir !== null ? `M${dir} ${MAR_V}H1400` : ''}" stroke="#e6f5ff" stroke-width="4" fill="none"/>`;
+    const onda = `M-800 ${MAR_V}H1800V${BASE}H-300z`;
+    s += `<path d="${onda}" fill="#2f8fd6" fill-opacity=".5"/>${esq !== null ? `<path d="M${xs.filter((d) => topo(d) > BASE - MAR_V - 4).map((d) => `${CX + d} ${f1(BASE - topo(d))}`).join('L')}z" fill="#5b6675" stroke="#3b2f27" stroke-width="2"/>` : ''}<path d="M-800 ${MAR_V}H${esq ?? 1400}${dir !== null ? `M${dir} ${MAR_V}H1800` : ''}" stroke="#e6f5ff" stroke-width="4" fill="none"/>`;
     if (forca) for (let i = 0; i < 12; i++) { const q = (i / 12 + t * 0.4) % 1; const y = h < BASE - MAR_V ? yBoca - q * (yBoca - MAR_V) : MAR_V - q * 90; s += `<circle cx="${f1(CX + 20 * Math.sin(i * 2 + t))}" cy="${f1(y - 6)}" r="${f1(6 + q * 14)}" fill="#fff" opacity="${f1(0.8 * (1 - q * 0.7))}"/>`; }
     s += `<g transform="translate(790 ${f1(MAR_V - 3 + 2 * Math.sin(t * 1.4))})"><path d="M-30-6H30L21 9h-42z" fill="#e8590c" stroke="#14182b" stroke-width="2.500"/><path d="M-14-6v-13h22v13" fill="#fff" stroke="#14182b" stroke-width="2.500"/></g>`;
   } else {
     const cinza = e >= 3 ? (enchendo ? (feitas ? Math.max(0, 1 - pressao * 1.4) : 0) : Math.min(1, Math.max(0, (f - 0.3) * 2))) : 0;
     s += [[726, '#e03131'], [768, '#1971c2'], [812, '#2b8a3e'], [850, '#e8590c']].map(([x, cor]) => casinha(x as number, BASE + 1, cor as string, cinza)).join('');
     if (cinza && !enchendo) s += Array.from({ length: 46 }, (_, i) => `<circle cx="${f1(560 + ((i * 53 + t * 30) % 340))}" cy="${f1(110 + ((i * 71 + t * 95) % 290))}" r="2.400" fill="#5a6068"/>`).join('');
-    s += `<path d="M640 ${BASE}H1400" stroke="${cinza > 0.2 ? '#8d939a' : '#6fa552'}" stroke-width="${f1(5 + cinza * 6)}"/>`;
+    s += `<path d="M640 ${BASE}H1800" stroke="${cinza > 0.2 ? '#8d939a' : '#6fa552'}" stroke-width="${f1(5 + cinza * 6)}"/>`;
   }
   if (mostrar.has('nomes')) s += texto('câmara de magma', CX + 196, 520) + texto('conduto', CX + 66, BASE + 56) + texto('cratera', CX - 70, yBoca - 8) + (mar ? '' : texto('vila', 790, BASE + 28)) + texto({ subducao: 'a placa que afunda solta água', quente: 'coluna de rocha quente', dorsal: 'as placas se afastam' }[m.origem], m.origem === 'subducao' ? 310 : CX + 200, 584) + (camadas > 1 && !mar ? texto('camadas de erupções antigas', CX - 150, BASE + 26) : '');
   if (!mar && enchendo) s += [0, 1, 2, 3].map((i) => { const q = (i / 4 + t * 0.12) % 1; return `<circle cx="${f1(CX + 10 * Math.sin(q * 6 + i) + q * 26)}" cy="${f1(yBoca - 4 - q * 62)}" r="${f1(5 + q * 13)}" fill="#fff" opacity="${f1((0.35 + pressao * 0.5) * (1 - q))}"/>`; }).join('');

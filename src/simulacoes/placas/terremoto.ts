@@ -12,7 +12,7 @@ export interface Tremor { magnitude: number; /** posição do foco no corte */ x
 export const rupturaKm = (m: number) => 10 ** (-2.44 + 0.59 * m);
 export const deslizeM = (m: number) => 10 ** (-4.8 + 0.69 * m);
 /** Intensidade (1 a 12) pela magnitude e pela distância ao foco; solo mole balança mais. */
-export const intensidade = (m: number, km: number, solo: Solo) => Math.max(1, Math.min(12, 3.31 + 1.28 * m - 1.22 * Math.log(Math.max(4, km)) + (solo === 'mole' ? 1 : 0)));
+export const intensidade = (m: number, km: number, solo: Solo) => Math.max(1, Math.min(12, 2.6 + 1.28 * m - 1.22 * Math.log(Math.max(8, km)) + (solo === 'mole' ? 1 : 0)));
 export const chegada = (km: number, v: number) => km / v;
 /** Distância ao foco pelo atraso entre as ondas P e S. */
 export const distanciaPeloAtraso = (s: number) => (s * VP * VS) / (VP - VS);
@@ -102,18 +102,18 @@ export function cenaTerremoto(t: Tremor, s: number, mostrar: ReadonlySet<string>
   const chao = t.solo === 'mole' ? ['#c9c08a', '#b9ae74'] : ['#a9cf86', '#94bd70'];
   const chaoBalanca = balanco(t, t.x, s);
   let h = `<rect x="-2000" y="-2000" width="5000" height="5000" fill="url(#t-ceu)"/>${clip}
-    <path d="M-300 ${y0 + dy}Q120 170 330 ${y0 + dy}T800 ${y0 + dy}T1300 ${y0 + dy}V600H-300z" fill="#bcd9b0" opacity=".8"/>
+    <path d="M-300 ${y0 + dy}Q120 170 330 ${y0 + dy}T800 ${y0 + dy}T1300 ${y0 + dy}T1900 ${y0 + dy}V3000H-900V${y0 + dy}z" fill="#bcd9b0" opacity=".8"/>
     <path d="M${x0} ${y0}H${x1}l${dx} ${dy}H${x0 + dx}z" fill="${chao[0]}"/><g clip-path="url(#tr-topo)"><path d="M${x0 + dx * 0.55} ${y0 + dy * 0.55}H${x1 + dx}" stroke="#6b7280" stroke-width="13"/><path d="M${x0 + dx * 0.55} ${y0 + dy * 0.55}H${x1 + dx}" stroke="#ffe066" stroke-width="2" stroke-dasharray="14 12"/>${anel(naSuperficie(rp), '#fff3a3', 4)}${anel(naSuperficie(rs), '#e03131', 7)}${anel(naSuperficie(rs - 16), '#e03131', 4)}</g>
     <path d="M${x1} ${y0}l${dx} ${dy}V${y1 + dy}L${x1} ${y1}z" fill="#8b6844"/><path d="M${x1} ${y0 + 140}l${dx} ${dy}V${y1 + dy}L${x1} ${y1}z" fill="#a8481a"/>
     <g clip-path="url(#tr-frente)"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="#cda778"/>${camadas}<rect x="${x0}" y="${y0 + 140}" width="${x1 - x0}" height="200" fill="url(#t-manto)"/>
     <path d="M${f1(emX(y0))} ${y0}L${f1(emX(base))} ${base}" stroke="#14182b" stroke-width="5" stroke-dasharray="${t.prof > 36 ? '9 7' : ''}"/>${s > 0 ? `<path d="M${f1(emX(Math.max(y0, yf - 46)))} ${Math.max(y0, yf - 46)}L${f1(emX(yf + 40))} ${yf + 40}" stroke="#ffd43b" stroke-width="${f1(6 + 6 * Math.max(0, 1 - s / 4))}"/>` : ''}${ondas}
     <rect x="${x0}" y="${y0}" width="${x1 - x0}" height="7" fill="${chao[1]}"/></g>
     <path d="M${x0} ${y0}V${y1}H${x1}V${y0}H${x0}l${dx} ${dy}H${x1 + dx}V${y1 + dy}L${x1} ${y1}M${x1} ${y0}l${dx} ${dy}" fill="none" stroke="#14182b" stroke-width="2.500" stroke-linejoin="round"/>`;
-  if (mostrar.has('setas')) h += `<g fill="#fff" stroke="#14182b" stroke-width="2.500"><path transform="translate(${f1(emX(yf + 28) - 34)} ${yf + 26}) rotate(-67)" d="M-20-6H6v-9L26 0 6 15V6h-26z"/><path transform="translate(${f1(emX(yf - 20) + 36)} ${yf - 18}) rotate(113)" d="M-20-6H6v-9L26 0 6 15V6h-26z"/></g>`;
+  if (mostrar.has('setas')) h += `<g fill="#fff" stroke="#14182b" stroke-width="2.500"><path transform="translate(${f1(emX(yf + 40) - 32)} ${yf + 38}) rotate(-67)" d="M-20-6H6v-9L26 0 6 15V6h-26z"/><path transform="translate(${f1(emX(yf - 24) + 38)} ${yf - 20}) rotate(113)" d="M-20-6H6v-9L26 0 6 15V6h-26z"/></g>`;
   h += [...CIDADE].sort((a, b) => b.k - a.k).map((p) => predio(p, t, s)).join('');
   // Epicentro e profundidade.
   h += `<path d="M${t.x} ${yf}V${y0}" stroke="#fff" stroke-width="3" stroke-dasharray="5 6"/><path d="M${t.x - 9} ${y0 - 9}l18 18m0-18l-18 18" stroke="#c92a2a" stroke-width="5"/>`;
-  if (mostrar.has('nomes')) h += texto('epicentro', t.x, y0 - 16) + texto(`foco: ${t.prof} km`, t.x + (t.x > 640 ? -86 : 86), yf + 6) + (t.prof < 48 ? texto('crosta', x0 + 44, y0 + 130) : '') + texto('manto', x0 + 44, y1 - 12) + texto('falha', emX(base) - 4, Math.min(y1 - 8, base + 20));
+  if (mostrar.has('nomes')) h += texto('epicentro', t.x, y0 - 16) + texto(`foco: ${t.prof} km`, t.x + (t.x < 290 ? 92 : -92), Math.max(yf - 6, y0 + 46)) + (t.prof < 48 ? texto('crosta', x0 + 44, y0 + 130) : '') + texto('manto', x0 + 44, y1 - 12) + texto('falha', emX(base) + 44, Math.min(y1 - 10, base));
   for (const e of ESTACOES) { const b = balanco(t, e.x, s); h += `<g transform="translate(${f1(e.x + b.s * 10)} ${f1(y0 + b.p * 10)})"><path d="M-11 0L0-20 11 0z" fill="${e.cor}" stroke="#fff" stroke-width="2.500"/></g>${texto(e.nome, e.x, y0 + 24)}`; }
   // Sismógrafos.
   h += `<rect x="146" y="8" width="708" height="126" rx="12" fill="#fff" fill-opacity=".95" stroke="#c5cee8" stroke-width="2"/>`;

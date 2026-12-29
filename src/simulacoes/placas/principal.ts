@@ -21,7 +21,7 @@ const inicial = () => ({
   limite: 'divergente' as Limite, velocidade: 5, escolhida: null as Codigo | null, sismo: null as Sismo | null,
   olhares: { mapa: { globo: false, lon: 0, lat: 0, zoom: 1 }, pangeia: { globo: false, lon: 20, lat: 0, zoom: 1 }, brasil: { globo: false, lon: -57, lat: -19, zoom: 3.1 }, desafio: { globo: false, lon: 0, lat: 0, zoom: 1 } } as Record<'mapa' | 'pangeia' | 'brasil' | 'desafio', Olhar>,
   alfinete: ponto(-47.9, -15.8) as V3,
-  tremor: { magnitude: 7, x: 400, prof: 20, solo: 'rocha', obra: 'comum' } as Tremor,
+  tremor: { magnitude: 7, x: 400, prof: 12, solo: 'rocha', obra: 'comum' } as Tremor,
   mar: { magnitude: 9, fundo: 4000, falha: 'sobe', muro: false } as Mar,
   alarme: null as number | null,
   camera: 'auto' as Camera,
@@ -81,6 +81,8 @@ const palco = montarPalco<Id>(document.body, {
     if (aba === 'limites') { relogio.configurar(E.limite === 'transformante' ? falhaEmAnos : geologico); novaPrevisao(); }
     if ((aba === 'limites' || aba === 'pangeia') && !semMovimento()) relogio.tocar();
     if (aba === 'vulcao' && !semMovimento()) relogio.tocar();
+    // Nestas abas nada acontece sozinho: quem começa é a turma, no botão.
+    if (aba === 'mapa' || aba === 'terremoto' || aba === 'tsunami' || aba === 'desafio') queueMicrotask(() => { if (relogio.tocando) relogio.voltar(); });
     if (aba === 'desafio') { E.escolhida = null; trilha.abrir(); }
     if (aba === 'brasil' && E.escolhida) E.escolhida = null;
     if (aba === 'brasil') palco.marcar('terremotos');
@@ -180,7 +182,7 @@ function descrever(q: Sismo) {
   const base = `${q.nome}, ${q.ano}: magnitude ${numero(q.magnitude, 1)}. ${q.nota ?? ''}`;
   if (abaAtual !== 'brasil') return base;
   const r = vezesMaisEnergia(9.5, q.magnitude);
-  return q.magnitude > 9.4 ? base : `${base} O do Chile, em 1960 (9,5), liberou cerca de ${r > 1000 ? numero(Math.round(r / 1000) * 1000) : numero(Math.round(r))} vezes mais energia.`;
+  return q.magnitude > 9.4 ? base : `${base} O do Chile, em 1960 (9,5), liberou cerca de ${porExtenso(r)} vezes mais energia.`;
 }
 const rotularPino = arrastavel(cena, pino, {
   rotulo: 'Alfinete',
@@ -478,6 +480,11 @@ const doLab: Record<Lab, HTMLElement> = { terremoto: el('div', { class: 'tela-pa
 for (const l of Object.keys(doLab) as Lab[]) { doLab[l].append(...palco.painel(l).children); palco.painel(l).append(doLab[l]); }
 
 /* ---------- Desenho ---------- */
+/** Número grande arredondado, fácil de ler: 32 mil, 32 milhões. */
+function porExtenso(v: number) {
+  if (v >= 1e6) { const m = Math.round(v / 1e6); return `${numero(m)} ${m === 1 ? 'milhão de' : 'milhões de'}`; }
+  return v >= 1000 ? `${numero(Math.round(v / 1000))} mil` : numero(Math.round(v));
+}
 function desenharLab(lab: Lab, tempo: number, mostrar: ReadonlySet<string>) {
   if (lab === 'terremoto') {
     const t = E.tremor;
@@ -493,7 +500,7 @@ function desenharLab(lab: Lab, tempo: number, mostrar: ReadonlySet<string>) {
     const i = Math.round(intensidade(t.magnitude, distancia(t, t.x), t.solo));
     linhas(lidoTremor, [
       `Magnitude ${numero(t.magnitude, 1)}: a falha desliza ${deslizeM(t.magnitude) < 1 ? `${numero(Math.max(1, Math.round(deslizeM(t.magnitude) * 100)))} cm` : `uns ${numero(Math.round(deslizeM(t.magnitude)))} m`}`,
-      `Rasga cerca de ${numero(Math.max(1, Math.round(rupturaKm(t.magnitude))))} km de rocha. Libera ${numero(Math.round(vezesMaisEnergia(t.magnitude, 4)))} ${t.magnitude === 4 ? 'vez' : 'vezes'} a energia de um tremor de magnitude 4.`,
+      `Rasga cerca de ${numero(Math.max(1, Math.round(rupturaKm(t.magnitude))))} km de rocha.${t.magnitude > 4 ? ` Libera cerca de ${porExtenso(vezesMaisEnergia(t.magnitude, 4))} vezes a energia de um tremor de magnitude 4.` : ''}`,
       ...(tempo > ts ? [`No epicentro, intensidade ${i} de 12: ${EFEITOS[i]}.`, `Estação ${perto.nome}: a onda S chegou ${numero(ts - tp, 1)} s depois da P. Distância: ${numero(ts - tp, 1)} × 8,4 = ${numero(Math.round(distanciaPeloAtraso(ts - tp)))} km.`] : [`A onda P anda ${VP} km por segundo; a S, ${numero(VS, 1)} km por segundo.`]),
     ]);
     return cenaTerremoto(t, tempo, mostrar);

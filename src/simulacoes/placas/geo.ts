@@ -248,8 +248,10 @@ export function caminho(linha: Linha, m: M3 | null, v: Vista, fechado = true): s
   if (fechado && Math.abs(anterior + voltaMeia(xs[0] - anterior) - xs[0]) > 200) {
     const polo = somaLat < 0 ? -90 : 90;
     const fim = xs[0] + Math.sign(anterior - xs[0]) * 360;
-    xs[n] = fim; ys[n] = polo;
-    xs[n + 1] = xs[0]; ys[n + 1] = polo;
+    // Passa meio grau da emenda, para não sobrar um risco entre as pontas.
+    const folga = Math.sign(anterior - xs[0]) * 0.5;
+    xs[n] = fim + folga; ys[n] = polo;
+    xs[n + 1] = xs[0] - folga; ys[n + 1] = polo;
     total = n + 2;
     minimo = Math.min(minimo, fim);
     maximo = Math.max(maximo, fim);

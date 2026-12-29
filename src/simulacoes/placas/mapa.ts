@@ -145,7 +145,7 @@ export function cenaMundo({ vista: v, ma, escolhida, mostrar, brasil = false, si
       const p = placa[c];
       const area = juntar(p.aneis, onde[c], v);
       const terra = juntar(p.terra, onde[c], v);
-      return `${area ? `<path d="${area}" fill="${cor[c]}" fill-rule="evenodd" stroke="${cor[c]}" stroke-width="1.600"/>` : ''}${ma && area ? `<path d="${traco(p.aneis, onde[c], v)}" fill="none" stroke="#14182b" stroke-width="1.500"/>` : ''}${terra ? `<path d="${terra}" fill="#fff" fill-opacity=".62"/><path d="${traco(p.terra, onde[c], v)}" fill="none" stroke="#3b4252" stroke-width="1" stroke-linejoin="round"/>` : ''}`;
+      return `${area ? `<path d="${area}" fill="${cor[c]}" fill-rule="${v.globo ? 'evenodd' : 'nonzero'}" stroke="${cor[c]}" stroke-width="1.600"/>` : ''}${ma && area ? `<path d="${traco(p.aneis, onde[c], v)}" fill="none" stroke="#14182b" stroke-width="1.500"/>` : ''}${terra ? `<path d="${terra}" fill="#fff" fill-opacity=".62"/><path d="${traco(p.terra, onde[c], v)}" fill="none" stroke="#3b4252" stroke-width="1" stroke-linejoin="round"/>` : ''}`;
     }).join('');
     let bordas = '';
     if (!ma) {
@@ -162,7 +162,7 @@ export function cenaMundo({ vista: v, ma, escolhida, mostrar, brasil = false, si
   if (escolhida) {
     const area = juntar(placa[escolhida].aneis, futuro(escolhida, ma), v);
     const linha = traco(placa[escolhida].aneis, futuro(escolhida, ma), v);
-    s += `<g clip-path="url(#mundo-recorte)"><path d="${area}" fill="#fff" fill-opacity=".28" fill-rule="evenodd"/><path d="${linha}" fill="none" stroke="#14182b" stroke-width="7" stroke-linejoin="round"/><path d="${linha}" fill="none" stroke="#ffe066" stroke-width="3.500" stroke-linejoin="round"/></g>`;
+    s += `<g clip-path="url(#mundo-recorte)"><path d="${area}" fill="#fff" fill-opacity=".28" fill-rule="${v.globo ? 'evenodd' : 'nonzero'}"/><path d="${linha}" fill="none" stroke="#14182b" stroke-width="7" stroke-linejoin="round"/><path d="${linha}" fill="none" stroke="#ffe066" stroke-width="3.500" stroke-linejoin="round"/></g>`;
   }
   if (brasil) s += `<g clip-path="url(#mundo-recorte)"><path d="${caminho(CONTORNO_BRASIL, null, v)}" fill="#2f9e44" fill-opacity=".3" stroke="#1b6b2c" stroke-width="4" stroke-linejoin="round"/></g>`;
   s += contorno(v);
