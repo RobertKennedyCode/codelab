@@ -25,7 +25,7 @@ const inicial = () => ({
   mar: { magnitude: 9, fundo: 4000, falha: 'sobe', muro: false } as Mar,
   alarme: null as number | null,
   camera: 'auto' as Camera,
-  magma: { origem: 'subducao', espesso: 2, gas: 2 } as Magma,
+  magma: { origem: 'dorsal', espesso: 0, gas: 0 } as Magma,
 });
 let E = inicial();
 /** Tocado no mapa: um vulcão ou terremoto. */
@@ -530,9 +530,9 @@ function desenharLab(lab: Lab, tempo: number, mostrar: ReadonlySet<string>) {
   const tipo = TIPOS_V[explosao(E.magma)];
   const { feitas, enchendo } = estadoEm(tempo);
   linhas(lidoVulcao, [
-    origem === 'dorsal' ? 'Vulcão no fundo do mar' : enchendo && !feitas ? 'A câmara está enchendo' : tipo.nome,
+    origem === 'dorsal' ? (enchendo ? 'As placas se afastam e a fenda abre' : 'O magma sobe do manto e sai') : enchendo && !feitas ? 'A câmara está enchendo' : tipo.nome,
     ORIGENS[origem].porque,
-    ...(origem === 'dorsal' ? ['A lava esfria depressa na água e se empilha. Se o vulcão passar do nível do mar, nasce uma ilha, como a Islândia.'] : !enchendo || feitas ? [tipo.como, `Exemplo real: ${tipo.exemplo}.`, ['Lava fluida espalha: o vulcão fica largo e baixo, em forma de escudo.', 'Lava e cinzas se alternam: o cone cresce em camadas.', 'Lava espessa e cinzas se empilham: o cone fica alto e íngreme.'][espesso]] : ['Observe as bolhas de gás e a pressão subindo.']),
+    ...(origem === 'dorsal' ? ['A lava esfria na água e vira rocha nova, que gruda nas placas. Na próxima abertura ela se parte ao meio e vai embora com elas: veja as faixas.', 'Se o vulcão passar do nível do mar, nasce uma ilha, como a Islândia.'] : !enchendo || feitas ? [tipo.como, `Exemplo real: ${tipo.exemplo}.`, ['Lava fluida espalha: o vulcão fica largo e baixo, em forma de escudo.', 'Lava e cinzas se alternam: o cone cresce em camadas.', 'Lava espessa e cinzas se empilham: o cone fica alto e íngreme.'][espesso]] : ['Observe as bolhas de gás e a pressão subindo.']),
   ]);
   return cenaVulcao(E.magma, tempo, mostrar);
 }

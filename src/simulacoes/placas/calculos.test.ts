@@ -5,7 +5,7 @@ import { aplicar, distanciaKm, girar, limiteMaisProximo, PLACAS, placaEm, ponto,
 import { posicoes } from './mapa';
 import { balanco, chegada, dano, deslizeM, distanciaPeloAtraso, intensidade, rupturaKm, VP, VS, type Tremor } from './terremoto';
 import { alturaEm, kmPorHora, PESSOAS, propagar, seguras, type Mar } from './tsunami';
-import { altura, estadoEm, explosao } from './vulcao';
+import { afastamento, altura, estadoEm, explosao } from './vulcao';
 
 describe('tectônica', () => {
   it('5 cm por ano em 10 Ma são 500 km, ou 50 unidades do desenho', () => {
@@ -150,6 +150,12 @@ describe('vulcão', () => {
   it('gás preso em magma espesso explode; magma fluido com pouco gás, não', () => {
     expect(explosao({ origem: 'subducao', espesso: 2, gas: 2 })).toBe(4);
     expect(explosao({ origem: 'quente', espesso: 0, gas: 0 })).toBe(0);
+  });
+  it('nas placas que se afastam, elas só andam para fora, e a fenda se abre antes da erupção', () => {
+    let antes = 0;
+    for (let t = 0; t <= 80; t += 0.5) { const d = afastamento(t); expect(d).toBeGreaterThanOrEqual(antes); antes = d; }
+    expect(afastamento(8)).toBeGreaterThan(afastamento(1));
+    expect(afastamento(15)).toBe(afastamento(8));
   });
   it('a pressão cresce até a erupção, e a montanha cresce a cada uma', () => {
     expect(estadoEm(0).pressao).toBe(0);
