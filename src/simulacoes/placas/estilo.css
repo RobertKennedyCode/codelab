@@ -31,3 +31,15 @@
 .tela-painel .campo select { min-height: 2.75rem; width: 100%; border: 2px solid var(--borda, #2b3fb8); border-radius: 0.6rem; background: #ffffff; font: inherit; font-weight: 400; padding: 0 0.5rem; }
 .tela-painel .numeros { display: flex; gap: 0.4rem; }
 .tela-painel .numeros button { flex: 1; }
+
+.foco path { fill: #ffd43b; stroke: #7a0b0b; stroke-width: 3; }
+.foco .area { fill: #ffffff; fill-opacity: 0; }
+@media (max-width: 48rem) {
+  .tela-abas .abas { flex-wrap: wrap; }
+  .tela-abas .abas .opcao { flex: 1 1 22%; }
+}
+
+.placar { white-space: normal; flex-wrap: wrap; overflow-wrap: anywhere; line-height: 1.1; }
+.tela-painel fieldset.camera { display: grid; grid-template-columns: repeat(3, auto); padding: 0.25rem 0.5rem; }
+.camera .opcao { display: flex; margin: 0; gap: 0.35rem; min-height: 2.25rem; }
+.camera .opcao input { flex: none; width: 1.35rem; height: 1.35rem; }

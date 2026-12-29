@@ -51,7 +51,7 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'estatistica-7', pagina: 'estatistica-7.html', ano: 7, componente: 'Matemática', titulo: 'Média e gráficos de setores', resumo: 'Coletar dados, calcular a média e montar gráficos.', habilidades: ['EF07MA35', 'EF07MA36', 'EF07MA37'] },
   { id: 'probabilidade-frequencia', pagina: 'probabilidade-frequencia.html', ano: 7, componente: 'Matemática', titulo: 'Probabilidade por frequência', resumo: 'Repetir experimentos e estimar chances.', habilidades: ['EF07MA34'] },
   // 7º ano: Ciências
-  { id: 'placas-tectonicas', ano: 7, componente: 'Ciências', titulo: 'Placas tectônicas', resumo: 'Explorar as 52 placas da Terra, ver o que acontece nas bordas e voltar à Pangeia.', habilidades: ['EF07CI15', 'EF07CI16'], pagina: 'placas-tectonicas.html' },
+  { id: 'placas-tectonicas', ano: 7, componente: 'Ciências', titulo: 'Placas tectônicas', resumo: 'Explorar as 52 placas da Terra, ver as bordas, provocar terremotos, tsunamis e erupções e voltar à Pangeia.', habilidades: ['EF07CI15', 'EF07CI16'], pagina: 'placas-tectonicas.html' },
   { id: 'maquinas-simples', pagina: 'maquinas-simples.html', ano: 7, componente: 'Ciências', titulo: 'Máquinas simples', resumo: 'Testar alavancas, roldanas e planos inclinados.', habilidades: ['EF07CI01'] },
   { id: 'calor', pagina: 'calor.html', ano: 7, componente: 'Ciências', titulo: 'Calor e temperatura', resumo: 'Ver as moléculas acelerarem, aquecer materiais e acompanhar o calor.', habilidades: ['EF07CI02', 'EF07CI03', 'EF07CI04'] },
   { id: 'maquinas-termicas', pagina: 'maquinas-termicas.html', ano: 7, componente: 'Ciências', titulo: 'Combustíveis e máquinas térmicas', resumo: 'Comparar máquinas e combustíveis ao longo da história.', habilidades: ['EF07CI05'] },

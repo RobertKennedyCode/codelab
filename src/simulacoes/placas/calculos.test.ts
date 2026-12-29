@@ -3,6 +3,9 @@ import { deslocamento, deslocamentoKm, falha, haQuanto, idadeDaCrosta, profundid
 import { FOSSEIS } from './fatos';
 import { aplicar, distanciaKm, girar, limiteMaisProximo, PLACAS, placaEm, ponto, projetar, desprojetar, velocidadeEm, vizinhas, type Vista } from './geo';
 import { posicoes } from './mapa';
+import { balanco, chegada, dano, deslizeM, distanciaPeloAtraso, intensidade, rupturaKm, VP, VS, type Tremor } from './terremoto';
+import { alturaEm, kmPorHora, PESSOAS, propagar, seguras, type Mar } from './tsunami';
+import { altura, estadoEm, explosao } from './vulcao';
 
 describe('tectônica', () => {
   it('5 cm por ano em 10 Ma são 500 km, ou 50 unidades do desenho', () => {
@@ -84,6 +87,75 @@ describe('mapa das placas', () => {
       const a = projetar(p, v);
       expect(distanciaKm(desprojetar(a.x, a.y, v)!, p)).toBeLessThan(5);
     }
+  });
+});
+
+describe('terremoto', () => {
+  const base: Tremor = { magnitude: 7, x: 400, prof: 10, solo: 'rocha', obra: 'comum' };
+  it('a onda P chega antes, e o atraso dá a distância', () => {
+    const km = 84;
+    expect(chegada(km, VP)).toBeLessThan(chegada(km, VS));
+    expect(distanciaPeloAtraso(chegada(km, VS) - chegada(km, VP))).toBeCloseTo(km);
+  });
+  it('mais fundo ou mais longe, menos intenso; solo mole piora', () => {
+    expect(intensidade(7, 60, 'rocha')).toBeLessThan(intensidade(7, 10, 'rocha'));
+    expect(intensidade(7, 10, 'mole')).toBeGreaterThan(intensidade(7, 10, 'rocha'));
+  });
+  it('reforçar evita o desabamento', () => {
+    const i = intensidade(7, 10, 'rocha');
+    expect(dano(i, 'comum')).toBe('caido');
+    expect(dano(i, 'reforcada')).not.toBe('caido');
+  });
+  it('magnitude 7 rasga dezenas de km e desliza cerca de 1 m', () => {
+    expect(rupturaKm(7)).toBeGreaterThan(30);
+    expect(rupturaKm(7)).toBeLessThan(70);
+    expect(deslizeM(7)).toBeCloseTo(1.07, 1);
+  });
+  it('nada balança antes de a onda chegar', () => expect(balanco(base, 700, 1)).toMatchObject({ p: 0, s: 0 }));
+});
+
+describe('tsunami', () => {
+  const mar: Mar = { magnitude: 9, fundo: 4000, falha: 'sobe', muro: false };
+  const o = propagar(mar);
+  it('no mar de 4000 m a onda anda uns 700 km/h; a 10 m de fundo, menos de 40', () => {
+    expect(kmPorHora(4000)).toBeGreaterThan(690);
+    expect(kmPorHora(4000)).toBeLessThan(730);
+    expect(kmPorHora(10)).toBeLessThan(40);
+  });
+  it('o mar recua e depois sobe vários metros, sem explodir a conta', () => {
+    expect(o.recuo).toBeLessThan(-1);
+    expect(o.maximo).toBeGreaterThan(5);
+    expect(o.maximo).toBeLessThan(40);
+    expect(o.chegada!).toBeGreaterThan(12);
+    expect(o.chegada!).toBeLessThan(45);
+    expect(o.quadros.every((q) => q.every(Number.isFinite))).toBe(true);
+  });
+  it('a onda cresce ao chegar: no mar aberto é bem menor que na costa', () => {
+    let boia = 0;
+    for (let q = 6; q < 60; q += 0.25) boia = Math.max(boia, alturaEm(o, 262, q));
+    expect(boia).toBeLessThan(o.maximo / 2);
+  });
+  it('magnitude maior, onda maior; falha de lado não faz tsunami', () => {
+    expect(propagar({ ...mar, magnitude: 8 }).maximo).toBeLessThan(o.maximo / 2);
+    expect(propagar({ ...mar, falha: 'lado' }).maximo).toBe(0);
+  });
+  it('alarme cedo salva todos; sem alarme, ninguém', () => {
+    expect(seguras(o, 2.5, false)).toBe(PESSOAS);
+    expect(seguras(o, null, false)).toBe(0);
+    expect(seguras(o, o.chegada! - 5, false)).toBeLessThan(PESSOAS);
+  });
+});
+
+describe('vulcão', () => {
+  it('gás preso em magma espesso explode; magma fluido com pouco gás, não', () => {
+    expect(explosao({ origem: 'subducao', espesso: 2, gas: 2 })).toBe(4);
+    expect(explosao({ origem: 'quente', espesso: 0, gas: 0 })).toBe(0);
+  });
+  it('a pressão cresce até a erupção, e a montanha cresce a cada uma', () => {
+    expect(estadoEm(0).pressao).toBe(0);
+    expect(estadoEm(8)).toMatchObject({ enchendo: false, feitas: 0 });
+    expect(altura({ origem: 'quente', espesso: 0, gas: 1 }, 3)).toBeGreaterThan(altura({ origem: 'quente', espesso: 0, gas: 1 }, 0));
+    expect(altura({ origem: 'subducao', espesso: 2, gas: 2 }, 3)).toBeGreaterThan(altura({ origem: 'quente', espesso: 0, gas: 1 }, 3));
   });
 });
 

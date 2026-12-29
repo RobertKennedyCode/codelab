@@ -9,19 +9,35 @@ import { ANOS, CICLO, deslocamentoKm, DURACAO, HISTORIA, KM_POR_UNIDADE, LIMITES
 import { cenaCorte, DEFS } from './cortes';
 import { FOSSEIS, SISMOS, SISMOS_DO_BRASIL, VULCOES, type Sismo } from './fatos';
 import { desprojetar, limiteMaisProximo, lonLat, placa, placaEm, PLACAS, ponto, projetar, rumo, velocidadeEm, vizinhas, type Codigo, type V3, type Vista } from './geo';
+import { cenaTerremoto, chegada, dano, deslizeM, distancia, distanciaPeloAtraso, DURA, EFEITOS, ESTACOES, intensidade, KM, rupturaKm, T, VP, VS, type Obra, type Solo, type Tremor } from './terremoto';
+import { cenaTsunami, kmPorHora, MINUTOS, MURO, PESSOAS, propagar, type Camera, QUANDO, seguras, subida, type Falha, type Mar, type Onda } from './tsunami';
+import { cenaVulcao, CICLO_V, ENCHE, estadoEm, explosao, ORIGENS, TIPOS_V, VEZES, type Magma, type Origem } from './vulcao';
 import { alfinete, cenaMundo, cenaPangeia, centroDe, CURIOSIDADES, legenda, nomeCompleto, nomeCurto, TIPOS } from './mapa';
 import './estilo.css';
 
-type Id = 'mapa' | 'limites' | 'pangeia' | 'brasil' | 'desafio';
+type Id = 'mapa' | 'limites' | 'terremoto' | 'tsunami' | 'vulcao' | 'pangeia' | 'brasil' | 'desafio';
 interface Olhar { globo: boolean; lon: number; lat: number; zoom: number }
 const inicial = () => ({
   limite: 'divergente' as Limite, velocidade: 5, escolhida: null as Codigo | null, sismo: null as Sismo | null,
-  olhares: { mapa: { globo: false, lon: 0, lat: 0, zoom: 1 }, pangeia: { globo: false, lon: 20, lat: 0, zoom: 1 }, brasil: { globo: false, lon: -57, lat: -19, zoom: 3.1 }, desafio: { globo: false, lon: 0, lat: 0, zoom: 1 } } as Record<Exclude<Id, 'limites'>, Olhar>,
+  olhares: { mapa: { globo: false, lon: 0, lat: 0, zoom: 1 }, pangeia: { globo: false, lon: 20, lat: 0, zoom: 1 }, brasil: { globo: false, lon: -57, lat: -19, zoom: 3.1 }, desafio: { globo: false, lon: 0, lat: 0, zoom: 1 } } as Record<'mapa' | 'pangeia' | 'brasil' | 'desafio', Olhar>,
   alfinete: ponto(-47.9, -15.8) as V3,
+  tremor: { magnitude: 7, x: 400, prof: 20, solo: 'rocha', obra: 'comum' } as Tremor,
+  mar: { magnitude: 9, fundo: 4000, falha: 'sobe', muro: false } as Mar,
+  alarme: null as number | null,
+  camera: 'auto' as Camera,
+  magma: { origem: 'subducao', espesso: 2, gas: 2 } as Magma,
 });
 let E = inicial();
 /** Tocado no mapa: um vulcão ou terremoto. */
 let marca = '';
+/** No desafio, a cena pode ser o mapa ou um dos laboratórios. */
+type Lab = 'terremoto' | 'tsunami' | 'vulcao';
+let cenaDoDesafio: 'mapa' | Lab = 'mapa';
+const relogios = {
+  terremoto: { duracao: DURA, porSegundo: 4, passo: 1 },
+  tsunami: { duracao: MINUTOS, porSegundo: 3, passo: 1 },
+  vulcao: { duracao: CICLO_V * VEZES, porSegundo: 1.6, passo: 1 },
+};
 
 const geologico = { duracao: DURACAO, porSegundo: 3, passo: 1 };
 const falhaEmAnos = { duracao: ANOS, porSegundo: 40, passo: 10 };
@@ -30,21 +46,27 @@ const PONTOS: Array<[string, string]> = [['vulcoes', 'Vulcões'], ['terremotos',
 const abas: Aba<Id>[] = [
   { id: 'mapa', rotulo: 'Mapa das placas', relogio: { duracao: 50, porSegundo: 5, passo: 5 }, mostrar: [NOMES, ['setas', 'Para onde vão'], ...PONTOS] },
   { id: 'limites', rotulo: 'Limites', relogio: geologico, fita: { x: KM_POR_UNIDADE, y: null, unidade: 'km' }, mostrar: [NOMES, ['setas', 'Sentido das placas'], ['terremotos', 'Focos de terremotos'], ['conveccao', 'Movimento do manto'], ['idade', 'Idade da rocha'], ['faixas', 'Faixas magnéticas']] },
+  { id: 'terremoto', rotulo: 'Terremoto', relogio: relogios.terremoto, mostrar: [NOMES, ['setas', 'Movimento da falha'], ['atraso', 'Atraso entre as ondas']] },
+  { id: 'tsunami', rotulo: 'Tsunami', relogio: relogios.tsunami, mostrar: [NOMES, ['setas', 'Movimento do fundo'], ['velocidade', 'Velocidade da onda']] },
+  { id: 'vulcao', rotulo: 'Vulcão', relogio: relogios.vulcao, mostrar: [NOMES] },
   { id: 'pangeia', rotulo: 'Pangeia', relogio: { duracao: HISTORIA, porSegundo: 14, passo: 10 }, mostrar: [NOMES, ['fosseis', 'Fósseis iguais'], ['serras', 'Serras antigas']] },
   { id: 'brasil', rotulo: 'E o Brasil?', mostrar: [NOMES, ['setas', 'Para onde vão'], ...PONTOS] },
-  { id: 'desafio', rotulo: 'Desafio' },
+  { id: 'desafio', rotulo: 'Desafio', relogio: relogios.terremoto },
 ];
 
 const palco = montarPalco<Id>(document.body, {
   pagina: 'placas-tectonicas.html',
   titulo: 'Placas tectônicas',
-  descricao: 'Mapa-múndi com as placas tectônicas e cortes da crosta da Terra',
+  descricao: 'Mapa-múndi com as placas tectônicas, cortes da crosta e laboratórios de terremoto, tsunami e vulcão',
   roteiro: {
     objetivo: 'Reconhecer as placas tectônicas da Terra e explicar terremotos, vulcões, tsunamis, cordilheiras e o formato dos continentes pelo movimento delas.',
     perguntas: [
       'Ligue "Vulcões" e "Grandes terremotos" no mapa. Onde eles se concentram? Há exceções?',
       'Siga a borda da placa do Pacífico. Que tipo de limite aparece mais? O que isso explica?',
       'Por que há tantos terremotos fortes no Chile e tão poucos no Brasil?',
+      'O mesmo terremoto pode destruir uma cidade e quase não ser sentido em outra? O que muda?',
+      'Por que o mar recua antes de o tsunami chegar? O que fazer se isso acontecer?',
+      'O que faz um vulcão explodir e outro só escorrer lava?',
       'Que pistas, além do formato, indicam que a América do Sul e a África já estiveram unidas?',
     ],
     atividade: 'Cada grupo escolhe uma placa no mapa, descobre para onde ela vai e que vizinhas tem, prevê o que acontece em cada borda e confere na aba Limites. Lembre a turma de que o manto é sólido e flui muito devagar, e de que o peso da placa que afunda é a principal força que puxa as placas.',
@@ -58,6 +80,7 @@ const palco = montarPalco<Id>(document.body, {
     nomesLigados();
     if (aba === 'limites') { relogio.configurar(E.limite === 'transformante' ? falhaEmAnos : geologico); novaPrevisao(); }
     if ((aba === 'limites' || aba === 'pangeia') && !semMovimento()) relogio.tocar();
+    if (aba === 'vulcao' && !semMovimento()) relogio.tocar();
     if (aba === 'desafio') { E.escolhida = null; trilha.abrir(); }
     if (aba === 'brasil' && E.escolhida) E.escolhida = null;
     if (aba === 'brasil') palco.marcar('terremotos');
@@ -67,6 +90,7 @@ const palco = montarPalco<Id>(document.body, {
     marca = '';
     ondas.replaceChildren();
     if (abaAtual === 'limites') relogio.configurar(geologico);
+    cenaDoDesafio = 'mapa';
     novasPrevisoes();
     trilha.reiniciar();
     nomesLigados();
@@ -86,12 +110,13 @@ const desenho = svg('g');
 const chao = svg('g', { class: 'chao' }, svg('rect', { x: -500, y: -200, width: 2000, height: 1000 }));
 const ondas = svg('g', { class: 'ondas', 'aria-hidden': 'true' });
 const pino = svg('g', { class: 'pino' }, svg('path', { d: 'M0 0L-13-26a17 17 0 1 1 26 0z' }), svg('circle', { cy: -34, r: 6 }), svg('circle', { class: 'area', cy: -24, r: 32 }));
-mundo.append(desenho, chao, ondas, pino);
+const foco = svg('g', { class: 'foco' }, svg('circle', { class: 'area', r: 34 }), svg('path', { d: 'M0-19L5-6 18-9 9 2 16 14 3 9-5 19-6 7-19 7-8-1-15-13-3-7z' }));
+mundo.append(desenho, chao, ondas, pino, foco);
 
 /* ---------- Olhar para o mapa ---------- */
 const estreita = matchMedia('(max-width: 48rem)');
 estreita.addEventListener('change', () => palco.atualizar());
-const olharAtual = () => E.olhares[abaAtual === 'limites' ? 'mapa' : abaAtual];
+const olharAtual = () => E.olhares[abaAtual === 'pangeia' || abaAtual === 'brasil' || abaAtual === 'desafio' ? abaAtual : 'mapa'];
 function vista(o = olharAtual()): Vista {
   const base = o.globo ? 262 : estreita.matches ? 137 : 180;
   return { globo: o.globo, lon: o.lon, lat: o.lat, raio: base * o.zoom, cx: 500, cy: o.globo ? 282 : 286 };
@@ -134,7 +159,7 @@ chao.addEventListener('wheel', (e) => { e.preventDefault(); ampliar((e as WheelE
 
 let ligados: ReadonlySet<string> = new Set();
 function tocar(p: Ponto) {
-  if (abaAtual === 'pangeia' || abaAtual === 'limites') return;
+  if (abaAtual === 'pangeia' || abaAtual === 'limites' || (abaAtual === 'desafio' && cenaDoDesafio !== 'mapa')) return;
   const v = vista();
   if (abaAtual === 'mapa' && relogio.tempo) relogio.voltar();
   marca = '';
@@ -298,6 +323,94 @@ const verNoMapa = botao('Ver um exemplo real no mapa', () => {
 palco.painel('limites').append(el('label', { class: 'campo' }, 'O que está acontecendo', tipos), ctrlTempo.caixa, ctrlVelocidade.caixa, tremer, aviso);
 palco.rodape('limites').append(info, leitura, verNoMapa, secao('Investigar: prever e observar', false, poe.caixa));
 
+/* ---------- Laboratório: terremoto ---------- */
+const doComeco = () => { relogio.voltar(); if (semMovimento()) relogio.irPara(relogio.duracao * 0.6); else relogio.tocar(); };
+function mudarTremor(novo: Partial<Tremor>) {
+  Object.assign(E.tremor, novo);
+  relogio.voltar();
+}
+const rotularFoco = arrastavel(cena, foco, {
+  rotulo: 'Foco do terremoto',
+  aoArrastar: (p) => mudarTremor({ x: Math.round(Math.max(T.x0 + 40, Math.min(T.x1 - 40, p.x))), prof: Math.round(Math.max(5, Math.min(62, (p.y - T.y0) / KM))) }),
+  aoMover: (dx, dy) => mudarTremor({ x: Math.max(T.x0 + 40, Math.min(T.x1 - 40, E.tremor.x + dx * 20)), prof: Math.max(5, Math.min(62, E.tremor.prof + dy * 3)) }),
+});
+const ctrlMagnitude = deslizante('Magnitude', { min: 4, max: 9, passo: 0.5 }, (v) => numero(v, 1), (v) => mudarTremor({ magnitude: v }));
+const ctrlProf = deslizante('Profundidade do foco', { min: 5, max: 62 }, (v) => `${v} km`, (v) => mudarTremor({ prof: v }));
+const solos = escolha<Solo>('Solo da cidade', 'solo', [['rocha', 'Rocha firme'], ['mole', 'Areia e lama']], (v) => mudarTremor({ solo: v }));
+const obras = escolha<Obra>('Prédios', 'obra', [['comum', 'Comuns'], ['reforcada', 'Reforçados']], (v) => mudarTremor({ obra: v }));
+for (const g of [solos, obras]) g.grupo.classList.add('modo');
+const provocar = botao('▶ Provocar o terremoto', doComeco);
+const lidoTremor = el('div', { class: 'ficha', 'aria-live': 'polite' });
+palco.painel('terremoto').append(provocar, ctrlMagnitude.caixa, ctrlProf.caixa, solos.grupo, obras.grupo);
+const poeTremor = preverObservarExplicar('▶ Testar com o foco a 60 km', () => { Object.assign(E.tremor, { magnitude: 7, prof: 60, solo: 'rocha', obra: 'comum' }); doComeco(); });
+palco.rodape('terremoto').append(lidoTremor, secao('Investigar: prever e observar', false, poeTremor.caixa),
+  el('p', { class: 'explicacao' }, 'As placas empurram a rocha durante anos. A falha segura até não aguentar e desliza de repente. A energia sai do foco em ondas: a P chega primeiro e avisa; a S vem depois e derruba.'),
+  el('p', { class: 'observacao' }, 'Arraste a estrela para mudar o foco. O deslize da falha e o balanço dos prédios estão exagerados. Intensidade estimada por fórmula média (Musson).'));
+
+/* ---------- Laboratório: tsunami ---------- */
+let onda: Onda = propagar(E.mar);
+let chaveMar = '';
+function ondaDeAgora() {
+  const chave = JSON.stringify(E.mar);
+  if (chave !== chaveMar) { chaveMar = chave; onda = propagar(E.mar); }
+  return onda;
+}
+function mudarMar(novo: Partial<Mar>) {
+  Object.assign(E.mar, novo);
+  E.alarme = null;
+  relogio.voltar();
+}
+const provocarMar = botao('▶ Provocar o terremoto no mar', () => { E.alarme = null; doComeco(); });
+const alarme = botao('🔔 Tocar o alarme', () => { if (E.alarme === null) { E.alarme = relogio.tempo; palco.atualizar(); } });
+const ctrlMagMar = deslizante('Magnitude', { min: 6.5, max: 9.5, passo: 0.5 }, (v) => numero(v, 1), (v) => mudarMar({ magnitude: v }));
+const ctrlFundo = deslizante('Profundidade do oceano', { min: 2000, max: 6000, passo: 500 }, (v) => `${numero(v)} m`, (v) => mudarMar({ fundo: v }));
+const falhas = escolha<Falha>('Como a falha se move', 'falha-mar', [['sobe', 'Uma placa sobe'], ['lado', 'Deslizam de lado']], (v) => mudarMar({ falha: v }));
+falhas.grupo.classList.add('modo');
+const cameras = escolha<Camera>('Câmera', 'camera', [['auto', 'Segue'], ['mar', 'Mar'], ['praia', 'Praia']], (v) => { E.camera = v; palco.atualizar(); });
+const caixaMuro = el('input', { type: 'checkbox' });
+caixaMuro.addEventListener('change', () => mudarMar({ muro: caixaMuro.checked }));
+const muro = el('label', { class: 'opcao' }, caixaMuro, el('span', {}, `Muro de ${MURO} m na praia`));
+const lidoMar = el('div', { class: 'ficha', 'aria-live': 'polite' });
+palco.painel('tsunami').append(provocarMar, alarme, ctrlMagMar.caixa, ctrlFundo.caixa, falhas.grupo, muro, cameras.grupo);
+const poeMar = preverObservarExplicar('▶ Observar o barco e a praia', () => { Object.assign(E.mar, { magnitude: 9, fundo: 4000, falha: 'sobe', muro: false }); E.alarme = null; doComeco(); });
+palco.rodape('tsunami').append(lidoMar, secao('Investigar: prever e observar', false, poeMar.caixa),
+  el('p', { class: 'explicacao' }, 'Tsunami é o nome usado hoje para o maremoto. Ele não é uma onda de vento: a água toda, do fundo à superfície, é empurrada quando o fundo do mar se move.'),
+  el('p', { class: 'explicacao' }, 'Sentiu um tremor forte na praia, ou viu o mar recuar? Vá logo para um lugar alto e não volte: a primeira onda nem sempre é a maior.'),
+  el('p', { class: 'observacao' }, 'A viagem da onda é calculada (águas rasas em uma dimensão). A altura no desenho está exagerada.'));
+
+/* ---------- Laboratório: vulcão ---------- */
+function mudarMagma(novo: Partial<Magma>) {
+  Object.assign(E.magma, novo);
+  if (E.magma.origem === 'dorsal') Object.assign(E.magma, { espesso: 0, gas: 0 });
+  relogio.voltar();
+  if (!semMovimento()) relogio.tocar();
+}
+const origens = el('select', {}, ...(Object.keys(ORIGENS) as Origem[]).map((o) => el('option', { value: o }, ORIGENS[o].nome)));
+origens.addEventListener('change', () => { const o = origens.value as Origem; mudarMagma({ origem: o, espesso: ORIGENS[o].espesso, gas: ORIGENS[o].gas }); });
+const ctrlEspesso = deslizante('Magma', { min: 0, max: 2 }, (v) => ['fluido, como mel', 'médio', 'espesso, como massa'][v], (v) => mudarMagma({ espesso: v }));
+const ctrlGas = deslizante('Gás no magma', { min: 0, max: 2 }, (v) => ['pouco', 'médio', 'muito'][v], (v) => mudarMagma({ gas: v }));
+const estourar = botao('▶ Entrar em erupção', () => {
+  const n = Math.floor(relogio.tempo / CICLO_V);
+  const inicio = n * CICLO_V + ENCHE;
+  const alvo = relogio.tempo < inicio ? inicio : n + 1 < VEZES ? inicio + CICLO_V : ENCHE;
+  relogio.irPara(alvo + (semMovimento() ? 4 : 0.05));
+  if (!semMovimento()) relogio.tocar();
+});
+const lidoVulcao = el('div', { class: 'ficha', 'aria-live': 'polite' });
+palco.painel('vulcao').append(estourar, el('label', { class: 'campo' }, 'Onde nasce o vulcão', origens), ctrlEspesso.caixa, ctrlGas.caixa);
+const poeVulcao = preverObservarExplicar('▶ Testar magma espesso com muito gás', () => { mudarMagma({ origem: 'subducao', espesso: 2, gas: 2 }); relogio.irPara(ENCHE + (semMovimento() ? 4 : 0)); if (!semMovimento()) relogio.tocar(); });
+palco.rodape('vulcao').append(lidoVulcao, secao('Investigar: prever e observar', false, poeVulcao.caixa),
+  el('p', { class: 'explicacao' }, 'O magma é mais leve que a rocha em volta e sobe. Perto da superfície, o gás dissolvido vira bolhas, como numa garrafa de refrigerante aberta. É o gás que empurra tudo para fora.'),
+  el('p', { class: 'observacao' }, 'Entre uma erupção e outra passam anos ou séculos: aqui o tempo está muito encurtado. Fora de escala.'));
+
+/** Troca as linhas de uma ficha só quando mudam. */
+function linhas(caixa: HTMLElement, itens: string[]) {
+  const chave = itens.join('|');
+  if (caixa.dataset.chave === chave) return;
+  caixa.dataset.chave = chave;
+  caixa.replaceChildren(...itens.map((t, i) => el('p', i ? {} : { class: 'medida' }, t)));
+}
+
 /* ---------- Painel: Pangeia ---------- */
 const ctrlHistoria = deslizante('Há quanto tempo', { min: 0, max: HISTORIA, passo: 5 }, (v) => (v === HISTORIA ? 'hoje' : `${HISTORIA - v} milhões de anos`), (v) => relogio.irPara(v));
 const chaveFosseis = el('ul', { class: 'fosseis' }, ...FOSSEIS.map((f) => { const i = el('i', {}); i.style.background = f.cor; return el('li', {}, i, `${f.nome}: ${f.nota}.`); }));
@@ -311,26 +424,38 @@ palco.rodape('pangeia').append(chaveFosseis, secao('Investigar: prever e observa
   el('p', { class: 'observacao' }, 'Reconstrução simplificada: os litorais de hoje são levados de volta por rotações na esfera. O litoral daquela época era outro.'));
 
 /* ---------- Painel: Brasil ---------- */
-const distancia = el('p', { class: 'medida', 'aria-live': 'polite' });
+const aDistancia = el('p', { class: 'medida', 'aria-live': 'polite' });
 const doBrasil = el('p', { class: 'explicacao', 'aria-live': 'polite' });
-palco.painel('brasil').append(distancia, lupa());
+palco.painel('brasil').append(aDistancia, lupa());
 palco.rodape('brasil').append(doBrasil,
   el('p', { class: 'explicacao' }, 'O Brasil está no meio da placa Sul-Americana, longe das bordas, onde a maior parte da energia se acumula. Por isso terremotos fortes são raros aqui. Há abalos menores, ligados a falhas antigas dentro da placa.'),
   el('p', { class: 'observacao' }, 'Arraste o alfinete até a sua cidade. Toque num círculo para saber do terremoto: quanto maior o círculo, maior a magnitude.'));
 
 function novasPrevisoes() {
   novaPrevisao();
+  poeTremor.definir({ pergunta: 'O mesmo terremoto (magnitude 7) com o foco bem mais fundo causa mais ou menos estrago na cidade?', opcoes: ['Mais', 'Menos', 'Igual'], certa: 1, explicacao: 'As ondas andam mais antes de chegar e se espalham. A magnitude é a mesma, mas a intensidade sentida na superfície diminui.' });
+  poeMar.definir({ pergunta: 'Uma onda de tsunami passa por baixo de um barco em mar aberto. O que acontece?', opcoes: ['Vira o barco', 'O barco quase não sente', 'O barco é levado até a praia'], certa: 1, explicacao: 'No mar fundo a onda tem poucos metros de altura e centenas de quilômetros de comprimento. Perto da praia ela freia, a água se amontoa e a altura cresce.' });
+  poeVulcao.definir({ pergunta: 'Magma espesso e cheio de gás. Como será a erupção?', opcoes: ['Lava escorrendo calma', 'Explosão com cinzas', 'Nada sai'], certa: 1, explicacao: 'O gás não consegue escapar do magma espesso. A pressão cresce até estourar e pulverizar a rocha em cinzas.' });
   poeMapa.definir({ pergunta: 'Se as placas continuarem no ritmo de hoje, o que acontece com o oceano Atlântico?', opcoes: ['Fica mais largo', 'Fica mais estreito', 'Não muda'], certa: 0, explicacao: 'A dorsal no meio do Atlântico cria rocha nova e as Américas se afastam da África e da Europa. O Pacífico encolhe, porque o fundo dele mergulha nas bordas. É uma projeção: em milhões de anos, o movimento pode mudar.' });
   poePangeia.definir({ pergunta: 'Há 200 milhões de anos, o que havia ao lado do Nordeste do Brasil?', opcoes: ['O oceano Atlântico', 'A África', 'A Austrália'], certa: 1, explicacao: 'O litoral do Nordeste se encaixava no Golfo da Guiné. O Atlântico Sul só se abriu há cerca de 130 milhões de anos.' });
 }
 
 /* ---------- Desafios ---------- */
 const olharPara = (lon: number, lat: number, zoom: number) => () => {
+  cenaDoDesafio = 'mapa';
   E.escolhida = null;
   Object.assign(E.olhares.desafio, { globo: false, lon, lat, zoom });
   palco.atualizar();
 };
 const mundoTodo = olharPara(0, 0, 1);
+/** Leva o desafio para um laboratório, com os controles dele. */
+const noLab = (lab: Lab, ajustar: () => void) => () => {
+  cenaDoDesafio = lab;
+  ajustar();
+  E.alarme = null;
+  if (abaAtual === 'desafio') { relogio.configurar(relogios[lab]); palco.marcar('nomes'); }
+};
+const danos = () => ESTACOES.map((e) => intensidade(E.tremor.magnitude, distancia(E.tremor, e.x), E.tremor.solo));
 const trilha = trilhaDeDesafios([
   { enunciado: 'Toque na placa em que fica o Brasil.', explicacao: 'É a Sul-Americana. Ela vai muito além do litoral: chega até o meio do Atlântico.', conferir: () => E.escolhida === 'SA', preparar: mundoTodo },
   { enunciado: 'Toque na maior placa da Terra.', explicacao: 'A do Pacífico tem mais de 100 milhões de km², doze vezes o Brasil.', conferir: () => E.escolhida === 'PA', preparar: mundoTodo },
@@ -338,21 +463,88 @@ const trilha = trilhaDeDesafios([
   { enunciado: 'Que tipo de limite há entre a América do Sul e a África?', opcoes: ['Divergente', 'Convergente', 'Transformante'], certa: 0, explicacao: 'A linha vermelha é a Dorsal Mesoatlântica, cortada por pequenas falhas transformantes, em verde.', preparar: olharPara(-15, -10, 2) },
   { enunciado: 'Toque na placa que bateu na Ásia e formou o Himalaia.', explicacao: 'É a placa Indiana. A batida começou há cerca de 50 milhões de anos e continua.', conferir: () => E.escolhida === 'IN', preparar: mundoTodo },
   { enunciado: 'Duas placas se aproximam 7 cm por ano. Quanto se aproximam em 10 milhões de anos?', opcoes: ['70 km', '700 km', '7 km'], certa: 1, explicacao: '7 cm × 10 000 000 = 70 000 000 cm = 700 km.', preparar: mundoTodo },
+  { enunciado: 'Prepare a cidade: num terremoto de magnitude 7 com foco a 10 km, nenhum prédio pode desabar.', explicacao: 'Não dá para impedir o terremoto. Solo firme e prédios reforçados é que salvam vidas.', conferir: () => E.tremor.magnitude === 7 && E.tremor.prof <= 10 && danos().every((i) => dano(i, E.tremor.obra) !== 'caido'), preparar: noLab('terremoto', () => Object.assign(E.tremor, { magnitude: 7, x: 400, prof: 10, solo: 'mole', obra: 'comum' })) },
+  { enunciado: 'No sismógrafo, a onda S chegou 10 segundos depois da P. A que distância foi o terremoto?', opcoes: ['10 km', 'uns 84 km', 'uns 500 km'], certa: 1, explicacao: 'Cada segundo de atraso vale cerca de 8,4 km: 10 × 8,4 = 84 km. Com três estações, dá para achar o lugar exato.', preparar: noLab('terremoto', () => Object.assign(E.tremor, { magnitude: 7, x: 400, prof: 20, solo: 'rocha', obra: 'comum' })) },
+  { enunciado: 'Provoque o terremoto no mar e toque o alarme a tempo de salvar todas as pessoas.', explicacao: 'O melhor aviso é o próprio terremoto. A onda leva minutos para chegar: é o tempo de subir o morro.', conferir: () => E.mar.magnitude >= 8.5 && E.mar.falha === 'sobe' && E.alarme !== null && E.alarme >= QUANDO && seguras(ondaDeAgora(), E.alarme, E.mar.muro) === PESSOAS, preparar: noLab('tsunami', () => Object.assign(E.mar, { magnitude: 9, fundo: 4000, falha: 'sobe', muro: false })) },
+  { enunciado: 'Por que o terremoto de uma falha que desliza de lado quase nunca causa tsunami?', opcoes: ['Porque é sempre fraco', 'Porque não ergue o fundo do mar', 'Porque só acontece em terra'], certa: 1, explicacao: 'Sem o fundo subir ou descer, a água não é empurrada.', preparar: noLab('tsunami', () => Object.assign(E.mar, { magnitude: 8, fundo: 4000, falha: 'lado', muro: false })) },
+  { enunciado: 'Monte um vulcão como os do Havaí: erupção calma, sem explosão.', explicacao: 'Magma fluido com pouco gás: a lava escorre longe e forma um vulcão largo e baixo, em escudo.', conferir: () => E.magma.origem !== 'dorsal' && explosao(E.magma) === 0, preparar: noLab('vulcao', () => Object.assign(E.magma, { origem: 'subducao', espesso: 2, gas: 2 })) },
   { enunciado: 'Em qual limite não se cria nem se destrói crosta?', opcoes: ['Divergente', 'Convergente', 'Transformante'], certa: 2, explicacao: 'No limite transformante as placas só deslizam uma ao lado da outra.', preparar: mundoTodo },
   { enunciado: 'Por que terremotos fortes são raros no Brasil?', opcoes: ['Porque o clima é tropical', 'Porque o país está no meio de uma placa', 'Porque não há rochas antigas'], certa: 1, explicacao: 'Longe das bordas, há muito menos tensão acumulada.', preparar: mundoTodo },
 ]);
-palco.painel('desafio').append(trilha.caixa);
+const extras = el('div', { class: 'tela-painel' });
+palco.painel('desafio').append(trilha.caixa, extras);
+/** Os controles de cada laboratório servem à aba dele e ao desafio. */
+const doLab: Record<Lab, HTMLElement> = { terremoto: el('div', { class: 'tela-painel' }), tsunami: el('div', { class: 'tela-painel' }), vulcao: el('div', { class: 'tela-painel' }) };
+for (const l of Object.keys(doLab) as Lab[]) { doLab[l].append(...palco.painel(l).children); palco.painel(l).append(doLab[l]); }
 
 /* ---------- Desenho ---------- */
+function desenharLab(lab: Lab, tempo: number, mostrar: ReadonlySet<string>) {
+  if (lab === 'terremoto') {
+    const t = E.tremor;
+    foco.setAttribute('transform', `translate(${t.x} ${T.y0 + t.prof * KM})`);
+    rotularFoco(`Foco do terremoto a ${t.prof} quilômetros de profundidade. Arraste ou use as setas.`);
+    ctrlMagnitude.definir(t.magnitude);
+    ctrlProf.definir(t.prof);
+    solos.marcar(t.solo);
+    obras.marcar(t.obra);
+    const perto = [...ESTACOES].sort((a, b) => distancia(t, a.x) - distancia(t, b.x))[0];
+    const km = distancia(t, perto.x);
+    const [tp, ts] = [chegada(km, VP), chegada(km, VS)];
+    const i = Math.round(intensidade(t.magnitude, distancia(t, t.x), t.solo));
+    linhas(lidoTremor, [
+      `Magnitude ${numero(t.magnitude, 1)}: a falha desliza ${deslizeM(t.magnitude) < 1 ? `${numero(Math.max(1, Math.round(deslizeM(t.magnitude) * 100)))} cm` : `uns ${numero(Math.round(deslizeM(t.magnitude)))} m`}`,
+      `Rasga cerca de ${numero(Math.max(1, Math.round(rupturaKm(t.magnitude))))} km de rocha. Libera ${numero(Math.round(vezesMaisEnergia(t.magnitude, 4)))} ${t.magnitude === 4 ? 'vez' : 'vezes'} a energia de um tremor de magnitude 4.`,
+      ...(tempo > ts ? [`No epicentro, intensidade ${i} de 12: ${EFEITOS[i]}.`, `Estação ${perto.nome}: a onda S chegou ${numero(ts - tp, 1)} s depois da P. Distância: ${numero(ts - tp, 1)} × 8,4 = ${numero(Math.round(distanciaPeloAtraso(ts - tp)))} km.`] : [`A onda P anda ${VP} km por segundo; a S, ${numero(VS, 1)} km por segundo.`]),
+    ]);
+    return cenaTerremoto(t, tempo, mostrar);
+  }
+  if (lab === 'tsunami') {
+    const o = ondaDeAgora();
+    ctrlMagMar.definir(E.mar.magnitude);
+    ctrlFundo.definir(E.mar.fundo);
+    falhas.marcar(E.mar.falha);
+    caixaMuro.checked = E.mar.muro;
+    cameras.marcar(E.camera);
+    alarme.disabled = E.alarme !== null;
+    const chegou = o.chegada !== null && tempo > o.chegada + 3;
+    linhas(lidoMar, [
+      tempo < QUANDO ? 'As placas estão travadas e entortam o fundo' : `O fundo do mar subiu ${numero(subida(E.mar), 1)} m`,
+      `No mar de ${numero(E.mar.fundo)} m, a onda anda a ${numero(Math.round(kmPorHora(E.mar.fundo) / 10) * 10)} km/h, como um avião. Perto da praia, com 10 m de água, cai para ${numero(Math.round(kmPorHora(10)))} km/h.`,
+      ...(E.alarme !== null ? [`Alarme aos ${numero(Math.round(E.alarme))} minutos.`] : []),
+      ...(chegou ? [`A onda chegou aos ${numero(Math.round(o.chegada!))} minutos e passou de ${numero(Math.floor(o.maximo))} m no porto.`, `Pessoas em segurança: ${seguras(o, E.alarme, E.mar.muro)} de ${PESSOAS}.${seguras(o, E.alarme, E.mar.muro) < PESSOAS ? ' Tente tocar o alarme mais cedo.' : ''}`] : tempo > QUANDO + 25 && o.maximo < 0.5 ? ['O mar mal se mexeu no porto.'] : []),
+    ]);
+    return cenaTsunami(E.mar, o, tempo, E.alarme, mostrar, E.camera);
+  }
+  const { espesso, gas, origem } = E.magma;
+  origens.value = origem;
+  ctrlEspesso.definir(espesso);
+  ctrlGas.definir(gas);
+  ctrlEspesso.caixa.hidden = ctrlGas.caixa.hidden = origem === 'dorsal';
+  const tipo = TIPOS_V[explosao(E.magma)];
+  const { feitas, enchendo } = estadoEm(tempo);
+  linhas(lidoVulcao, [
+    origem === 'dorsal' ? 'Vulcão no fundo do mar' : enchendo && !feitas ? 'A câmara está enchendo' : tipo.nome,
+    ORIGENS[origem].porque,
+    ...(origem === 'dorsal' ? ['A lava esfria depressa na água e se empilha. Se o vulcão passar do nível do mar, nasce uma ilha, como a Islândia.'] : !enchendo || feitas ? [tipo.como, `Exemplo real: ${tipo.exemplo}.`, ['Lava fluida espalha: o vulcão fica largo e baixo, em forma de escudo.', 'Lava e cinzas se alternam: o cone cresce em camadas.', 'Lava espessa e cinzas se empilham: o cone fica alto e íngreme.'][espesso]] : ['Observe as bolhas de gás e a pressão subindo.']),
+  ]);
+  return cenaVulcao(E.magma, tempo, mostrar);
+}
+
 function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   abaAtual = aba;
   ligados = mostrar;
   const v = vista();
-  const noMapa = aba !== 'limites';
+  const lab: Lab | null = aba === 'terremoto' || aba === 'tsunami' || aba === 'vulcao' ? aba : aba === 'desafio' && cenaDoDesafio !== 'mapa' ? cenaDoDesafio : null;
+  for (const l of Object.keys(doLab) as Lab[]) { const destino = aba === 'desafio' && lab === l ? extras : palco.painel(l); if (doLab[l].parentElement !== destino) destino.append(doLab[l]); }
+  const barra = document.querySelector<HTMLElement>('.tela-relogio')!;
+  if (aba === 'desafio') barra.hidden = !lab;
+  foco.setAttribute('display', lab === 'terremoto' ? 'inline' : 'none');
+  const noMapa = aba !== 'limites' && !lab;
   chao.setAttribute('display', noMapa ? 'inline' : 'none');
   pino.setAttribute('display', aba === 'brasil' ? 'inline' : 'none');
   let html = '';
   if (aba === 'limites') html = cenaCorte(E.limite, { tempo, velocidade: E.velocidade, mostrar });
+  else if (lab) html = desenharLab(lab, tempo, aba === 'desafio' ? new Set(lab === 'terremoto' ? ['nomes', 'atraso'] : ['nomes']) : mostrar);
   else if (aba === 'pangeia') html = cenaPangeia(v, HISTORIA - tempo, mostrar);
   else {
     const ma = aba === 'mapa' ? tempo : 0;
@@ -365,7 +557,7 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
     html += alfinete(E.alfinete, onde, km, v);
     const a = projetar(E.alfinete, v);
     pino.setAttribute('transform', `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})`);
-    distancia.textContent = `${p ? nomeCompleto(p.codigo) : 'Fora do mapa'}: o limite mais próximo (${TIPOS[tipo].nome}) está a ${numero(Math.round(km / 10) * 10)} km.`;
+    aDistancia.textContent = `${p ? nomeCompleto(p.codigo) : 'Fora do mapa'}: o limite mais próximo (${TIPOS[tipo].nome}) está a ${numero(Math.round(km / 10) * 10)} km.`;
     rotularPino(`Alfinete a ${Math.round(km)} quilômetros do limite mais próximo. Arraste ou use as setas.`);
     doBrasil.hidden = !marca;
     if (doBrasil.textContent !== marca) doBrasil.textContent = marca;
