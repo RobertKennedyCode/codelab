@@ -125,7 +125,12 @@ const alcas = LETRAS.slice(0, 5).map((letra, i) => {
   const rotular = arrastavel(cena, g, {
     rotulo: `Vértice ${letra}`,
     aoArrastar: (p) => mover(noPlano(p)),
-    aoMover: (dx, dy) => mover([e.vertices[i][0] + dx, e.vertices[i][1] - dy]),
+    // No teclado, pula o ponto em que já há outro vértice, para não travar.
+    aoMover: (dx, dy) => {
+      const [x, y] = e.vertices[i];
+      const livre = [1, 2, 3, 4, 5].find((k) => !e.vertices.some((v, j) => j !== i && mesmoPonto(v, [x + dx * k, y - dy * k])));
+      if (livre) mover([x + dx * livre, y - dy * livre]);
+    },
   });
   return { g, rotular, letra };
 });
