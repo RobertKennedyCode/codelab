@@ -83,7 +83,12 @@ export function montarPalco<A extends string>(raiz: HTMLElement, opcoes: Opcoes<
     areaCena.toggleAttribute('data-zoom', sim);
     ampliar.setAttribute('aria-pressed', String(sim));
     ampliar.textContent = sim ? 'Ver tudo' : 'Ampliar';
-    if (sim) areaCena.scrollTo((areaCena.scrollWidth - areaCena.clientWidth) / 2, (areaCena.scrollHeight - areaCena.clientHeight) / 2);
+    if (!sim) return;
+    // Começa onde estão as peças e os textos, e não num pedaço vazio do fundo.
+    const area = areaCena.getBoundingClientRect();
+    const centros = [...cena.querySelectorAll('text, [tabindex]')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.width < area.width);
+    const media = (f: (r: DOMRect) => number, vazio: number) => (centros.length ? centros.reduce((t, r) => t + f(r), 0) / centros.length : vazio);
+    areaCena.scrollTo(media((r) => r.x + r.width / 2 - area.x, areaCena.scrollWidth / 2) - area.width / 2, media((r) => r.y + r.height / 2 - area.y, areaCena.scrollHeight / 2) - area.height / 2);
   }
   definirZoom(false);
   estreita.addEventListener('change', () => definirZoom(false));

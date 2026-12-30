@@ -142,7 +142,7 @@ function dorsal(o: OpcoesCorte) {
     ${bandeira(c - 60 - meia, MAR, 'A')}${bandeira(c + 60 + meia, MAR, 'B')}
     ${setas(o, [330, 332, -90], [596, 332, 90])}
     ${nomes(o, ['dorsal: rocha nova', c + 40, 158], ['placa', 200, 345], ['placa', 730, 345], ['manto: sólido, flui devagar', c, 545], ['magma', c + 62, 420])}
-    ${cores ? nome('cada cor = 5 milhões de anos', 640, 545) : ''}`;
+    ${cores ? nome('cada cor = 5 milhões de anos', 640, 580) : ''}`;
 }
 
 /* ---------- Rifte continental ---------- */

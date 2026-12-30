@@ -81,7 +81,7 @@ export function cenaInterior(tempo: number, km: number, mostrar: ReadonlySet<str
 /** O poço de Kola (12 km), em escala: quase um risco. */
 function poco() {
   const [x, y] = polar(R, 0.07);
-  return `<path d="M${x} ${y}v2" stroke="#f03e3e" stroke-width="4"/><path d="M${x} ${y - 46}v36m-9-11l9 11 9-11" fill="none" stroke="#ff8787" stroke-width="5" stroke-linecap="round"/>${texto('poço mais fundo:', 232, 462)}${texto('12 km, o risquinho', 232, 490)}${texto('sob a seta', 232, 518)}`;
+  return `<path d="M${x} ${y}v2" stroke="#f03e3e" stroke-width="4"/><path d="M${x} ${y - 46}v36m-9-11l9 11 9-11" fill="none" stroke="#ff8787" stroke-width="5" stroke-linecap="round"/>${texto('poço mais fundo:', 252, 494)}${texto('12 km, o risquinho', 252, 522)}${texto('sob a seta', 252, 550)}`;
 }
 
 /** Marca a camada onde a sonda está, na lateral direita. */

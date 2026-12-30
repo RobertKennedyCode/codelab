@@ -1,4 +1,4 @@
-.moldura .palco .cena { --proporcao: 1.567; }
+.moldura .palco .cena { --proporcao: 1.567; --folga: 4.6rem; }
 @media (max-width: 48rem) {
   .moldura .cena text { font-size: 24px; }
   .moldura .cena text.intermediario { display: none; }

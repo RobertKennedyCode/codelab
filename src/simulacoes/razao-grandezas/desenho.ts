@@ -15,8 +15,10 @@ export function cenaVelocidade(va: number, vb: number, t: number, mostrar: Reado
     const km = distanciaPercorrida(v, t);
     s += `<rect x="-2000" y="${y}" width="5000" height="66" fill="#495057"/><path d="M160 ${y + 33}H840" stroke="#fff" stroke-width="3" stroke-dasharray="22 16"/>`;
     s += `<g transform="translate(${xKm(Math.min(km, KM))} ${y + 40})">${carro(cor)}${tx(nome, -4, -2, 'p', '#fff')}</g>`;
-    if (mostrar.has('distancias')) s += cartao(690, y + 4, 156, 34, cor) + tx(`${num(km, 0)} km`, 768, y + 28, 'p', cor);
-    if (mostrar.has('velocidades')) s += tx(`${v} km/h`, 140, y + 36, 'p halo', cor, 'end');
+    // Velocidade e distância dividem o mesmo cartão, no fim da pista.
+    const dados = [...(mostrar.has('velocidades') ? [`${v} km/h`] : []), ...(mostrar.has('distancias') ? [`${num(km, 0)} km`] : [])];
+    const larg = dados.length === 2 ? 216 : 130;
+    if (dados.length) s += cartao(846 - larg, y + 4, larg, 34, cor) + tx(dados.join(' · '), 846 - larg / 2, y + 28, 'p', cor);
   }
   for (let km = 0; km <= KM; km += 60) s += `<path d="M${xKm(km)} 316v14" stroke="#14182b" stroke-width="3"/>` + tx(km, xKm(km), 350, 'p halo');
   s += cartao(170, 362, 660, 224, '#495057');

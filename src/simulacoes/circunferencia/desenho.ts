@@ -95,7 +95,7 @@ export function cenaRolar(d: number, t: number, mostrar: ReadonlySet<string>) {
       const larg = (k < inteiros ? 1 : sobra) * d * CM;
       const x = x0 + k * d * CM;
       s += `<rect x="${x + 1}" y="470" width="${Math.max(0, larg - 2)}" height="36" rx="6" fill="${k % 2 ? '#74c0fc' : '#b2f2bb'}" stroke="#14182b" stroke-width="2"/>`;
-      if (larg > 40) s += tx(k < inteiros ? '1 d' : `${num(sobra)} d`, x + larg / 2, 495, 'p');
+      if (larg > (k < inteiros ? 40 : 66)) s += tx(k < inteiros ? '1 d' : `${num(sobra)} d`, x + larg / 2, 495, 'p');
     }
   }
   if (mostrar.has('medida')) s += placa(`andou ${num(andou, 1)} cm = ${num(andou / d)} diâmetros`, 500, 560, 450, '#c92a2a');

@@ -28,7 +28,8 @@ export function figura(ps: P[], estilo: 'original' | 'imagem' | 'meta', coords =
   ps.forEach(([x, y], i) => {
     // O nome do vértice fica para fora da figura.
     const d = Math.hypot(x - cx, y - cy) || 1;
-    const lx = X(x) + ((x - cx) / d) * 20;
+    // Com coordenadas, o nome é largo: puxa um pouco para dentro e não encosta no da outra figura.
+    const lx = X(x) + ((x - cx) / d) * (coords ? -12 : 20);
     const ly = Y(y) - ((y - cy) / d) * 20 + 7;
     const nome = LETRAS[i] + (estilo === 'original' ? '' : '′');
     s += `<circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="${borda}"/>` + tx(coords ? `${nome} ${par([x, y])}` : nome, lx, ly, 'p halo', tinta);

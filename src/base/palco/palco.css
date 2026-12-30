@@ -152,3 +152,28 @@
   .tela-relogio .opcao { margin: 0 0 0 0.35rem; font-size: 0.85rem; gap: 0.2rem; }
   .tela-relogio .opcao input { width: 1.2rem; height: 1.2rem; margin: 0; }
 }
+@media (max-width: 48rem) {
+  .tela-painel .trilha .placar { font-size: 1.35rem; }
+}
+/* Celular estreito: topo em duas linhas e barra do tempo dentro da tela. */
+@media (max-width: 24.5rem) {
+  .tela-topo { column-gap: 0.3rem; }
+  .tela-topo button { padding: 0 0.4rem; font-size: 0.78rem; }
+  .tela-topo .logo { zoom: 0.38; }
+  .tela-topo .logos { gap: 0.4rem; }
+  .tela-relogio button.redondo { width: 2.35rem; height: 2.35rem; min-height: 2.35rem; }
+  .tela-relogio button.grandao { width: 2.75rem; height: 2.75rem; }
+  .tela-relogio .opcao { margin-left: 0.25rem; font-size: 0.8rem; gap: 0.15rem; }
+}
+/* Seis abas ou mais no celular: duas linhas, com os nomes inteiros. */
+@media (max-width: 48rem) and (orientation: portrait) {
+  .tela-abas .abas:has(.opcao:nth-child(7)) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tela-abas .abas:has(.opcao:nth-child(8)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tela-abas .abas:has(.opcao:nth-child(7)) .opcao span { font-size: 0.78rem; min-height: 2.1rem; }
+}
+@media (max-width: 21.5rem) {
+  .tela-relogio { flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 24.5rem) {
+  .tela-abas .abas:has(.opcao:nth-child(5)):not(:has(.opcao:nth-child(7))) .opcao span { font-size: 0.66rem; letter-spacing: -0.02em; }
+}

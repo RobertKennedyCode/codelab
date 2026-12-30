@@ -9,7 +9,7 @@ function malha(eixos: boolean) {
   let s = fundo('#f8f9ff');
   for (let x = -9; x <= 9; x++) s += `<path d="M${500 + x * U} -100V700" stroke="#dbe4ff" stroke-width="1"/>`;
   for (let y = -7; y <= 7; y++) s += `<path d="M-100 ${300 - y * U}H1100" stroke="#dbe4ff" stroke-width="1"/>`;
-  if (eixos) s += `<path d="M-100 300H1100M500 -100V700" stroke="#495057" stroke-width="3"/>` + tx('x', 840, 290, 'p') + tx('y', 515, 40, 'p') + tx('O', 486, 322, 'p halo');
+  if (eixos) s += `<path d="M-100 300H1100M500 -100V700" stroke="#495057" stroke-width="3"/>` + tx('x', 840, 290, 'p') + tx('y', 515, 86, 'p') + tx('O', 486, 322, 'p halo');
   return s;
 }
 

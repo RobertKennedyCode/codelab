@@ -60,13 +60,15 @@ export function cenaAbrir(o: { abertura: number; lado: number; objeto: Objeto; m
   const v = VERTICE;
   const raio = (g: number, cor: string) => `<path d="M${v.x} ${v.y}L${polar(v, lado, g).x} ${polar(v, lado, g).y}" stroke="${cor}" stroke-width="4" stroke-dasharray="10 6"/>`;
   const marca = abertura === 90 && mostrar.has('tipo') ? `<path d="M${v.x + 36} ${v.y}v-36h-36" fill="none" stroke="#14182b" stroke-width="4"/>` : '';
-  const meio = polar(v, 112, abertura / 2);
+  // Em ângulos fechados, o texto começa onde a abertura já tem altura para ele.
+  const fechado = abertura > 0 && abertura < 100;
+  const meio = polar(v, fechado ? Math.min(270, Math.max(98, 24 / Math.tan((abertura * Math.PI) / 360))) : 112, abertura / 2);
   const rotulos = [mostrar.has('medida') ? `${abertura}°` : '', mostrar.has('tipo') ? classificar(abertura) : ''].filter(Boolean).join(' · ');
   return `${papel}<g transform="translate(${v.x} ${v.y})">${fundo}${fixo}<g transform="rotate(${-abertura})">${movel}</g></g>
     ${fatia(v, 78, 0, abertura, '#7048e8')}${raio(0, '#1c3fa8')}${raio(abertura, '#c2255c')}${marca}
     <circle cx="${v.x}" cy="${v.y}" r="11" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>
     ${mostrar.has('nomes') ? texto('vértice', v.x, v.y + 46) + texto('lado', polar(v, lado * 0.7, 0).x, v.y + 46, '', '#1c3fa8') + texto('lado', polar(v, lado + 44, abertura).x, polar(v, lado + 44, abertura).y, '', '#c2255c') : ''}
-    ${rotulos ? texto(rotulos, meio.x, meio.y, 'font-size:30px', '#4a2bb0') : ''}`;
+    ${rotulos ? texto(rotulos, meio.x, meio.y + 8, `font-size:30px${fechado ? ';text-anchor:start' : ''}`, '#4a2bb0') : ''}`;
 }
 
 /* ---------- Transferidor ---------- */

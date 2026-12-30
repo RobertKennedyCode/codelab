@@ -2,7 +2,7 @@
 import { animador, suave } from '../../base/animar';
 import { svg } from '../../base/dom';
 import { semMovimento } from '../../base/efeitos';
-import { arrastavel, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
+import { arrastavel, escrito, deslizante, preverObservarExplicar, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, secao, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { pintar } from '../mat6/svg';
@@ -105,7 +105,9 @@ const rotular = arrastavel(cena, puxador, {
   },
 });
 // Sem gráfico, um trilho mostra por onde a alça corre.
-const trilho = svg('path', { 'data-trilho': '', d: `M${TRILHO.x} 300h${TRILHO.l}`, stroke: '#495057', 'stroke-width': 8, 'stroke-linecap': 'round' });
+const trilhoNome = escrito('', TRILHO.x + TRILHO.l / 2, 262);
+const trilhoFim = escrito('', TRILHO.x + TRILHO.l, 342);
+const trilho = svg('g', { 'data-trilho': '' }, svg('path', { d: `M${TRILHO.x} 300h${TRILHO.l}`, stroke: '#495057', 'stroke-width': 8, 'stroke-linecap': 'round' }), trilhoNome, escrito('0', TRILHO.x, 342), trilhoFim);
 mundo.append(fundo, trilho, puxador);
 
 const controles: Array<[Chave, ReturnType<typeof deslizante>]> = [];
@@ -180,6 +182,8 @@ function desenhar({ aba, tempo, mostrar }: Quadro<Id>) {
   // Com o gráfico escondido, a alça fica embaixo da cena.
   const comGrafico = livre || ver.has('grafico');
   trilho.setAttribute('display', comGrafico ? 'none' : 'inline');
+  trilhoNome.textContent = { kg: 'quilos de laranja', pintores: 'pintores', km: 'quilômetros' }[k];
+  trilhoFim.textContent = String(max);
   puxador.setAttribute('transform', `translate(${comGrafico ? gx(v[k], max) : TRILHO.x + (v[k] / max) * TRILHO.l} ${comGrafico ? G.y + G.a : 300})`);
   rotular(`${{ kg: 'Massa em quilos', pintores: 'Número de pintores', km: 'Distância em quilômetros' }[k]}: ${v[k]}. Arraste ou use as setas.`);
   for (const [chave, c] of controles) c.definir(v[chave]);
