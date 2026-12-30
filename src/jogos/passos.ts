@@ -7,7 +7,7 @@ export function campo(nome: string, min: number, max: number, unidade: string, a
   const barra = el('input', { type: 'range', id, min: String(min), max: String(max), step: String(passoDe) });
   const valor = el('output', { for: id });
   const titulo = el('span', {}, nome);
-  const passo = (d: number) => { api.valor = api.valor + d * passoDe; aoMudar(); };
+  const passo = (d: number) => { api.valor = api.valor + d * Number(barra.step); aoMudar(); };
   const menos = botao('−', () => passo(-1), 'claro');
   const mais = botao('+', () => passo(1), 'claro');
   const caixa = el('div', { class: 'passo-campo' }, el('label', { for: id }, titulo, valor), menos, barra, mais);

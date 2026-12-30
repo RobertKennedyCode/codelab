@@ -24,4 +24,12 @@ export const JOGOS: Array<ItemCatalogo & { pagina: string }> = [
   { id: 'jogo-lua', pagina: 'jogo-lua.html', ano: 8, componente: 'Ciências', titulo: 'Fases da Lua', resumo: 'Pôr a Lua no lugar certo para cada fase.', habilidades: ['EF08CI12'] },
   { id: 'jogo-senha', pagina: 'jogo-senha.html', ano: 'EM', componente: 'Matemática', titulo: 'Senha secreta', resumo: 'Abrir o cofre com lógica e contagem de possibilidades.', habilidades: [] },
   { id: 'jogo-titulacao', pagina: 'jogo-titulacao.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Ponto de viragem', resumo: 'Pingar a base, parar na gota certa e calcular a concentração.', habilidades: [] },
+  { id: 'jogo-sapo', pagina: 'jogo-sapo.html', ano: 6, componente: 'Matemática', titulo: 'Sapo na reta', resumo: 'Pular até decimais, frações e porcentagens na reta.', habilidades: ['EF06MA01', 'EF06MA08'] },
+  { id: 'jogo-oculista', pagina: 'jogo-oculista.html', ano: 6, componente: 'Ciências', titulo: 'Oculista', resumo: 'Escolher a lente que leva o foco até a retina.', habilidades: ['EF06CI08'] },
+  { id: 'jogo-caixa', pagina: 'jogo-caixa.html', ano: 7, componente: 'Matemática', titulo: 'Caixa rápido', resumo: 'Calcular o desconto e pagar com as notas certas.', habilidades: ['EF07MA02'] },
+  { id: 'jogo-gangorra', pagina: 'jogo-gangorra.html', ano: 7, componente: 'Ciências', titulo: 'Gangorra', resumo: 'Achar o lugar da caixa que equilibra a alavanca.', habilidades: ['EF07CI01'] },
+  { id: 'jogo-encaixe', pagina: 'jogo-encaixe.html', ano: 8, componente: 'Matemática', titulo: 'Encaixe', resumo: 'Andar, girar e espelhar a figura até o alvo.', habilidades: ['EF08MA18'] },
+  { id: 'jogo-circuito', pagina: 'jogo-circuito.html', ano: 8, componente: 'Ciências', titulo: 'Acende a lâmpada', resumo: 'Girar os fios até fechar o circuito.', habilidades: ['EF08CI02'] },
+  { id: 'jogo-drone', pagina: 'jogo-drone.html', ano: 9, componente: 'Matemática', titulo: 'Drone de resgate', resumo: 'Usar Pitágoras para achar o cabo, a altura e a distância.', habilidades: ['EF09MA14', 'EF09MA16'] },
+  { id: 'jogo-luzes', pagina: 'jogo-luzes.html', disciplina: 'Física', ano: 9, componente: 'Ciências', titulo: 'Show de luzes', resumo: 'Misturar luzes para pintar o palco da cor pedida.', habilidades: ['EF09CI04'] },
 ];

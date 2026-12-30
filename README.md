@@ -68,8 +68,8 @@ No plano gratuito do GitHub, o repositório precisa ser público.
 
 ## Jogos
 
-São 22 jogos de revisão em `src/jogos/`, com três níveis, uma pessoa ou duas equipes, com ou sem tempo.
-`arena.ts` cuida do placar, do relógio e das equipes; `regras.ts`, `regras2.ts` e `regras3.ts` guardam o sorteio e a correção, com testes.
+São 30 jogos de revisão em `src/jogos/`, com três níveis, uma pessoa ou duas equipes, com ou sem tempo.
+`arena.ts` cuida do placar, do relógio e das equipes; `regras.ts` a `regras4.ts` guardam o sorteio e a correção, com testes.
 
 ## Inspirações
 

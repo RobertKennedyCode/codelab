@@ -139,3 +139,17 @@
   .metodos { gap: .25rem; }
   .metodos button { min-height: 2.25rem; padding: .1rem .2rem; font-size: .85rem; line-height: 1; }
 }
+.notas { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.notas button { min-height: 3rem; padding: 0; font-size: 1.35rem; color: #14182b; background: #fff; border: 2px solid #14182b; border-bottom: .5rem solid var(--nota); }
+.holofotes { display: grid; gap: .5rem; }
+.holofotes fieldset { margin: 0; padding: .1rem .5rem .3rem; border: 3px solid; border-radius: .6rem; display: flex; justify-content: center; gap: .25rem 1rem; }
+.holofotes .opcao { margin: 0; min-height: 2.2rem; }
+@media (max-height: 30rem) and (orientation: landscape) {
+  .holofotes { gap: 0; }
+  .holofotes fieldset { padding: 0; border-width: 2px; gap: 0 .35rem; flex-wrap: nowrap; }
+  .holofotes legend { font-size: .8rem; line-height: 1; }
+  .holofotes .opcao { min-height: 1.6rem; font-size: .8rem; padding: 0; gap: .15rem; }
+  .jogo-controles:has(.holofotes) { gap: .25rem; }
+  .jogo-controles:has(.holofotes) .pedido { font-size: 1.05rem; }
+  .jogo-controles:has(.holofotes) button { min-height: 2.25rem; padding: 0; }
+}
