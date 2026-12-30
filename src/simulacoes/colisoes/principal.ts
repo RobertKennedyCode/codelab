@@ -5,13 +5,11 @@ import { semMovimento } from '../../base/efeitos';
 import { arrastavel, deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
-import { letra, placa, seta } from '../laboratorio';
-import { limitar, num as numero, previsao } from '../mat8/ui';
+import { letra, placa, seta, numero as num } from '../laboratorio';
+import { limitar, previsao } from '../mat8/ui';
 import { choque, cinetica, depois, explosao, largura, NOME } from './calculos';
 import './estilo.css';
 
-/** Número com o sinal de menos tipográfico e sem "−0". */
-const num = (v: number, casas = 2) => { const t = numero(v, casas); return /^-0(,0*)?$/.test(t) ? t.slice(1) : t.replace('-', '−'); };
 
 type Cena = 'bater' | 'separar';
 type Tela = Cena | 'desafio';

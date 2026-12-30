@@ -4,13 +4,11 @@ import { svg } from '../../base/dom';
 import { arrastavel, deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
-import { letra, placa } from '../laboratorio';
-import { limitar, lista, num as numero, previsao } from '../mat8/ui';
+import { letra, placa, numero as num } from '../laboratorio';
+import { limitar, lista, previsao } from '../mat8/ui';
 import { curva, descer, em, energias, type P } from './calculos';
 import './estilo.css';
 
-/** Número com o sinal de menos tipográfico e sem "−0". */
-const num = (v: number, casas = 2) => { const t = numero(v, casas); return /^-0(,0*)?$/.test(t) ? t.slice(1) : t.replace('-', '−'); };
 
 type Tela = 'pista' | 'atrito' | 'desafio';
 const XS = [0, 2.25, 4.5, 6.75, 9];

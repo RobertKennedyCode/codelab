@@ -136,4 +136,12 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'colisoes', pagina: 'colisoes.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Colisões', resumo: 'Bater carrinhos e comparar quantidade de movimento e energia.', habilidades: [] },
   { id: 'campo-eletrico', pagina: 'campo-eletrico.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Cargas e campo elétrico', resumo: 'Arrastar cargas, ver as linhas de campo e medir a força.', habilidades: [] },
   { id: 'empuxo', pagina: 'empuxo.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Empuxo: boia ou afunda?', resumo: 'Mergulhar blocos, comparar forças e carregar um barco.', habilidades: [] },
+  { id: 'molas', pagina: 'molas.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Molas e oscilações', resumo: 'Esticar molas, medir forças e descobrir de que depende o período.', habilidades: [] },
+  { id: 'fotoeletrico', pagina: 'fotoeletrico.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Efeito fotoelétrico', resumo: 'Trocar a cor da luz e o metal e ver os elétrons saírem.', habilidades: [] },
+  { id: 'radioatividade', pagina: 'radioatividade.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Radioatividade', resumo: 'Ver a meia-vida, datar objetos e barrar as radiações.', habilidades: [] },
+  { id: 'gases', pagina: 'gases.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Gases: pressão, volume e temperatura', resumo: 'Mover o êmbolo e comparar as transformações no gráfico.', habilidades: [] },
+  { id: 'osmose', pagina: 'osmose.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Osmose', resumo: 'Mergulhar células em água com sal e ver a água passar.', habilidades: [] },
+  { id: 'epidemia', pagina: 'epidemia.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Epidemia e vacinação', resumo: 'Ver uma doença se espalhar e testar a proteção coletiva.', habilidades: [] },
+  { id: 'fractais', pagina: 'fractais.html', ano: 'EM', componente: 'Matemática', titulo: 'Fractais', resumo: 'Repetir uma regra simples e contar com progressões geométricas.', habilidades: [] },
+  { id: 'soma-de-ondas', pagina: 'soma-de-ondas.html', ano: 'EM', componente: 'Matemática', titulo: 'Soma de ondas', resumo: 'Somar senos e desenhar ondas com círculos que giram.', habilidades: [] },
 ];

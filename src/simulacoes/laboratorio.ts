@@ -26,3 +26,25 @@ export function seta(x: number, y: number, dx: number, dy: number, cor: string, 
   const rotulo = nome && `<text x="${fx + (vertical ? 12 : dx < 0 ? -10 : 10)}" y="${fy + (vertical ? (dy < 0 ? 4 : 10) : 7)}" text-anchor="${!vertical && dx < 0 ? 'end' : 'start'}" fill="${cor}" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round" style="font-size:20px">${nome}</text>`;
   return `<path d="M${x} ${y}L${fx} ${fy}M${fx} ${fy}l${-p * Math.cos(a - 0.45)} ${-p * Math.sin(a - 0.45)}M${fx} ${fy}l${-p * Math.cos(a + 0.45)} ${-p * Math.sin(a + 0.45)}" stroke="${cor}" stroke-width="${larg}" stroke-linecap="round" fill="none"/>${rotulo}`;
 }
+
+/** Número com vírgula, sinal de menos tipográfico e sem "−0". */
+export const numero = (v: number, casas = 2) => {
+  const t = v.toLocaleString('pt-BR', { maximumFractionDigits: casas });
+  return /^-0(,0*)?$/.test(t) ? t.slice(1) : t.replace('-', '−');
+};
+
+interface Eixos { x: [number, number]; y: [number, number]; nomeX: string; nomeY: string; marcasX?: Array<[number, string]>; marcasY?: Array<[number, string]> }
+/** Gráfico em um quadro branco. `linha` recebe pontos já nas unidades dos eixos. */
+export function grafico(x: number, y: number, l: number, h: number, e: Eixos) {
+  const [x0, y0, larg, alto] = [x + (e.marcasY ? 56 : 24), y + h - (e.marcasX ? 54 : 34), l - (e.marcasY ? 56 : 24) - 20, h - (e.marcasX ? 54 : 34) - 38];
+  const X = (v: number) => x0 + ((v - e.x[0]) / (e.x[1] - e.x[0])) * larg;
+  const Y = (v: number) => y0 - ((v - e.y[0]) / (e.y[1] - e.y[0])) * alto;
+  const zero = Y(Math.max(e.y[0], Math.min(0, e.y[1])));
+  const quadro = placa(x, y, l, h)
+    + (e.marcasY ?? []).map(([v, t]) => `<path d="M${x0} ${Y(v)}h${larg}" stroke="#dee2e6" stroke-width="2"/>${letra(t, x0 - 7, Y(v) + 6, 17, '#495057', 'end')}`).join('')
+    + (e.marcasX ?? []).map(([v, t]) => `<path d="M${X(v)} ${y0}v6" stroke="#14182b" stroke-width="2"/>${letra(t, X(v), y0 + 23, 17, '#495057')}`).join('')
+    + `<path d="M${x0} ${y0 - alto - 6}V${y0}M${x0} ${zero}H${x0 + larg}" fill="none" stroke="#14182b" stroke-width="3"/>`
+    + letra(e.nomeY, x + 14, y + 25, 18, '#14182b', 'start') + letra(e.nomeX, x + l - 14, y + h - 9, 17, '#495057', 'end');
+  const linha = (pontos: Array<readonly [number, number]>, cor: string, grossa = 4, extra = '') => `<polyline points="${pontos.map(([a, b]) => `${X(a).toFixed(1)},${Y(b).toFixed(1)}`).join(' ')}" fill="none" stroke="${cor}" stroke-width="${grossa}" stroke-linejoin="round" ${extra}/>`;
+  return { quadro, linha, X, Y };
+}

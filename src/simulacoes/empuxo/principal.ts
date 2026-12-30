@@ -3,13 +3,11 @@ import { svg } from '../../base/dom';
 import { arrastavel, deslizante, trilhaDeDesafios } from '../../base/interacao';
 import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
-import { bancadaDeMadeira, letra, parede, placa, seta } from '../laboratorio';
-import { limitar, lista, num as numero, previsao } from '../mat8/ui';
+import { bancadaDeMadeira, letra, parede, placa, seta, numero as num } from '../laboratorio';
+import { limitar, lista, previsao } from '../mat8/ui';
 import { aparente, calado, empuxo, LIQUIDOS, peso, SOLIDOS, submersa } from './calculos';
 import './estilo.css';
 
-/** Número com o sinal de menos tipográfico e sem "−0". */
-const num = (v: number, casas = 2) => { const t = numero(v, casas); return /^-0(,0*)?$/.test(t) ? t.slice(1) : t.replace('-', '−'); };
 
 type Cena = 'bloco' | 'barco';
 type Tela = Cena | 'desafio';

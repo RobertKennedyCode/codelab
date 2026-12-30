@@ -18,4 +18,10 @@ export const JOGOS: Array<ItemCatalogo & { pagina: string }> = [
   { id: 'jogo-energia', pagina: 'jogo-energia.html', ano: 8, componente: 'Ciências', titulo: 'Cidade da energia', resumo: 'Escolher as usinas para a cidade não ficar no escuro.', habilidades: ['EF08CI01', 'EF08CI06'] },
   { id: 'jogo-monstrinhos', pagina: 'jogo-monstrinhos.html', disciplina: 'Biologia', ano: 9, componente: 'Ciências', titulo: 'Monstrinhos', resumo: 'Formar o casal que dá a proporção de filhotes pedida.', habilidades: ['EF09CI08', 'EF09CI09'] },
   { id: 'jogo-pouso', pagina: 'jogo-pouso.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Pouso na Lua', resumo: 'Controlar o motor para pousar de leve, com pouco combustível.', habilidades: [] },
+  { id: 'jogo-farol', pagina: 'jogo-farol.html', ano: 6, componente: 'Matemática', titulo: 'Farol na neblina', resumo: 'Girar a luz até o ângulo pedido e achar o barco.', habilidades: ['EF06MA25', 'EF06MA26'] },
+  { id: 'jogo-separacao', pagina: 'jogo-separacao.html', ano: 6, componente: 'Ciências', titulo: 'Separa a mistura', resumo: 'Escolher os métodos, na ordem certa, para separar tudo.', habilidades: ['EF06CI03'] },
+  { id: 'jogo-feira', pagina: 'jogo-feira.html', ano: 8, componente: 'Matemática', titulo: 'Feira das equações', resumo: 'Descobrir dois preços com dois recibos.', habilidades: ['EF08MA08'] },
+  { id: 'jogo-lua', pagina: 'jogo-lua.html', ano: 8, componente: 'Ciências', titulo: 'Fases da Lua', resumo: 'Pôr a Lua no lugar certo para cada fase.', habilidades: ['EF08CI12'] },
+  { id: 'jogo-senha', pagina: 'jogo-senha.html', ano: 'EM', componente: 'Matemática', titulo: 'Senha secreta', resumo: 'Abrir o cofre com lógica e contagem de possibilidades.', habilidades: [] },
+  { id: 'jogo-titulacao', pagina: 'jogo-titulacao.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Ponto de viragem', resumo: 'Pingar a base, parar na gota certa e calcular a concentração.', habilidades: [] },
 ];
