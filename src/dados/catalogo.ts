@@ -132,4 +132,8 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'corpos-redondos', pagina: 'corpos-redondos.html', ano: 'EM', componente: 'Matemática', titulo: 'Cone, cilindro e esfera', resumo: 'Despejar volumes, comparar cortes e achar as cônicas.', habilidades: [] },
   { id: 'pendulo', pagina: 'pendulo.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Pêndulo: do relógio ao caos', resumo: 'Medir o período, acompanhar a energia e comparar pêndulos duplos.', habilidades: [] },
   { id: 'portas-logicas', pagina: 'portas-logicas.html', ano: 'EM', componente: 'Matemática', titulo: 'Portas lógicas', resumo: 'Ligar chaves e portas E, OU e NÃO, e fazer um circuito que soma.', habilidades: [] },
+  { id: 'pista-energia', pagina: 'pista-energia.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Pista de energia', resumo: 'Moldar a pista de skate e ver a energia trocar de forma.', habilidades: [] },
+  { id: 'colisoes', pagina: 'colisoes.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Colisões', resumo: 'Bater carrinhos e comparar quantidade de movimento e energia.', habilidades: [] },
+  { id: 'campo-eletrico', pagina: 'campo-eletrico.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Cargas e campo elétrico', resumo: 'Arrastar cargas, ver as linhas de campo e medir a força.', habilidades: [] },
+  { id: 'empuxo', pagina: 'empuxo.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Empuxo: boia ou afunda?', resumo: 'Mergulhar blocos, comparar forças e carregar um barco.', habilidades: [] },
 ];

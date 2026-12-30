@@ -68,12 +68,12 @@ No plano gratuito do GitHub, o repositório precisa ser público.
 
 ## Jogos
 
-São 12 jogos de revisão em `src/jogos/`, com três níveis, uma pessoa ou duas equipes, com ou sem tempo.
-`arena.ts` cuida do placar, do relógio e das equipes; `regras.ts` guarda o sorteio e a correção, com testes.
+São 16 jogos de revisão em `src/jogos/`, com três níveis, uma pessoa ou duas equipes, com ou sem tempo.
+`arena.ts` cuida do placar, do relógio e das equipes; `regras.ts` e `regras2.ts` guardam o sorteio e a correção, com testes.
 
 ## Inspirações
 
 Estes projetos serviram só de inspiração para o tipo de atividade. Nenhum código, imagem ou texto deles foi copiado:
 PhET (University of Colorado Boulder), The Powder Toy e Sandboxels (caixa de materiais), 2048, de Gabriele Cirulli
-(Junta potências), SineRider, do Hack Club (Estrelas da função), Quantum Game (Labirinto de luz) e simuladores
+(Junta potências), SineRider, do Hack Club (Estrelas da função), Quantum Game (Labirinto de luz), Lunar Lander, da Atari (Pouso na Lua), e simuladores
 abertos de pêndulo duplo e de portas lógicas.

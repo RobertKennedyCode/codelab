@@ -14,4 +14,8 @@ export const JOGOS: Array<ItemCatalogo & { pagina: string }> = [
   { id: 'jogo-defesa', pagina: 'jogo-defesa.html', ano: 7, componente: 'Ciências', titulo: 'Defesa do corpo', resumo: 'Escolher a vacina e soltar o anticorpo que encaixa em cada invasor.', habilidades: ['EF07CI10'] },
   { id: 'jogo-reacoes', pagina: 'jogo-reacoes.html', disciplina: 'Química', ano: 9, componente: 'Ciências', titulo: 'Balanceia!', resumo: 'Acertar os números da equação para nenhum átomo sumir.', habilidades: ['EF09CI02'] },
   { id: 'jogo-espelhos', pagina: 'jogo-espelhos.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Labirinto de luz', resumo: 'Virar os espelhos para o laser chegar ao alvo.', habilidades: [] },
+  { id: 'jogo-batalha', pagina: 'jogo-batalha.html', ano: 7, componente: 'Matemática', titulo: 'Batalha no plano', resumo: 'Achar o navio pelas coordenadas e pelos pontos simétricos.', habilidades: ['EF07MA19', 'EF07MA20'] },
+  { id: 'jogo-energia', pagina: 'jogo-energia.html', ano: 8, componente: 'Ciências', titulo: 'Cidade da energia', resumo: 'Escolher as usinas para a cidade não ficar no escuro.', habilidades: ['EF08CI01', 'EF08CI06'] },
+  { id: 'jogo-monstrinhos', pagina: 'jogo-monstrinhos.html', disciplina: 'Biologia', ano: 9, componente: 'Ciências', titulo: 'Monstrinhos', resumo: 'Formar o casal que dá a proporção de filhotes pedida.', habilidades: ['EF09CI08', 'EF09CI09'] },
+  { id: 'jogo-pouso', pagina: 'jogo-pouso.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Pouso na Lua', resumo: 'Controlar o motor para pousar de leve, com pouco combustível.', habilidades: [] },
 ];

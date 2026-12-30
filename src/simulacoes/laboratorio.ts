@@ -15,3 +15,14 @@ export const tubos = (x: number, base: number) =>
 export const livros = (x: number, base: number) =>
   [['#a51111', 104], ['#2b3fb8', 92], ['#2b8a3e', 112]].map(([cor, l], i) => `<rect x="${x - Number(l) / 2}" y="${base - 22 * (i + 1)}" width="${l}" height="22" rx="3" fill="${cor}" stroke="#14182b" stroke-width="2"/><path d="M${x - Number(l) / 2 + 12} ${base - 22 * i - 11}h${Number(l) * 0.4}" stroke="#fff" stroke-width="3" opacity=".7"/>`).join('');
 export const placa = (x: number, y: number, l: number, h: number) => `<rect x="${x}" y="${y}" width="${l}" height="${h}" rx="8" fill="#fff" stroke="#495057" stroke-width="3"/>`;
+
+/** Seta com nome na ponta. `lado` empurra o nome para fora da linha. */
+export function seta(x: number, y: number, dx: number, dy: number, cor: string, nome = '', larg = 6) {
+  if (Math.hypot(dx, dy) < 5) return '';
+  const a = Math.atan2(dy, dx);
+  const [fx, fy] = [x + dx, y + dy];
+  const p = 9 + larg;
+  const vertical = Math.abs(dx) < Math.abs(dy) * 0.6;
+  const rotulo = nome && `<text x="${fx + (vertical ? 12 : dx < 0 ? -10 : 10)}" y="${fy + (vertical ? (dy < 0 ? 4 : 10) : 7)}" text-anchor="${!vertical && dx < 0 ? 'end' : 'start'}" fill="${cor}" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round" style="font-size:20px">${nome}</text>`;
+  return `<path d="M${x} ${y}L${fx} ${fy}M${fx} ${fy}l${-p * Math.cos(a - 0.45)} ${-p * Math.sin(a - 0.45)}M${fx} ${fy}l${-p * Math.cos(a + 0.45)} ${-p * Math.sin(a + 0.45)}" stroke="${cor}" stroke-width="${larg}" stroke-linecap="round" fill="none"/>${rotulo}`;
+}

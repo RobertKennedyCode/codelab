@@ -121,3 +121,7 @@
   .jogo-controles { gap: .5rem; }
   .jogo-controles .leituras th, .jogo-controles .leituras td { padding: .15rem .3rem; }
 }
+.tanque { height: 1.1rem; border: 2px solid #14182b; border-radius: 1rem; overflow: hidden; background: #e9ecef; }
+.tanque div { height: 100%; background: #2f9e44; transform-origin: left; }
+.fonte { display: flex; align-items: center; gap: .4rem; text-align: left; font-size: 1rem; line-height: 1.15; }
+.fonte i { flex: none; width: 1rem; height: 1rem; border-radius: .25rem; border: 1px solid #14182b; }
