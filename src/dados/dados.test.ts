@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HABILIDADES } from './bncc';
 import { CATALOGO } from './catalogo';
+import { JOGOS } from './jogos';
 
 const porCodigo = new Map(HABILIDADES.map((h) => [h.codigo, h]));
 const unicos = (lista: string[]) => expect(new Set(lista).size).toBe(lista.length);
@@ -58,9 +59,20 @@ describe('catálogo', () => {
 
   it('cada página do catálogo existe, e cada página tem o seu item', () => {
     const paginas = readdirSync(new URL('../..', import.meta.url)).filter((a) => a.endsWith('.html') && a !== 'index.html');
-    const noCatalogo = new Set(CATALOGO.flatMap((i) => (i.pagina ? [i.pagina] : [])));
+    const noCatalogo = new Set([...CATALOGO, ...JOGOS].flatMap((i) => (i.pagina ? [i.pagina] : [])));
     for (const pagina of noCatalogo) expect(paginas).toContain(pagina);
     for (const pagina of paginas) expect(noCatalogo, pagina).toContain(pagina);
+  });
+});
+
+describe('jogos', () => {
+  it('têm um de cada matéria e só usam códigos do próprio ano', () => {
+    unicos(JOGOS.map((j) => j.id));
+    expect(new Set(JOGOS.map((j) => j.disciplina ?? j.componente))).toEqual(new Set(['Matemática', 'Ciências', 'Física', 'Química', 'Biologia']));
+    for (const j of JOGOS) {
+      expect(j.habilidades.length > 0, j.id).toBe(j.ano !== 'EM');
+      for (const codigo of j.habilidades) expect([porCodigo.get(codigo)?.ano, porCodigo.get(codigo)?.componente], `${j.id}: ${codigo}`).toEqual([j.ano, j.componente]);
+    }
   });
 });
 

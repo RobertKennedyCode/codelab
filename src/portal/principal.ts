@@ -2,6 +2,7 @@
 import { el } from '../base/dom';
 import { linkPular } from '../base/marca';
 import { CATALOGO } from '../dados/catalogo';
+import { JOGOS } from '../dados/jogos';
 import type { Ano, ItemCatalogo } from '../dados/tipos';
 import { ANOS, filtrar, materia, nomeDoAno, type Materia } from './filtro';
 import { MINIATURAS } from './miniaturas';
@@ -35,7 +36,7 @@ const cabecalho = el(
     el(
       'ul',
       { class: 'largura' },
-      ...[['#catalogo', 'Simulações'], ['#professor', 'Para o professor'], ['#privacidade', 'Privacidade'], ['#referencias', 'Referências']].map(
+      ...[['#catalogo', 'Simulações'], ['#jogos', 'Jogos'], ['#professor', 'Para o professor'], ['#privacidade', 'Privacidade'], ['#referencias', 'Referências']].map(
         ([destino, texto]) => el('li', {}, el('a', { href: destino }, texto)),
       ),
     ),
@@ -153,10 +154,22 @@ const catalogo = el(
   lista,
 );
 
+const jogos = el(
+  'section',
+  { id: 'jogos', class: 'faixa-clara', 'aria-labelledby': 't-jogos' },
+  el(
+    'div',
+    { class: 'largura' },
+    el('h2', { id: 't-jogos' }, 'Jogos'),
+    el('p', {}, 'Para revisar a matéria sozinho ou em duas equipes na lousa. Cada jogo tem três níveis, pode ser usado com ou sem tempo e explica a resposta de cada rodada.'),
+    el('ul', { class: 'cartoes' }, ...JOGOS.map((j) => cartao(j, true))),
+  ),
+);
+
 /* ---------- Informações ---------- */
 const professor = el(
   'section',
-  { id: 'professor', class: 'faixa-clara', 'aria-labelledby': 't-professor' },
+  { id: 'professor', class: 'secao', 'aria-labelledby': 't-professor' },
   el(
     'div',
     { class: 'largura' },
@@ -196,7 +209,7 @@ const rodape = el(
 document.body.replaceChildren(
   linkPular(),
   cabecalho,
-  el('main', { id: 'conteudo', tabindex: '-1' }, abertura, catalogo, professor, privacidade),
+  el('main', { id: 'conteudo', tabindex: '-1' }, abertura, catalogo, jogos, professor, privacidade),
   rodape,
 );
 desenhar();

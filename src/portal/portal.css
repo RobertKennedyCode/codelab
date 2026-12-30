@@ -127,3 +127,6 @@ nav a:focus-visible { outline: 3px solid #ffffff; outline-offset: -4px; }
 
 .ver-todas { font: inherit; font-weight: 600; min-height: 2.75rem; margin-bottom: 1rem; padding: 0 1rem; border: 1px solid var(--azul); border-radius: 3px; background: #fff; color: var(--azul); cursor: pointer; }
 .ver-todas[hidden] { display: none; }
+
+/* Seção em fundo branco, para alternar com a faixa dos jogos. */
+.secao { padding-block: 2rem 0; }
