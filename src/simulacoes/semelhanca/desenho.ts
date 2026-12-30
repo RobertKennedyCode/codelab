@@ -46,11 +46,11 @@ export function cenaAmpliar(k: number, giro: number, mostrar: ReadonlySet<string
   const original = vertices(REFERENCIA.ab, REFERENCIA.ac);
   const copia = original.map(([x, y]) => [x * k, y * k] as P) as [P, P, P];
   const e = { lados: mostrar.has('lados'), angulos: mostrar.has('angulos') };
-  let s = mesa + triangulo(original, ([x, y]) => [178 + x * ESCALA, 310 - y * ESCALA], { cor: '#1864ab', nomes: ['A', 'B', 'C'], ...e });
+  let s = mesa + triangulo(original, ([x, y]) => [206 + x * ESCALA, 310 - y * ESCALA], { cor: '#1864ab', nomes: ['A', 'B', 'C'], ...e });
   // A cópia gira em torno do próprio centro: a posição não muda a semelhança.
   const c = [(copia[0][0] + copia[1][0] + copia[2][0]) / 3, (copia[0][1] + copia[1][1] + copia[2][1]) / 3];
   const r = (giro * Math.PI) / 180;
-  s += triangulo(copia, ([x, y]) => [605 + ((x - c[0]) * Math.cos(r) - (y - c[1]) * Math.sin(r)) * ESCALA, 236 - ((x - c[0]) * Math.sin(r) + (y - c[1]) * Math.cos(r)) * ESCALA], { cor: '#c2255c', nomes: ['A′', 'B′', 'C′'], ...e });
+  s += triangulo(copia, ([x, y]) => [620 + ((x - c[0]) * Math.cos(r) - (y - c[1]) * Math.sin(r)) * ESCALA, 236 - ((x - c[0]) * Math.sin(r) + (y - c[1]) * Math.cos(r)) * ESCALA], { cor: '#c2255c', nomes: ['A′', 'B′', 'C′'], ...e });
   if (mostrar.has('razoes')) s += cartao(180, 466, 640, 48, '#5f3dc4') + tx(`A′B′ ÷ AB = B′C′ ÷ BC = A′C′ ÷ AC = ${num(k)}`, 500, 498, 'p', '#5f3dc4');
   if (mostrar.has('areas')) s += cartao(180, 524, 640, 48, '#a84300') + tx(`perímetro × ${num(k)}  ·  área × ${num(k * k, 4)}`, 500, 556, 'p', '#a84300');
   return s;

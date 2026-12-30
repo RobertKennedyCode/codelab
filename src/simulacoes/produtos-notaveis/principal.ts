@@ -7,7 +7,7 @@ import { montarPalco, type Aba, type Quadro } from '../../base/palco/palco';
 import { misturar } from '../desafios';
 import { alca, limitar, num, pintar, previsao } from '../mat9/comum';
 import { acertouRaizes, deRaizes, EQUACOES, expandir, fatorLinear } from './calculos';
-import { cenaDiferenca, cenaEquacao, cenaPecas, cenaSoma, EIXO, QUADRADO } from './desenho';
+import { cenaDiferenca, cenaEquacao, cenaPecas, cenaSoma, EIXO, quadro } from './desenho';
 
 type Id = 'soma' | 'diferenca' | 'fatorar' | 'equacao' | 'desafio';
 type Cena = Exclude<Id, 'desafio'>;
@@ -61,7 +61,7 @@ function dividir(a: number) {
   s.b = total - s.a;
   palco.atualizar();
 }
-const canto = alca(cena, 'Divisão entre a e b', (p) => dividir((p.x - QUADRADO.x) / QUADRADO.u), (dx, dy) => dividir(s.a + dx + dy));
+const canto = alca(cena, 'Divisão entre a e b', (p) => dividir((p.x - quadro(s.a, s.b).x) / quadro(s.a, s.b).u), (dx, dy) => dividir(s.a + dx + dy));
 const marca = alca(cena, 'Valor de x', (p) => mudarX((p.x - 500) / 42), (dx, dy) => mudarX(s.x + dx - dy), '#b197fc');
 const mudarX = (v: number) => { s.x = limitar(Math.round(v), -6, 6); palco.atualizar(); };
 mundo.append(cenaG, canto.g, marca.g);
@@ -166,7 +166,8 @@ function desenhar({ aba: atual, tempo, mostrar }: Quadro<Id>) {
     : tela === 'fatorar' ? cenaPecas(s.m, s.n, s.alvo, ver)
     : cenaEquacao(p, q, b, c, s.x, s.r, s.t, ver));
   canto.visivel(tela === 'soma');
-  canto.em(QUADRADO.x + s.a * QUADRADO.u, QUADRADO.y + s.a * QUADRADO.u, `Divisão: a igual a ${s.a}, b igual a ${s.b}`);
+  const lugar = quadro(s.a, s.b);
+  canto.em(lugar.x + s.a * lugar.u, lugar.y + s.a * lugar.u, `Divisão: a igual a ${s.a}, b igual a ${s.b}`);
   marca.visivel(tela === 'equacao');
   marca.em(EIXO.x(s.x), EIXO.y, `Valor de x: ${num(s.x)}`);
   posicionar();

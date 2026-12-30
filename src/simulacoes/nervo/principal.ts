@@ -68,7 +68,7 @@ function cenaAcao(t: number, ver: ReadonlySet<string>) {
   if (na) for (const x of [330, 670]) for (let i = 0; i < 4; i++) s += ion(x, yM - 62 + ((t * 5 + i / 4) % 1) * 118, '#e03131');
   if (k) for (let i = 0; i < 4; i++) s += ion(500, yM + 56 - ((t * 3 + i / 4) % 1) * 118, '#7048e8');
   s += letra('fora da célula', 142, 38, 20, '#495057', 'start') + letra('dentro', 142, 258, 20, '#495057', 'start');
-  if (ver.has('ions')) s += placa(560, 8, 304, 40) + `<circle cx="590" cy="28" r="9" fill="#e03131"/><circle cx="730" cy="28" r="9" fill="#7048e8"/>${letra('sódio Na⁺', 650, 35, 19)}${letra('potássio K⁺', 798, 35, 19)}`;
+  if (ver.has('ions')) s += placa(566, 8, 304, 40) + `<circle cx="596" cy="28" r="9" fill="#e03131"/><circle cx="736" cy="28" r="9" fill="#7048e8"/>${letra('sódio Na⁺', 656, 35, 19)}${letra('potássio K⁺', 804, 35, 19)}`;
   const [x0, y0, l, h] = [225, 540, 620, 220];
   const p = (tt: number, v: number) => `${(x0 + (tt / JANELA) * l).toFixed(1)},${(y0 - ((v + 90) / 140) * h).toFixed(1)}`;
   const Y = (v: number) => Number(p(0, v).split(',')[1]);
@@ -119,7 +119,7 @@ function cenaSinapse(t: number, ver: ReadonlySet<string>) {
     s += `<circle cx="${(ini.x + (meio.x - ini.x) * f + 3 * Math.sin(t * 3 + i)).toFixed(1)}" cy="${(ini.y + (meio.y - ini.y) * f).toFixed(1)}" r="6" fill="#e8590c" stroke="#fff" stroke-width="1.500"/>`;
   }
   if (aberto && t > 6.3) s += `<path d="M500 ${yB + 40 + ((t - 6.3) % 1) * 30}l-14 34h15l-8 32 28-42h-16l9-24z" fill="#ffd43b" stroke="#7a5b00" stroke-width="3" stroke-linejoin="round"/>`;
-  if (ver.has('nomes')) s += [[210, 180, 'vesículas', 316, 196], [210, 330, 'fenda sináptica', 330, 326], [200, 470, 'receptores', 350, 410]].map(([x, y, n, a, b]) => `<path d="M${x} ${Number(y) - 7}L${a} ${b}" stroke="#495057" stroke-width="3"/>${placa(Number(x) - 72, Number(y) - 26, 158, 38)}${letra(String(n), Number(x) + 7, Number(y), 19)}`).join('') + placa(676, 40, 186, 38) + letra('neurônio 1', 769, 66, 20) + placa(676, 470, 186, 38) + letra('neurônio 2', 769, 496, 20);
+  if (ver.has('nomes')) s += [[212, 180, 'vesículas', 316, 196], [212, 330, 'fenda sináptica', 330, 326], [212, 470, 'receptores', 350, 410]].map(([x, y, n, a, b]) => `<path d="M${x} ${Number(y) - 7}L${a} ${b}" stroke="#495057" stroke-width="3"/>${placa(Number(x) - 72, Number(y) - 26, 158, 38)}${letra(String(n), Number(x) + 7, Number(y), 19)}`).join('') + placa(674, 40, 186, 38) + letra('neurônio 1', 767, 66, 20) + placa(674, 470, 186, 38) + letra('neurônio 2', 767, 496, 20);
   return s + placa(140, 526, 720, 56) + letra(TEXTO(t), 500, 562, 21, '#364fc7');
 }
 

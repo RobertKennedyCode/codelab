@@ -74,7 +74,7 @@ function cenaVolumes(t: number, ver: ReadonlySet<string>) {
   const topo = chao - H;
   s += (f > 0 ? `<path d="M${xk - (R * alt) / H} ${chao - alt}L${xk} ${chao}L${xk + (R * alt) / H} ${chao - alt}a${(R * alt) / H} ${((R * alt) / H) * T} 0 0 1 ${(-2 * R * alt) / H} 0z" fill="#4dabf7" opacity=".85"/>${oval(xk, chao - alt, (R * alt) / H, 'fill="#74c0fc" stroke="#1864ab" stroke-width="2"')}` : '') + `<path d="M${xk - R} ${topo}L${xk} ${chao}L${xk + R} ${topo}" ${LINHA} stroke-linejoin="round"/>${oval(xk, topo, R, LINHA)}`;
   s += `<circle cx="${xe}" cy="${chao - R}" r="${R}" fill="#ffc078" stroke="#14182b" stroke-width="4"/><ellipse cx="${xe - R * 0.35}" cy="${chao - R * 1.4}" rx="${R * 0.22}" ry="${R * 0.13}" fill="#fff" opacity=".7"/>${oval(xe, chao - R, R, 'fill="none" stroke="#a5491f" stroke-width="3" stroke-dasharray="8 6"')}`;
-  s += placa(150, 14, 700, 48) + letra(`raio ${e.r} · altura ${e.h}${t > 0 ? ` · ${num(n, 1)} ${n > 1 ? 'cones despejados' : 'cone despejado'}` : ''}`, 500, 46, 23);
+  s += placa(140, 14, 720, 48) + letra(`raio ${e.r} · altura ${e.h}${t > 0 ? ` · ${num(n, 1)} ${n > 1 ? 'cones despejados' : 'cone despejado'}` : ''}`, 500, 46, 23);
   const info: Array<[number, string, string, number]> = [[xc, 'cilindro', 'π · r² · h', cilindro(e.r, e.h)], [xk, 'cone', 'π · r² · h ÷ 3', cone(e.r, e.h)], [xe, 'esfera', '4 · π · r³ ÷ 3', esfera(e.r)]];
   return s + info.map(([x, nome, form, v]) => { const l = [nome, ...(ver.has('formulas') ? [form] : []), ...(ver.has('valores') ? [`${num(v, 1)}`] : [])]; return placa(x - 110, 456, 220, 14 + l.length * 36) + l.map((q, i) => letra(q, x, 487 + i * 36, i ? 21 : 23, i ? '#364fc7' : '#14182b')).join(''); }).join('');
 }
@@ -83,7 +83,7 @@ function cenaCavalieri(ver: ReadonlySet<string>) {
   const R = RC * k * 0.62; // largura reduzida para os dois caberem
   const kx = R / RC;
   const H = RC * k;
-  const [xa, xb] = [320, 690];
+  const [xa, xb] = [310, 690];
   const Y = chao - e.y * k;
   const c = Math.sqrt(RC * RC - e.y * e.y) * kx;
   const furo = e.y * kx;
@@ -120,10 +120,10 @@ function cenaCortes(ver: ReadonlySet<string>) {
     const [a, b] = [Math.min(...tudo.map((q) => q[0])), Math.max(...tudo.map((q) => q[0]))];
     const c = Math.max(...tudo.map((q) => Math.abs(q[1])), 0.1);
     const kk = Math.min(270 / Math.max(0.1, b - a), 130 / c, 120);
-    s += placa(550, 84, 314, 320) + letra('no plano do corte', 707, 116, 20, '#495057') + pts.map((q) => `<polyline points="${q.map(([u, v]) => `${(707 + (u - (a + b) / 2) * kk).toFixed(1)},${(260 + v * kk).toFixed(1)}`).join(' ')}" fill="none" stroke="${CORES[nome]}" stroke-width="6" stroke-linejoin="round"/>`).join('');
+    s += placa(546, 84, 314, 320) + letra('no plano do corte', 703, 116, 20, '#495057') + pts.map((q) => `<polyline points="${q.map(([u, v]) => `${(703 + (u - (a + b) / 2) * kk).toFixed(1)},${(260 + v * kk).toFixed(1)}`).join(' ')}" fill="none" stroke="${CORES[nome]}" stroke-width="6" stroke-linejoin="round"/>`).join('');
   }
-  s += placa(550, 420, 314, ver.has('nome') ? 86 : 50) + letra(`plano a ${e.inc}° · cone a ${GERATRIZ}°`, 707, 453, 21) + (ver.has('nome') ? letra(nome, 707, 490, 25, CORES[nome]) : '');
-  return s + placa(150, 14, 700, 44) + letra('Mude a inclinação do plano que corta o cone', 500, 44, 22) + placa(170, 526, 660, 54) + letra(e.inc === 0 ? 'plano deitado: o corte é um círculo' : e.inc < GERATRIZ ? 'menos inclinado que o cone: curva fechada' : e.inc === GERATRIZ ? 'mesma inclinação do cone: a curva não fecha' : 'mais inclinado que o cone: corta as duas partes', 500, 560, 21, '#364fc7');
+  s += placa(546, 420, 314, ver.has('nome') ? 86 : 50) + letra(`plano a ${e.inc}° · cone a ${GERATRIZ}°`, 703, 453, 21) + (ver.has('nome') ? letra(nome, 703, 490, 25, CORES[nome]) : '');
+  return s + placa(140, 14, 720, 48) + letra('Mude a inclinação do plano que corta o cone', 500, 46, 23) + placa(140, 526, 720, 54) + letra(e.inc === 0 ? 'plano deitado: o corte é um círculo' : e.inc < GERATRIZ ? 'menos inclinado que o cone: curva fechada' : e.inc === GERATRIZ ? 'mesma inclinação do cone: a curva não fecha' : 'mais inclinado que o cone: corta as duas partes', 500, 560, 21, '#364fc7');
 }
 
 /* ---------- Controles ---------- */

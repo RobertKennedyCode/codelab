@@ -3,24 +3,26 @@ import { cartao, fundo, num, tx } from '../mat9/comum';
 import { catetos, classificar, distancia, escreverDistancia, escreverPar, LIMITE, perimetro, pontoMedio, type P } from './calculos';
 
 export const U = 40;
-export const tela = ([x, y]: P) => ({ x: 500 + x * U, y: 300 - y * U });
-export const noPlano = (p: { x: number; y: number }): P => [(p.x - 500) / U, (300 - p.y) / U];
+/** Altura do eixo x: sobra um respiro entre o mapa e o cartão de baixo. */
+const MEIO = 276;
+export const tela = ([x, y]: P) => ({ x: 500 + x * U, y: MEIO - y * U });
+export const noPlano = (p: { x: number; y: number }): P => [(p.x - 500) / U, (MEIO - p.y) / U];
 const xy = (p: P) => `${tela(p).x} ${tela(p).y}`;
 
 function mapa() {
-  let s = fundo('#cfe8c8') + `<rect x="166" y="46" width="668" height="508" rx="10" fill="#fbf6e6" stroke="#8a6d3b" stroke-width="4"/>`;
-  for (let x = -LIMITE.x; x <= LIMITE.x; x++) s += `<path d="M${tela([x, 0]).x} 60V540" stroke="#d9ceb0" stroke-width="1.5"/>`;
+  let s = fundo('#cfe8c8') + `<rect x="166" y="22" width="668" height="508" rx="10" fill="#fbf6e6" stroke="#8a6d3b" stroke-width="4"/>`;
+  for (let x = -LIMITE.x; x <= LIMITE.x; x++) s += `<path d="M${tela([x, 0]).x} 36V516" stroke="#d9ceb0" stroke-width="1.5"/>`;
   for (let y = -LIMITE.y; y <= LIMITE.y; y++) s += `<path d="M180 ${tela([0, y]).y}H820" stroke="#d9ceb0" stroke-width="1.5"/>`;
-  s += `<path d="M180 300H824M500 540V56" stroke="#495057" stroke-width="3"/><path d="M816 293l12 7-12 7M493 64l7-12 7 12" fill="none" stroke="#495057" stroke-width="3"/>`;
-  for (let x = -8; x <= 8; x += 2) if (x) s += tx(num(x), tela([x, 0]).x, 326, 'p halo', '#495057');
+  s += `<path d="M180 ${MEIO}H824M500 516V32" stroke="#495057" stroke-width="3"/><path d="M816 ${MEIO - 7}l12 7-12 7M493 40l7-12 7 12" fill="none" stroke="#495057" stroke-width="3"/>`;
+  for (let x = -8; x <= 8; x += 2) if (x) s += tx(num(x), tela([x, 0]).x, MEIO + 26, 'p halo', '#495057');
   for (let y = -6; y <= 6; y += 2) if (y) s += tx(num(y), 488, tela([0, y]).y + 7, 'p halo', '#495057', 'end');
-  return s + tx('x', 826, 288) + tx('y', 518, 72);
+  return s + tx('x', 822, MEIO - 14) + tx('y', 518, 48);
 }
 
 const rotulo = (nome: string, p: P, pares: boolean, cor: string) => {
   const t = tela(p);
   const texto = pares ? `${nome} ${escreverPar(p)}` : nome;
-  return tx(texto, Math.min(770, Math.max(230, t.x)), t.y > 100 ? t.y - 22 : t.y + 38, 'halo', cor);
+  return tx(texto, Math.min(770, Math.max(230, t.x)), t.y > 76 ? t.y - 22 : t.y + 38, 'halo', cor);
 };
 
 /** Triângulo retângulo auxiliar entre dois pontos. */
@@ -40,7 +42,7 @@ export function cenaDistancia(a: P, b: P, mostrar: ReadonlySet<string>) {
   s += `<path d="M${xy(a)}L${xy(b)}" stroke="#5f3dc4" stroke-width="6"/>`;
   s += rotulo('A', a, mostrar.has('pares'), '#a61e1e') + rotulo('B', b, mostrar.has('pares'), '#1864ab');
   const { h, v } = catetos(a, b);
-  if (mostrar.has('conta')) s += cartao(180, 556, 640, 40, '#5f3dc4') + tx(`d² = ${h}² + ${v}² = ${h * h + v * v} · d = ${escreverDistancia(a, b)}`, 500, 583, '', '#5f3dc4');
+  if (mostrar.has('conta')) s += cartao(166, 544, 668, 44, '#5f3dc4') + tx(`d² = ${h}² + ${v}² = ${h * h + v * v} · d = ${escreverDistancia(a, b)}`, 500, 573, '', '#5f3dc4');
   return s;
 }
 
@@ -60,7 +62,7 @@ export function cenaMeio(a: P, b: P, palpite: P, t: number, mostrar: ReadonlySet
   if (mostrar.has('medio')) s += `<circle cx="${tela(m).x}" cy="${tela(m).y}" r="10" fill="#2b8a3e" stroke="#fff" stroke-width="3"/>` + rotulo('M', m, true, '#1e6b30');
   if (mostrar.has('conta')) {
     const par = (i: 0 | 1) => `(${num(a[i])} + ${num(b[i])}) ÷ 2 = ${num(m[i])}`.replace('+ −', '− ');
-    s += cartao(180, 556, 640, 40, '#2b8a3e') + tx(`x: ${par(0)} · y: ${par(1)}`, 500, 583, 'p', '#1e6b30');
+    s += cartao(166, 544, 668, 44, '#2b8a3e') + tx(`x: ${par(0)} · y: ${par(1)}`, 500, 573, 'p', '#1e6b30');
   }
   return s;
 }
@@ -77,7 +79,7 @@ export function cenaTriangulo(a: P, b: P, c: P, mostrar: ReadonlySet<string>) {
   s += rotulo('A', a, mostrar.has('pares'), '#a61e1e') + rotulo('B', b, mostrar.has('pares'), '#1864ab') + rotulo('C', c, mostrar.has('pares'), '#1e6b30');
   if (mostrar.has('tipo')) {
     const k = classificar(a, b, c);
-    s += cartao(180, 556, 640, 40, '#5f3dc4') + tx(k.triangulo ? `Triângulo ${k.lados}${k.retangulo ? ' e retângulo' : ''} · perímetro ≈ ${num(perimetro(a, b, c))}` : 'Os três pontos estão alinhados: não há triângulo', 500, 583, 'p', '#5f3dc4');
+    s += cartao(166, 544, 668, 44, '#5f3dc4') + tx(k.triangulo ? `Triângulo ${k.lados}${k.retangulo ? ' e retângulo' : ''} · perímetro ≈ ${num(perimetro(a, b, c))}` : 'Os três pontos estão alinhados: não há triângulo', 500, 573, 'p', '#5f3dc4');
   }
   return s;
 }

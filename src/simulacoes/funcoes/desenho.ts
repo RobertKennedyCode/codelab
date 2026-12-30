@@ -5,6 +5,10 @@ import { formula, JANELA, RELACOES, valor, type Familia, type IdRelacao } from '
 export const PLANO = { cx: 500, cy: 289, ux: 45, uy: 23 };
 export const X = (x: number) => PLANO.cx + x * PLANO.ux;
 export const Y = (y: number) => PLANO.cy - y * PLANO.uy;
+// Os dois cartões de baixo acompanham as bordas do plano.
+const ESQ = X(-JANELA.x) - 14;
+const CARTAO = JANELA.x * PLANO.ux + 14 - 8;
+const DIR = X(0) + 8;
 
 function plano() {
   let s = fundo('#e7f5ff') + `<rect x="${X(-JANELA.x) - 14}" y="${Y(JANELA.y) - 16}" width="${2 * JANELA.x * PLANO.ux + 28}" height="${2 * JANELA.y * PLANO.uy + 32}" rx="12" fill="#fff" stroke="#1864ab" stroke-width="3"/>`;
@@ -42,8 +46,8 @@ export function cenaGrafico(fam: Familia, a: number, b: number, px: number, most
   const py = valor(fam, a, b, px);
   if (Math.abs(py) <= JANELA.y)
     s += `<path d="M${X(px)} ${Y(0)}V${Y(py)}H${X(0)}" fill="none" stroke="#6b21a8" stroke-width="3" stroke-dasharray="8 6"/><circle cx="${X(px)}" cy="${Y(py)}" r="10" fill="#6b21a8" stroke="#fff" stroke-width="3"/>`;
-  s += cartao(152, 540, 320, 54, '#1864ab') + tx(mostrar.has('formula') ? formula(fam, a, b) : 'y = ?', 312, 577, 'g');
-  s += cartao(528, 540, 320, 54, '#6b21a8') + tx(`x = ${num(px)}  →  y = ${num(py)}`, 688, 576);
+  s += cartao(ESQ, 540, CARTAO, 54, '#1864ab') + tx(mostrar.has('formula') ? formula(fam, a, b) : 'y = ?', ESQ + CARTAO / 2, 577, 'g');
+  s += cartao(DIR, 540, CARTAO, 54, '#6b21a8') + tx(`x = ${num(px)}  →  y = ${num(py)}`, DIR + CARTAO / 2, 576);
   return s;
 }
 
@@ -92,8 +96,8 @@ export function cenaTeste(id: IdRelacao, x: number, mostrar: ReadonlySet<string>
   if (mostrar.has('pontos')) for (const y of ys) if (Math.abs(y) < JANELA.y) s += `<circle cx="${X(x)}" cy="${Y(y)}" r="10" fill="#6b21a8" stroke="#fff" stroke-width="3"/>`;
   if (mostrar.has('contagem')) {
     const q = id === 'vertical' && ys.length ? 'infinitos pontos' : `${ys.length} ${ys.length === 1 ? 'ponto' : 'pontos'}`;
-    s += cartao(488, 540, 360, 54, '#6b21a8') + tx(`Em x = ${num(x)}: ${q}`, 668, 576);
+    s += cartao(DIR, 540, CARTAO, 54, '#6b21a8') + tx(`Em x = ${num(x)}: ${q}`, DIR + CARTAO / 2, 576);
   }
-  if (mostrar.has('veredito')) s += cartao(152, 540, 320, 54, r.funcao ? '#146c2e' : '#a61e1e') + tx(r.funcao ? '✔ é função de x' : '✘ não é função de x', 312, 576, '', r.funcao ? '#146c2e' : '#a61e1e');
+  if (mostrar.has('veredito')) s += cartao(ESQ, 540, CARTAO, 54, r.funcao ? '#146c2e' : '#a61e1e') + tx(r.funcao ? '✔ é função de x' : '✘ não é função de x', ESQ + CARTAO / 2, 576, '', r.funcao ? '#146c2e' : '#a61e1e');
   return s;
 }

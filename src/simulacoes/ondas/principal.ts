@@ -41,7 +41,7 @@ const palco = montarPalco<Tela>(document.body, {
     atividade: 'Na corda sem fim, meçam λ com a régua ou a fita para três frequências, meçam o período com o cronômetro ou com o gráfico da conta e calculem v = λ·f. Em seguida, enviem um pulso e comparem a volta na ponta presa e na solta. Com a ponta presa ou solta e onda contínua, a ida e a volta se somam: em algumas frequências a corda balança muito (ressonância), e convém começar com amplitude de 10 cm. Depois, cada grupo pesquisa um uso das radiações e apresenta onda, fonte, benefício e cuidado. No espectro, a escala é logarítmica (cada passo multiplica a frequência) e o desenho da onda é apenas esquemático; os limites entre faixas são aproximados. O limite entre radiação ionizante e não ionizante fica dentro do ultravioleta e também é aproximado. Nas cenas de aplicação, tamanhos, velocidades e comprimentos de onda estão fora de escala.',
   },
   abas: [
-    { id: 'corda', rotulo: 'Corda', relogio, mostrar: mostrarCorda, fita: { x: 1 / PX, y: 1 / PX, unidade: 'm' }, cronometro: (t) => `${t.toFixed(2)} s` },
+    { id: 'corda', rotulo: 'Corda', relogio, mostrar: mostrarCorda, fita: { x: 1 / PX, y: 1 / PX, unidade: 'm' }, cronometro: (t) => `${t.toFixed(2)} s`, cronometroADireita: true },
     { id: 'espectro', rotulo: 'Espectro', relogio, mostrar: mostrarEsp },
     { id: 'usos', rotulo: 'Usos', relogio, mostrar: [['tipo', 'Tipo de onda'], ['modulacao', 'AM e FM (no rádio)']] },
     { id: 'desafio', rotulo: 'Desafio', relogio, mostrar: [...mostrarCorda, ...mostrarEsp] },

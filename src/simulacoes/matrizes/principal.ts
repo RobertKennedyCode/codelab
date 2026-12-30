@@ -69,7 +69,7 @@ function cenaTransformar(ver: ReadonlySet<string>) {
   let s = plano() + figura(ID, '#868e96', 0.12, 'stroke-dasharray="8 6"') + figura(m, '#364fc7', 0.35);
   if (ver.has('vetores')) s += vetor([m[0], m[2]], CORES[0]) + vetor([m[1], m[3]], CORES[1]);
   s += placa(140, 26, 150, 94) + matriz(m, 215, 72);
-  if (ver.has('det')) s += placa(570, 26, 290, 84) + letra(`det = ${n(m[0])}·${m[3] < 0 ? `(${n(m[3])})` : n(m[3])} − ${m[1] < 0 ? `(${n(m[1])})` : n(m[1])}·${m[2] < 0 ? `(${n(m[2])})` : n(m[2])} = ${n(D)}`, 715, 58, 19, '#5f3dc4') + letra(D === 0 ? 'a figura achata' : `área × ${n(Math.abs(D))}${D < 0 ? ', e vira do avesso' : ''}`, 715, 92, 20, '#a33407');
+  if (ver.has('det')) s += placa(570, 26, 290, 94) + letra(`det = ${n(m[0])}·${m[3] < 0 ? `(${n(m[3])})` : n(m[3])} − ${m[1] < 0 ? `(${n(m[1])})` : n(m[1])}·${m[2] < 0 ? `(${n(m[2])})` : n(m[2])} = ${n(D)}`, 715, 62, 19, '#5f3dc4') + letra(D === 0 ? 'a figura achata' : `área × ${n(Math.abs(D))}${D < 0 ? ', e vira do avesso' : ''}`, 715, 98, 20, '#a33407');
   if (ver.has('conta')) { const [x, y] = aplicar(m, [1.5, 2]); s += placa(140, 500, 330, 76) + letra(`x: ${n(m[0])} · 1,5 + ${m[1] < 0 ? `(${n(m[1])})` : n(m[1])} · 2 = ${n(x)}`, 305, 531, 20) + letra(`y: ${n(m[2])} · 1,5 + ${m[3] < 0 ? `(${n(m[3])})` : n(m[3])} · 2 = ${n(y)}`, 305, 562, 20) + [[1.5, 2] as V, [x, y] as V].map((v, i) => { const [a, b] = tela(v); return `<circle cx="${a}" cy="${b}" r="8" fill="${i ? '#364fc7' : '#868e96'}" stroke="#fff" stroke-width="3"/>`; }).join(''); }
   return s;
 }

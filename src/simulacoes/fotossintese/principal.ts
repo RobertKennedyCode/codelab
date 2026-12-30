@@ -63,15 +63,15 @@ function cenaFatores(t: number, ver: ReadonlySet<string>) {
   s += ramo(215, 200, 0) + ramo(275, 240, 2) + ramo(335, 185, 4);
   const n = Math.round(f * 0.42);
   s += Array.from({ length: n }, (_, i) => { const q = (t * (0.25 + (i % 4) * 0.05) + i * 0.618) % 1; const x = [215, 275, 335][i % 3] + ((i * 29) % 44) - 22 + 5 * Math.sin(t * 4 + i); return `<circle cx="${x.toFixed(1)}" cy="${(440 - q * 242).toFixed(1)}" r="${4 + (i % 3) * 1.5}" fill="#fff" fill-opacity=".85" stroke="#4dabf7" stroke-width="2"/>`; }).join('');
-  s += `<path d="M150 160V502h250V160" fill="none" stroke="#5c7c99" stroke-width="7" stroke-linejoin="round"/>` + placa(145, 518, 260, 58) + letra(ver.has('taxa') ? `taxa: ${num(f, 0)}` : f < 1 ? 'nenhuma bolha de O₂' : 'bolhas de O₂', 275, 555, 23, '#1b6b2c');
+  s += `<path d="M150 160V502h250V160" fill="none" stroke="#5c7c99" stroke-width="7" stroke-linejoin="round"/>` + placa(140, 518, 270, 58) + letra(ver.has('taxa') ? `taxa: ${num(f, 0)}` : f < 1 ? 'nenhuma bolha de O₂' : 'bolhas de O₂', 275, 555, 23, '#1b6b2c');
   if (ver.has('grafico')) {
     const E = EIXOS[e.eixo];
     const [x0, y0, l, h] = [520, 420, 320, 300];
     const p = (v: number, q: number) => `${(x0 + ((v - E.min) / (E.max - E.min)) * l).toFixed(1)},${(y0 - (q / 105) * h).toFixed(1)}`;
     const [px, py] = p(e[e.eixo], f).split(',');
-    s += placa(440, 60, 424, 434) + `<path d="M${x0} ${y0 - h}V${y0}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/>${[0, 50, 100].map((v) => letra(String(v), x0 - 9, Number(p(0, v).split(',')[1]) + 7, 19, '#495057', 'end')).join('')}${[0, 0.5, 1].map((q) => letra(num(E.min + q * (E.max - E.min), 2), x0 + l * q, y0 + 26, 19, '#495057')).join('')}${letra(E.nome, x0 + l / 2, y0 + 56, 20, '#495057')}${letra('taxa da fotossíntese', x0 + 90, 94, 20, '#495057')}<polyline points="${Array.from({ length: 101 }, (_, i) => { const v = E.min + ((E.max - E.min) * i) / 100; return p(v, fotossintese({ ...e, [e.eixo]: v })); }).join(' ')}" fill="none" stroke="#2b8a3e" stroke-width="6"/><path d="M${px} ${y0}V${py}" stroke="#868e96" stroke-width="3" stroke-dasharray="6 6"/><circle cx="${px}" cy="${py}" r="11" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>`;
+    s += placa(440, 60, 420, 434) + `<path d="M${x0} ${y0 - h}V${y0}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/>${[0, 50, 100].map((v) => letra(String(v), x0 - 9, Number(p(0, v).split(',')[1]) + 7, 19, '#495057', 'end')).join('')}${[0, 0.5, 1].map((q) => letra(num(E.min + q * (E.max - E.min), 2), x0 + l * q, y0 + 26, 19, '#495057')).join('')}${letra(E.nome, x0 + l / 2, y0 + 56, 20, '#495057')}${letra('taxa da fotossíntese', x0 + 90, 94, 20, '#495057')}<polyline points="${Array.from({ length: 101 }, (_, i) => { const v = E.min + ((E.max - E.min) * i) / 100; return p(v, fotossintese({ ...e, [e.eixo]: v })); }).join(' ')}" fill="none" stroke="#2b8a3e" stroke-width="6"/><path d="M${px} ${y0}V${py}" stroke="#868e96" stroke-width="3" stroke-dasharray="6 6"/><circle cx="${px}" cy="${py}" r="11" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>`;
   }
-  return s + (ver.has('limitante') ? placa(440, 518, 424, 58) + letra(`o que mais limita agora: ${LIMITA[limitante(e)]}`, 652, 554, 20, '#a33407') : '');
+  return s + (ver.has('limitante') ? placa(440, 518, 420, 58) + letra(`o que mais limita agora: ${LIMITA[limitante(e)]}`, 652, 554, 20, '#a33407') : '');
 }
 function cenaDia(t: number, ver: ReadonlySet<string>) {
   const h = Math.min(24, t);
@@ -92,7 +92,7 @@ function cenaDia(t: number, ver: ReadonlySet<string>) {
     const seta = (x: number, y: number, dx: number, q: number, cor: string) => { const w = 3 + q * 0.13; return q < 0.5 ? '' : `<path d="M${x} ${y}h${dx}m${-Math.sign(dx) * 15}-13l${Math.sign(dx) * 15} 13l${-Math.sign(dx) * 15} 13" fill="none" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`; };
     const s2 = P - R;
     const [ent, sai] = s2 > 0 ? ['CO₂', 'O₂'] : ['O₂', 'CO₂'];
-    s += seta(250, 180, 120, Math.abs(s2), '#e8590c') + seta(630, 180, 120, Math.abs(s2), '#1864ab') + placa(150, 157, 92, 44) + letra(ent, 196, 187, 22, '#a33407') + placa(758, 157, 92, 44) + letra(sai, 804, 187, 22, '#1864ab');
+    s += seta(250, 180, 120, Math.abs(s2), '#e8590c') + seta(630, 180, 120, Math.abs(s2), '#1864ab') + placa(130, 157, 100, 44) + letra(ent, 180, 187, 22, '#a33407') + placa(770, 157, 100, 44) + letra(sai, 820, 187, 22, '#1864ab');
   }
   const [x0, y0, l, a] = [215, 520, 630, 180];
   const pico = 75;
@@ -104,7 +104,7 @@ function cenaDia(t: number, ver: ReadonlySet<string>) {
   if (ver.has('compensacao')) for (let i = 1; i < 240; i++) { const [u, w] = [saldo((i - 1) / 10, e.sol, e.td), saldo(i / 10, e.sol, e.td)]; if (u < 0 !== w < 0 && i / 10 <= h) s += `<circle cx="${p(i / 10, R).split(',')[0]}" cy="${p(0, R).split(',')[1]}" r="9" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>`; }
   s += letra('— fotossíntese', 335, 572, 20, '#2b8a3e') + letra('- - respiração', 520, 572, 20, '#c92a2a');
   if (ver.has('saldo')) { const d = saldoDoDia(e.sol, e.td); s += letra(d > 0 ? 'no dia: ganha matéria' : 'no dia: perde matéria', 730, 572, 20, d > 0 ? '#1b6b2c' : '#a33407'); }
-  return s + placa(140, 12, 110, 44) + letra(hora(h), 195, 43, 24);
+  return s + placa(130, 12, 100, 44) + letra(hora(h), 180, 43, 24);
 }
 
 /* ---------- Controles ---------- */

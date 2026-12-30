@@ -27,6 +27,8 @@ export interface Aba<A extends string> {
   fita?: Escala;
   /** Como o cronômetro escreve o tempo; sem ele, a aba não tem cronômetro. */
   cronometro?: (tempo: number) => string;
+  /** O cronômetro abre no canto direito, quando o esquerdo está ocupado. */
+  cronometroADireita?: boolean;
 }
 
 export interface Quadro<A> {
@@ -75,6 +77,18 @@ export function montarPalco<A extends string>(raiz: HTMLElement, opcoes: Opcoes<
   estreita.addEventListener('change', enquadrar);
   enquadrar();
 
+  // No celular, a cena pode ficar maior que a tela; arrastar o fundo passeia por ela.
+  const ampliar = botao('Ampliar', () => definirZoom(!areaCena.hasAttribute('data-zoom')), 'tela-ampliar');
+  function definirZoom(sim: boolean) {
+    areaCena.toggleAttribute('data-zoom', sim);
+    ampliar.setAttribute('aria-pressed', String(sim));
+    ampliar.textContent = sim ? 'Ver tudo' : 'Ampliar';
+    if (sim) areaCena.scrollTo((areaCena.scrollWidth - areaCena.clientWidth) / 2, (areaCena.scrollHeight - areaCena.clientHeight) / 2);
+  }
+  definirZoom(false);
+  estreita.addEventListener('change', () => definirZoom(false));
+  topo.querySelector('.logos')!.before(ampliar);
+
   /* ---------- Relógio ---------- */
   const voltar = botao('⏮', () => relogio.voltar(), 'redondo');
   voltar.setAttribute('aria-label', 'Voltar ao início do tempo');
@@ -105,6 +119,7 @@ export function montarPalco<A extends string>(raiz: HTMLElement, opcoes: Opcoes<
       secaoAberta.scrollIntoView({ block: 'nearest' });
     }, true);
   const reiniciar = botao('↺ Reiniciar tudo', () => {
+    definirZoom(false);
     mostrar.open = true;
     marcadas.clear();
     fita.reiniciar();
@@ -146,7 +161,10 @@ export function montarPalco<A extends string>(raiz: HTMLElement, opcoes: Opcoes<
     relogio.configurar(atual.relogio ?? parado);
     barraRelogio.hidden = !atual.relogio;
     if (atual.fita) fita.definirEscala(atual.fita);
-    if (atual.cronometro) cronometro.definirFormato(atual.cronometro);
+    if (atual.cronometro) {
+      cronometro.definirFormato(atual.cronometro);
+      cronometro.canto(Boolean(atual.cronometroADireita));
+    }
     for (const grupo of [paineis, rodapes]) grupo.forEach((painel, id) => (painel.hidden = id !== atual.id));
     escolhaAbas.marcar(atual.id);
     montarCaixas();

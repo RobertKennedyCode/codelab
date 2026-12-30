@@ -69,13 +69,13 @@ function cenaEquilibrio(ver: ReadonlySet<string>) {
   const g = genotipos(p);
   const [a, b] = [p * Q.l, (1 - p) * Q.l];
   const cel = (x: number, y: number, l: number, h: number, gen: 'AA' | 'Aa' | 'aa', v: number) => (l < 1 || h < 1 ? '' : `<rect x="${x}" y="${y}" width="${l}" height="${h}" fill="${gen === 'AA' ? '#b08968' : gen === 'Aa' ? '#d8b99a' : '#fbe8c0'}" stroke="#14182b" stroke-width="3"/>${l > 66 && h > 58 ? letra(gen, x + l / 2, y + h / 2 - (ver.has('porcentagens') ? 4 : -8), 24) + (ver.has('porcentagens') ? letra(pct(v), x + l / 2, y + h / 2 + 22, 20) : '') : ''}`);
-  let s = chao + `<rect x="128" y="16" width="410" height="${ver.has('conta') ? 568 : 470}" rx="12" fill="#fff" stroke="#495057" stroke-width="3"/>${letra('gametas do pai', Q.x + Q.l / 2, 46, 20)}${letra('mãe', 157, Q.y + Q.l / 2 + 7, 20)}`;
+  let s = chao + `<rect x="128" y="16" width="416" height="${ver.has('conta') ? 568 : 470}" rx="12" fill="#fff" stroke="#495057" stroke-width="3"/>${letra('gametas do pai', Q.x + Q.l / 2, 46, 20)}${letra('mãe', 157, Q.y + Q.l / 2 + 7, 20)}`;
   s += cel(Q.x, Q.y, a, a, 'AA', g.AA) + cel(Q.x + a, Q.y, b, a, 'Aa', g.Aa / 2) + cel(Q.x, Q.y + a, a, b, 'Aa', g.Aa / 2) + cel(Q.x + a, Q.y + a, b, b, 'aa', g.aa);
   s += (a > 60 ? letra(`A ${pct(p)}`, Q.x + a / 2, 90, 20, '#5c3a21') : '') + (b > 60 ? letra(`a ${pct(1 - p)}`, Q.x + a + b / 2, 90, 20, '#9a6700') : '');
   if (ver.has('conta')) s += letra(`p² + 2pq + q² = ${num(g.AA, 3)} + ${num(g.Aa, 3)} + ${num(g.aa, 3)} = 1`, 333, 520, 19, '#364fc7') + letra(`p = ${num(p, 2)} e q = ${num(1 - p, 2)}`, 333, 556, 20);
   const [nAA, naa] = [Math.round(g.AA * 100), Math.round(g.aa * 100)];
-  s += placa(560, 16, 304, 470) + letra('em 100 besouros', 712, 48, 21) + Array.from({ length: 100 }, (_, i) => { const k = (i * 37) % 100; return besouro(581 + (i % 10) * 29, 88 + Math.floor(i / 10) * 40, k < nAA ? 'AA' : k >= 100 - naa ? 'aa' : 'Aa', 0.6); }).join('');
-  return s + placa(560, 504, 304, 80) + letra(`${100 - naa} escuros (AA ou Aa)`, 712, 536, 21, '#5c3a21') + letra(`${naa} claros (aa)`, 712, 566, 21, '#9a6700');
+  s += placa(560, 16, 312, 470) + letra('em 100 besouros', 716, 48, 21) + Array.from({ length: 100 }, (_, i) => { const k = (i * 37) % 100; return besouro(585 + (i % 10) * 29, 88 + Math.floor(i / 10) * 40, k < nAA ? 'AA' : k >= 100 - naa ? 'aa' : 'Aa', 0.6); }).join('');
+  return s + placa(560, 504, 312, 80) + letra(`${100 - naa} escuros (AA ou Aa)`, 716, 536, 21, '#5c3a21') + letra(`${naa} claros (aa)`, 716, 566, 21, '#9a6700');
 }
 function cenaGeracoes(t: number, ver: ReadonlySet<string>) {
   const g = Math.min(G, Math.floor(t + 1e-9));
@@ -84,7 +84,7 @@ function cenaGeracoes(t: number, ver: ReadonlySet<string>) {
   const atual = genotipos(linhas[0][g]);
   const n = 34;
   const [nA, na] = [Math.round(atual.AA * n), Math.round(atual.aa * n)];
-  let s = chao + placa(140, 10, 720, 46) + letra(`geração ${g} · população 1: alelo A em ${pct(linhas[0][g])}`, 500, 41, 22) + Array.from({ length: n }, (_, i) => { const k = (i * 13) % n; return besouro(160 + (i % 17) * 42.5, 92 + Math.floor(i / 17) * 58 + 5 * Math.sin(t * 2 + i), k < nA ? 'AA' : k >= n - na ? 'aa' : 'Aa', 0.95); }).join('');
+  let s = chao + placa(130, 10, 740, 46) + letra(`geração ${g} · população 1: alelo A em ${pct(linhas[0][g])}`, 500, 41, 22) + Array.from({ length: n }, (_, i) => { const k = (i * 13) % n; return besouro(160 + (i % 17) * 42.5, 92 + Math.floor(i / 17) * 58 + 5 * Math.sin(t * 2 + i), k < nA ? 'AA' : k >= n - na ? 'aa' : 'Aa', 0.95); }).join('');
   s += placa(130, 196, 740, 392) + `<path d="M${x0} ${y0 - h - 6}V${y0}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/>${[0, 0.5, 1].map((v) => `<path d="M${x0} ${y0 - v * h}h${l}" stroke="#e9ecef" stroke-width="2"/>${letra(pct(v), x0 - 9, y0 - v * h + 7, 19, '#495057', 'end')}`).join('')}${[0, 10, 20, 30, 40].map((v) => letra(String(v), x0 + (v / G) * l, y0 + 25, 19, '#495057')).join('')}${letra('gerações', x0 + l / 2 - 78, y0 + 53, 20, '#495057')}${letra('frequência de A', x0 + 8, 220, 19, '#495057', 'start')}`;
   s += linhas.map((q, k) => `<polyline points="${q.slice(0, g + 1).map((v, i) => p(i, v)).join(' ')}" fill="none" stroke="${COR[k]}" stroke-width="${k ? 4 : 6}" stroke-dasharray="${TRACO[k]}" stroke-linejoin="round"/>`).join('');
   if (ver.has('media')) s += `<polyline points="${Array.from({ length: g + 1 }, (_, i) => p(i, linhas.reduce((a, q) => a + q[i], 0) / POPS)).join(' ')}" fill="none" stroke="#14182b" stroke-width="5"/>${letra('— média', 800, y0 + 53, 20)}`;

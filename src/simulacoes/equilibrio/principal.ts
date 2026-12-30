@@ -77,7 +77,7 @@ function cenaGas(t: number, c: Cena, ver: ReadonlySet<string>) {
   s += Array.from({ length: na }, (_, i) => mol(i * 2 + 1, true)).join('') + Array.from({ length: nb }, (_, i) => mol(i * 2 + 2, false)).join('');
   const topo = base - alto;
   s += `<path d="M${x0} 96V${base}h${l}V96" fill="none" stroke="#5c7c99" stroke-width="8" stroke-linejoin="round"/><rect x="${x0 + 4}" y="${topo - 20}" width="${l - 8}" height="20" fill="#868e96" stroke="#14182b" stroke-width="3"/><path d="M${x0 + l / 2} ${topo - 20}V${Math.min(70, topo - 60)}" stroke="#868e96" stroke-width="14"/>`;
-  s += `<path d="M${x0 + 40} 505q${l / 2 - 40}-28 ${l - 80} 0z" fill="${temp > 45 ? '#ff922b' : temp < 12 ? '#a5d8ff' : '#ced4da'}" stroke="#495057" stroke-width="2"/>` + placa(175, 520, 200, 54) + letra(`${temp} °C`, 275, 555, 24, temp > 45 ? '#c92a2a' : '#364fc7');
+  s += `<path d="M${x0 + 40} 505q${l / 2 - 40}-28 ${l - 80} 0z" fill="${temp > 45 ? '#ff922b' : temp < 12 ? '#a5d8ff' : '#ced4da'}" stroke="#495057" stroke-width="2"/>` + placa(160, 528, 230, 54) + letra(`${temp} °C`, 275, 563, 24, temp > 45 ? '#c92a2a' : '#364fc7');
   return s;
 }
 function grafico(t: number, c: Cena, ver: ReadonlySet<string>) {
@@ -87,7 +87,7 @@ function grafico(t: number, c: Cena, ver: ReadonlySet<string>) {
   const n = Math.min(curva.length - 1, Math.round(t / PASSO));
   const linha = (q: 'a' | 'b') => curva.slice(0, n + 1).map((k, i) => p(i * PASSO, k[q])).join(' ');
   const m = agora(t);
-  let s = placa(430, 76, 434, 372) + `<path d="M${x0} ${y0 - h}V${y0}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/>${[0, 0.5, 1].map((f) => letra(num(topo * f, 2), x0 - 8, y0 - h * f + 7, 18, '#495057', 'end')).join('')}${letra('concentração (mol/L)', x0 + 100, 103, 19, '#495057')}${letra('tempo →', x0 + l - 40, y0 + 25, 19, '#495057')}`;
+  let s = placa(430, 76, 430, 372) + `<path d="M${x0} ${y0 - h}V${y0}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/>${[0, 0.5, 1].map((f) => letra(num(topo * f, 2), x0 - 8, y0 - h * f + 7, 18, '#495057', 'end')).join('')}${letra('concentração (mol/L)', x0 + 100, 103, 19, '#495057')}${letra('tempo →', x0 + l - 40, y0 + 25, 19, '#495057')}`;
   if (c === 'mudar') s += `<path d="M${p(VIRA, 0).replace(',', ' ')}V${y0 - h}" stroke="#5f3dc4" stroke-width="3" stroke-dasharray="7 6"/>`;
   s += `<polyline points="${linha('a')}" fill="none" stroke="#1864ab" stroke-width="5" stroke-dasharray="13 6"/><polyline points="${linha('b')}" fill="none" stroke="#a8480f" stroke-width="5"/>`;
   s += letra(ver.has('valores') ? `- - N₂O₄: ${num(m.a, 3)}` : '- - N₂O₄', 545, 437, 20, '#1864ab') + letra(ver.has('valores') ? `— NO₂: ${num(m.b, 3)}` : '— NO₂', 745, 437, 20, '#a8480f');
@@ -99,14 +99,14 @@ function desenharCena(t: number, c: Cena, ver: ReadonlySet<string>) {
   const v = velocidades(m, k);
   const maior = Math.max(...curva.map((q) => Math.max(...Object.values(velocidades(q, k)))), 1e-9);
   const pronto = Math.abs(v.direta - v.inversa) < 0.015 * Math.max(v.direta, v.inversa, 1e-9);
-  let s = cenaGas(t, c, ver) + grafico(t, c, ver) + placa(410, 14, 454, 50) + letra('N₂O₄ (sem cor) ⇌ 2 NO₂ (castanho)', 637, 47, 22);
+  let s = cenaGas(t, c, ver) + grafico(t, c, ver) + placa(430, 14, 430, 50) + letra('N₂O₄ (sem cor) ⇌ 2 NO₂ (castanho)', 645, 47, 21);
   const linhas: Array<[string, string]> = [];
   if (ver.has('constante')) linhas.push([`Q = [NO₂]² ÷ [N₂O₄] = ${Number.isFinite(Q(m)) ? num(Q(m), 4) : 'muito grande'} · K = ${num(k, 4)}`, '#364fc7']);
   if (c === 'mudar' && ver.has('resposta')) linhas.push([t < VIRA ? 'em equilíbrio, antes da mudança' : pronto ? 'novo equilíbrio' : sentido(e.mudanca) === 'direita' ? 'forma mais NO₂ (para a direita)' : 'forma mais N₂O₄ (para a esquerda)', '#a33407']);
   if (!linhas.length || (c === 'alcancar' && linhas.length < 2 && !ver.has('rapidez'))) linhas.push([c === 'mudar' ? (t < VIRA ? 'em equilíbrio' : MUDANCAS[e.mudanca]) : pronto ? 'equilíbrio: as duas no mesmo ritmo' : 'as quantidades ainda mudam', '#14182b']);
   const y = ver.has('rapidez') && c === 'alcancar' ? 456 : 470;
-  if (ver.has('rapidez') && c === 'alcancar') s += placa(430, 456, 434, linhas.length ? 126 : 84) + ([['direta →', v.direta, '#1864ab'], ['← inversa', v.inversa, '#a8480f']] as const).map(([n, q, cor], i) => `${letra(n, 545, 486 + i * 32, 20, cor, 'end')}<rect x="558" y="${469 + i * 32}" width="${Math.max(2, (q / maior) * 280)}" height="20" fill="${cor}"/>`).join('') + (linhas[0] ? letra(linhas[0][0], 647, 566, 18, linhas[0][1]) : '');
-  else s += placa(430, y, 434, linhas.length * 36 + 14) + linhas.map(([q, cor], i) => letra(q, 647, y + 32 + i * 36, 18, cor)).join('');
+  if (ver.has('rapidez') && c === 'alcancar') s += placa(430, 456, 430, linhas.length ? 126 : 84) + ([['direta →', v.direta, '#1864ab'], ['← inversa', v.inversa, '#a8480f']] as const).map(([n, q, cor], i) => `${letra(n, 545, 486 + i * 32, 20, cor, 'end')}<rect x="558" y="${469 + i * 32}" width="${Math.max(2, (q / maior) * 280)}" height="20" fill="${cor}"/>`).join('') + (linhas[0] ? letra(linhas[0][0], 647, 566, 18, linhas[0][1]) : '');
+  else s += placa(430, y, 430, linhas.length * 36 + 14) + linhas.map(([q, cor], i) => letra(q, 645, y + 32 + i * 36, 18, cor)).join('');
   return s;
 }
 

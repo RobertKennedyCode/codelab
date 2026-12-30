@@ -96,9 +96,9 @@ function cenaOnda(t: number, ver: ReadonlySet<string>) {
   s += `<rect x="146" y="${y0 + 14}" width="52" height="${h - 28}" rx="8" fill="#495057" stroke="#14182b" stroke-width="4"/><path d="M${198 + m} ${y0 + 62}v${h - 124}l${20} 34v${-(h - 56)}z" fill="#adb5bd" stroke="#14182b" stroke-width="4" stroke-linejoin="round"/>`;
   if (ver.has('pressao')) {
     const yb = 400;
-    s += placa(140, 308, 728, 186) + `<path d="M${x0} ${yb}H${x1 - 6}" stroke="#868e96" stroke-width="3" stroke-dasharray="7 6"/><polyline points="${Array.from({ length: 316 }, (_, i) => x0 + i * 1.97).map((x) => `${x.toFixed(1)},${(yb - 62 * e.amp * pressao(k * (x - x0) - w * t)).toFixed(1)}`).join(' ')}" fill="none" stroke="#c92a2a" stroke-width="5"/>${letra('mais', 186, 348, 19)}${letra('pressão', 186, 406, 20)}${letra('menos', 186, 468, 19)}`;
+    s += placa(140, 308, 724, 186) + `<path d="M${x0} ${yb}H${x1 - 6}" stroke="#868e96" stroke-width="3" stroke-dasharray="7 6"/><polyline points="${Array.from({ length: 316 }, (_, i) => x0 + i * 1.97).map((x) => `${x.toFixed(1)},${(yb - 62 * e.amp * pressao(k * (x - x0) - w * t)).toFixed(1)}`).join(' ')}" fill="none" stroke="#c92a2a" stroke-width="5"/>${letra('mais', 186, 348, 19)}${letra('pressão', 186, 406, 20)}${letra('menos', 186, 468, 19)}`;
   }
-  return s + placa(200, 516, 600, 62) + letra(ver.has('dados') ? `λ = v ÷ f = 340 ÷ ${e.f} = ${num(lambda(e.f), 2)} m` : `${e.f} Hz: ${e.f < 300 ? 'som grave' : e.f > 900 ? 'som agudo' : 'som médio'}, ${e.amp < 0.4 ? 'fraco' : e.amp > 0.7 ? 'forte' : 'nem fraco nem forte'}`, 500, 555, 24, '#364fc7');
+  return s + placa(140, 510, 724, 62) + letra(ver.has('dados') ? `λ = v ÷ f = 340 ÷ ${e.f} = ${num(lambda(e.f), 2)} m` : `${e.f} Hz: ${e.f < 300 ? 'som grave' : e.f > 900 ? 'som agudo' : 'som médio'}, ${e.amp < 0.4 ? 'fraco' : e.amp > 0.7 ? 'forte' : 'nem fraco nem forte'}`, 502, 549, 24, '#364fc7');
 }
 const C = 100; // velocidade do som na tela, em pixels por segundo
 function cenaDoppler(t: number, ver: ReadonlySet<string>) {
@@ -119,8 +119,8 @@ function cenaDoppler(t: number, ver: ReadonlySet<string>) {
     const texto = !Number.isFinite(f) ? 'ainda não ouve nada' : M === 0 ? 'fonte parada' : vindo ? 'aproxima: mais agudo' : 'afasta: mais grave';
     s += placa(px - (px < 500 ? 50 : 200), 88, 250, ver.has('ouvida') ? 72 : 44) + letra(texto, px + (px < 500 ? 75 : -75), 118, 20, cor) + (ver.has('ouvida') ? letra(Number.isFinite(f) ? `${num(f, 0)} Hz` : '—', px + (px < 500 ? 75 : -75), 147, 22) : '');
   }
-  s += placa(200, 440, 600, 52) + letra(`fonte: ${e.sirene} Hz a ${num(e.vf * 3.6, 0)} km/h${supersonico ? ', mais rápida que o som' : M === 1 ? ', na velocidade do som' : ''}`, 500, 474, 22);
-  if (ver.has('conta')) s += placa(200, 506, 600, 74) + letra("f' = f · 340 ÷ (340 − v) na aproximação", 500, 537, 20, '#364fc7') + letra("f' = f · 340 ÷ (340 + v) no afastamento", 500, 565, 20, '#364fc7');
+  s += placa(140, 440, 720, 52) + letra(`fonte: ${e.sirene} Hz a ${num(e.vf * 3.6, 0)} km/h${supersonico ? ', mais rápida que o som' : M === 1 ? ', na velocidade do som' : ''}`, 500, 474, 22);
+  if (ver.has('conta')) s += placa(140, 506, 720, 74) + letra("f' = f · 340 ÷ (340 − v) na aproximação", 500, 537, 20, '#364fc7') + letra("f' = f · 340 ÷ (340 + v) no afastamento", 500, 565, 20, '#364fc7');
   return s;
 }
 const horas = (h: number) => (h === 0 ? 'não ficar sem protetor' : h === Infinity ? 'abaixo do limite de 85 dB' : h >= 1 ? `até ${num(h, 1)} h por dia` : `até ${num(h * 60, 0)} min por dia`);
@@ -135,9 +135,9 @@ function cenaNivel(t: number, ver: ReadonlySet<string>) {
   s += orelha(PX(e.d), y, '#1864ab') + letra(`${e.d} m`, PX(e.d), y + 96, 22) + `<path d="M${PX(1)} ${y + 116}H${PX(32)}" stroke="#495057" stroke-width="3"/>${[1, 2, 4, 8, 16, 32].map((d) => `<path d="M${PX(d)} ${y + 110}v12" stroke="#495057" stroke-width="3"/>${letra(String(d), PX(d), y + 143, 19, '#495057')}`).join('')}`;
   s += placa(140, 24, 300, ver.has('limite') ? 122 : 86) + letra(`${num(L, 0)} dB`, 290, 82, 48, cor) + (ver.has('limite') ? letra(horas(exposicao(L)), 290, 126, 20) : '');
   if (ver.has('grafico')) {
-    const [x0, yb, l, h] = [560, 246, 290, 190];
+    const [x0, yb, l, h] = [560, 250, 286, 190];
     const p = (d: number) => `${(x0 + ((d - 1) / 31) * l).toFixed(1)},${(yb - ((nivel(l1, d) - 20) / 100) * h).toFixed(1)}`;
-    s += placa(480, 20, 386, 286) + `<path d="M${x0} ${yb - h}V${yb}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/><path d="M${x0} ${yb - 0.65 * h}h${l}" stroke="#c92a2a" stroke-width="2.500" stroke-dasharray="8 6"/>${letra('85 dB', x0 - 8, yb - 0.65 * h + 7, 19, '#c92a2a', 'end')}<polyline points="${Array.from({ length: 94 }, (_, i) => p(1 + i / 3)).join(' ')}" fill="none" stroke="#364fc7" stroke-width="5"/><circle cx="${p(e.d).split(',')[0]}" cy="${p(e.d).split(',')[1]}" r="9" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>${letra('1', x0, yb + 24, 19)}${letra('32', x0 + l - 8, yb + 24, 19)}${letra('distância (m)', x0 + l / 2, yb + 46, 19, '#495057')}`;
+    s += placa(480, 24, 380, 286) + `<path d="M${x0} ${yb - h}V${yb}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/><path d="M${x0} ${yb - 0.65 * h}h${l}" stroke="#c92a2a" stroke-width="2.500" stroke-dasharray="8 6"/>${letra('85 dB', x0 - 8, yb - 0.65 * h + 7, 19, '#c92a2a', 'end')}<polyline points="${Array.from({ length: 94 }, (_, i) => p(1 + i / 3)).join(' ')}" fill="none" stroke="#364fc7" stroke-width="5"/><circle cx="${p(e.d).split(',')[0]}" cy="${p(e.d).split(',')[1]}" r="9" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>${letra('1', x0, yb + 24, 19)}${letra('32', x0 + l - 8, yb + 24, 19)}${letra('distância (m)', x0 + l / 2, yb + 46, 19, '#495057')}`;
   }
   return s;
 }

@@ -1,1 +1,1 @@
-.pitagoras { border: 1px solid var(--borda); --proporcao: 1; }
+.pitagoras { border: 1px solid var(--borda); --proporcao: 1; --folga: 3.75rem; }

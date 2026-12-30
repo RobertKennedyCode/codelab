@@ -70,7 +70,7 @@ function campo(presas: number, predadores: number, t: number) {
 const Q = { x: 200, y: 312, l: 640, a: 210 };
 function eixos(anos: number, topo: number, passo: number) {
   const linhas = Array.from({ length: Math.floor(topo / passo) + 1 }, (_, i) => { const y = Q.y + Q.a - ((i * passo) / topo) * Q.a; return `<path d="M${Q.x} ${y}h${Q.l}" stroke="#e1e6ef" stroke-width="2"/>${letra(String(i * passo), Q.x - 10, y + 7, 19, '#495057', 'end')}`; }).join('');
-  return placa(130, 292, 736, 294) + linhas + `<path d="M${Q.x} ${Q.y - 4}V${Q.y + Q.a}H${Q.x + Q.l}" fill="none" stroke="#14182b" stroke-width="3"/>${Array.from({ length: 5 }, (_, i) => letra(String((anos / 4) * i), Q.x + (Q.l / 4) * i, Q.y + Q.a + 24, 19, '#495057')).join('')}${letra('anos', Q.x + Q.l / 2 - 80, Q.y + Q.a + 50, 19, '#495057')}`;
+  return placa(130, 292, 740, 294) + linhas + `<path d="M${Q.x} ${Q.y - 4}V${Q.y + Q.a}H${Q.x + Q.l}" fill="none" stroke="#14182b" stroke-width="3"/>${Array.from({ length: 5 }, (_, i) => letra(String((anos / 4) * i), Q.x + (Q.l / 4) * i, Q.y + Q.a + 24, 19, '#495057')).join('')}${letra('anos', Q.x + Q.l / 2 - 80, Q.y + Q.a + 50, 19, '#495057')}`;
 }
 const linha = (n: number, f: (i: number) => [number, number], cor: string, extra = '') => `<polyline points="${Array.from({ length: n + 1 }, (_, i) => f(i).map((v) => v.toFixed(1)).join()).join(' ')}" fill="none" stroke="${cor}" stroke-width="5" stroke-linejoin="round" ${extra}/>`;
 
@@ -82,7 +82,7 @@ function cenaUma(t: number, m: ReadonlySet<string>) {
   if (m.has('suporte')) s += `<path d="M${Q.x} ${p(0, e.k)[1]}h${Q.l}" stroke="#2b8a3e" stroke-width="3" stroke-dasharray="9 7"/>${letra(`suporte do ambiente: ${e.k}`, Q.x + Q.l - 8, p(0, e.k)[1] - 9, 19, '#2b8a3e', 'end')}`;
   if (m.has('sem')) { const fim = Math.min(t, Math.log(topo / e.n0) / e.r); s += linha(80, (i) => p((fim * i) / 80, exponencial(e.n0, e.r, (fim * i) / 80)), '#868e96', 'stroke-dasharray="6 8"'); }
   const [cx, cy] = p(t, n);
-  return s + linha(100, (i) => p((t * i) / 100, logistico(e.n0, e.r, e.k, (t * i) / 100)), '#9c4a12') + `<circle cx="${cx}" cy="${cy}" r="9" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>` + placa(150, 14, 290, 44) + letra(`${Math.round(n)} preás no ano ${num(t, 0)}`, 295, 43, 21);
+  return s + linha(100, (i) => p((t * i) / 100, logistico(e.n0, e.r, e.k, (t * i) / 100)), '#9c4a12') + `<circle cx="${cx}" cy="${cy}" r="9" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>` + placa(130, 14, 740, 44) + letra(`${Math.round(n)} preás no ano ${num(t, 0)}`, 500, 43, 21);
 }
 function cenaDuas(t: number, m: ReadonlySet<string>) {
   const i = Math.min(curvas.length - 1, Math.round(t / PASSO));
@@ -95,7 +95,7 @@ function cenaDuas(t: number, m: ReadonlySet<string>) {
   if (m.has('equilibrio')) s += ([[EQUILIBRIO.presas * (0.5 + e.retirada) / 0.5, '#9c4a12'], [EQUILIBRIO.predadores, '#1864ab']] as const).map(([v, cor]) => `<path d="M${Q.x} ${p(0, v)[1]}h${Q.l}" stroke="${cor}" stroke-width="2.5" stroke-dasharray="8 8"/>`).join('');
   s += linha(n, (k) => p((i * k) / n, curvas[Math.round((i * k) / n)][0]), '#9c4a12') + linha(n, (k) => p((i * k) / n, curvas[Math.round((i * k) / n)][1]), '#1864ab', 'stroke-dasharray="14 5"');
   s += letra('— preás', 640, 572, 20, '#9c4a12') + letra('- - jaguatiricas', 770, 572, 20, '#1864ab');
-  return s + placa(150, 14, 470, 44) + letra(m.has('numeros') ? `ano ${num(t, 0)}: ${Math.round(x)} preás e ${Math.round(y)} jaguatiricas` : `ano ${num(t, 0)}`, 385, 43, 21);
+  return s + placa(130, 14, 740, 44) + letra(m.has('numeros') ? `ano ${num(t, 0)}: ${Math.round(x)} preás e ${Math.round(y)} jaguatiricas` : `ano ${num(t, 0)}`, 500, 43, 21);
 }
 
 /* ---------- Controles ---------- */

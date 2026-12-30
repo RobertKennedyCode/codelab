@@ -2,14 +2,18 @@
 import { cartao, fundo, num, tx } from '../mat9/comum';
 import { avaliar, fatorLinear, trinomio } from './calculos';
 
-export const QUADRADO = { x: 290, y: 90, u: 42 };
+/** Quadrado de lado a + b, no maior tamanho que cabe acima do cartão. */
+export const quadro = (a: number, b: number) => {
+  const u = Math.min(62, 408 / (a + b));
+  return { x: 500 - ((a + b) * u) / 2, y: 76 + (408 - (a + b) * u) / 2, u };
+};
 const papel = `${fundo('#f3f0ff')}<path d="${Array.from({ length: 24 }, (_, i) => `M150 ${20 + i * 24}H850`).join('')}" stroke="#e5dbff" stroke-width="1.5"/>`;
 const bloco = (x: number, y: number, w: number, h: number, cor: string, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${cor}" stroke="#14182b" stroke-width="3" ${extra}/>`;
 const quadriculado = (x: number, y: number, w: number, h: number, u: number) =>
   `<path d="${Array.from({ length: Math.floor(w / u - 0.01) }, (_, i) => `M${x + (i + 1) * u} ${y}v${h}`).join('')}${Array.from({ length: Math.floor(h / u - 0.01) }, (_, i) => `M${x} ${y + (i + 1) * u}h${w}`).join('')}" stroke="#14182b" stroke-opacity=".18" fill="none"/>`;
 
 export function cenaSoma(a: number, b: number, mostrar: ReadonlySet<string>) {
-  const { x, y, u } = QUADRADO;
+  const { x, y, u } = quadro(a, b);
   const [A, B] = [a * u, b * u];
   let s = papel + bloco(x, y, A, A, '#74c0fc') + bloco(x + A, y, B, A, '#ffd43b') + bloco(x, y + A, A, B, '#ffd43b') + bloco(x + A, y + A, B, B, '#8ce99a');
   s += quadriculado(x, y, A + B, A + B, u);
@@ -23,10 +27,10 @@ export function cenaSoma(a: number, b: number, mostrar: ReadonlySet<string>) {
 
 /** `t` de 0 a 1: corta a tira de baixo e a encosta ao lado, formando um retângulo. */
 export function cenaDiferenca(a: number, b: number, t: number, mostrar: ReadonlySet<string>) {
-  const u = 38;
+  const u = Math.min(56, 370 / a, 600 / (a + b));
   const [A, B] = [a * u, b * u];
-  const x = 230;
-  const y = 100;
+  const x = 500 - ((a + b) * u) / 2;
+  const y = 80 + (370 - A) / 2;
   const d = A - B;
   let s = papel + bloco(x + d, y + d, B, B, 'none', 'stroke-dasharray="7 7" opacity=".6"');
   s += bloco(x, y, A, d, '#74c0fc') + quadriculado(x, y, A, d, u);
@@ -55,12 +59,16 @@ export function cenaPecas(m: number, n: number, alvo: { b: number; c: number }, 
   const x = 500 - w / 2;
   const y = 118 + (330 - h) / 2;
   let s = papel + cartao(250, 24, 500, 56, '#c92a2a') + tx(`Monte: ${trinomio(alvo.b, alvo.c)}`, 500, 61, 'g', '#a61e1e');
+  // As peças crescem até ocupar bem o papel.
+  const f = Math.min(1.7, 330 / h, 600 / w);
+  s += `<g transform="translate(500 288) scale(${f}) translate(-500 -283)">`;
   s += bloco(x, y, L, L, '#74c0fc') + tx('x²', x + L / 2, y + L / 2 + 8, 'g');
   for (let i = 0; i < m; i++) s += bloco(x + L + i * U, y, U, L, '#8ce99a') + tx('x', x + L + i * U + U / 2, y + L / 2 + 6, 'p');
   for (let j = 0; j < n; j++) s += bloco(x, y + L + j * U, L, U, '#8ce99a') + tx('x', x + L / 2, y + L + j * U + 22, 'p');
   for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) s += bloco(x + L + i * U, y + L + j * U, U, U, '#ffd43b');
   if (mostrar.has('lados')) s += tx(`x + ${m}`, 500, y - 12, '', '#5f3dc4') + tx(`x + ${n}`, x - 14, y + h / 2 + 7, '', '#5f3dc4', 'end');
-  if (mostrar.has('contagem')) s += tx(`Peças: 1 de x², ${m + n} de x, ${m * n} de 1`, 500, 486, '', '#14182b');
+  s += '</g>';
+  if (mostrar.has('contagem')) s += tx(`Peças: 1 de x², ${m + n} de x, ${m * n} de 1`, 500, 510, '', '#14182b');
   const igual = m + n === alvo.b && m * n === alvo.c;
   s += cartao(180, 534, 640, 52, '#5f3dc4') + tx(mostrar.has('formula') ? `(x + ${m})(x + ${n}) = ${trinomio(m + n, m * n)}${igual ? '  ✔' : ''}` : 'Que lados formam o retângulo pedido?', 500, 568, '', '#5f3dc4');
   return s;

@@ -11,7 +11,7 @@ import { cenaEtapas, cenaJuros, cenaOrdem, COLUNAS, escala } from './desenho';
 import './estilo.css';
 
 type Id = 'etapas' | 'ordem' | 'juros' | 'desafio';
-const inicio = () => ({ preco: 200, taxas: [] as number[], a: -20, b: 10, capital: 1000, taxa: 5 });
+const inicio = () => ({ preco: 200, taxas: [-20] as number[], a: -20, b: 10, capital: 1000, taxa: 5 });
 let s = inicio();
 let aba: Id = 'etapas';
 

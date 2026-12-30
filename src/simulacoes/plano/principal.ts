@@ -103,12 +103,12 @@ const trilha = trilhaDeDesafios(misturar([
 ]));
 palco.painel('desafio').append(trilha.caixa, ...c3.nos);
 
-const seta = (x: number, y: number, dx: number, dy: number, cor: string, nome: string, valor: string, lado = 1) => {
+const seta = (x: number, y: number, dx: number, dy: number, cor: string, nome: string, desvio = 0, ancora = '') => {
   const c = Math.hypot(dx, dy);
   if (c < 4) return '';
   const a = Math.atan2(dy, dx);
   const [fx, fy] = [x + dx, y + dy];
-  return `<path d="M${x} ${y}L${fx} ${fy}M${fx} ${fy}l${-14 * Math.cos(a - 0.45)} ${-14 * Math.sin(a - 0.45)}M${fx} ${fy}l${-14 * Math.cos(a + 0.45)} ${-14 * Math.sin(a + 0.45)}" stroke="${cor}" stroke-width="6" stroke-linecap="round" fill="none"/><text x="${fx + 16 * Math.cos(a) + lado * 6}" y="${fy + 20 * Math.sin(a) + 6}" text-anchor="${Math.cos(a) < -0.3 ? 'end' : Math.cos(a) > 0.3 ? 'start' : 'middle'}" fill="${cor}" stroke="#fff" stroke-width="5" paint-order="stroke" style="font-size:20px">${nome}${valor}</text>`;
+  return `<path d="M${x} ${y}L${fx} ${fy}M${fx} ${fy}l${-14 * Math.cos(a - 0.45)} ${-14 * Math.sin(a - 0.45)}M${fx} ${fy}l${-14 * Math.cos(a + 0.45)} ${-14 * Math.sin(a + 0.45)}" stroke="${cor}" stroke-width="6" stroke-linecap="round" fill="none"/><text x="${fx + 14 * Math.cos(a) - desvio * Math.sin(a) + (ancora === 'end' ? -12 : ancora === 'start' ? 12 : 0)}" y="${fy + (ancora ? 4 : 20 * Math.sin(a) + 7) + desvio * Math.cos(a)}" text-anchor="${ancora || (Math.cos(a) < -0.3 ? 'end' : Math.cos(a) > 0.3 ? 'start' : 'middle')}" fill="${cor}" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round" style="font-size:21px">${nome}</text>`;
 };
 function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
   aba = tela;
@@ -123,21 +123,27 @@ function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
   const [px, py] = [PE.x + ux * s * K, PE.y + uy * s * K];
   const [cx, cy] = [px + nx * (lado / 2 + 6), py + ny * (lado / 2 + 6)];
   const ponta = [PE.x + ux * RAMPA * K, PE.y + uy * RAMPA * K];
-  const n = (f: number) => (mostrar.has('valores') ? ` ${num(Math.abs(f), 1)} N` : '');
   // As setas guardam a proporção entre si; a escala acompanha a maior força.
-  const F = 135 / Math.max(x.peso, caso().f);
+  const F = 118 / Math.max(x.peso, caso().f);
   let g = `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#e3ecf7"/><rect x="-2000" y="${PE.y}" width="5000" height="2000" fill="#b9c6d8"/><path d="M-2000 ${PE.y}H3000" stroke="#7f93ad" stroke-width="6"/>
     <path d="M${PE.x} ${PE.y}L${ponta[0]} ${ponta[1]}V${PE.y}z" fill="#d9a066" stroke="#7a4a21" stroke-width="5" stroke-linejoin="round"/>${e.mu > 0 ? `<path d="${Array.from({ length: Math.round(12 + e.mu * 40) }, (_, i, l = Math.round(12 + e.mu * 40)) => { const q = (RAMPA * K * (i + 0.5)) / l; return `M${PE.x + ux * q} ${PE.y + uy * q}l${-nx * 9 + ux * 4} ${-ny * 9 + uy * 4}`; }).join('')}" stroke="#7a4a21" stroke-width="3"/>` : ''}
-    ${e.ang >= 5 ? `<path d="M${PE.x + 80} ${PE.y}A80 80 0 0 0 ${PE.x + 80 * ux} ${PE.y + 80 * uy}" fill="none" stroke="#14182b" stroke-width="3"/>` : ''}${letra(`${e.ang}°`, PE.x + 112, PE.y - (e.ang > 16 ? 14 : -28), 22)}
+    ${e.ang >= 5 ? `<path d="M${PE.x + 80} ${PE.y}A80 80 0 0 0 ${PE.x + 80 * ux} ${PE.y + 80 * uy}" fill="none" stroke="#14182b" stroke-width="3"/>` : ''}${letra(`${e.ang}°`, PE.x + 112, PE.y - (e.ang > 16 ? 14 : e.ang * 1.9 + 14), 22)}
     <g transform="translate(${cx} ${cy}) rotate(${-e.ang})"><rect x="${-lado / 2}" y="${-lado / 2}" width="${lado}" height="${lado}" rx="6" fill="#4dabf7" stroke="#14182b" stroke-width="4"/>${letra(`${e.m} kg`, 0, 7, 20)}${cena === 'puxar' && e.f ? `<path d="M${lado / 2} 0h34" stroke="#7a4a21" stroke-width="6"/>` : ''}</g>`;
-  if (mostrar.has('componentes')) g += seta(cx, cy, -ux * x.px * F, -uy * x.px * F, '#e8590c', 'P paralela', n(x.px)) + seta(cx, cy, -nx * x.normal * F, -ny * x.normal * F, '#e8590c', 'P perpendicular', n(x.normal));
-  if (mostrar.has('forcas')) g += seta(cx, cy, 0, x.peso * F, '#c92a2a', 'Peso', n(x.peso)) + seta(cx, cy, nx * x.normal * F, ny * x.normal * F, '#1864ab', 'Normal', n(x.normal)) + seta(cx, cy, ux * x.atrito * F, uy * x.atrito * F, '#5f3dc4', 'Atrito', n(x.atrito)) + (cena === 'puxar' ? seta(cx + ux * 30, cy + uy * 30, ux * e.f * F, uy * e.f * F, '#2b8a3e', 'Força', n(e.f)) : '');
-  g += placa(140, 20, 330, 76) + letra(x.parado ? 'O bloco fica parado' : x.aceleracao > 0 ? 'O bloco sobe a rampa' : 'O bloco desce a rampa', 305, 52, 23) + letra(mostrar.has('valores') ? `aceleração: ${num(Math.abs(x.aceleracao), 2)} m/s²` : 'aceleração: ?', 305, 82, 20, '#364fc7');
-  if (mostrar.has('valores')) g += letra(x.parado ? `atrito até ${num(x.maximo, 1)} N antes de escorregar` : `atrito cinético: ${num(CINETICO * 100, 0)}% do máximo`, 310, 566, 19);
+  if (mostrar.has('componentes')) g += seta(cx, cy, -ux * x.px * F, -uy * x.px * F, '#e8590c', 'Px', -20) + seta(cx, cy, -nx * x.normal * F, -ny * x.normal * F, '#e8590c', 'Py', 0, 'start');
+  if (mostrar.has('forcas')) g += seta(cx, cy, 0, x.peso * F, '#c92a2a', 'Peso', 0, 'end') + seta(cx, cy, nx * x.normal * F, ny * x.normal * F, '#1864ab', 'Normal', 0, 'start') + seta(cx, cy, ux * x.atrito * F, uy * x.atrito * F, '#5f3dc4', 'Atrito', x.atrito < 0 ? 20 : -20) + (cena === 'puxar' ? seta(cx + ux * 30, cy + uy * 30, ux * e.f * F, uy * e.f * F, '#2b8a3e', 'Força', 14) : '');
+  // Quadro: a situação em cima e, se a turma pedir, os valores com a cor de cada seta.
+  const N = (f: number) => `${num(Math.abs(f), 1)} N`;
+  const linhas: Array<[string, string, string]> = [
+    ...(mostrar.has('forcas') ? [['Peso', N(x.peso), '#c92a2a'], ['Normal', N(x.normal), '#1864ab'], ['Atrito', N(x.atrito), '#5f3dc4'], [x.parado ? 'Atrito máximo' : 'Cinético', x.parado ? N(x.maximo) : `${num(CINETICO * 100, 0)}% do máx.`, '#5f3dc4'], ...(cena === 'puxar' ? [['Força', N(e.f), '#2b8a3e']] : [])] : []),
+    ...(mostrar.has('componentes') ? [['Px (paralela)', N(x.px), '#a8480f'], ['Py (perpend.)', N(x.normal), '#a8480f']] : []),
+  ].map((l) => l as [string, string, string]);
+  const comValores = mostrar.has('valores') && linhas.length > 0;
+  g += placa(140, 20, 270, 76 + (comValores ? linhas.length * 26 + 14 : 0)) + letra(x.parado ? 'O bloco fica parado' : x.aceleracao > 0 ? 'O bloco sobe a rampa' : 'O bloco desce a rampa', 275, 52, 23) + letra(mostrar.has('valores') ? `aceleração: ${num(Math.abs(x.aceleracao), 2)} m/s²` : 'aceleração: ?', 275, 82, 20, '#364fc7');
+  if (comValores) g += '<path d="M156 96H394" stroke="#ced4da" stroke-width="2"/>' + linhas.map(([nome, v, cor], i) => letra(nome, 156, 122 + i * 26, 19, cor, 'start') + letra(v, 394, 122 + i * 26, 19, cor, 'end')).join('');
   if (mostrar.has('grafico')) {
-    const [x0, y0, l, h] = [520, 512, 190, 62];
+    const [x0, y0, l, h] = [140, 514, 150, 54];
     const vm = Math.max(1, Math.abs(x.aceleracao) * rel.duracao);
-    g += placa(x0, y0 - 14, 344, 88) + `<path d="M${x0 + 24} ${y0}V${y0 + h}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/><path d="M${x0 + 24} ${y0 + h}L${x0 + 24 + (tempo / rel.duracao) * (l - 40)} ${y0 + h - (Math.abs(v) / vm) * (h - 14)}" stroke="#c92a2a" stroke-width="5"/>${letra(`v = ${num(Math.abs(v), 1)} m/s · t = ${num(tempo, 1)} s`, x0 + 268, y0 + 16, 19).replace(' · ', `</text>${letra('v × t', x0 + 268, y0 + 62, 19, '#495057')}<text x="${x0 + 268}" y="${y0 + 40}" text-anchor="middle" style="font-size:19px">`)}`;
+    g += placa(x0, y0 - 12, 280, 82) + `<path d="M${x0 + 24} ${y0}V${y0 + h}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/><path d="M${x0 + 24} ${y0 + h}L${x0 + 24 + (tempo / rel.duracao) * (l - 40)} ${y0 + h - (Math.abs(v) / vm) * (h - 14)}" stroke="#c92a2a" stroke-width="5"/>${letra(`v = ${num(Math.abs(v), 1)} m/s · t = ${num(tempo, 1)} s`, x0 + 212, y0 + 14, 19).replace(' · ', `</text>${letra('v × t', x0 + 212, y0 + 60, 19, '#495057')}<text x="${x0 + 212}" y="${y0 + 37}" text-anchor="middle" style="font-size:19px">`)}`;
   }
   fundo.innerHTML = g;
   topo.setAttribute('transform', `translate(${ponta[0]} ${ponta[1]})`);

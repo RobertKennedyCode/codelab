@@ -94,10 +94,10 @@ function cenaLancar(t: number, ver: ReadonlySet<string>) {
     const [dx, dy] = [q.x - w.x, -(q.y - w.y)];
     const n = Math.hypot(dx, dy) || 1;
     const d = Math.hypot(p.x, p.y);
-    s += seta(x, y, (dx / n) * p.v * 9, (dy / n) * p.v * 9, '#69db7c') + seta(x, y, (-p.x / d) * 75 * (R0 / d) ** 2 - (p.x / d) * 12, (p.y / d) * 75 * (R0 / d) ** 2 + (p.y / d) * 12, '#ff6b6b') + claro('velocidade', 215, 520, 20, '#69db7c') + claro('força da gravidade', 215, 548, 20, '#ff8787');
+    s += seta(x, y, (dx / n) * p.v * 9, (dy / n) * p.v * 9, '#69db7c') + seta(x, y, (-p.x / d) * 75 * (R0 / d) ** 2 - (p.x / d) * 12, (p.y / d) * 75 * (R0 / d) ** 2 + (p.y / d) * 12, '#ff6b6b') + claro('→ velocidade', 140, 544, 20, '#69db7c').replace('"middle"', '"start"') + claro('→ força da gravidade', 140, 574, 20, '#ff8787').replace('"middle"', '"start"');
   }
   const acabou = t > 0 && (o.destino !== 'orbita' ? t >= fim.t : t > fim.t * 0.5);
-  s += placa(140, 16, 520, 48).replace('#fff"', '#141b40"') + claro(t === 0 ? `Lançamento a ${num(e.v, 1)} km/s, 600 km acima do chão` : acabou ? FRASE[o.destino] : `velocidade agora: ${num(p.v, 1)} km/s`, 400, 47, 21);
+  s += placa(140, 16, 720, 48).replace('#fff"', '#141b40"') + claro(t === 0 ? `Lançamento a ${num(e.v, 1)} km/s, 600 km acima do chão` : acabou ? FRASE[o.destino] : `velocidade agora: ${num(p.v, 1)} km/s`, 500, 47, 21);
   if (ver.has('dados')) s += `<rect x="140" y="80" width="300" height="104" rx="8" fill="#141b40" stroke="#4c5fd5" stroke-width="2"/>` + claro(`circular aqui: ${num(circular(R0), 2)} km/s`, 290, 110, 19) + claro(`escape daqui: ${num(escape(R0), 2)} km/s`, 290, 138, 19) + claro(o.destino === 'orbita' ? `uma volta: ${num(o.periodo / 3600, 1)} h` : 'não completa a volta', 290, 166, 19);
   return s;
 }

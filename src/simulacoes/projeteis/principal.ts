@@ -42,8 +42,8 @@ const palco = montarPalco<Tela>(document.body, {
     atividade: 'Cada grupo mede o alcance para 15°, 30°, 45°, 60° e 75° com a mesma velocidade, monta a tabela, faz o gráfico alcance × ângulo e compara com v²·sen(2θ)/g. Depois resolve um lançamento no caderno e confere na tela. O modelo despreza a resistência do ar, trata a bola como um ponto e usa g constante: 9,8 m/s² na Terra, 3,7 em Marte e 1,6 na Lua. Bola e canhão estão fora de escala.',
   },
   abas: [
-    { id: 'lancar', rotulo: 'Lançar', relogio: tempoLancar, mostrar: verLancar, cronometro: segundos },
-    { id: 'queda', rotulo: 'Queda', relogio: tempoQueda, mostrar: [['niveis', 'Mesma altura'], ['vetores', 'Velocidades']], cronometro: segundos },
+    { id: 'lancar', rotulo: 'Lançar', relogio: tempoLancar, mostrar: verLancar, cronometro: segundos, cronometroADireita: true },
+    { id: 'queda', rotulo: 'Queda', relogio: tempoQueda, mostrar: [['niveis', 'Mesma altura'], ['vetores', 'Velocidades']], cronometro: segundos, cronometroADireita: true },
     { id: 'desafio', rotulo: 'Desafio', relogio: tempoLancar, mostrar: verLancar },
   ] satisfies Aba<Tela>[],
   aoDesenhar: desenhar,

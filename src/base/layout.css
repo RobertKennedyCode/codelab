@@ -2,14 +2,18 @@
 .moldura .tela-meio { grid-template-columns: minmax(0, 1fr) 23rem; }
 .moldura .palco { overflow: auto; container-type: size; }
 /* A cena cabe inteira na altura; --proporcao é largura / altura do desenho. */
-.moldura .palco .cena { max-width: min(100%, calc((100cqh - 7rem) * var(--proporcao, 1.6))); }
+.moldura .palco .cena { max-width: min(100%, calc((100cqh - var(--folga, 7rem)) * var(--proporcao, 1.6))); }
 .moldura .palco .leitura { margin: 0 0 0.5rem; font-size: 1.3rem; }
 .moldura .controles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
 .moldura .controles fieldset { margin: 0 0 0.5rem; border: 1px solid var(--borda); background: #ffffff; }
 .moldura .controles .deslizante { background: #ffffff; border: 1px solid var(--borda); border-radius: 0.75rem; padding: 0.25rem 0.75rem; margin: 0; }
 .moldura .controles button.grande { margin-bottom: 0.5rem; }
 .moldura .controles .opcao { min-height: 2.4rem; margin-right: 0.75rem; }
-.controles .poe, .controles .trilha { margin: 0; }
+.controles .poe, .controles .trilha { margin: 0; padding: 0.5rem 0.75rem 0.75rem; border: 1px solid var(--borda); border-radius: 0.75rem; background: #ffffff; }
+.controles .trilha { display: grid; gap: 0.5rem; }
+.controles .trilha > * { margin: 0; }
+.controles .trilha > div:empty { display: none; }
+.controles .trilha .proximo { width: 100%; background: #ffffff; color: var(--destaque); font-weight: 700; }
 .controles .veredito { font-size: 1.1rem; margin-block: 0.5rem; }
 .controles .placar { font-size: 1.6rem; margin: 0; }
 .controles .etapas { flex-wrap: nowrap; gap: 0.25rem; margin: 0; }

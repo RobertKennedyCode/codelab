@@ -41,7 +41,7 @@ const palco = montarPalco<Tela>(document.body, {
   },
   abas: [
     { id: 'particulas', rotulo: 'Partículas', relogio: { duracao: 1e7, porSegundo: 1, passo: 0.5 }, mostrar: mostrarPart },
-    { id: 'curva', rotulo: 'Curva', relogio: { duracao: CURVA, porSegundo: 1, passo: 1 }, mostrar: [['temperatura', 'Temperatura'], ['nomes', 'Nomes das mudanças']], cronometro: (t) => `${t.toFixed(1)} s` },
+    { id: 'curva', rotulo: 'Curva', relogio: { duracao: CURVA, porSegundo: 1, passo: 1 }, mostrar: [['temperatura', 'Temperatura'], ['nomes', 'Nomes das mudanças']], cronometro: (t) => `${t.toFixed(1)} s`, cronometroADireita: true },
     { id: 'desafio', rotulo: 'Desafio', relogio: { duracao: 1e7, porSegundo: 1, passo: 0.5 }, mostrar: mostrarPart },
   ] satisfies Aba<Tela>[],
   aoDesenhar: desenhar,

@@ -71,8 +71,8 @@ function cenaEncaixe(t: number, ver: ReadonlySet<string>) {
     const d = casa ? 200 - 200 * chega : chega < 1 ? 200 - 166 * chega : 34 + 40 * Math.abs(Math.sin((t - i * 0.25 - 2.5) * 1.6));
     s += `<g transform="translate(${cx} ${cy}) rotate(${a}) translate(-20 ${(-r0 - 9 - d).toFixed(1)})">${anticorpo(e.anti)}</g>`;
   }
-  if (ver.has('nomes')) s += [[205, 250, 'antígeno', 412, 268], [205, 330, 'vírus', 446, 300], [800, 250, 'anticorpo', 628, 238]].map(([x, y, n, a, b]) => `<path d="M${x} ${Number(y) - 7}L${a} ${b}" stroke="#495057" stroke-width="3"/>${placa(Number(x) - 62, Number(y) - 28, 124, 40)}${letra(String(n), Number(x), Number(y), 20)}`).join('');
-  return s + placa(150, 526, 700, 56) + letra(casa ? (t > 4 ? 'Encaixou: o vírus está marcado e não entra mais nas células.' : 'Os anticorpos se aproximam…') : t > 3 ? 'Não encaixa: este anticorpo não reconhece este vírus.' : 'Os anticorpos se aproximam…', 500, 562, 21, casa ? '#1b6b2c' : '#a33407');
+  if (ver.has('nomes')) s += [[202, 250, 'antígeno', 412, 268], [202, 330, 'vírus', 446, 300], [798, 250, 'anticorpo', 628, 238]].map(([x, y, n, a, b]) => `<path d="M${x} ${Number(y) - 7}L${a} ${b}" stroke="#495057" stroke-width="3"/>${placa(Number(x) - 62, Number(y) - 28, 124, 40)}${letra(String(n), Number(x), Number(y), 20)}`).join('');
+  return s + placa(140, 526, 720, 56) + letra(casa ? (t > 4 ? 'Encaixou: o vírus está marcado e não entra mais nas células.' : 'Os anticorpos se aproximam…') : t > 3 ? 'Não encaixa: este anticorpo não reconhece este vírus.' : 'Os anticorpos se aproximam…', 500, 562, 21, casa ? '#1b6b2c' : '#a33407');
 }
 const TITULO: Record<Preparo, string> = { nada: 'Primeiro contato no dia 60', infeccao: 'Infecção no dia 0 e de novo no dia 60', vacina: 'Vacina no dia 0 e vírus no dia 60', soro: 'Soro no dia 58 e vírus no dia 60' };
 function cenaMemoria(t: number, ver: ReadonlySet<string>) {
@@ -87,7 +87,7 @@ function cenaMemoria(t: number, ver: ReadonlySet<string>) {
   const yv = (v: number) => y0 - Math.sqrt(v / 200) * h * 0.95;
   const linha = (d: ReturnType<typeof serie>, f: (q: (typeof d)[0]) => number, n: number) => Array.from({ length: Math.floor(n / 3) + 1 }, (_, k) => `${X(k * 3 * PASSO).toFixed(1)},${f(d[k * 3]).toFixed(1)}`).join(' ');
   const doente = agora.virus > SINTOMAS;
-  let s = base + placa(150, 14, 700, 48) + letra(TITULO[e.preparo], 500, 46, 23) + placa(130, 76, 736, 438);
+  let s = base + placa(130, 14, 740, 48) + letra(TITULO[e.preparo], 500, 46, 23) + placa(130, 76, 740, 438);
   s += `<path d="M${x0} ${y0 - h - 6}V${y0}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/>${[0, 15, 30, 45, 60, 75, 90].map((d) => letra(String(d), X(d), y0 + 26, 19, '#495057')).join('')}${letra('dias', X(82), y0 + 50, 19, '#495057')}`;
   const marcos: Array<[number, string]> = [[DIA2, 'vírus'], ...(e.preparo === 'infeccao' ? [[0, 'vírus'] as [number, string]] : e.preparo === 'vacina' ? [[0, 'vacina'] as [number, string]] : e.preparo === 'soro' ? [[DIA2 - 2, 'soro'] as [number, string]] : [])];
   s += marcos.map(([d, n]) => `<path d="M${X(d)} ${y0}V150" stroke="${n === 'vírus' ? '#c92a2a' : '#1864ab'}" stroke-width="3" stroke-dasharray="7 6"/>${letra(n, X(d) + (n === 'soro' ? -8 : 8), 144, 20, n === 'vírus' ? '#c92a2a' : '#1864ab', n === 'soro' ? 'end' : 'start')}`).join('');
@@ -97,7 +97,7 @@ function cenaMemoria(t: number, ver: ReadonlySet<string>) {
   if (ver.has('memoria')) s += `<polyline points="${linha(s0, (q) => y0 - q.memoria * h * 0.6, i)}" fill="none" stroke="#2b8a3e" stroke-width="4"/>`;
   const leg: Array<[string, string]> = [['— anticorpos', '#1864ab'], ...(ver.has('virus') ? [['- - vírus', '#c92a2a'] as [string, string]] : []), ...(ver.has('memoria') ? [['— memória', '#1b6b2c'] as [string, string]] : []), ...(ver.has('comparar') ? [['··· sem preparo', '#495057'] as [string, string]] : [])];
   s += leg.map(([n, c], k) => letra(n, 498 - (leg.length - 1) * 80 + k * 160, 106, 20, c)).join('');
-  return s + placa(180, 528, 640, 54) + letra(`dia ${num(t, 0)}: ${doente ? 'com sintomas' : agora.virus > 0 ? 'vírus presente, sem sintomas' : agora.anticorpos > 1 ? 'protegido por anticorpos' : agora.memoria > 0.05 ? 'poucos anticorpos, mas com memória' : 'sem anticorpos nem memória'}`, 500, 563, 22, doente ? '#a33407' : '#1b6b2c');
+  return s + placa(130, 528, 740, 54) + letra(`dia ${num(t, 0)}: ${doente ? 'com sintomas' : agora.virus > 0 ? 'vírus presente, sem sintomas' : agora.anticorpos > 1 ? 'protegido por anticorpos' : agora.memoria > 0.05 ? 'poucos anticorpos, mas com memória' : 'sem anticorpos nem memória'}`, 500, 563, 22, doente ? '#a33407' : '#1b6b2c');
 }
 
 /* ---------- Controles ---------- */

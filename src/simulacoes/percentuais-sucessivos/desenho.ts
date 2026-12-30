@@ -43,6 +43,7 @@ export function cenaOrdem(inicial: number, a: number, b: number, t: number, most
     const valores = etapas(inicial, taxas);
     const k = 420 / (inicial * 2.25);
     s += cartao(155, y, 690, 240, cor) + tx(`${nome}: ${sinal(taxas[0])} e depois ${sinal(taxas[1])}`, 500, y + 34, '', cor);
+    s += `<path d="M${265 + inicial * k} ${y + 50}v178" stroke="#14182b" stroke-width="2" stroke-dasharray="6 6"/>`;
     valores.forEach((v, i) => {
       const parte = i === 0 ? 1 : Math.min(1, Math.max(0, t - (i - 1)));
       const w = (i === 0 ? v : valores[i - 1] + (v - valores[i - 1]) * parte) * k;
@@ -50,9 +51,8 @@ export function cenaOrdem(inicial: number, a: number, b: number, t: number, most
       s += tx(['Antes', '1ª', 'Fim'][i], 250, yy + 30, 'p', '#14182b', 'end');
       if (!parte) return;
       s += `<rect x="265" y="${yy}" width="${w}" height="44" rx="8" fill="${cor}" opacity="${0.45 + i * 0.25}" stroke="#14182b" stroke-width="2"/>`;
-      if (i === 0 || (mostrar.has('valores') && parte === 1)) s += tx(reais(v), 275 + w, yy + 30, 'p', '#14182b', 'start');
+      if (i === 0 || (mostrar.has('valores') && parte === 1)) s += tx(reais(v), 277 + (i && w <= inicial * k ? inicial * k : w), yy + 30, 'p halo', '#14182b', 'start');
     });
-    s += `<path d="M${265 + inicial * k} ${y + 50}v178" stroke="#14182b" stroke-width="2" stroke-dasharray="6 6"/>`;
     if (mostrar.has('fatores')) s += tx(`×${num(fator(taxas[0]))} ×${num(fator(taxas[1]))}`, 830, y + 34, 'p', '#6b21a8', 'end');
   };
   loja(40, 'Loja A', '#1864ab', [a, b]);

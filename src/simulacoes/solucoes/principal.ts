@@ -63,7 +63,7 @@ function cenaPreparar(ver: ReadonlySet<string>) {
   if (ver.has('gl')) linhas.push([`C = ${num(p.dissolvido, 1)} g ÷ ${num(e.ml / 1000, 2)} L = ${num(p.comum, 1)} g/L`, '#364fc7']);
   if (ver.has('mol')) linhas.push([`${num(p.molar, 2)} mol/L (M = ${num(s.massa, 1)} g/mol)`, '#5f3dc4']);
   if (ver.has('limite')) linhas.push([`dissolve até ${num(p.maximo, 1)} g · sobram ${num(p.fundo, 1)} g`, '#14182b']);
-  return g + placa(470, 160, 394, 30 + linhas.length * 42) + linhas.map(([t, c], i) => letra(t, 667, 202 + i * 42, 20, c)).join('');
+  return g + placa(466, 160, 394, 30 + linhas.length * 42) + linhas.map(([t, c], i) => letra(t, 663, 202 + i * 42, 20, c)).join('');
 }
 const balao = (x: number, nivel: number, forca: number) => { const y = 440 - nivel * 200; const meia = (v: number) => (v < 300 ? 18 : 18 + 77 * Math.min(1, (v - 300) / 90)); const pts = Array.from({ length: 41 }, (_, i) => y + ((440 - y) * i) / 40); return `<path d="M${pts.map((v) => `${x - meia(v) + 4} ${v}`).join('L')}L${[...pts].reverse().map((v) => `${x + meia(v) - 4} ${v}`).join('L')}z" fill="#e7f5ff"/><path d="M${pts.map((v) => `${x - meia(v) + 4} ${v}`).join('L')}L${[...pts].reverse().map((v) => `${x + meia(v) - 4} ${v}`).join('L')}z" fill="#1c7ed6" opacity="${0.06 + 0.9 * forca}"/><path d="M${x - 18} 130V300L${x - 95} 390V444h190V390L${x + 18} 300V130" fill="none" stroke="#5c7c99" stroke-width="6" stroke-linejoin="round"/>`; };
 function cenaDiluir(ver: ReadonlySet<string>) {
@@ -73,12 +73,12 @@ function cenaDiluir(ver: ReadonlySet<string>) {
   const bolas = (x: number, k: number, y0: number, y1: number) => Array.from({ length: k }, (_, i) => `<circle cx="${(x - 78 + ((i * 0.618) % 1) * 156).toFixed(1)}" cy="${(y0 + ((i * 0.7549) % 1) * (y1 - y0)).toFixed(1)}" r="6" fill="#ffd43b" stroke="#14182b" stroke-width="2"/>`).join('');
   const k = Math.max(1, Math.round(n / 5));
   const altura = Math.max(10, (e.v1 / 100) * 150);
-  let s = parede() + bancadaDeMadeira(445);
+  let s = `${parede()}${bancadaDeMadeira(445)}<g transform="translate(35 0)">`;
   s += `<rect x="184" y="${441 - altura}" width="172" height="${altura}" fill="#e7f5ff"/><rect x="184" y="${441 - altura}" width="172" height="${altura}" fill="#1c7ed6" opacity="${0.06 + 0.9 * Math.min(1, e.c1 / 2)}"/>${ver.has('particulas') ? bolas(270, k, 441 - altura + 6, 432) : ''}<path d="M180 230V445h180V230" fill="none" stroke="#5c7c99" stroke-width="7" stroke-linejoin="round"/>`;
   s += `<path d="M400 340h70m-20-18l20 18-20 18" fill="none" stroke="#2b8a3e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>${letra(`+ ${e.v2 - e.v1} mL`, 435, 300, 21, '#2b8a3e')}${letra('de água', 435, 392, 20, '#2b8a3e')}`;
   s += balao(660, Math.max(0.12, e.v2 / 500), Math.min(1, c2 / 2)) + (ver.has('particulas') ? bolas(660, k, Math.max(396, 440 - (e.v2 / 500) * 200), 434) : '');
-  s += placa(150, 460, 240, 84) + letra(`${e.v1} mL`, 270, 492, 22) + letra(`${num(e.c1, 1)} mol/L`, 270, 526, 23, '#364fc7') + placa(540, 460, 240, 84) + letra(`${e.v2} mL`, 660, 492, 22) + letra(ver.has('final') ? `${num(c2, 3)} mol/L` : '? mol/L', 660, 526, 23, '#364fc7');
-  return s + placa(160, 24, 680, 54) + letra(ver.has('final') ? `C₁V₁ = C₂V₂: ${num(e.c1, 1)} · ${e.v1} = ${num(c2, 3)} · ${e.v2}` : 'A água entra; o soluto é o mesmo.', 500, 59, 23);
+  s += placa(140, 460, 260, 84) + letra(`${e.v1} mL`, 270, 492, 22) + letra(`${num(e.c1, 1)} mol/L`, 270, 526, 23, '#364fc7') + placa(530, 460, 260, 84) + letra(`${e.v2} mL`, 660, 492, 22) + letra(ver.has('final') ? `${num(c2, 3)} mol/L` : '? mol/L', 660, 526, 23, '#364fc7');
+  return s + '</g>' + placa(140, 24, 720, 56) + letra(ver.has('final') ? `C₁V₁ = C₂V₂: ${num(e.c1, 1)} · ${e.v1} = ${num(c2, 3)} · ${e.v2}` : 'A água entra; o soluto é o mesmo.', 500, 59, 23);
 }
 const px = (t: number, m: number): [number, number] => [Q.x + (t / 80) * Q.l, Q.y - (m / Q.max) * Q.a];
 function cenaCurva(ver: ReadonlySet<string>) {
@@ -93,8 +93,8 @@ function cenaCurva(ver: ReadonlySet<string>) {
   s += letra(`— ${CURVAS.kno3.formula}`, 250, 566, 20, '#c92a2a') + letra(`- - ${CURVAS.nacl.formula}`, 420, 566, 20, '#1864ab');
   const base = 420;
   s += `<rect x="664" y="230" width="162" height="${base - 230}" fill="#d0ebff"/>${sobra > 0.01 ? graos(745, base, 140, Math.min(110, Math.ceil(sobra * 0.8)), '#ffffff') : ''}<path d="M660 180V${base}h170V180" fill="none" stroke="#5c7c99" stroke-width="7" stroke-linejoin="round"/><rect x="852" y="150" width="14" height="230" rx="7" fill="#fff" stroke="#495057" stroke-width="3"/><rect x="856" y="${374 - e.t * 2.6}" width="6" height="${e.t * 2.6 + 4}" fill="#e03131"/><circle cx="859" cy="386" r="13" fill="#e03131" stroke="#495057" stroke-width="3"/>`;
-  s += placa(630, 24, 236, 100) + letra(CURVAS[e.curva].formula, 748, 60, 24) + letra(`${e.m} g a ${e.t} °C`, 748, 98, 23, '#364fc7');
-  return s + placa(630, 446, 236, 122) + letra(sobra > 0.01 ? 'sobra sólido' : 'tudo dissolvido', 748, 482, 22, sobra > 0.01 ? '#a33407' : '#2b8a3e') + letra(`cabem ${num(lim, 1)} g`, 748, 516, 21) + letra(ver.has('fundo') ? `no fundo: ${num(sobra, 1)} g` : 'no fundo: ?', 748, 550, 21);
+  s += placa(630, 14, 240, 104) + letra(CURVAS[e.curva].formula, 750, 54, 24) + letra(`${e.m} g a ${e.t} °C`, 750, 94, 23, '#364fc7');
+  return s + placa(630, 460, 240, 126) + letra(sobra > 0.01 ? 'sobra sólido' : 'tudo dissolvido', 750, 498, 22, sobra > 0.01 ? '#a33407' : '#2b8a3e') + letra(`cabem ${num(lim, 1)} g`, 750, 532, 21) + letra(ver.has('fundo') ? `no fundo: ${num(sobra, 1)} g` : 'no fundo: ?', 750, 566, 21);
 }
 
 /* ---------- Controles ---------- */

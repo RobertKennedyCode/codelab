@@ -78,8 +78,8 @@ function cenaLigar(t: number, ver: ReadonlySet<string>) {
   }
   if (ion) { const deA = A.metal; const f = Math.min(1, (t % 5) / 2); const [x0, x1] = deA ? [xa, xb] : [xb, xa]; s += `<circle cx="${(x0 + (x1 - x0) * f).toFixed(1)}" cy="${(y - Math.sin(Math.PI * f) * 110 - 8).toFixed(1)}" r="10" fill="#ffd43b" stroke="#7a5b00" stroke-width="3"/>`; }
   if (ver.has('cargas') && tipo !== 'metálica' && tipo !== 'covalente apolar') { const [sa, sb] = puxa > 0 ? ['+', '−'] : ['−', '+']; const p = ion ? '' : 'δ'; s += letra(p + sa, xa - ra - 8, y - ra + 6, 32, puxa > 0 ? '#c92a2a' : '#1864ab', 'end') + letra(p + sb, xb + rb + 8, y - rb + 6, 32, puxa > 0 ? '#1864ab' : '#c92a2a', 'start'); }
-  if (ver.has('en')) s += placa(200, 400, 600, 50) + letra(`${e.a}: ${num(A.en, 2)} · ${e.b}: ${num(B.en, 2)} · diferença: ${num(Math.abs(A.en - B.en), 2)}`, 500, 433, 22, '#364fc7');
-  return s + placa(160, 24, 680, 52) + letra(`${A.nome} + ${B.nome}`, 500, 58, 24) + placa(150, 470, 700, ver.has('tipo') ? 96 : 56) + (ver.has('tipo') ? letra(`ligação ${tipo}`, 500, 506, 25, '#a33407') : '') + letra(DIZ[tipo], 500, ver.has('tipo') ? 544 : 505, 21);
+  if (ver.has('en')) s += placa(140, 400, 720, 50) + letra(`${e.a}: ${num(A.en, 2)} · ${e.b}: ${num(B.en, 2)} · diferença: ${num(Math.abs(A.en - B.en), 2)}`, 500, 433, 22, '#364fc7');
+  return s + placa(140, 24, 720, 52) + letra(`${A.nome} + ${B.nome}`, 500, 58, 24) + placa(140, 470, 720, ver.has('tipo') ? 96 : 56) + (ver.has('tipo') ? letra(`ligação ${tipo}`, 500, 506, 25, '#a33407') : '') + letra(DIZ[tipo], 500, ver.has('tipo') ? 544 : 505, 21);
 }
 const O = { x: 420, y: 300 };
 const L = 135;
@@ -109,14 +109,14 @@ function cenaForma(ver: ReadonlySet<string>) {
   if (ver.has('geometria')) linhas.push([m.geometria, '#a33407']);
   if (ver.has('angulo')) linhas.push([m.angulo ? `${num(m.angulo, 1)}°` : 'perto de 109,5°', '#364fc7']);
   if (ver.has('pares')) linhas.push([m.pares.length ? `${m.pares.length} ${m.pares.length > 1 ? 'pares livres' : 'par livre'}` : 'sem par livre', '#7a5b00']);
-  return base + s + placa(650, 90, 214, 24 + linhas.length * 46) + linhas.map(([t, c], i) => letra(t, 757, 130 + i * 46, i ? 21 : 32, c)).join('') + placa(150, 528, 700, 52) + letra('Os pares de elétrons do centro se afastam o máximo possível.', 500, 562, 21, '#364fc7');
+  return base + s + placa(646, 90, 214, 24 + linhas.length * 46) + linhas.map(([t, c], i) => letra(t, 753, 130 + i * 46, i ? 21 : 32, c)).join('') + placa(140, 528, 720, 52) + letra('Os pares de elétrons do centro se afastam o máximo possível.', 500, 562, 21, '#364fc7');
 }
 function cenaPolar(ver: ReadonlySet<string>) {
   const { m, s } = modelo(ver);
   const polar = dipolos(m).polar;
   const l: Array<[string, string]> = [[m.formula, '#14182b']];
   if (ver.has('resposta')) l.push([polar ? 'molécula polar' : 'molécula apolar', '#a33407'], [polar ? 'mistura-se com água' : 'não se mistura bem', '#495057'], [polar ? '' : 'com água', '#495057']);
-  return base + s + placa(620, 90, 246, l.length > 1 ? 172 : 66) + l.map(([t, c], i) => letra(t, 743, 134 + i * 38, i ? 19 : 32, c)).join('') + placa(150, 528, 700, 52) + letra(ver.has('soma') ? (polar ? 'As setas não se cancelam: sobra um dipolo (roxo).' : 'As setas se cancelam: a soma é zero.') : 'As setas apontam para o átomo que puxa mais os elétrons.', 500, 562, 21, '#364fc7');
+  return base + s + placa(614, 90, 246, l.length > 1 ? 172 : 66) + l.map(([t, c], i) => letra(t, 737, 134 + i * 38, i ? 19 : 32, c)).join('') + placa(140, 528, 720, 52) + letra(ver.has('soma') ? (polar ? 'As setas não se cancelam: sobra um dipolo (roxo).' : 'As setas se cancelam: a soma é zero.') : 'As setas apontam para o átomo que puxa mais os elétrons.', 500, 562, 21, '#364fc7');
 }
 
 /* ---------- Controles ---------- */

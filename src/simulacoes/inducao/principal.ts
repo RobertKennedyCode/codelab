@@ -98,9 +98,9 @@ function cenaIma(t: number, ver: ReadonlySet<string>) {
   if (ver.has('grafico')) {
     const [x0, y0, l, h] = [180, 82, 650, 46];
     const pts = e.modo === 'vaivem' ? Array.from({ length: 150 }, (_, i) => t - ((149 - i) * 6) / 149).filter((q) => q >= 0).map((q, i, L) => { const w = vai(q); return [x0 + l - ((L.length - 1 - i) * l) / 149, induzida(w.x, w.v, e.voltas, e.polo)]; }) : traco.map((q, i) => [x0 + l - ((traco.length - 1 - i) * l) / 149, q]);
-    s += placa(140, 16, 724, 134) + `<path d="M${x0} ${y0}h${l}" stroke="#868e96" stroke-width="3" stroke-dasharray="6 6"/><polyline points="${pts.map(([x, v]) => `${x.toFixed(1)},${(y0 - limitar(v / 24, -1, 1) * h).toFixed(1)}`).join(' ')}" fill="none" stroke="#c92a2a" stroke-width="4"/>${letra('tensão', 156, 42, 19, '#495057', 'start')}`;
+    s += placa(140, 16, 720, 134) + `<path d="M${x0} ${y0}h${l}" stroke="#868e96" stroke-width="3" stroke-dasharray="6 6"/><polyline points="${pts.map(([x, v]) => `${x.toFixed(1)},${(y0 - limitar(v / 24, -1, 1) * h).toFixed(1)}`).join(' ')}" fill="none" stroke="#c92a2a" stroke-width="4"/>${letra('tensão', 156, 42, 19, '#495057', 'start')}`;
   }
-  return s + placa(200, 522, 600, 58) + letra(Math.abs(m.v) < 0.05 ? 'O fluxo não muda: não há tensão.' : Math.abs(V) < 0.6 ? 'O fluxo quase não muda agora.' : m.x * m.v < 0 ? 'O fluxo aumenta: tensão em um sentido.' : 'O fluxo diminui: tensão no sentido contrário.', 500, 559, 22, '#364fc7');
+  return s + placa(140, 522, 720, 58) + letra(Math.abs(m.v) < 0.05 ? 'O fluxo não muda: não há tensão.' : Math.abs(V) < 0.6 ? 'O fluxo quase não muda agora.' : m.x * m.v < 0 ? 'O fluxo aumenta: tensão em um sentido.' : 'O fluxo diminui: tensão no sentido contrário.', 500, 559, 22, '#364fc7');
 }
 function cenaGerador(t: number, ver: ReadonlySet<string>) {
   const th = 2 * Math.PI * e.giro * t;
@@ -113,9 +113,9 @@ function cenaGerador(t: number, ver: ReadonlySet<string>) {
   s += `<path d="M${368 - w} ${185 + Math.sin(th) * 14}L${368 + w} ${185 - Math.sin(th) * 14}V${365 - Math.sin(th) * 14}L${368 - w} ${365 + Math.sin(th) * 14}z" fill="#ffd8a8" fill-opacity=".45" stroke="#a5491f" stroke-width="9" stroke-linejoin="round"/><path d="M368 130V430" stroke="#495057" stroke-width="6" stroke-dasharray="10 6"/><path d="M368 430v34H700V430" fill="none" stroke="#343a40" stroke-width="5"/>${lampada(700, 392, k)}`;
   if (ver.has('grafico')) {
     const [x0, y0, l, h] = [640, 210, 210, 100];
-    s += placa(616, 76, 250, 262) + `<path d="M${x0} ${y0 - h}V${y0 + h}M${x0} ${y0}h${l}" stroke="#14182b" stroke-width="3"/><polyline points="${Array.from({ length: 121 }, (_, i) => `${(x0 + (i * l) / 120).toFixed(1)},${(y0 - (gerador(e.b, e.giro, t - 2 + i / 60) / 10) * h).toFixed(1)}`).join(' ')}" fill="none" stroke="#c92a2a" stroke-width="4"/><circle cx="${x0 + l}" cy="${y0 - (V / 10) * h}" r="8" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>${letra('tensão nos últimos 2 s', 741, 332, 18, '#495057')}`;
+    s += placa(610, 76, 250, 262) + `<path d="M${x0} ${y0 - h}V${y0 + h}M${x0} ${y0}h${l}" stroke="#14182b" stroke-width="3"/><polyline points="${Array.from({ length: 121 }, (_, i) => `${(x0 + (i * l) / 120).toFixed(1)},${(y0 - (gerador(e.b, e.giro, t - 2 + i / 60) / 10) * h).toFixed(1)}`).join(' ')}" fill="none" stroke="#c92a2a" stroke-width="4"/><circle cx="${x0 + l}" cy="${y0 - (V / 10) * h}" r="8" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>${letra('tensão nos últimos 2 s', 735, 332, 18, '#495057')}`;
   }
-  return s + placa(170, 20, 660, 50) + letra(ver.has('valores') ? `pico: 2π · f · N · B · A = ${num(pico(e.b, e.giro), 2)} V · agora: ${num(V, 1).replace('-', '−')} V` : 'A bobina gira, e o fluxo dentro dela muda sem parar.', 500, 53, 21) + placa(200, 522, 600, 58) + letra('corrente alternada: inverte a cada meia-volta', 500, 559, 21, '#364fc7');
+  return s + placa(140, 16, 720, 50) + letra(ver.has('valores') ? `pico: 2π · f · N · B · A = ${num(pico(e.b, e.giro), 2)} V · agora: ${num(V, 1).replace('-', '−')} V` : 'A bobina gira, e o fluxo dentro dela muda sem parar.', 500, 49, 21) + placa(140, 522, 720, 58) + letra('corrente alternada: inverte a cada meia-volta', 500, 559, 21, '#364fc7');
 }
 function cenaTrafo(t: number, ver: ReadonlySet<string>) {
   const v2 = transformar(e.v1, e.n1, e.n2, e.ca);
@@ -128,7 +128,7 @@ function cenaTrafo(t: number, ver: ReadonlySet<string>) {
   s += `<path d="M320 222H200V250M320 360H200V330M680 222H800V262M680 360H800V312" fill="none" stroke="#343a40" stroke-width="5"/><circle cx="200" cy="290" r="42" fill="#fff" stroke="#14182b" stroke-width="4"/>${e.ca ? `<path d="M178 290q11-24 22 0t22 0" fill="none" stroke="#c92a2a" stroke-width="5"/>` : `<path d="M180 282h40M180 298h40" stroke="#c92a2a" stroke-width="5"/>`}` + lampada(800, 280, k);
   s += letra(`${e.n1} voltas`, 362, 478, 21, '#a33407') + letra(`${e.n2} voltas`, 638, 478, 21, '#1864ab') + placa(140, 40, 170, 78) + letra('entrada', 225, 68, 20) + letra(`${e.v1} V`, 225, 104, 27, '#a33407') + placa(690, 40, 170, 78) + letra('saída', 775, 68, 20) + letra(`${num(v2, 0)} V`, 775, 104, 27, '#1864ab');
   const frase = !e.ca ? 'Corrente contínua: o fluxo não muda, e nada sai do outro lado.' : e.n2 > e.n1 ? 'Mais voltas na saída: a tensão aumenta.' : e.n2 < e.n1 ? 'Menos voltas na saída: a tensão diminui.' : 'Voltas iguais: tensão igual.';
-  return s + placa(170, 518, 660, 64) + letra(ver.has('conta') && e.ca ? `V₂ = V₁ · N₂ ÷ N₁ = ${e.v1} · ${e.n2} ÷ ${e.n1} = ${num(v2, 1)} V` : frase, 500, 558, 22, '#364fc7');
+  return s + placa(140, 518, 720, 64) + letra(ver.has('conta') && e.ca ? `V₂ = V₁ · N₂ ÷ N₁ = ${e.v1} · ${e.n2} ÷ ${e.n1} = ${num(v2, 1)} V` : frase, 500, 558, 22, '#364fc7');
 }
 
 /* ---------- Controles ---------- */

@@ -182,7 +182,7 @@ const trilha = trilhaDeDesafios(misturar([
 palco.painel('desafio').append(trilha.caixa, ...cDes.nos);
 
 /* ---------- Desenho ---------- */
-const resumo = (p: Tom[]) => contar(p).map((n, i) => txt(`${n}`, 250 + i * 125, 36) + besouro(i, 215 + i * 125, 30, 0, 0)).join('');
+const resumo = (p: Tom[]) => contar(p).map((n, i) => txt(`${n}`, 208 + i * 104, 48) + besouro(i, 170 + i * 104, 44, 0, 0)).join('');
 function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
   aba = tela;
   predador.setAttribute('display', tela === 'cacar' ? 'inline' : 'none');
@@ -192,7 +192,7 @@ function desenhar({ aba: tela, tempo, mostrar }: Quadro<Tela>) {
     const atualG = lista[n];
     const alto = mostrar.has('grafico') ? 58 : 92;
     g = chao(atualG.ambiente) + geracao(atualG, n, tempo - n, tempo * 2, alto)
-      + txt(`geração ${n}`, 500, mostrar.has('contagem') ? 70 : 34, 'style="font-size:26px"')
+      + txt(`geração ${n}`, mostrar.has('contagem') ? 770 : 500, 50, 'style="font-size:26px"')
       + (mostrar.has('contagem') ? resumo(atualG.pop) : '') + (mostrar.has('grafico') ? historico(lista, n) : '');
     const t = atualG.ambiente === 'sem' ? 'Sem ave: a sobrevivência é ao acaso.' : `Solo ${atualG.ambiente}.`;
     cSel.atualizar(ambienteEm(historia, n), t);

@@ -66,7 +66,7 @@ function copo(x: number, c: Copo, t: number, i: number, ver: ReadonlySet<string>
   return `<path d="M${x + 4} ${topo + 40}h${l - 8}V${base - 4}h${8 - l}z" fill="${cor}"/>${bolhas}${pedra}<path d="M${x} ${topo}V${base}h${l}V${topo}" fill="none" stroke="#5c7c99" stroke-width="7" stroke-linejoin="round"/>${c.t > 45 ? `<path d="M${meio - 30} 176q-10-14 0-28t0-28M${meio + 24} 176q-10-14 0-28t0-28" fill="none" stroke="#adb5bd" stroke-width="4" stroke-linecap="round" opacity=".7"/>` : ''}${placa(x - 25, 484, l + 50, 90)}${letra(`copo ${i + 1}: ${c.t} °C, ${c.po ? 'em pó' : 'inteiro'}`, meio, 516, 21)}${letra(ver.has('tempos') ? `acaba em ${num(T, 0)} s` : t >= T ? `acabou!` : agindo ? 'reagindo…' : 'pronto para começar', meio, 552, 20, '#364fc7')}`;
 }
 function cenaCopos(t: number, ver: ReadonlySet<string>) {
-  let s = parede() + bancadaDeMadeira(462) + tubos(20, 464) + livros(930, 464) + copo(190, e.copos[0], t, 0, ver) + copo(610, e.copos[1], t, 1, ver) + placa(420, 14, 160, 46) + letra(`${num(t, 0)} s`, 500, 46, 26);
+  let s = parede() + bancadaDeMadeira(462) + tubos(20, 464) + livros(930, 464) + copo(190, e.copos[0], t, 0, ver) + copo(610, e.copos[1], t, 1, ver) + placa(415, 14, 170, 46) + letra(`${num(t, 0)} s`, 500, 46, 26);
   if (ver.has('curva')) {
     const [x0, y0, l, h] = [420, 410, 150, 240];
     const p = (tt: number, v: number) => `${(x0 + 18 + (tt / 150) * (l - 24)).toFixed(1)},${(y0 - 26 - v * (h - 60)).toFixed(1)}`;
@@ -81,7 +81,7 @@ function cenaColisoes(t: number, ver: ReadonlySet<string>) {
   const n = Math.round(26 * e.conc);
   const rapidez = Math.sqrt(relativa()) ** 3;
   const bons = Math.round(n * Math.min(0.9, acima(LIMITE(), relativa()) * 2.2));
-  const [x0, y0, l, a] = [160, 80, 440, 400];
+  const [x0, y0, l, a] = [140, 80, 460, 400];
   const k = concentracao(1, 0.035 * fator(e.temp, false) ** 0.8 * (e.cat ? 5 : 1) * e.conc, t);
   const bolas = Array.from({ length: n }, (_, i) => {
     const forte = (i * 7) % n < bons;
@@ -92,8 +92,8 @@ function cenaColisoes(t: number, ver: ReadonlySet<string>) {
     return `${ver.has('energia') && forte ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="19" fill="#ffd43b" opacity=".65"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="${pronto ? '#9c36b5' : i % 2 ? '#e03131' : '#1c7ed6'}" stroke="#14182b" stroke-width="2"/>${pronto ? `<circle cx="${(x + 13).toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#9c36b5" stroke="#14182b" stroke-width="2"/>` : ''}`;
   }).join('');
   const f = fator(e.temp, e.cat) * e.conc ** 2;
-  return `${parede()}<rect x="${x0}" y="${y0}" width="${l}" height="${a}" rx="10" fill="#fff" stroke="#14182b" stroke-width="6"/>${bolas}${e.cat ? `<rect x="${x0 + 3}" y="${y0 + a - 16}" width="${l - 6}" height="13" fill="#868e96"/>` : ''}${placa(630, 80, 236, 250)}${letra('o que reage', 748, 116, 22)}<circle cx="662" cy="152" r="11" fill="#1c7ed6" stroke="#14182b" stroke-width="2"/><circle cx="690" cy="152" r="11" fill="#e03131" stroke="#14182b" stroke-width="2"/>${letra('reagentes', 772, 159, 20)}<circle cx="664" cy="194" r="11" fill="#9c36b5" stroke="#14182b" stroke-width="2"/><circle cx="677" cy="194" r="9" fill="#9c36b5" stroke="#14182b" stroke-width="2"/>${letra('produto', 772, 201, 20)}${ver.has('energia') ? `<circle cx="674" cy="238" r="17" fill="#ffd43b"/>${letra('energia de sobra', 780, 245, 19)}` : ''}${letra(`${num((1 - k) * 100, 0)}% já reagiu`, 748, 302, 22, '#9c36b5')}
-    ${ver.has('velocidade') ? placa(630, 350, 236, 130) + letra('velocidade', 748, 388, 21) + letra(`${f >= 10 ? num(f, 0) : num(f, 1)} ×`, 748, 428, 30, '#a33407') + letra('a de 25 °C, sem catalisador', 748, 460, 17) : ''}${placa(200, 508, 600, 66)}${letra(e.cat ? 'Com catalisador (faixa cinza), menos energia basta.' : 'Só colisões com energia suficiente formam produto.', 500, 549, 21, '#364fc7')}`;
+  return `${parede()}<rect x="${x0}" y="${y0}" width="${l}" height="${a}" rx="8" fill="#fff" stroke="#495057" stroke-width="3"/>${bolas}${e.cat ? `<rect x="${x0 + 3}" y="${y0 + a - 16}" width="${l - 6}" height="13" fill="#868e96"/>` : ''}${placa(624, 80, 236, 250)}${letra('o que reage', 742, 116, 22)}<circle cx="662" cy="152" r="11" fill="#1c7ed6" stroke="#14182b" stroke-width="2"/><circle cx="690" cy="152" r="11" fill="#e03131" stroke="#14182b" stroke-width="2"/>${letra('reagentes', 772, 159, 20)}<circle cx="664" cy="194" r="11" fill="#9c36b5" stroke="#14182b" stroke-width="2"/><circle cx="677" cy="194" r="9" fill="#9c36b5" stroke="#14182b" stroke-width="2"/>${letra('produto', 772, 201, 20)}${ver.has('energia') ? `<circle cx="674" cy="238" r="17" fill="#ffd43b"/>${letra('energia de sobra', 780, 245, 19)}` : ''}${letra(`${num((1 - k) * 100, 0)}% já reagiu`, 742, 302, 22, '#9c36b5')}
+    ${ver.has('velocidade') ? placa(624, 350, 236, 130) + letra('velocidade', 742, 388, 21) + letra(`${f >= 10 ? num(f, 0) : num(f, 1)} ×`, 742, 428, 30, '#a33407') + letra('a de 25 °C, sem catalisador', 742, 460, 17) : ''}${placa(140, 508, 720, 66)}${letra(e.cat ? 'Com catalisador (faixa cinza), menos energia basta.' : 'Só colisões com energia suficiente formam produto.', 500, 549, 21, '#364fc7')}`;
 }
 function cenaEnergia(ver: ReadonlySet<string>) {
   const [x0, y0, l, h] = [190, 440, 640, 350];

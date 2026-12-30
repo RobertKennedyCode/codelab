@@ -94,11 +94,11 @@ function cenaMassas(ver: ReadonlySet<string>) {
   const total = e.g[0] + e.g[1];
   let y = 440;
   const pilha = linhas.filter(([, v]) => v > 0.005).map(([, v, cor]) => { const h = (v / 160) * 300; y -= h; return `<rect x="215" y="${y}" width="150" height="${h}" fill="${cor}" stroke="#14182b" stroke-width="2"/>`; }).join('');
-  return lab() + placa(200, 14, 600, 50) + letra(equacao(r), 500, 49, 26)
+  return lab() + placa(170, 14, 690, 50) + letra(equacao(r), 515, 49, 26)
     + `<path d="M205 120V442h170V120" fill="none" stroke="#5c7c99" stroke-width="6"/>${pilha}<rect x="170" y="446" width="240" height="60" rx="8" fill="#495057" stroke="#14182b" stroke-width="3"/><rect x="215" y="458" width="150" height="36" rx="6" fill="#0b1f17"/>${letra(ver.has('total') ? `${num(total, 1)} g` : '? g', 290, 484, 24, '#8ce99a')}`
     + placa(470, 100, 390, 330) + letra(e.pronto ? 'depois da reação' : 'antes da reação', 665, 138, 23) + linhas.map(([nome, v, cor], i) => `<rect x="492" y="${162 + i * 48}" width="26" height="26" rx="5" fill="${cor}" stroke="#14182b" stroke-width="2"/><text x="532" y="${183 + i * 48}" style="font-size:21px" fill="#14182b">${nome}</text>${letra(`${num(v, 1)} g`, 842, 183 + i * 48, 22, '#364fc7', 'end')}`).join('')
     + (ver.has('limitante') && e.pronto ? letra(res.limitante < 0 ? 'proporção exata' : `limitante: ${FORMULA[r.reagentes[res.limitante][1]]}`, 665, 408, 21, '#a33407') : '')
-    + placa(200, 522, 600, 60) + letra(e.pronto ? 'A massa total é a mesma antes e depois.' : 'A proporção da equação é em mols, não em gramas.', 500, 559, 21, '#364fc7');
+    + placa(170, 522, 690, 60) + letra(e.pronto ? 'A massa total é a mesma antes e depois.' : 'A proporção da equação é em mols, não em gramas.', 515, 559, 21, '#364fc7');
 }
 
 /* ---------- Controles ---------- */

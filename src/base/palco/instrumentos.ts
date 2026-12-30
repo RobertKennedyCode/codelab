@@ -73,7 +73,9 @@ export function criarCaixaCronometro(area: HTMLElement) {
   caixa.hidden = true;
 
   // Começa no canto de baixo, longe da fita; `colocar` limita ao tamanho da cena.
-  let posicao = { x: 12, y: 10000 };
+  const canto = (direita: boolean) => ({ x: direita ? 10000 : 2, y: 10000 });
+  let posicao = canto(false);
+  let aDireita = false;
   function colocar(x: number, y: number) {
     posicao = {
       x: Math.min(Math.max(0, area.clientWidth - caixa.offsetWidth), Math.max(0, x)),
@@ -119,9 +121,17 @@ export function criarCaixaCronometro(area: HTMLElement) {
       caixa.hidden = !sim;
       if (sim) colocar(posicao.x, posicao.y);
     },
+    /** Canto em que aparece, para não cobrir o que a aba mostra. */
+    canto(direita: boolean) {
+      if (direita === aDireita) return;
+      aDireita = direita;
+      const { x, y } = canto(direita);
+      colocar(x, y);
+    },
     reiniciar() {
       cronometro.zerar();
-      colocar(12, 10000);
+      const { x, y } = canto(aDireita);
+      colocar(x, y);
       desenhar();
     },
   };

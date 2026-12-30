@@ -101,7 +101,7 @@ function cenaMeia(n: number, ver: ReadonlySet<string>) {
   const [w, x0] = largo ? [25, 200] : [14.5, 146];
   const bolas = ORDEM.map((o, i) => `<circle cx="${x0 + (i % COL) * w + w / 2}" cy="${120 + Math.floor(i / COL) * (largo ? 20.5 : 20.5)}" r="${largo ? 8.5 : 6.2}" fill="${o < vivos ? '#e8590c' : '#dee2e6'}" stroke="${o < vivos ? '#7a2b00' : '#adb5bd'}" stroke-width="1.5"/>`).join('');
   let s = quadro + bolas + letra(`${a.nome}: meia-vida de ${a.meia.toLocaleString('pt-BR')} ${a.unidade}`, 500, 58, 25) + letra(`usado para ${a.uso}`, 500, 88, 19, '#495057');
-  s += placa(190, 470, 620, 98) + letra(`${num(n, 1)} meias-vidas = ${num(n * a.meia, 0)} ${a.unidade}`, 500, 508, 23) + letra(ver.has('quanto') ? `restam ${num(resta(n) * 100, 1)}% da amostra` : 'quanto resta?', 500, 546, 22, '#a33407');
+  s += placa(140, 470, 720, 98) + letra(`${num(n, 1)} meias-vidas = ${num(n * a.meia, 0)} ${a.unidade}`, 500, 508, 23) + letra(ver.has('quanto') ? `restam ${num(resta(n) * 100, 1)}% da amostra` : 'quanto resta?', 500, 546, 22, '#a33407');
   if (ver.has('curva')) {
     const [gx, gy, l, h] = [560, 430, 280, 290];
     s += `<path d="M${gx} ${gy - h}V${gy}H${gx + l}" fill="none" stroke="#14182b" stroke-width="3"/>${[25, 50, 75, 100].map((v) => `<path d="M${gx} ${gy - (v / 100) * h}h${l}" stroke="#e9ecef" stroke-width="2"/>${letra(`${v}%`, gx - 8, gy - (v / 100) * h + 6, 18, '#495057', 'end')}`).join('')}${[1, 2, 3, 4, 5, 6].map((v) => letra(String(v), gx + (v / 6) * l, gy + 24, 18, '#495057')).join('')}` + traco(Array.from({ length: 61 }, (_, i) => [gx + ((n * i) / 60 / 6) * l, gy - resta((n * i) / 60) * h]), '#e8590c');

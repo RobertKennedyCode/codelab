@@ -54,12 +54,12 @@ export function orbitas(anos: number, escolhido: string, c: Camera, ver: Readonl
     // Mais perto de quem olha, um pouco maior.
     const r = tamanhoNaOrbita(p, c) * (1 + 0.16 * frente * Math.sqrt(1 - k * k));
     const luz = (Math.atan2(SOL.y - y, SOL.x - x) * 180) / Math.PI;
-    const nome = ver.has('nomes') && (!real || p.a > 3) || p.id === escolhido ? txt(p.nome, x, y + r + 19, `style="font-size:20px"`) : '';
+    const nome = ver.has('nomes') && (!real || p.a > 6) || p.id === escolhido ? txt(p.nome, x, y + r + 19, `style="font-size:20px"`) : '';
     return { frente, nome, desenho: planeta(p, x, y, r, luz, anos * 160) };
   }).sort((a, b) => a.frente - b.frente);
   const estrela = sol(SOL.x, SOL.y, real ? 5 : c.modo === 'rochosos' ? 40 : 27, anos * 5);
   return g + corpos.filter((q) => q.frente < 0).map((q) => q.desenho).join('') + estrela + corpos.filter((q) => q.frente >= 0).map((q) => q.desenho).join('') + corpos.map((q) => q.nome).join('')
-    + txt(`${anos.toFixed(1).replace('.', ',')} ${anos < 2 ? 'ano' : 'anos'}`, 800, 34) + txt(real ? 'distâncias em escala' : 'fora de escala', 235, 34)
+    + txt(`${anos.toFixed(1).replace('.', ',')} ${anos < 2 ? 'ano' : 'anos'}`, 800, 34) + txt(real ? 'distâncias em escala' : 'fora de escala', 262, 34)
     + (ver.has('cinturao') ? txt(c.modo === 'rochosos' ? 'cinturão de asteroides' : 'cinturão de asteroides e cinturão de Kuiper', 500, 588, 'style="font-size:20px"') : '');
 }
 

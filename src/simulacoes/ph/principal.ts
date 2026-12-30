@@ -75,11 +75,11 @@ function bolinhas(v: number, nivel: number) {
 /** Escala vertical de 0 a 14, com o ponteiro quando o valor é conhecido. */
 function escala(v: number | null) {
   const [x, y, h] = [760, 60, 27];
-  return placa(716, 22, 146, 440) + letra('pH', x + 20, 50, 22) + Array.from({ length: 15 }, (_, i) => `<rect x="${x}" y="${y + i * h}" width="40" height="${h}" fill="${corDoIndicador(i)}"/>${letra(String(i), x + 62, y + i * h + 20, 19)}`).join('')
+  return placa(714, 22, 146, 440) + letra('pH', x + 20, 50, 22) + Array.from({ length: 15 }, (_, i) => `<rect x="${x}" y="${y + i * h}" width="40" height="${h}" fill="${corDoIndicador(i)}"/>${letra(String(i), x + 62, y + i * h + 20, 19)}`).join('')
     + (v === null ? '' : `<path d="M${x - 4} ${(y + (v + 0.5) * h).toFixed(1)}l-26-13v26z" fill="#14182b" stroke="#fff" stroke-width="2"/>`);
 }
 const visor = (t: string) => `<rect x="560" y="60" width="130" height="78" rx="12" fill="#343a40" stroke="#14182b" stroke-width="4"/><rect x="574" y="74" width="102" height="50" rx="6" fill="#0b1f17"/>${letra(t, 625, 109, 28, '#8ce99a')}`;
-const lab = () => parede() + bancadaDeMadeira(472) + tubos(20, 474) + frasco(930, 474, '#b197fc') + livros(1010, 474);
+const lab = () => parede() + bancadaDeMadeira(472) + tubos(20, 474) + frasco(905, 474, '#b197fc') + livros(985, 474);
 
 function curva(vb: number) {
   const [x0, y0, l, a] = [160, 60, 380, 130];
@@ -145,7 +145,7 @@ function desenhar({ aba: tela, mostrar }: Quadro<Tela>) {
     const c = INICIO / 10 ** e.diluicoes;
     const v = ph(c);
     s += bequer(170, cor(v, '#d9efff')) + (mostrar.has('ions') ? bolinhas(v, 170) : '') + visor(mostrar.has('valor') ? num(v, 2) : '?') + escala(mostrar.has('valor') ? v : null)
-      + placa(170, 60, 340, 118) + letra(`diluído ${(10 ** e.diluicoes).toLocaleString('pt-BR')} vezes`, 340, 94, 22) + letra(`ácido: ${potencia(c)} mol/L`, 340, 128, 20) + letra(mostrar.has('valor') ? `H⁺ total: ${potencia(hidrogenio(c))} mol/L` : 'H⁺ total: ?', 340, 160, 20, '#c92a2a')
+      + placa(170, 60, 340, 118) + letra(e.diluicoes ? `diluído ${(10 ** e.diluicoes).toLocaleString('pt-BR')} vezes` : 'ainda sem diluir', 340, 94, 22) + letra(`ácido: ${potencia(c)} mol/L`, 340, 128, 20) + letra(mostrar.has('valor') ? `H⁺ total: ${potencia(hidrogenio(c))} mol/L` : 'H⁺ total: ?', 340, 160, 20, '#c92a2a')
       + placa(220, 500, 340, 82) + letra('ácido clorídrico em água', 390, 534, 22) + letra(e.diluicoes > 4 ? 'a água também fornece H⁺: 10⁻⁷' : 'no começo: 0,01 mol/L', 390, 566, 20, '#364fc7');
   } else {
     const v = titular(0.1, 50, 0.1, e.base);

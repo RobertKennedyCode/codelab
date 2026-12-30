@@ -73,14 +73,16 @@ function cenaOhm(t: number, ver: ReadonlySet<string>) {
   let s = parede() + fio(volta) + fio([[270, 430], [270, 520], [400, 520], [400, 430]]) + (i > 0 ? cargas(volta, i, t) : '') + fonteDe(190, 290, e.u) + medidor(325, 150, 'A', `${num(i, 2)} A`, '#c92a2a');
   s += e.material === 'resistor' ? resistor(335, 430, `${e.r} Ω`, (e.u * i) / 25) : `<circle cx="335" cy="425" r="${44 + e.u * 3}" fill="#ffd43b" opacity="${e.u / 20}"/><circle cx="335" cy="425" r="34" fill="#fffbe6" stroke="#495057" stroke-width="4"/><path d="M305 430l14-18 10 18 10-18 10 18 16-18" fill="none" stroke="${e.u > 2 ? '#e8590c' : '#868e96'}" stroke-width="4"/>`;
   s += medidor(335, 520, 'V', `${num(e.u, 1)} V`, '#1864ab');
+  // Sem o gráfico e sem a conta, o circuito fica no meio da cena.
+  if (!ver.has('grafico') && !ver.has('resistencia')) return `${parede()}<g transform="translate(175 0)">${s.slice(parede().length)}</g>`;
   if (ver.has('grafico')) {
     const [x0, y0, l, h] = [590, 420, 240, 310];
     const maior = e.material === 'resistor' ? Math.max(1.6, corrente('resistor', 12, e.r) * 1.05) : 1.6;
     const p = (u: number): P => [x0 + (u / 12) * l, y0 - (corrente(e.material, u, e.r) / maior) * h];
     const [px, py] = p(e.u);
-    s += placa(515, 66, 348, 420) + `<path d="M${x0} ${y0 - h}V${y0}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/><polyline points="${Array.from({ length: 61 }, (_, k) => p(k / 5).map((v) => v.toFixed(1)).join()).join(' ')}" fill="none" stroke="#c92a2a" stroke-width="5"/><path d="M${x0} ${py}H${px}V${y0}" fill="none" stroke="#868e96" stroke-width="2.5" stroke-dasharray="6 6"/><circle cx="${px}" cy="${py}" r="10" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>${[0, 4, 8, 12].map((u) => letra(String(u), x0 + (u / 12) * l, y0 + 25, 19, '#495057')).join('')}${letra('tensão (V)', x0 + l / 2, y0 + 50, 20, '#495057')}${letra('corrente (A)', x0 + 45, 94, 20, '#495057')}${[0.5, 1].map((f) => letra(num(maior * f, 1), x0 - 9, y0 - h * f + 7, 19, '#495057', 'end')).join('')}`;
+    s += placa(512, 66, 348, 420) + `<path d="M${x0} ${y0 - h}V${y0}H${x0 + l}" fill="none" stroke="#14182b" stroke-width="3"/><polyline points="${Array.from({ length: 61 }, (_, k) => p(k / 5).map((v) => v.toFixed(1)).join()).join(' ')}" fill="none" stroke="#c92a2a" stroke-width="5"/><path d="M${x0} ${py}H${px}V${y0}" fill="none" stroke="#868e96" stroke-width="2.5" stroke-dasharray="6 6"/><circle cx="${px}" cy="${py}" r="10" fill="#ffd43b" stroke="#14182b" stroke-width="3"/>${[0, 4, 8, 12].map((u) => letra(String(u), x0 + (u / 12) * l, y0 + 25, 19, '#495057')).join('')}${letra('tensão (V)', x0 + l / 2, y0 + 50, 20, '#495057')}${letra('corrente (A)', x0 + 45, 94, 20, '#495057')}${[0.5, 1].map((f) => letra(num(maior * f, 1), x0 - 9, y0 - h * f + 7, 19, '#495057', 'end')).join('')}`;
   }
-  return s + (ver.has('resistencia') ? placa(515, 510, 348, 62) + letra(e.u > 0 ? `R = V ÷ i = ${num(e.u / i, 1)} Ω` : 'Aumente a tensão para medir.', 689, 549, 23, '#a33407') : '');
+  return s + (ver.has('resistencia') ? placa(512, 510, 348, 62) + letra(e.u > 0 ? `R = V ÷ i = ${num(e.u / i, 1)} Ω` : 'Aumente a tensão para medir.', 689, 549, 23, '#a33407') : '');
 }
 const CAMINHOS: Record<Ligacao, { geral: P[]; ramos: P[]; fios: P[][] }> = {
   serie: { geral: [[200, 300], [200, 130], [800, 130], [800, 420], [200, 420], [200, 300]], ramos: [[370, 130], [630, 130], [500, 420]], fios: [] },

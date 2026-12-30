@@ -81,7 +81,7 @@ function cenaTraduzir(t: number, ver: ReadonlySet<string>) {
   const { sigla, nome } = aminoacido(lista8[k]);
   const anti = [...lista8[k]].map((b) => PAR_RNA[b as Rna]);
   const chega = Math.min(1, (t % 1) * 2);
-  const trna = parada ? '' : `<g transform="translate(${(1 - chega) * 120} ${-(1 - chega) * 90})"><path d="M${x + 42} 214v-52M${x + 4} 224q0-30 38-30t38 30" fill="none" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/>${anti.map((b, i) => base(b, x + i * L, 224, true).replace(/<rect[^>]*height="12"[^>]*\/>/, '')).join('')}${feitos > k ? '' : conta(sigla, x + 42, 138, true)}</g>`;
+  const trna = parada ? '' : `<g transform="translate(${(1 - chega) * 120} ${-(1 - chega) * 16})"><path d="M${x + 42} 214v-52M${x + 4} 224q0-30 38-30t38 30" fill="none" stroke="#e8590c" stroke-width="10" stroke-linecap="round"/>${anti.map((b, i) => base(b, x + i * L, 224, true).replace(/<rect[^>]*height="12"[^>]*\/>/, '')).join('')}${feitos > k ? '' : conta(sigla, x + 42, 138, true)}</g>`;
   return `${celula(false)}<path d="M${x - 40} 236q0-116 82-116t82 116v34H${x - 40}z" fill="#ffe066" fill-opacity=".75" stroke="#b08900" stroke-width="4"/>${trna}${fita(rna, 270, false, true)}<path d="M${x - 52} 322h188q0 50-94 50t-94-50z" fill="#ffd43b" fill-opacity=".8" stroke="#b08900" stroke-width="4"/>
     <rect x="${x - 1}" y="266" width="${L * 3 + 2}" height="42" rx="6" fill="none" stroke="#14182b" stroke-width="4"/>
     ${placa(150, 400, 700, 100)}${letra('cadeia de aminoácidos', 166, 428, 20, '#14182b', 'start')}<path d="M200 466H${200 + Math.max(0, feitos - 1) * 88}" stroke="#14182b" stroke-width="6"/>${cadeia.slice(0, feitos).map((a, i) => conta(a, 200 + i * 88, 466)).join('')}
