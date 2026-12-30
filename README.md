@@ -65,3 +65,15 @@ O mapa das placas tectônicas usa o modelo PB2002, de Peter Bird (2003, doi:10.1
 O arquivo `.github/workflows/publicar.yml` testa, gera e publica o site no GitHub Pages a cada mudança.
 Para ligar, uma única vez: **Settings > Pages > Source: GitHub Actions**; depois, em **Actions > Publicar o site**, use **Run workflow**.
 No plano gratuito do GitHub, o repositório precisa ser público.
+
+## Jogos
+
+São 12 jogos de revisão em `src/jogos/`, com três níveis, uma pessoa ou duas equipes, com ou sem tempo.
+`arena.ts` cuida do placar, do relógio e das equipes; `regras.ts` guarda o sorteio e a correção, com testes.
+
+## Inspirações
+
+Estes projetos serviram só de inspiração para o tipo de atividade. Nenhum código, imagem ou texto deles foi copiado:
+PhET (University of Colorado Boulder), The Powder Toy e Sandboxels (caixa de materiais), 2048, de Gabriele Cirulli
+(Junta potências), SineRider, do Hack Club (Estrelas da função), Quantum Game (Labirinto de luz) e simuladores
+abertos de pêndulo duplo e de portas lógicas.

@@ -168,3 +168,210 @@ export function fita(nivel: Nivel, r: Sorteio): Fita {
 }
 /** Cada erro tira 20% da rodada. */
 export const acertoDaFita = (erros: number) => Math.max(0, Math.round((1 - erros * 0.2) * 10) / 10);
+
+/* ---------- Caça aos primos ---------- */
+export const ehPrimo = (n: number) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+const divisoresDe = (n: number) => Array.from({ length: n }, (_, i) => i + 1).filter((d) => n % d === 0);
+export interface Caca { pedido: string; serve(n: number): boolean; numeros: number[]; porque(n: number): string }
+const fatorar = (n: number) => { const d = divisoresDe(n).slice(1, -1); return d.length ? `${n} = ${d[0]} × ${n / d[0]}` : `${n} só se divide por 1 e por ele mesmo`; };
+/** Doze balões; de quatro a seis servem. */
+export function caca(nivel: Nivel, r: Sorteio): Caca {
+  let pedido: string;
+  let serve: (n: number) => boolean;
+  let porque: (n: number) => string;
+  let ate = 60;
+  if (nivel === 0) {
+    const m = inteiro(r, 3, 9);
+    [pedido, serve, ate] = [`múltiplos de ${m}`, (n) => n % m === 0, m * 12];
+    porque = (n) => (n % m === 0 ? `${n} = ${m} × ${n / m}` : `${n} ÷ ${m} dá ${Math.floor(n / m)} e resto ${n % m}`);
+  } else if (nivel === 1) {
+    [pedido, serve, ate] = ['números primos', ehPrimo, 60];
+    porque = (n) => (n === 1 ? '1 não é primo: tem um divisor só' : fatorar(n));
+  } else if (r() < 0.5) {
+    const m = um(r, [24, 36, 40, 48, 60]);
+    [pedido, serve, ate] = [`divisores de ${m}`, (n) => m % n === 0, m];
+    porque = (n) => (m % n === 0 ? `${m} ÷ ${n} = ${m / n}` : `${m} ÷ ${n} dá resto ${m % n}`);
+  } else {
+    const [a, b] = um(r, [[4, 6], [3, 5], [6, 9], [2, 7], [4, 10]]);
+    [pedido, serve, ate] = [`múltiplos de ${a} e de ${b} ao mesmo tempo`, (n) => n % a === 0 && n % b === 0, 200];
+    porque = (n) => (n % a === 0 && n % b === 0 ? `${n} = ${a} × ${n / a} = ${b} × ${n / b}` : `${n} não é múltiplo de ${n % a ? a : b}`);
+  }
+  const todos = embaralhar(Array.from({ length: ate }, (_, i) => i + 1), r);
+  const bons = todos.filter(serve).slice(0, inteiro(r, 4, 6));
+  const ruins = todos.filter((n) => !serve(n)).slice(0, 12 - bons.length);
+  return { pedido, serve, porque, numeros: embaralhar([...bons, ...ruins], r) };
+}
+export const acertoDaCaca = (certos: number, errados: number, total: number) => Math.max(0, Math.round(((certos - errados) / total) * 100) / 100);
+
+/* ---------- Junta potências ---------- */
+export type Grade = number[]; // 16 casas com o expoente; 0 = vazia
+export type Direcao = 'esquerda' | 'direita' | 'cima' | 'baixo';
+export interface Passo { de: number; para: number }
+const linhasDe = (d: Direcao) => Array.from({ length: 4 }, (_, i) => {
+  const linha = Array.from({ length: 4 }, (_, j) => (d === 'esquerda' || d === 'direita' ? i * 4 + j : j * 4 + i));
+  return d === 'direita' || d === 'baixo' ? linha.reverse() : linha;
+});
+/** Empurra tudo: 2ⁿ + 2ⁿ = 2ⁿ⁺¹. Cada peça junta uma vez por jogada. */
+export function empurrar(g: Grade, d: Direcao) {
+  const nova: Grade = Array(16).fill(0);
+  const passos: Passo[] = [];
+  const juntas: number[] = [];
+  for (const casas of linhasDe(d)) {
+    let livre = 0;
+    let podeJuntar = false;
+    for (const casa of casas) {
+      if (!g[casa]) continue;
+      const anterior = casas[livre - 1];
+      if (podeJuntar && nova[anterior] === g[casa]) {
+        nova[anterior]++;
+        juntas.push(anterior);
+        passos.push({ de: casa, para: anterior });
+        podeJuntar = false;
+      } else {
+        nova[casas[livre]] = g[casa];
+        passos.push({ de: casa, para: casas[livre] });
+        livre++;
+        podeJuntar = true;
+      }
+    }
+  }
+  return { grade: nova, passos, juntas, mudou: passos.some((p) => p.de !== p.para) };
+}
+export function novaPeca(g: Grade, r: Sorteio): Grade {
+  const vazias = g.flatMap((v, i) => (v ? [] : [i]));
+  if (!vazias.length) return g;
+  const onde = um(r, vazias);
+  const valor = r() < 0.85 ? 1 : 2;
+  return g.map((v, i) => (i === onde ? valor : v));
+}
+export const DIRECOES: Direcao[] = ['esquerda', 'direita', 'cima', 'baixo'];
+export const temJogada = (g: Grade) => DIRECOES.some((d) => empurrar(g, d).mudou);
+export const META = [5, 6, 7];
+export const acertoDasPotencias = (maior: number, meta: number) => (maior >= meta ? 1 : Math.round(Math.max(0, (maior - 1) / meta) * 90) / 100);
+
+/* ---------- Estrelas da função ---------- */
+export type Parametros = [a: number, h: number, k: number];
+export interface Ceu { certo: Parametros; estrelas: Ponto[] }
+/** Fácil: y = ax + b. Médio: y = ax² + b. Difícil: y = a(x − h)² + k. */
+export const avaliarFuncao = (nivel: Nivel, [a, h, k]: Parametros, x: number) => (nivel === 0 ? a * x + k : a * (x - h) ** 2 + k);
+export const CEU = { x: 8, y: 6 };
+export function ceu(nivel: Nivel, r: Sorteio): Ceu {
+  for (;;) {
+    const a = (nivel === 0 ? inteiro(r, 1, 6) : inteiro(r, 1, 4)) * 0.5 * (r() < 0.5 ? -1 : 1);
+    const certo: Parametros = [a, nivel === 2 ? inteiro(r, -4, 4) : 0, inteiro(r, -4, 4)];
+    const pontos = Array.from({ length: 15 }, (_, i) => ({ x: i - 7, y: avaliarFuncao(nivel, certo, i - 7) })).filter((p) => Math.abs(p.y) <= 5.5);
+    const estrelas = embaralhar(pontos, r).slice(0, 3).sort((p, q) => p.x - q.x);
+    // Longe uma da outra, para o gráfico aparecer bem.
+    if (estrelas.length === 3 && estrelas[2].x - estrelas[0].x >= 3) return { certo, estrelas };
+  }
+}
+export const pegas = (nivel: Nivel, p: Parametros, c: Ceu) => c.estrelas.map((e) => Math.abs(avaliarFuncao(nivel, p, e.x) - e.y) < 0.3);
+
+/* ---------- Labirinto de luz ---------- */
+export const SALA = { colunas: 8, linhas: 5 };
+export type Espelho = '/' | '\\';
+export interface Labirinto { entrada: number; alvo: Ponto; espelhos: Array<Ponto & { tipo: Espelho }>; solucao: Espelho[] }
+/** Percurso da luz, que entra pela esquerda. Espelho a 45°: ângulo de incidência igual ao de reflexão. */
+export function raioDeLuz(entrada: number, espelhos: Labirinto['espelhos'], alvo: Ponto) {
+  let [x, y, dx, dy] = [-1, entrada, 1, 0];
+  const pontos: Ponto[] = [{ x, y }];
+  for (let i = 0; i < 200; i++) {
+    x += dx;
+    y += dy;
+    if (x === alvo.x && y === alvo.y) return { pontos: [...pontos, { x, y }], acertou: true };
+    if (x < 0 || y < 0 || x >= SALA.colunas || y >= SALA.linhas) return { pontos: [...pontos, { x, y }], acertou: false };
+    const e = espelhos.find((m) => m.x === x && m.y === y);
+    if (!e) continue;
+    pontos.push({ x, y });
+    [dx, dy] = e.tipo === '/' ? [-dy, -dx] : [dy, dx];
+  }
+  return { pontos, acertou: false };
+}
+export function labirinto(nivel: Nivel, r: Sorteio): Labirinto {
+  const quantos = [2, 4, 5][nivel];
+  const extras = [0, 1, 4][nivel];
+  for (;;) {
+    let [x, y, dx, dy] = [-1, inteiro(r, 0, SALA.linhas - 1), 1, 0];
+    const entrada = y;
+    const usados = new Set<string>();
+    const espelhos: Labirinto['espelhos'] = [];
+    let valido = true;
+    for (let i = 0; i <= quantos && valido; i++) {
+      const sobra = dx > 0 ? SALA.colunas - 1 - x : dx < 0 ? x : dy > 0 ? SALA.linhas - 1 - y : y;
+      if (sobra < 1) { valido = false; break; }
+      const anda = inteiro(r, 1, sobra);
+      for (let k = 0; k < anda; k++) {
+        x += dx;
+        y += dy;
+        // Um trecho não passa por espelho já posto nem cai em lugar já percorrido.
+        if (espelhos.some((e) => e.x === x && e.y === y) || (k === anda - 1 && usados.has(`${x},${y}`))) valido = false;
+        usados.add(`${x},${y}`);
+      }
+      if (i === quantos) break;
+      const tipo: Espelho = r() < 0.5 ? '/' : '\\';
+      espelhos.push({ x, y, tipo });
+      [dx, dy] = tipo === '/' ? [-dy, -dx] : [dy, dx];
+    }
+    if (!valido) continue;
+    const alvo = { x, y };
+    const livres = embaralhar(Array.from({ length: SALA.colunas * SALA.linhas }, (_, i) => ({ x: i % SALA.colunas, y: Math.floor(i / SALA.colunas) })), r).filter((p) => !usados.has(`${p.x},${p.y}`));
+    const todos = [...espelhos, ...livres.slice(0, extras).map((p) => ({ ...p, tipo: '/' as Espelho }))];
+    const solucao = todos.map((e) => e.tipo);
+    const mexidos = todos.map((e) => ({ ...e, tipo: (r() < 0.5 ? '/' : '\\') as Espelho }));
+    if (raioDeLuz(entrada, mexidos, alvo).acertou || !raioDeLuz(entrada, todos, alvo).acertou) continue;
+    return { entrada, alvo, espelhos: mexidos, solucao };
+  }
+}
+
+/* ---------- Defesa do corpo ---------- */
+export const FORMAS = ['triângulo', 'quadrado', 'círculo', 'estrela'] as const;
+export type Forma = (typeof FORMAS)[number];
+export interface Invasor { forma: Forma; nasce: number; faixa: number }
+/** Resposta do corpo, em segundos do jogo: na primeira vez, demora; com memória, é rápida. */
+export const PREPARO = { primeira: 4, memoria: 0.25 };
+export const TRAVESSIA = [15, 12, 10];
+export function onda(nivel: Nivel, r: Sorteio) {
+  const formas = embaralhar(FORMAS, r).slice(0, [2, 3, 4][nivel]);
+  const quantos = [8, 10, 12][nivel];
+  // A primeira forma é a mais comum, e a previsão mostra isso.
+  const lista = Array.from({ length: quantos }, (_, i) => (i < quantos / 2 ? formas[0] : formas[1 + (i % (formas.length - 1))]));
+  const invasores: Invasor[] = embaralhar(lista, r).map((forma, i) => ({ forma, nasce: i * [2.2, 1.8, 1.4][nivel], faixa: inteiro(r, 0, 3) }));
+  return { invasores, contagem: FORMAS.map((f) => invasores.filter((i) => i.forma === f).length) };
+}
+
+/* ---------- Balanceia ---------- */
+export type Formula = Array<[elemento: string, quantos: number]>;
+export interface Reacao { nome: string; reagentes: Formula[]; produtos: Formula[]; certos: number[] }
+const f = (t: string): Formula => [...t.matchAll(/([A-Z][a-z]?)(\d*)/g)].map((m) => [m[1], Number(m[2] || 1)]);
+const reacao = (nome: string, antes: string, depois: string, certos: number[]): Reacao => ({ nome, reagentes: antes.split(' ').map(f), produtos: depois.split(' ').map(f), certos });
+export const REACOES: Reacao[][] = [
+  [
+    reacao('formação da água', 'H2 O2', 'H2O', [2, 1, 2]), reacao('síntese da amônia', 'N2 H2', 'NH3', [1, 3, 2]), reacao('queima do magnésio', 'Mg O2', 'MgO', [2, 1, 2]),
+    reacao('formação do cloreto de hidrogênio', 'H2 Cl2', 'HCl', [1, 1, 2]), reacao('formação do sal de cozinha', 'Na Cl2', 'NaCl', [2, 1, 2]), reacao('decomposição da água oxigenada', 'H2O2', 'H2O O2', [2, 2, 1]),
+  ],
+  [
+    reacao('queima do metano', 'CH4 O2', 'CO2 H2O', [1, 2, 1, 2]), reacao('oxidação do ferro', 'Fe O2', 'Fe2O3', [4, 3, 2]), reacao('oxidação do alumínio', 'Al O2', 'Al2O3', [4, 3, 2]),
+    reacao('mármore com ácido clorídrico', 'CaCO3 HCl', 'CaCl2 CO2 H2O', [1, 2, 1, 1, 1]), reacao('zinco com ácido clorídrico', 'Zn HCl', 'ZnCl2 H2', [1, 2, 1, 1]), reacao('queima do enxofre até SO₃', 'S O2', 'SO3', [2, 3, 2]),
+  ],
+  [
+    reacao('queima do propano', 'C3H8 O2', 'CO2 H2O', [1, 5, 3, 4]), reacao('queima do etanol', 'C2H6O O2', 'CO2 H2O', [1, 3, 2, 3]), reacao('respiração celular', 'C6H12O6 O2', 'CO2 H2O', [1, 6, 6, 6]),
+    reacao('ferro no alto-forno', 'Fe2O3 CO', 'Fe CO2', [1, 3, 2, 3]), reacao('alumínio com ácido clorídrico', 'Al HCl', 'AlCl3 H2', [2, 6, 2, 3]), reacao('oxidação da amônia', 'NH3 O2', 'NO H2O', [4, 5, 4, 6]),
+  ],
+];
+const SUB = '₀₁₂₃₄₅₆₇₈₉';
+export const escreverFormula = (x: Formula) => x.map(([e, n]) => e + (n > 1 ? [...String(n)].map((d) => SUB[Number(d)]).join('') : '')).join('');
+export function contarAtomos(re: Reacao, coef: number[]) {
+  const soma = (lado: Formula[], c: number[]) => { const t: Record<string, number> = {}; lado.forEach((x, i) => x.forEach(([e, n]) => { t[e] = (t[e] ?? 0) + n * c[i]; })); return t; };
+  const [antes, depois] = [soma(re.reagentes, coef), soma(re.produtos, coef.slice(re.reagentes.length))];
+  return Object.keys(antes).map((e) => ({ elemento: e, antes: antes[e], depois: depois[e] ?? 0 }));
+}
+const mdc = (a: number, b: number): number => (b ? mdc(b, a % b) : a);
+/** Balanceada com os menores números vale tudo; com múltiplos deles, 80%. */
+export function acertoDaReacao(re: Reacao, coef: number[]) {
+  if (contarAtomos(re, coef).some((x) => x.antes !== x.depois)) return 0;
+  return coef.reduce(mdc) === 1 ? 1 : 0.8;
+}
+export const escreverReacao = (re: Reacao, coef: number[]) => {
+  const lado = (l: Formula[], c: number[]) => l.map((x, i) => `${c[i] > 1 ? `${c[i]} ` : ''}${escreverFormula(x)}`).join(' + ');
+  return `${lado(re.reagentes, coef)} → ${lado(re.produtos, coef.slice(re.reagentes.length))}`;
+};

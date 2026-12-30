@@ -162,7 +162,7 @@ const jogos = el(
     { class: 'largura' },
     el('h2', { id: 't-jogos' }, 'Jogos'),
     el('p', {}, 'Para revisar a matéria sozinho ou em duas equipes na lousa. Cada jogo tem três níveis, pode ser usado com ou sem tempo e explica a resposta de cada rodada.'),
-    el('ul', { class: 'cartoes' }, ...JOGOS.map((j) => cartao(j, true))),
+    el('ul', { class: 'cartoes' }, ...ANOS.flatMap((n) => JOGOS.filter((j) => j.ano === n)).map((j) => cartao(j, true))),
   ),
 );
 

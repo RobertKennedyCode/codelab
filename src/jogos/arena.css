@@ -105,3 +105,19 @@
   .meio-placar { order: 0; flex-basis: auto; }
   .rodada { font-size: .9rem; margin: 0; }
 }
+.pedido, .formula { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.15; }
+.setas { display: grid; grid-template-columns: repeat(3, 4.25rem); justify-content: center; gap: .4rem; }
+.setas button { min-height: 3.5rem; padding: 0; font-size: 1.4rem; }
+.seta-cima { grid-column: 2; }
+.seta-esquerda { grid-column: 1; }
+.equacao { font-size: 1.3rem; font-weight: 800; }
+.coeficientes { display: grid; gap: .35rem; }
+.coeficiente { display: grid; grid-template-columns: minmax(0, 1fr) 2.9rem 2rem 2.9rem; align-items: center; gap: .3rem; font-weight: 700; font-size: 1.1rem; }
+.coeficiente button { min-height: 2.6rem; padding: 0; font-size: 1.4rem; line-height: 1; }
+.bases button[data-forma] { display: grid; justify-items: center; align-content: center; gap: .1rem; font-size: 1rem; padding: .35rem; }
+.bases small { font-size: .85rem; }
+.jogo-controles [hidden] { display: none; }
+@media (max-height: 48rem) and (min-width: 48.01rem) {
+  .jogo-controles { gap: .5rem; }
+  .jogo-controles .leituras th, .jogo-controles .leituras td { padding: .15rem .3rem; }
+}

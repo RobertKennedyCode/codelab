@@ -33,6 +33,7 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'camadas-terra', ano: 6, componente: 'Ciências', titulo: 'Camadas da Terra', resumo: 'Viajar do núcleo à atmosfera.', habilidades: ['EF06CI11'], pagina: 'camadas-terra.html', },
   { id: 'rochas-fosseis', pagina: 'rochas-fosseis.html', ano: 6, componente: 'Ciências', titulo: 'Rochas e fósseis', resumo: 'Depositar camadas ao longo do tempo.', habilidades: ['EF06CI12'] },
   { id: 'terra-redonda', pagina: 'terra-redonda.html', ano: 6, componente: 'Ciências', titulo: 'Terra redonda', resumo: 'Testar evidências, como o navio no horizonte.', habilidades: ['EF06CI13'] },
+  { id: 'caixa-materiais', pagina: 'caixa-materiais.html', ano: 6, componente: 'Ciências', titulo: 'Caixa de materiais', resumo: 'Despejar areia, água, óleo e sal, ver o que mistura e separar.', habilidades: ['EF06CI01', 'EF06CI03'] },
   { id: 'gnomon', ano: 6, componente: 'Ciências', titulo: 'Sombra do gnômon', resumo: 'Mudar hora, data e local e ver a sombra.', habilidades: ['EF06CI14'], pagina: 'sombra-gnomon.html', },
   // 7º ano: Matemática
   { id: 'inteiros', ano: 7, componente: 'Matemática', titulo: 'Números inteiros na reta', resumo: 'Comparar, somar e subtrair inteiros andando sobre a reta.', habilidades: ['EF07MA03', 'EF07MA04'], pagina: 'inteiros.html' },
@@ -129,4 +130,6 @@ export const CATALOGO: ItemCatalogo[] = [
   { id: 'moleculas', pagina: 'moleculas.html', disciplina: 'Química', ano: 'EM', componente: 'Ciências', titulo: 'Ligações e forma das moléculas', resumo: 'Ligar átomos, girar moléculas e descobrir as polares.', habilidades: [] },
   { id: 'imunidade', pagina: 'imunidade.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Anticorpos e memória', resumo: 'Encaixar anticorpos e comparar infecção, vacina e soro.', habilidades: [] },
   { id: 'corpos-redondos', pagina: 'corpos-redondos.html', ano: 'EM', componente: 'Matemática', titulo: 'Cone, cilindro e esfera', resumo: 'Despejar volumes, comparar cortes e achar as cônicas.', habilidades: [] },
+  { id: 'pendulo', pagina: 'pendulo.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Pêndulo: do relógio ao caos', resumo: 'Medir o período, acompanhar a energia e comparar pêndulos duplos.', habilidades: [] },
+  { id: 'portas-logicas', pagina: 'portas-logicas.html', ano: 'EM', componente: 'Matemática', titulo: 'Portas lógicas', resumo: 'Ligar chaves e portas E, OU e NÃO, e fazer um circuito que soma.', habilidades: [] },
 ];

@@ -28,8 +28,8 @@ export interface Partida {
   nova(nivel: Nivel, rodada: number): void;
   /** `resta` vai de 1 a 0; sem relógio, fica em 1. */
   quadro?(resta: number, agora: number): void;
-  /** O tempo acabou: mostra a resposta na cena e devolve a explicação. */
-  esgotou(): string;
+  /** O tempo acabou: mostra a resposta na cena e devolve a explicação e, se couber, a nota parcial. */
+  esgotou(): string | [acerto: number, explicacao: string];
 }
 interface Opcoes {
   pagina: string;
@@ -220,7 +220,11 @@ export function montarJogo({ pagina, roteiro, comoJogar, niveis, tempo, rodadas,
         pintarRelogio();
       }
       partida.quadro?.(comRelogio ? resta / tempo[nivel] : 1, agora);
-      if (resta <= 0) terminar(0, `O tempo acabou. ${partida.esgotou()}`);
+      if (resta <= 0 && fase === 'valendo') {
+        const fim = partida.esgotou();
+        const [acerto, texto] = typeof fim === 'string' ? [0, fim] : fim;
+        terminar(Math.min(0.9, acerto), `O tempo acabou. ${texto}`);
+      }
     }
     requestAnimationFrame(passo);
   }

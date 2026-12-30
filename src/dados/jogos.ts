@@ -8,4 +8,10 @@ export const JOGOS: Array<ItemCatalogo & { pagina: string }> = [
   { id: 'jogo-canhao', pagina: 'jogo-canhao.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Canhão no alvo', resumo: 'Acertar o alvo na Terra, em Marte e na Lua com três tiros.', habilidades: [] },
   { id: 'jogo-atomos', pagina: 'jogo-atomos.html', disciplina: 'Química', ano: 9, componente: 'Ciências', titulo: 'Fábrica de átomos', resumo: 'Montar átomos e íons com prótons, nêutrons e elétrons.', habilidades: ['EF09CI03'] },
   { id: 'jogo-dna', pagina: 'jogo-dna.html', disciplina: 'Biologia', ano: 'EM', componente: 'Ciências', titulo: 'Corrida do DNA', resumo: 'Parear as bases, formar o RNA e descobrir o aminoácido.', habilidades: [] },
+  { id: 'jogo-primos', pagina: 'jogo-primos.html', ano: 6, componente: 'Matemática', titulo: 'Caça aos primos', resumo: 'Estourar os balões com primos, múltiplos ou divisores.', habilidades: ['EF06MA05'] },
+  { id: 'jogo-potencias', pagina: 'jogo-potencias.html', ano: 8, componente: 'Matemática', titulo: 'Junta potências', resumo: 'Empurrar as peças e juntar potências de 2 até chegar à meta.', habilidades: ['EF08MA01'] },
+  { id: 'jogo-funcoes', pagina: 'jogo-funcoes.html', ano: 9, componente: 'Matemática', titulo: 'Estrelas da função', resumo: 'Montar a função que faz o cometa passar pelas três estrelas.', habilidades: ['EF09MA06'] },
+  { id: 'jogo-defesa', pagina: 'jogo-defesa.html', ano: 7, componente: 'Ciências', titulo: 'Defesa do corpo', resumo: 'Escolher a vacina e soltar o anticorpo que encaixa em cada invasor.', habilidades: ['EF07CI10'] },
+  { id: 'jogo-reacoes', pagina: 'jogo-reacoes.html', disciplina: 'Química', ano: 9, componente: 'Ciências', titulo: 'Balanceia!', resumo: 'Acertar os números da equação para nenhum átomo sumir.', habilidades: ['EF09CI02'] },
+  { id: 'jogo-espelhos', pagina: 'jogo-espelhos.html', disciplina: 'Física', ano: 'EM', componente: 'Ciências', titulo: 'Labirinto de luz', resumo: 'Virar os espelhos para o laser chegar ao alvo.', habilidades: [] },
 ];

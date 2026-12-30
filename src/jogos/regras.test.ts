@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ELEMENTOS } from '../simulacoes/atomos/calculos';
 import { alcance } from '../simulacoes/projeteis/calculos';
-import { acertoDaFita, acertoDoMapa, alvoDoCanhao, atirar, conta, CORTES, encomenda, epicentro, fita, kmAte, ondaDeMeteoros, parDe, pedidos, pontuar, POSTOS, trincasDe, type Nivel } from './regras';
+import { acertoDaCaca, acertoDaFita, acertoDaReacao, caca, CEU, ceu, DIRECOES, ehPrimo, empurrar, escreverReacao, labirinto, novaPeca, onda, pegas, PREPARO, raioDeLuz, REACOES, temJogada, acertoDoMapa, alvoDoCanhao, atirar, conta, CORTES, encomenda, epicentro, fita, kmAte, ondaDeMeteoros, parDe, pedidos, pontuar, POSTOS, trincasDe, type Nivel } from './regras';
 
 /** Sorteio repetível, para uma falha poder ser refeita. */
 function semente(s: number) {
@@ -112,4 +112,82 @@ describe('DNA', () => {
     });
   }));
   it('erros tiram nota sem ficar negativa', () => expect([0, 1, 5, 9].map(acertoDaFita)).toEqual([1, 0.8, 0, 0]));
+});
+
+describe('caça aos primos', () => {
+  it.each(NIVEIS)('nível %i: doze números diferentes, de 4 a 6 certos', (n) => vezes(600, (r) => {
+    const c = caca(n, r);
+    expect(new Set(c.numeros).size).toBe(12);
+    const bons = c.numeros.filter(c.serve).length;
+    expect(bons).toBeGreaterThanOrEqual(4);
+    expect(bons).toBeLessThanOrEqual(6);
+  }));
+  it('conhece os primos até 60', () => {
+    expect(Array.from({ length: 60 }, (_, i) => i + 1).filter(ehPrimo)).toEqual([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59]);
+  });
+  it('balão errado desconta um certo', () => expect([acertoDaCaca(5, 0, 5), acertoDaCaca(5, 1, 5), acertoDaCaca(0, 3, 5)]).toEqual([1, 0.8, 0]));
+});
+
+describe('junta potências', () => {
+  it('junta pares iguais, uma vez por jogada', () => {
+    const g = [1, 1, 1, 1, 2, 0, 0, 2, 1, 2, 0, 0, 0, 0, 0, 0];
+    expect(empurrar(g, 'esquerda').grade).toEqual([2, 2, 0, 0, 3, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0]);
+    expect(empurrar(g, 'direita').grade).toEqual([0, 0, 2, 2, 0, 0, 0, 3, 0, 0, 1, 2, 0, 0, 0, 0]);
+    expect(empurrar([1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0], 'cima').grade).toEqual([2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  });
+  it('a soma das potências não muda ao empurrar', () => vezes(400, (r) => {
+    let g: number[] = Array(16).fill(0);
+    for (let i = 0; i < 30; i++) {
+      g = novaPeca(g, r);
+      const antes = g.reduce((s, v) => s + (v ? 2 ** v : 0), 0);
+      g = empurrar(g, DIRECOES[i % 4]).grade;
+      expect(g.reduce((s, v) => s + (v ? 2 ** v : 0), 0)).toBe(antes);
+    }
+  }));
+  it('percebe o fim', () => {
+    expect(temJogada([1, 2, 1, 2, 2, 1, 2, 1, 1, 2, 1, 2, 2, 1, 2, 1])).toBe(false);
+    expect(temJogada([1, 2, 1, 2, 2, 1, 2, 1, 1, 2, 1, 2, 2, 1, 2, 2])).toBe(true);
+  });
+});
+
+describe('estrelas da função', () => {
+  it.each(NIVEIS)('nível %i: a função certa passa nas três estrelas', (n) => vezes(500, (r) => {
+    const c = ceu(n, r);
+    expect(pegas(n, c.certo, c)).toEqual([true, true, true]);
+    expect(new Set(c.estrelas.map((e) => e.x)).size).toBe(3);
+    for (const e of c.estrelas) expect(Math.abs(e.y)).toBeLessThanOrEqual(CEU.y);
+    expect(pegas(n, [c.certo[0], c.certo[1], c.certo[2] + 1], c)).toEqual([false, false, false]);
+  }));
+});
+
+describe('labirinto de luz', () => {
+  it.each(NIVEIS)('nível %i: tem solução e não começa resolvido', (n) => vezes(500, (r) => {
+    const l = labirinto(n, r);
+    expect(raioDeLuz(l.entrada, l.espelhos, l.alvo).acertou).toBe(false);
+    expect(raioDeLuz(l.entrada, l.espelhos.map((e, i) => ({ ...e, tipo: l.solucao[i] })), l.alvo).acertou).toBe(true);
+    expect(new Set([...l.espelhos, l.alvo].map((p) => `${p.x},${p.y}`)).size).toBe(l.espelhos.length + 1);
+  }));
+  it('espelho a 45° vira a luz 90°', () => {
+    expect(raioDeLuz(2, [{ x: 3, y: 2, tipo: '/' }], { x: 3, y: 0 }).acertou).toBe(true);
+    expect(raioDeLuz(2, [{ x: 3, y: 2, tipo: '\\' }], { x: 3, y: 4 }).acertou).toBe(true);
+  });
+});
+
+describe('defesa do corpo', () => {
+  it.each(NIVEIS)('nível %i: a previsão bate com quem vem', (n) => vezes(200, (r) => {
+    const o = onda(n, r);
+    expect(o.contagem.reduce((a, b) => a + b)).toBe(o.invasores.length);
+    expect(Math.max(...o.contagem)).toBe(o.invasores.length / 2);
+  }));
+  it('a memória responde bem mais depressa', () => expect(PREPARO.primeira / PREPARO.memoria).toBeGreaterThan(5));
+});
+
+describe('balanceia', () => {
+  it.each(REACOES.flat().map((x) => [x.nome, x] as const))('%s', (_, x) => {
+    expect(acertoDaReacao(x, x.certos)).toBe(1);
+    expect(acertoDaReacao(x, x.certos.map((c) => c * 2))).toBe(0.8);
+    expect(acertoDaReacao(x, x.certos.map((c, i) => c + (i ? 0 : 1)))).toBe(0);
+    expect(Math.max(...x.certos)).toBeLessThanOrEqual(9);
+  });
+  it('escreve a equação', () => expect(escreverReacao(REACOES[0][0], [2, 1, 2])).toBe('2 H₂ + O₂ → 2 H₂O'));
 });

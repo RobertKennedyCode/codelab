@@ -1,0 +1,3 @@
+.pega { fill: #ffffff; fill-opacity: 0.001; stroke: none; }
+.tela-painel .grade-lugares { display: grid; grid-template-columns: 1fr 1fr; padding: 0 0.6rem; }
+.grade-lugares .opcao { margin: 0; min-height: 2.4rem; }
